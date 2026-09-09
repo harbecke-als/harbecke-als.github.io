@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Handball Torschützenmultiplikator – TSV Korbach</title>
+<style>
+  :root {
+    --primary: #FFFFFF;
+    --secondary: #2C2C2C;
+    --accent: #ed1c24;
+    --neutral: #F5F5F5;
+    --success: #28A745;
+    --border: #DDDDDD;
+    --text: #2C2C2C;
+    --bg: #FFFFFF;
+    --panel: #FFFFFF;
+    --page: #0072bc;
+    --on-page: #FFFFFF;
+  }
+  [data-theme="dark"] {
+    --primary: #1A1A1A;
+    --secondary: #FFFFFF;
+    --neutral: #2A2A2A;
+    --border: #444444;
+    --text: #F0F0F0;
+    --bg: #1F1F1F;
+    --panel: #1F1F1F;
+    --page: #00375c;
+    --on-page: #F0F0F0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    background: var(--page);
+    color: var(--text);
+    overscroll-behavior: none;
+  }
+  .hidden { display: none !important; }
+  .screen { padding: 16px; max-width: 1100px; margin: 0 auto; }
+
+  h1 { font-size: 22px; margin: 0 0 4px; color: var(--on-page); }
+  .subtitle { color: var(--on-page); opacity: .9; font-weight: 600; margin: 0 0 20px; font-size: 14px; }
+
+  label { display: block; font-weight: 600; margin: 18px 0 6px; color: var(--on-page); }
+  input, select, textarea {
+    width: 100%; padding: 14px; font-size: 16px;
+    border: 2px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text);
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  .hint { font-size: 13px; color: var(--on-page); opacity: .8; margin-top: 4px; }
+
+  .roster-count { font-weight: 400; opacity: .85; font-size: 14px; }
+  .roster-tools { display: flex; gap: 8px; margin-bottom: 8px; }
+  .mini-btn { background: rgba(255,255,255,.15); color: var(--on-page); border: 1px solid rgba(255,255,255,.5); padding: 6px 14px; font-size: 14px; border-radius: 6px; }
+  .roster-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .roster-item {
+    display: flex; align-items: center; gap: 10px; background: var(--bg); color: var(--text);
+    border: 2px solid var(--border); border-radius: 8px; padding: 12px 14px; cursor: pointer;
+    font-size: 16px; user-select: none;
+  }
+  .roster-item input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); }
+  .roster-item.off { opacity: .45; }
+  .error-msg { color: var(--accent); font-weight: 600; margin-top: 8px; min-height: 20px; }
+
+  button {
+    font-family: inherit; cursor: pointer; border: none; border-radius: 8px;
+    font-size: 16px; padding: 14px 20px; background: var(--secondary); color: var(--bg);
+    font-weight: 600; transition: transform .05s, background .15s;
+  }
+  button:active { transform: scale(0.96); }
+  .btn-primary { background: var(--accent); color: #fff; width: 100%; padding: 18px; font-size: 18px; margin-top: 24px; }
+  .btn-ghost { background: transparent; color: var(--text); border: 2px solid var(--border); }
+
+  /* Top bar */
+  .topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .topbar .spacer { flex: 1; }
+  .icon-btn { background: var(--panel); color: var(--text); padding: 10px 14px; border: 2px solid var(--border); }
+
+  /* Scoreboard */
+  .scoreboard {
+    background: var(--panel); border-radius: 14px; padding: 18px 12px; text-align: center; margin-bottom: 14px;
+  }
+  .teamnames { display: flex; justify-content: space-around; font-weight: 600; font-size: 15px; color: #888; }
+  .scores { display: flex; justify-content: space-around; align-items: center; }
+  .score-num {
+    font-family: "SF Mono", "Consolas", monospace; font-size: 80px; font-weight: 800; line-height: 1;
+  }
+  .score-num.ours { color: var(--accent); }
+  .score-divider { font-size: 50px; color: #aaa; }
+  .formula { margin-top: 10px; font-size: 16px; color: #888; font-weight: 600; }
+  .goalcount { font-size: 13px; color: #999; margin-top: 4px; }
+
+  /* Undo banner */
+  .undo-banner {
+    display: flex; align-items: center; gap: 10px; background: var(--neutral);
+    border: 2px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px;
+  }
+  .undo-banner .spacer { flex: 1; }
+  .undo-banner button { padding: 8px 14px; font-size: 14px; background: var(--accent); color: #fff; }
+  .undo-banner.empty { opacity: .5; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs button { flex: 1; background: var(--panel); color: var(--text); height: 52px; border: 2px solid var(--border); }
+  .tabs button.active { background: var(--secondary); color: var(--bg); border-color: var(--secondary); }
+
+  /* Match grid */
+  .match-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+  .panel { background: var(--panel); border-radius: 12px; padding: 12px; }
+  .panel h3 { margin: 0 0 10px; font-size: 15px; text-transform: uppercase; letter-spacing: .5px; color: #888; }
+
+  .player-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+  .player-btn {
+    min-height: 72px; background: var(--bg); color: var(--text); border: 2px solid var(--border);
+    border-radius: 10px; font-size: 17px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .player-btn .pcount { font-size: 13px; color: var(--accent); font-weight: 700; }
+  .player-btn.flash { background: var(--success); color: #fff; border-color: var(--success); }
+
+  #opp-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+  #opp-grid .player-btn { min-height: 64px; font-size: 20px; font-weight: 700; }
+  #opp-grid .player-btn.unknown { font-size: 16px; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  th { color: #888; font-size: 13px; text-transform: uppercase; }
+  td.num { text-align: center; font-weight: 700; font-size: 18px; }
+  .badge { background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .badge.muted { background: var(--border); color: #888; }
+
+  .export-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .export-actions button { flex: 1; min-width: 160px; }
+
+  @media (max-width: 700px) {
+    .match-grid { grid-template-columns: 1fr; }
+    .score-num { font-size: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SETUP SCREEN ============ -->
+<div id="setup-screen" class="screen">
+  <h1>🤾 Torschützenmultiplikator</h1>
+  <p class="subtitle">TSV Korbach Handball · E-Jugend</p>
+
+  <div id="resume-box" class="undo-banner hidden">
+    <span id="resume-text">Es gibt ein nicht beendetes Spiel.</span>
+    <span class="spacer"></span>
+    <button id="resume-yes">Fortsetzen</button>
+    <button id="resume-no" class="btn-ghost" style="color:var(--text)">Verwerfen</button>
+  </div>
+
+  <label for="our-team">Unser Team</label>
+  <input id="our-team" type="text" value="TSV Korbach">
+
+  <label for="opp-team">Gegner</label>
+  <input id="opp-team" type="text" placeholder="z.B. HSG Beispiel">
+
+  <label for="opp-numbers">Gegner-Trikotnummern (komma-separiert)</label>
+  <input id="opp-numbers" type="text" inputmode="numeric" placeholder="1, 3, 7, 9, 11">
+  <p class="hint">Nur Nummern, durch Komma getrennt. Die Anzahl ergibt unseren Multiplikator-Cap. 1–20 Einträge, keine Duplikate.</p>
+
+  <label>Unser Kader <span id="roster-count" class="roster-count"></span></label>
+  <div class="roster-tools">
+    <button type="button" class="mini-btn" id="roster-all">Alle</button>
+    <button type="button" class="mini-btn" id="roster-none">Keine</button>
+  </div>
+  <div id="roster-list" class="roster-list"></div>
+  <p class="hint">Vorgefertigte Liste – abwählen, wer heute nicht dabei ist. Mindestens 1 Spieler.</p>
+
+  <div class="error-msg" id="setup-error"></div>
+  <button class="btn-primary" id="start-btn">Spiel starten</button>
+</div>
+
+<!-- ============ MATCH SCREEN ============ -->
+<div id="match-screen" class="screen hidden">
+  <div class="topbar">
+    <button class="icon-btn" id="theme-btn" title="Dunkelmodus">🌙</button>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="end-btn">Spiel beenden ▸</button>
+  </div>
+
+  <div class="scoreboard">
+    <div class="teamnames">
+      <span id="sb-ourname">Unser Team</span>
+      <span id="sb-oppname">Gegner</span>
+    </div>
+    <div class="scores">
+      <span class="score-num ours" id="sb-ourscore">0</span>
+      <span class="score-divider">:</span>
+      <span class="score-num" id="sb-oppscore">0</span>
+    </div>
+    <div class="formula" id="sb-formula">0 Tore × 0 Spieler = 0</div>
+    <div class="formula" id="sb-formula-opp">Gegner: 0 Tore × 0 = 0</div>
+    <div class="goalcount" id="sb-goalcount"></div>
+  </div>
+
+  <div class="undo-banner empty" id="undo-banner">
+    <span id="undo-text">Noch keine Tore.</span>
+    <span class="spacer"></span>
+    <button id="undo-btn" disabled>↶ Undo</button>
+  </div>
+
+  <div class="tabs">
+    <button id="tab-live" class="active">Live</button>
+    <button id="tab-stats">Statistik</button>
+  </div>
+
+  <!-- LIVE TAB -->
+  <div id="live-tab">
+    <div class="match-grid">
+      <div class="panel">
+        <h3>Unser Team – Tor antippen</h3>
+        <div class="player-grid" id="player-grid"></div>
+      </div>
+      <div class="panel">
+        <h3>Gegner – Nummer antippen</h3>
+        <div class="goalcount" id="opp-num" style="margin-bottom:10px">0 Gegner-Tore</div>
+        <div class="player-grid" id="opp-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS TAB -->
+  <div id="stats-tab" class="hidden">
+    <div class="panel" style="margin-bottom:12px">
+      <h3 id="stats-our-title">Unser Team</h3>
+      <table>
+        <thead><tr><th>Spieler</th><th style="text-align:center">Tore</th><th>Multiplikator-Status</th></tr></thead>
+        <tbody id="stats-our-body"></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>Gegner</h3>
+      <table>
+        <thead><tr><th>Nummer</th><th style="text-align:center">Tore</th></tr></thead>
+        <tbody id="stats-opp-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EXPORT SCREEN ============ -->
+<div id="export-screen" class="screen hidden">
+  <h1>Spiel beendet 🏁</h1>
+  <p class="subtitle" id="export-summary"></p>
+
+  <div class="panel">
+    <h3>Endstand</h3>
+    <div class="scores">
+      <span class="score-num ours" id="ex-ourscore">0</span>
+      <span class="score-divider">:</span>
+      <span class="score-num" id="ex-oppscore">0</span>
+    </div>
+    <div class="formula" id="ex-formula"></div>
+    <div class="formula" id="ex-formula-opp"></div>
+  </div>
+
+  <div class="export-actions">
+    <button class="btn-primary" style="margin-top:0" id="pdf-btn">⬇ PDF exportieren</button>
+    <button id="csv-btn">⬇ CSV exportieren</button>
+  </div>
+  <div class="export-actions">
+    <button class="btn-ghost" id="back-match-btn" style="color:var(--text)">◂ Zurück zum Spiel</button>
+    <button class="btn-ghost" id="new-match-btn" style="color:var(--text)">Neues Spiel starten</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_CURRENT = "handball_match_current";
+  const STORAGE_ARCHIVE = "handball_match_archive";
+  const STORAGE_THEME   = "handball_theme";
+
+  // Vorgefertigter Kader – einzelne Spieler beim Setup abwählbar
+  const ROSTER_NAMES = [
+    "Merle", "Orelie", "Oscar", "Bruno", "Til", "Theo", "Dwayne", "Oskar",
+    "Niklas", "Simon", "Mathis", "Milan", "Paul", "Nele", "Julian"
+  ];
+
+  /** @type {null | {matchId,date,startTs,ourTeam,opponent,opponentPlayerCount,ourPlayers,events,status}} */
+  let match = null;
+
+  // ---------- DOM helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const screens = { setup: $("setup-screen"), match: $("match-screen"), export: $("export-screen") };
+  function showScreen(name) {
+    Object.keys(screens).forEach(k => screens[k].classList.toggle("hidden", k !== name));
+  }
+
+  // ---------- Theme ----------
+  function applyTheme(theme) {
+    if (theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
+    $("theme-btn").textContent = theme === "dark" ? "☀️" : "🌙";
+  }
+  function toggleTheme() {
+    const cur = localStorage.getItem(STORAGE_THEME) === "dark" ? "light" : "dark";
+    localStorage.setItem(STORAGE_THEME, cur);
+    applyTheme(cur);
+  }
+
+  // ---------- Core calculations ----------
+  function ourEvents() { return match.events.filter(e => e.team === "ours"); }
+  function oppEvents() { return match.events.filter(e => e.team === "opponent"); }
+  function ourGoals() { return ourEvents().length; }
+  function oppGoals() { return oppEvents().length; }
+  function distinctScorers() {
+    return new Set(ourEvents().map(e => e.playerName)).size;
+  }
+  function distinctOppScorers() {
+    return new Set(oppEvents().map(e => e.playerName).filter(n => n)).size;
+  }
+  function calcScore() {
+    const goals = ourGoals();
+    const distinct = distinctScorers();
+    const cap = match.opponentPlayerCount;
+    return { goals, distinct, cap, capped: Math.min(distinct, cap), score: goals * Math.min(distinct, cap) };
+  }
+  function calcOppScore() {
+    const goals = oppGoals();
+    const distinct = distinctOppScorers();
+    const cap = match.ourPlayers.length;
+    return { goals, distinct, cap, capped: Math.min(distinct, cap), score: goals * Math.min(distinct, cap) };
+  }
+
+  // ---------- Persistence ----------
+  function save() {
+    if (!match) return;
+    try { localStorage.setItem(STORAGE_CURRENT, JSON.stringify(match)); }
+    catch (e) { console.error("Speichern fehlgeschlagen", e); }
+  }
+  function archive() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(STORAGE_ARCHIVE) || "[]");
+      arr.unshift(match);
+      while (arr.length > 10) arr.pop();
+      localStorage.setItem(STORAGE_ARCHIVE, JSON.stringify(arr));
+    } catch (e) { console.error("Archivieren fehlgeschlagen", e); }
+  }
+
+  // ---------- Minute helper ----------
+  function currentMinute() {
+    return Math.floor((Date.now() - match.startTs) / 60000);
+  }
+
+  // ---------- Event logging ----------
+  function logGoal(team, playerName) {
+    const now = Date.now();
+    match.events.push({
+      id: "evt_" + (match.events.length + 1).toString().padStart(3, "0"),
+      timestamp: now - match.startTs,
+      minute: currentMinute(),
+      type: "goal",
+      team: team,
+      playerName: playerName,
+      ourGoalsBeforeThis: ourGoals(),
+      ourDistinctScorersBeforeThis: distinctScorers(),
+      opponentGoalsBeforeThis: oppGoals()
+    });
+    save();
+    renderMatch();
+  }
+  function undo() {
+    if (match.events.length === 0) return;
+    match.events.pop();
+    save();
+    renderMatch();
+  }
+
+  // ---------- Rendering ----------
+  function flashButton(btn) {
+    if (!btn) return;
+    btn.classList.add("flash");
+    setTimeout(() => btn.classList.remove("flash"), 250);
+  }
+
+  // sort a list of names descending by goal count, stable (original order on ties)
+  function sortByGoals(names, counts) {
+    return names
+      .map((name, i) => ({ name, i, c: counts[name] || 0 }))
+      .sort((a, b) => (b.c - a.c) || (a.i - b.i))
+      .map(o => o.name);
+  }
+
+  function renderPlayers() {
+    const grid = $("player-grid");
+    grid.innerHTML = "";
+    const counts = {};
+    ourEvents().forEach(e => { counts[e.playerName] = (counts[e.playerName] || 0) + 1; });
+    sortByGoals(match.ourPlayers, counts).forEach(name => {
+      const btn = document.createElement("button");
+      btn.className = "player-btn";
+      btn.dataset.player = name;
+      const c = counts[name] || 0;
+      btn.innerHTML = `<span>${escapeHtml(name)}</span><span class="pcount">${c > 0 ? "⚽ " + c : "&nbsp;"}</span>`;
+      btn.addEventListener("click", () => { logGoal("ours", name); flashButton(btn); });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderOppButtons() {
+    const grid = $("opp-grid");
+    grid.innerHTML = "";
+    const counts = {};
+    oppEvents().forEach(e => { if (e.playerName) counts[e.playerName] = (counts[e.playerName] || 0) + 1; });
+    const numbers = match.opponentPlayers || [];
+    sortByGoals(numbers, counts).forEach(num => {
+      const btn = document.createElement("button");
+      btn.className = "player-btn";
+      btn.dataset.opp = num;
+      const c = counts[num] || 0;
+      btn.innerHTML = `<span>${escapeHtml(num)}</span><span class="pcount">${c > 0 ? "⚽ " + c : "&nbsp;"}</span>`;
+      btn.addEventListener("click", () => { logGoal("opponent", num); flashButton(btn); });
+      grid.appendChild(btn);
+    });
+    // unknown scorer button (always last)
+    const unk = document.createElement("button");
+    unk.className = "player-btn unknown";
+    unk.innerHTML = `<span>? Unbekannt</span><span class="pcount">&nbsp;</span>`;
+    unk.addEventListener("click", () => { logGoal("opponent", ""); flashButton(unk); });
+    grid.appendChild(unk);
+  }
+
+  function renderScoreboard() {
+    const s = calcScore();
+    const o = calcOppScore();
+    $("sb-ourname").textContent = match.ourTeam;
+    $("sb-oppname").textContent = match.opponent || "Gegner";
+    $("sb-ourscore").textContent = s.score;
+    $("sb-oppscore").textContent = o.score;
+    let formula = `${s.goals} Tore × ${s.capped} Spieler = ${s.score}`;
+    if (s.distinct > s.cap) formula += `  (Cap ${s.cap}!)`;
+    $("sb-formula").textContent = formula;
+    let oppFormula = `Gegner: ${o.goals} Tore × ${o.capped} = ${o.score}`;
+    if (o.distinct > o.cap) oppFormula += `  (Cap ${o.cap}!)`;
+    $("sb-formula-opp").textContent = oppFormula;
+    $("sb-goalcount").textContent = `Wir: ${s.goals} Tore · ${s.distinct} Torschützen (Cap ${s.cap}) — Gegner: ${o.goals} Tore · ${o.distinct} Torschützen (Cap ${o.cap})`;
+    $("opp-num").textContent = `${oppGoals()} Gegner-Tore`;
+  }
+
+  function renderUndo() {
+    const banner = $("undo-banner");
+    const btn = $("undo-btn");
+    if (match.events.length === 0) {
+      banner.classList.add("empty");
+      $("undo-text").textContent = "Noch keine Tore.";
+      btn.disabled = true;
+      return;
+    }
+    banner.classList.remove("empty");
+    btn.disabled = false;
+    const last = match.events[match.events.length - 1];
+    const who = last.team === "ours"
+      ? last.playerName
+      : (last.playerName ? "Nr. " + last.playerName : "Unbekannt");
+    const side = last.team === "ours" ? "Eigen" : "Gegner";
+    $("undo-text").textContent = `Letztes Tor: ${who} (${side}, ${last.minute}. Min)`;
+  }
+
+  function renderStats() {
+    // our team
+    const counts = {};
+    match.ourPlayers.forEach(n => counts[n] = 0);
+    ourEvents().forEach(e => { counts[e.playerName] = (counts[e.playerName] || 0) + 1; });
+    // order of first goal -> scorer rank
+    const firstGoalOrder = [];
+    ourEvents().forEach(e => { if (!firstGoalOrder.includes(e.playerName)) firstGoalOrder.push(e.playerName); });
+
+    const body = $("stats-our-body");
+    body.innerHTML = "";
+    // sort: scorers by rank first, then non-scorers
+    const sorted = match.ourPlayers.slice().sort((a, b) => (counts[b] - counts[a]));
+    sorted.forEach(name => {
+      const c = counts[name];
+      const rank = firstGoalOrder.indexOf(name);
+      let status;
+      if (c === 0) status = `<span class="badge muted">Keine Tore</span>`;
+      else status = `<span class="badge">Torschütze #${rank + 1}</span>`;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${escapeHtml(name)}</td><td class="num">${c}</td><td>${status}</td>`;
+      body.appendChild(tr);
+    });
+
+    // opponent
+    const oppCounts = {};
+    oppEvents().forEach(e => {
+      if (!e.playerName) return;
+      oppCounts[e.playerName] = (oppCounts[e.playerName] || 0) + 1;
+    });
+    const oppBody = $("stats-opp-body");
+    oppBody.innerHTML = "";
+    const oppKeys = Object.keys(oppCounts);
+    if (oppKeys.length === 0) {
+      oppBody.innerHTML = `<tr><td colspan="2" style="color:#999">Noch keine Gegner-Tore${oppGoals() > 0 ? " mit Nummer" : ""}.</td></tr>`;
+    } else {
+      oppKeys.sort((a, b) => oppCounts[b] - oppCounts[a]).forEach(n => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>Nr. ${escapeHtml(n)}</td><td class="num">${oppCounts[n]}</td>`;
+        oppBody.appendChild(tr);
+      });
+    }
+    // show unknown-scorer goals as a separate row if any
+    const unknownGoals = oppGoals() - oppEvents().filter(e => e.playerName).length;
+    if (unknownGoals > 0) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td style="color:#999">Unbekannt</td><td class="num">${unknownGoals}</td>`;
+      oppBody.appendChild(tr);
+    }
+    $("stats-our-title").textContent = match.ourTeam;
+  }
+
+  function renderMatch() {
+    renderScoreboard();
+    renderPlayers();
+    renderOppButtons();
+    renderUndo();
+    renderStats();
+  }
+
+  // ---------- Validation ----------
+  function parseNumbers(raw) {
+    return raw.split(",").map(s => s.trim()).filter(s => s.length > 0);
+  }
+
+  // ---------- Roster (predefined list with exclusion) ----------
+  function renderRoster() {
+    const list = $("roster-list");
+    list.innerHTML = "";
+    ROSTER_NAMES.forEach((name, i) => {
+      const lbl = document.createElement("label");
+      lbl.className = "roster-item";
+      lbl.innerHTML = `<input type="checkbox" checked data-name="${escapeHtml(name)}"><span>${escapeHtml(name)}</span>`;
+      const cb = lbl.querySelector("input");
+      cb.addEventListener("change", () => {
+        lbl.classList.toggle("off", !cb.checked);
+        updateRosterCount();
+      });
+      list.appendChild(lbl);
+    });
+    updateRosterCount();
+  }
+  function selectedRoster() {
+    return [...document.querySelectorAll("#roster-list input:checked")].map(cb => cb.dataset.name);
+  }
+  function updateRosterCount() {
+    $("roster-count").textContent = `(${selectedRoster().length}/${ROSTER_NAMES.length} dabei)`;
+  }
+  function setAllRoster(on) {
+    document.querySelectorAll("#roster-list .roster-item").forEach(lbl => {
+      const cb = lbl.querySelector("input");
+      cb.checked = on;
+      lbl.classList.toggle("off", !on);
+    });
+    updateRosterCount();
+  }
+
+  function validateSetup() {
+    const players = selectedRoster();
+    if (players.length < 1) return "Bitte mindestens einen Spieler auswählen.";
+
+    const oppNums = parseNumbers($("opp-numbers").value);
+    if (oppNums.length < 1) return "Bitte mindestens eine Gegner-Trikotnummer eingeben.";
+    if (oppNums.length > 20) return "Maximal 20 Gegner-Nummern erlaubt.";
+    const badNum = oppNums.find(n => !/^[0-9]+$/.test(n));
+    if (badNum) return `Ungültige Gegner-Nummer: "${badNum}" (nur Ziffern erlaubt).`;
+    if (new Set(oppNums).size !== oppNums.length) return "Doppelte Gegner-Nummern gefunden.";
+    return null;
+  }
+
+  // ---------- Start / End ----------
+  function startMatch() {
+    const err = validateSetup();
+    $("setup-error").textContent = err || "";
+    if (err) return;
+    const players = selectedRoster();
+    const oppNumbers = parseNumbers($("opp-numbers").value);
+    const now = new Date();
+    match = {
+      matchId: now.toISOString().slice(0, 10).replace(/-/g, "") + "_" + now.getTime(),
+      date: now.toISOString(),
+      startTs: Date.now(),
+      ourTeam: ($("our-team").value.trim() || "Unser Team"),
+      opponent: $("opp-team").value.trim(),
+      opponentPlayers: oppNumbers,
+      opponentPlayerCount: oppNumbers.length,
+      ourPlayers: players,
+      events: [],
+      status: "active"
+    };
+    save();
+    showScreen("match");
+    setTab("live");
+    renderMatch();
+  }
+
+  function endMatch() {
+    match.status = "finished";
+    save();
+    renderExport();
+    showScreen("export");
+  }
+
+  function renderExport() {
+    const s = calcScore();
+    const o = calcOppScore();
+    $("export-summary").textContent = `${match.ourTeam} vs. ${match.opponent || "Gegner"} · ${new Date(match.date).toLocaleDateString("de-DE")}`;
+    $("ex-ourscore").textContent = s.score;
+    $("ex-oppscore").textContent = o.score;
+    $("ex-formula").textContent = `${match.ourTeam}: ${s.goals} Tore × min(${s.distinct}, ${s.cap}) = ${s.score}`;
+    $("ex-formula-opp").textContent = `Gegner: ${o.goals} Tore × min(${o.distinct}, ${o.cap}) = ${o.score}`;
+  }
+
+  function newMatch() {
+    if (match) { archive(); }
+    localStorage.removeItem(STORAGE_CURRENT);
+    match = null;
+    setAllRoster(true);
+    $("opp-team").value = "";
+    $("opp-numbers").value = "";
+    $("setup-error").textContent = "";
+    checkResume();
+    showScreen("setup");
+  }
+
+  // ---------- Tabs ----------
+  function setTab(which) {
+    $("tab-live").classList.toggle("active", which === "live");
+    $("tab-stats").classList.toggle("active", which === "stats");
+    $("live-tab").classList.toggle("hidden", which !== "live");
+    $("stats-tab").classList.toggle("hidden", which !== "stats");
+  }
+
+  // ---------- Export: CSV ----------
+  function safeName(s) { return (s || "").replace(/[^\p{L}0-9]+/gu, "").slice(0, 30) || "Gegner"; }
+  function exportCSV() {
+    const rows = [];
+    let oG = 0, oppG = 0;
+    const scorers = new Set();
+    const oppScorers = new Set();
+    const ourCap = match.ourPlayers.length;
+    match.events.forEach(e => {
+      let sc;
+      if (e.team === "ours") {
+        oG++; scorers.add(e.playerName);
+        sc = oG * Math.min(scorers.size, match.opponentPlayerCount);
+      } else {
+        oppG++; if (e.playerName) oppScorers.add(e.playerName);
+        sc = oppG * Math.min(oppScorers.size, ourCap);
+      }
+      rows.push({
+        Minute: e.minute,
+        Team: e.team === "ours" ? "Eigene" : "Gegner",
+        Spieler: e.team === "ours" ? (e.playerName || "") : (e.playerName ? "Nr. " + e.playerName : "Unbekannt"),
+        Eigene_Tore: oG,
+        Gegner_Tore: oppG,
+        Multiplikator_Score: sc
+      });
+    });
+    const headers = ["Minute", "Team", "Spieler", "Eigene_Tore", "Gegner_Tore", "Multiplikator_Score"];
+    const csv = toCSV(headers, rows);
+    downloadBlob(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" }), fileBase() + ".csv");
+  }
+
+  function toCSV(headers, rows) {
+    const esc = (v) => {
+      const s = v === null || v === undefined ? "" : String(v);
+      return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const lines = [headers.join(";")];
+    rows.forEach(r => lines.push(headers.map(h => esc(r[h])).join(";")));
+    return lines.join("\r\n");
+  }
+
+  function fileBase() {
+    const d = new Date(match.date).toISOString().slice(0, 10);
+    return `${safeName(match.ourTeam)}_vs_${safeName(match.opponent)}_${d}_Multiplikator`;
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // ---------- Export: PDF ----------
+  function exportPDF() {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      alert("PDF-Bibliothek konnte nicht geladen werden (keine Internetverbindung?). Bitte CSV-Export nutzen.");
+      return;
+    }
+    const doc = new window.jspdf.jsPDF();
+    const s = calcScore();
+    let y = 16;
+    const line = (txt, size, bold) => {
+      doc.setFontSize(size || 11);
+      doc.setFont("helvetica", bold ? "bold" : "normal");
+      doc.text(txt, 14, y); y += size ? size * 0.55 : 6;
+    };
+    line("MATCH-PROTOKOLL", 18, true);
+    line(`${match.ourTeam} vs. ${match.opponent || "Gegner"}`, 12, true);
+    line(`Datum: ${new Date(match.date).toLocaleDateString("de-DE")}`, 11);
+    line(`Multiplikator-Cap: ${match.opponentPlayerCount} gegnerische Spieler`, 11);
+    y += 4;
+    line("SPIELVERLAUF", 13, true);
+    y += 2;
+    doc.setFontSize(9); doc.setFont("helvetica", "bold");
+    doc.text("Min", 14, y); doc.text("Team", 30, y); doc.text("Spieler", 55, y);
+    doc.text("Stand", 110, y); doc.text("Multiplikator", 140, y); y += 5;
+    doc.setFont("helvetica", "normal");
+
+    let oG = 0, oppG = 0; const scorers = new Set(); const oppScorers = new Set();
+    const ourCap = match.ourPlayers.length;
+    match.events.forEach(e => {
+      let mult, who;
+      if (e.team === "ours") {
+        oG++; scorers.add(e.playerName);
+        mult = `${oG} x ${Math.min(scorers.size, match.opponentPlayerCount)} = ${oG * Math.min(scorers.size, match.opponentPlayerCount)}`;
+        who = String(e.playerName || "—").slice(0, 22);
+      } else {
+        oppG++; if (e.playerName) oppScorers.add(e.playerName);
+        mult = `${oppG} x ${Math.min(oppScorers.size, ourCap)} = ${oppG * Math.min(oppScorers.size, ourCap)}`;
+        who = e.playerName ? "Nr. " + e.playerName : "Unbekannt";
+      }
+      if (y > 280) { doc.addPage(); y = 16; }
+      doc.text(String(e.minute), 14, y);
+      doc.text(e.team === "ours" ? "Eigene" : "Gegner", 30, y);
+      doc.text(who, 55, y);
+      doc.text(`${oG} : ${oppG}`, 110, y);
+      doc.text(mult, 140, y);
+      y += 5;
+    });
+
+    const o = calcOppScore();
+    y += 6; if (y > 250) { doc.addPage(); y = 16; }
+    line("FINALE STATISTIK", 13, true);
+    line(`${match.ourTeam}: ${s.goals} Tore, ${s.distinct} verschiedene Torschützen`, 11);
+    line(`Multiplikator-Score: ${s.goals} x min(${s.distinct}, ${s.cap}) = ${s.score}`, 11, true);
+    line(`Gegner: ${o.goals} Tore, ${o.distinct} verschiedene Torschützen`, 11);
+    line(`Gegner-Multiplikator-Score: ${o.goals} x min(${o.distinct}, ${o.cap}) = ${o.score}`, 11, true);
+
+    doc.save(fileBase() + ".pdf");
+  }
+
+  // ---------- Resume ----------
+  function checkResume() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_CURRENT) || "null"); } catch (e) { saved = null; }
+    const box = $("resume-box");
+    if (saved && saved.status === "active" && saved.events) {
+      box.classList.remove("hidden");
+      const g = saved.events.filter(e => e.team === "ours").length;
+      $("resume-text").textContent = `Nicht beendetes Spiel gegen ${saved.opponent || "Gegner"} (${g} eigene Tore). Fortsetzen?`;
+      box._saved = saved;
+    } else {
+      box.classList.add("hidden");
+    }
+  }
+  function resumeMatch() {
+    match = $("resume-box")._saved;
+    if (!Array.isArray(match.opponentPlayers)) match.opponentPlayers = [];
+    $("resume-box").classList.add("hidden");
+    showScreen("match");
+    setTab("live");
+    renderMatch();
+  }
+  function discardResume() {
+    localStorage.removeItem(STORAGE_CURRENT);
+    $("resume-box").classList.add("hidden");
+  }
+
+  // ---------- Utils ----------
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // ---------- Wire up ----------
+  function init() {
+    applyTheme(localStorage.getItem(STORAGE_THEME) || "light");
+    $("start-btn").addEventListener("click", startMatch);
+    $("theme-btn").addEventListener("click", toggleTheme);
+    $("end-btn").addEventListener("click", endMatch);
+    $("undo-btn").addEventListener("click", undo);
+    $("tab-live").addEventListener("click", () => setTab("live"));
+    $("tab-stats").addEventListener("click", () => setTab("stats"));
+    $("pdf-btn").addEventListener("click", exportPDF);
+    $("csv-btn").addEventListener("click", exportCSV);
+    $("back-match-btn").addEventListener("click", () => { match.status = "active"; save(); showScreen("match"); renderMatch(); });
+    $("new-match-btn").addEventListener("click", newMatch);
+    $("resume-yes").addEventListener("click", resumeMatch);
+    $("resume-no").addEventListener("click", discardResume);
+    $("roster-all").addEventListener("click", () => setAllRoster(true));
+    $("roster-none").addEventListener("click", () => setAllRoster(false));
+
+    renderRoster();
+    checkResume();
+    showScreen("setup");
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
