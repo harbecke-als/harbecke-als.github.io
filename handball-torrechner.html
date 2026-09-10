@@ -66,6 +66,22 @@
   .roster-item.off { opacity: .45; }
   .error-msg { color: var(--accent); font-weight: 600; margin-top: 8px; min-height: 20px; }
 
+  .num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 8px; }
+  .num-chip {
+    background: var(--bg); color: var(--text); border: 2px solid var(--border);
+    border-radius: 8px; padding: 12px 0; font-size: 17px; font-weight: 700; text-align: center;
+  }
+  .num-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .opp-extra-row { display: flex; gap: 8px; margin: 10px 0; }
+  .opp-extra-row input { flex: 1; }
+  .opp-extra-row button { flex: none; }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--bg); color: var(--text);
+    border: 2px solid var(--border); border-radius: 999px; padding: 8px 14px; font-size: 15px; font-weight: 700;
+  }
+  .chip button { background: none; color: var(--accent); border: none; padding: 0; font-size: 20px; line-height: 1; }
+
   button {
     font-family: inherit; cursor: pointer; border: none; border-radius: 8px;
     font-size: 16px; padding: 14px 20px; background: var(--secondary); color: var(--bg);
@@ -162,9 +178,14 @@
   <label for="opp-team">Gegner</label>
   <input id="opp-team" type="text" placeholder="z.B. HSG Beispiel">
 
-  <label for="opp-numbers">Gegner-Trikotnummern (komma-separiert)</label>
-  <input id="opp-numbers" type="text" inputmode="numeric" placeholder="1, 3, 7, 9, 11">
-  <p class="hint">Nur Nummern, durch Komma getrennt. Die Anzahl ergibt unseren Multiplikator-Cap. 1–20 Einträge, keine Duplikate.</p>
+  <label>Gegner-Trikotnummern <span id="opp-num-count" class="roster-count"></span></label>
+  <div id="opp-num-grid" class="num-grid"></div>
+  <div class="opp-extra-row">
+    <input id="opp-num-extra" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Weitere Nr. (z.B. 22)">
+    <button type="button" id="opp-num-add">Hinzufügen</button>
+  </div>
+  <div id="opp-extra-list" class="chip-list"></div>
+  <p class="hint">Nummern 1–15 antippen. Weitere Nummern einzeln ins Feld eingeben und mit „Hinzufügen“ bestätigen. Die Anzahl ergibt unseren Multiplikator-Cap. 1–20 Nummern.</p>
 
   <label>Unser Kader <span id="roster-count" class="roster-count"></span></label>
   <div class="roster-tools">
@@ -527,11 +548,6 @@
     renderStats();
   }
 
-  // ---------- Validation ----------
-  function parseNumbers(raw) {
-    return raw.split(",").map(s => s.trim()).filter(s => s.length > 0);
-  }
-
   // ---------- Roster (predefined list with exclusion) ----------
   function renderRoster() {
     const list = $("roster-list");
@@ -564,15 +580,71 @@
     updateRosterCount();
   }
 
+  // ---------- Opponent numbers (preset chips 1-15 + free entry) ----------
+  const OPP_PRESET_MAX = 15;
+  function renderOppNumbers() {
+    const grid = $("opp-num-grid");
+    grid.innerHTML = "";
+    for (let n = 1; n <= OPP_PRESET_MAX; n++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "num-chip";
+      btn.dataset.num = String(n);
+      btn.textContent = n;
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("active");
+        updateOppNumCount();
+      });
+      grid.appendChild(btn);
+    }
+    updateOppNumCount();
+  }
+  function addExtraOppNumber() {
+    const inp = $("opp-num-extra");
+    const raw = inp.value.trim();
+    $("setup-error").textContent = "";
+    if (!/^[0-9]+$/.test(raw)) { $("setup-error").textContent = "Bitte eine gültige Nummer eingeben."; return; }
+    const num = String(parseInt(raw, 10));
+    const presetBtn = $("opp-num-grid").querySelector(`[data-num="${num}"]`);
+    if (presetBtn) {
+      presetBtn.classList.add("active");
+    } else if (selectedOppNumbers().includes(num)) {
+      $("setup-error").textContent = `Nummer ${num} ist schon in der Liste.`;
+      return;
+    } else {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.dataset.num = num;
+      chip.innerHTML = `<span>${num}</span><button type="button" aria-label="Entfernen">×</button>`;
+      chip.querySelector("button").addEventListener("click", () => { chip.remove(); updateOppNumCount(); });
+      $("opp-extra-list").appendChild(chip);
+    }
+    inp.value = "";
+    inp.focus();
+    updateOppNumCount();
+  }
+  function selectedOppNumbers() {
+    const preset = [...$("opp-num-grid").querySelectorAll(".num-chip.active")].map(b => b.dataset.num);
+    const extra = [...$("opp-extra-list").querySelectorAll(".chip")].map(c => c.dataset.num);
+    return preset.concat(extra);
+  }
+  function updateOppNumCount() {
+    $("opp-num-count").textContent = `(${selectedOppNumbers().length} Nummern)`;
+  }
+  function resetOppNumbers() {
+    $("opp-num-grid").querySelectorAll(".num-chip.active").forEach(b => b.classList.remove("active"));
+    $("opp-extra-list").innerHTML = "";
+    $("opp-num-extra").value = "";
+    updateOppNumCount();
+  }
+
   function validateSetup() {
     const players = selectedRoster();
     if (players.length < 1) return "Bitte mindestens einen Spieler auswählen.";
 
-    const oppNums = parseNumbers($("opp-numbers").value);
-    if (oppNums.length < 1) return "Bitte mindestens eine Gegner-Trikotnummer eingeben.";
+    const oppNums = selectedOppNumbers();
+    if (oppNums.length < 1) return "Bitte mindestens eine Gegner-Trikotnummer auswählen.";
     if (oppNums.length > 20) return "Maximal 20 Gegner-Nummern erlaubt.";
-    const badNum = oppNums.find(n => !/^[0-9]+$/.test(n));
-    if (badNum) return `Ungültige Gegner-Nummer: "${badNum}" (nur Ziffern erlaubt).`;
     if (new Set(oppNums).size !== oppNums.length) return "Doppelte Gegner-Nummern gefunden.";
     return null;
   }
@@ -583,7 +655,7 @@
     $("setup-error").textContent = err || "";
     if (err) return;
     const players = selectedRoster();
-    const oppNumbers = parseNumbers($("opp-numbers").value);
+    const oppNumbers = selectedOppNumbers();
     const now = new Date();
     match = {
       matchId: now.toISOString().slice(0, 10).replace(/-/g, "") + "_" + now.getTime(),
@@ -625,8 +697,8 @@
     localStorage.removeItem(STORAGE_CURRENT);
     match = null;
     setAllRoster(true);
+    resetOppNumbers();
     $("opp-team").value = "";
-    $("opp-numbers").value = "";
     $("setup-error").textContent = "";
     checkResume();
     showScreen("setup");
@@ -803,8 +875,13 @@
     $("resume-no").addEventListener("click", discardResume);
     $("roster-all").addEventListener("click", () => setAllRoster(true));
     $("roster-none").addEventListener("click", () => setAllRoster(false));
+    $("opp-num-add").addEventListener("click", addExtraOppNumber);
+    $("opp-num-extra").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); addExtraOppNumber(); }
+    });
 
     renderRoster();
+    renderOppNumbers();
     checkResume();
     showScreen("setup");
   }
