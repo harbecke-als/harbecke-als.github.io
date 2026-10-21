@@ -1,0 +1,536 @@
+<title>Medienkompetenz-Vergleich 2025/26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: einspaltiger Evaluationsbericht, Zusammenfassung vor Detail; Likert-Balken divergierend um die Mitte */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#141922; --ink2:#4b5361; --muted:#7a8291; --line:#dfe2e8; --base:#c3c8d1;
+  --accent:#1c5cab;
+  --s0:#1c5cab; --s1:#86b6ef; --s2:#eba7a5; --s3:#c83b3b;
+  --g1:#eb6834; --g2:#1baf7a; --g3:#2a78d6;
+  --good:#006300; --warn-bg:#fff4dc; --warn-ink:#6b4a00;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111418; --surface:#1a1e24; --ink:#f2f4f7; --ink2:#c1c7d0; --muted:#8c94a1; --line:#2c323b; --base:#434a55;
+  --accent:#6da7ec; --s0:#3987e5; --s1:#184f95; --s2:#7a2e2d; --s3:#e66767;
+  --g1:#d95926; --g2:#199e70; --g3:#6da7ec; --good:#0ca30c; --warn-bg:#3a2e12; --warn-ink:#f3d58c; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#111418; --surface:#1a1e24; --ink:#f2f4f7; --ink2:#c1c7d0; --muted:#8c94a1; --line:#2c323b; --base:#434a55;
+  --accent:#6da7ec; --s0:#3987e5; --s1:#184f95; --s2:#7a2e2d; --s3:#e66767;
+  --g1:#d95926; --g2:#199e70; --g3:#6da7ec; --good:#0ca30c; --warn-bg:#3a2e12; --warn-ink:#f3d58c; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);padding-inline:16px;padding-block:0 64px}
+.wrap{max-width:1000px;margin:0 auto}
+header{padding-block:40px 24px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-family:var(--f-display);font-size:clamp(28px,5vw,42px);line-height:1.1;margin:6px 0 10px;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:24px;margin:0 0 6px;text-wrap:balance}
+h3{font-size:16px;margin:0 0 8px}
+.sub{font-size:13px;font-weight:600;color:var(--ink2);margin:22px 0 8px;text-transform:uppercase;letter-spacing:.05em}
+.sub.area{color:var(--accent);border-top:1px solid var(--line);padding-top:16px;margin-top:26px}
+.lede{color:var(--ink2);max-width:68ch;margin:0}
+.mline{display:block;font-size:12px}
+.muted{color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
+section{padding-block:36px;border-bottom:1px solid var(--line)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
+.meta div{display:flex;flex-direction:column}
+.meta b{font-family:var(--f-display);font-size:26px;line-height:1.1}
+.meta span{font-size:12px;color:var(--muted)}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:18px}
+.key .panel{display:flex;flex-direction:column;gap:6px}
+.key .big{font-family:var(--f-display);font-size:30px;line-height:1}
+.key p{margin:0;color:var(--ink2);font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--ink2);width:fit-content}
+.tag.good{color:var(--good);border-color:currentColor}
+.tag.attn{background:var(--warn-bg);color:var(--warn-ink);border-color:transparent}
+/* Likert */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink2);margin:10px 0 4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.lk,.dr{display:grid;grid-template-columns:minmax(0,17rem) 2.8rem minmax(0,1fr) 2.8rem;align-items:center;gap:0 8px;min-height:30px}
+.lk-label,.dr-label{font-size:14px;min-width:0}
+.num{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.nl{text-align:right}
+.lk-bar{display:flex;height:16px;position:relative}
+.lk-bar::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--base)}
+.half{width:50%;display:flex;gap:2px}
+.half.l{justify-content:flex-end;padding-right:1px}
+.half.r{padding-left:1px}
+.seg{display:block;height:100%;min-width:0}
+.seg.s0{background:var(--s0);border-radius:0 4px 4px 0}
+.seg.s1{background:var(--s1)}
+.seg.s2{background:var(--s2)}
+.seg.s3{background:var(--s3);border-radius:4px 0 0 4px}
+.seg[style*="width:0%"],.seg[style*="width:0.0%"]{display:none}
+.pol{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;font-size:12px;font-weight:700;margin-right:6px;border:1px solid var(--line);color:var(--ink2)}
+.bi{padding-block:4px}
+.bi .dr{min-height:18px}
+/* dot plot */
+.dr-track{position:relative;height:18px}
+.dr-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.rng{position:absolute;top:50%;height:3px;margin-top:-1px;background:var(--base);border-radius:2px}
+.dot{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;border:2px solid var(--surface);box-sizing:content-box;cursor:default}
+.dot.g1{background:var(--g1)} .dot.g2{background:var(--g2)} .dot.g3{background:var(--g3)}
+.ticks{position:relative;height:18px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tick{position:absolute;transform:translateX(-50%)}
+.sig{color:var(--accent);font-size:12px}
+.sig.weak{color:var(--muted)}
+/* bar list */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.bl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9rem) 5.4rem;gap:10px;align-items:center;padding-block:4px;font-size:14px}
+.bl-track{height:12px}
+.bl-bar{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+.bl-val{font-variant-numeric:tabular-nums;font-size:13px;text-align:right;white-space:nowrap}
+blockquote{margin:10px 0 0;padding:8px 12px;border-left:2px solid var(--base);color:var(--ink2);font-size:14px}
+.note{font-size:13px;color:var(--ink2);background:var(--warn-bg);color:var(--warn-ink);padding:10px 14px;border-radius:8px;margin-top:14px}
+ol.recs{padding-left:20px;margin:12px 0 0;display:grid;gap:12px}
+ol.recs li{padding-left:4px}
+ol.recs b{display:block}
+ul.plain{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;color:var(--ink2);font-size:14px}
+.tbl{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink2);background:var(--bg);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+details summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 8px;border-radius:6px;z-index:9;max-width:260px}
+@media (max-width:640px){
+  .lk,.dr{grid-template-columns:2.4rem minmax(0,1fr) 2.4rem;row-gap:2px}
+  .lk-label,.dr-label{grid-column:1/-1}
+  .dr>span:empty{display:none}
+  .dr .dr-track{grid-column:1/3}
+  .bl{grid-template-columns:minmax(0,1fr) 5rem;}
+  .bl-track{grid-column:1/-1;grid-row:2}
+}
+</style>
+<style>
+:root{--crit:#b83232;--y25:#8a93a3}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--crit:#e66767;--y25:#8c94a1}}
+:root[data-theme="dark"]{--crit:#e66767;--y25:#8c94a1}
+.dbr{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 6.2rem;gap:0 12px;align-items:center;min-height:32px}
+.dbl{font-size:14px;min-width:0}
+.dbt{position:relative;height:20px}
+.dbt::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.dbline{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--base)}
+.dbline.up{background:var(--good)} .dbline.down{background:var(--crit)}
+.dd{position:absolute;top:50%;width:10px;height:10px;margin:-7px 0 0 -7px;border-radius:50%;box-sizing:content-box}
+.dd.d25{background:var(--surface);border:2px solid var(--y25)}
+.dd.d26{background:var(--accent);border:2px solid var(--surface)}
+.dbv{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--ink2);font-variant-numeric:tabular-nums}
+.pill.up{color:var(--good);border-color:currentColor;font-weight:600}
+.pill.down{color:var(--crit);border-color:currentColor;font-weight:600}
+.pill.sm{font-size:11px;padding:0 6px;margin-left:4px}
+.axisrow{min-height:18px}
+.axisrow .ticks{grid-column:2}
+.ykey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink2);margin:8px 0}
+.ykey i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.ykey .k25{border:2px solid var(--y25)} .ykey .k26{background:var(--accent)}
+.ykey .lu{width:18px;height:4px;border-radius:2px;background:var(--good)} .ykey .ld{width:18px;height:4px;border-radius:2px;background:var(--crit)}
+.pb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,8rem) 5.8rem;gap:10px;align-items:center;padding-block:5px;font-size:14px}
+.pb-bars{display:flex;flex-direction:column;gap:2px}
+.pbar{display:block;height:7px;border-radius:0 3px 3px 0}
+.pbar.b25{background:var(--y25);opacity:.55} .pbar.b26{background:var(--accent)}
+.pb-val{font-size:12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.grp td{font-weight:600;color:var(--accent);background:var(--bg)}
+tr.tot td{font-weight:600}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.chip.ok{color:var(--good);border:1px solid currentColor}
+.chip.part{background:var(--warn-bg);color:var(--warn-ink)}
+.chip.open{color:var(--crit);border:1px solid currentColor}
+.chip.new{color:var(--accent);border:1px solid currentColor}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .dbr{grid-template-columns:minmax(0,1fr) 5.6rem;row-gap:2px}
+  .dbl{grid-column:1/-1}
+  .axisrow{grid-template-columns:minmax(0,1fr) 5.6rem}
+  .axisrow>span:first-child{display:none}
+  .axisrow .ticks{grid-column:1}
+  .pb{grid-template-columns:minmax(0,1fr) 5.4rem}
+  .pb-bars{grid-column:1/-1;grid-row:2}
+}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">ALS Korbach · Schulentwicklung · Evaluation Digitalisierung</div>
+  <h1>Medienkompetenz-Befragung: Entwicklung 2025 → 2026</h1>
+  <p class="lede">Vergleich der Schülerbefragung 2025 mit den <b>finalen Ergebnissen 2026</b> (identischer Fragebogen). Die Auswertung 2026 folgt exakt dem Verfahren von 2025. Neu ist 2026, dass alle Schüler:innen ihren Jahrgang angegeben haben. Damit lassen sich iPad- und Nicht-iPad-Klassen erstmals innerhalb desselben Jahrgangs vergleichen.</p>
+  <div class="meta">
+    <div><b>417 → 352</b><span>Antworten 2025 → 2026</span></div>
+    <div><b>237 / 78 / 102</b><span>2025: keine / iPad Jg. 7 / iPad Jg. 8–10</span></div>
+    <div><b>141 / 75 / 136</b><span>2026: keine / iPad Jg. 7 / iPad Jg. 8–10</span></div>
+    <div><b style="font-size:18px;padding-top:6px">14.09.–01.10.2026</b><span>Erhebung 2026 (2025: 01.10.–05.11.)</span></div>
+  </div>
+</header>
+
+<section id="kern">
+  <h2>Kernbefunde der Entwicklung</h2>
+  <div class="key">
+    <div class="panel"><span class="tag good">Deutlich verbessert</span><div class="big">66 → 83 %</div><p>Zustimmung bei <b>Urheberrecht beachten / eigene Werke schützen</b>. Die schwächste Kompetenz von 2025 hat den größten Zuwachs (M 2,81 → 3,23). Auch die Dateiablage ist gestiegen (75 → 84 %).</p></div>
+    <div class="panel"><span class="tag good">Kohortenentwicklung</span><div class="big">+0,15</div><p>im Gesamtindex für die iPad-Kohorte von <b>Jg. 7 (2025) zu Jg. 8 (2026)</b>. Besonders stark sind die Zuwächse bei „Produzieren & Präsentieren“ (+0,43) und beim Erstellen eigener digitaler Produkte (3,00 → 3,73).</p></div>
+    <div class="panel"><span class="tag good">Bestätigt</span><div class="big">+0,17</div><p>Vorsprung der iPad-Klassen im Gesamtindex, auch <b>innerhalb desselben Jahrgangs</b> (2026, Jg. 7–10). Ausnahme ist Jg. 9, dort gibt es keinen messbaren Vorsprung.</p></div>
+    <div class="panel"><span class="tag attn">Warnsignal</span><div class="big">14 → 30 %</div><p>der Schüler:innen in iPad-Klassen Jg. 8–10 geben an, im Unterricht <b>häufiger abgelenkt</b> zu werden. Das gilt in allen drei Jahrgängen. Der Anteil, der selbstständiger arbeitet, sinkt leicht (94 → 88 %).</p></div>
+    <div class="panel"><span class="tag good">Handlungsfelder 2025</span><div class="big">3 von 5</div><p>zeigen Fortschritt: Raum 217 wird nicht mehr genannt, Benachrichtigungen lenken seltener ab (35 → 16 %), und Kritik an zu seltener Nutzung ist rückläufig (27 → 16 %).</p></div>
+    <div class="panel"><span class="tag attn">Neue Themen</span><div class="big">KI · App-Sperre</div><p>tauchen 2026 erstmals in nennenswerter Zahl auf: KI/ChatGPT in 10 Freitexten, gesperrte Apps (auch zu Hause) in 8. Dazu kommen mehr Nennungen zum langsameren Schreiben.</p></div>
+  </div>
+  <div class="note"><b>Vergleichbarkeit:</b> 2026 wurde etwa 3–6 Wochen früher im Schuljahr erhoben. Die Stichproben unterscheiden sich in der Zusammensetzung: 2026 nahmen nur Jg. 7–10 teil, für die Nicht-iPad-Gruppe 2025 ist der Jahrgang unbekannt. Aussagekräftig sind deshalb vor allem der <b>Kohortenvergleich</b> und der <b>jahrgangsbereinigte Vergleich 2026</b>. Da iPad-Klassen bisher über Einwahl entstehen, bleibt Selbstselektion möglich. Die Unterschiede sind also keine Wirkungsnachweise.</div>
+</section>
+
+<section id="bereiche">
+  <h2>Medienkompetenz 2025 → 2026 (alle Befragten)</h2>
+  <p class="lede">Mittelwerte der sechs KMK-Kompetenzbereiche, Skala 1–4. ● signifikant (Mann-Whitney-U, p &lt; .01), ○ p &lt; .05. Farbige Verbindungen markieren signifikante Veränderungen.</p>
+  <div class="ykey"><span><i class="k25"></i>2025</span><span><i class="k26"></i>2026</span><span><i class="lu"></i>signifikant gestiegen</span><span><i class="ld"></i>signifikant gesunken</span></div>
+  <div class="panel"><div class="dbr"><div class="dbl">Suchen, Verarbeiten, Aufbewahren</div>
+<div class="dbt"><span class="dbline up" style="left:53.3%;width:11.1%"></span>
+<span class="dd d25" style="left:53.3%" data-tip="2025: 3,38"></span><span class="dd d26" style="left:64.4%" data-tip="2026: 3,48"></span></div>
+<div class="dbv"><span class="pill up">+0,10</span><span class="sig" title="signifikant, p &lt; .01">●</span></div></div><div class="dbr"><div class="dbl">Kommunizieren &amp; Kooperieren</div>
+<div class="dbt"><span class="dbline flat" style="left:71.1%;width:0.0%"></span>
+<span class="dd d25" style="left:71.1%" data-tip="2025: 3,54"></span><span class="dd d26" style="left:71.1%" data-tip="2026: 3,54"></span></div>
+<div class="dbv"><span class="pill flat">±0,00</span></div></div><div class="dbr"><div class="dbl">Produzieren &amp; Präsentieren</div>
+<div class="dbt"><span class="dbline up" style="left:24.4%;width:23.3%"></span>
+<span class="dd d25" style="left:24.4%" data-tip="2025: 3,12"></span><span class="dd d26" style="left:47.8%" data-tip="2026: 3,33"></span></div>
+<div class="dbv"><span class="pill up">+0,21</span><span class="sig" title="signifikant, p &lt; .01">●</span></div></div><div class="dbr"><div class="dbl">Schützen &amp; sicher Agieren</div>
+<div class="dbt"><span class="dbline up" style="left:64.4%;width:10.0%"></span>
+<span class="dd d25" style="left:64.4%" data-tip="2025: 3,48"></span><span class="dd d26" style="left:74.4%" data-tip="2026: 3,57"></span></div>
+<div class="dbv"><span class="pill up">+0,09</span><span class="sig weak" title="p &lt; .05">○</span></div></div><div class="dbr"><div class="dbl">Problemlösen &amp; Handeln</div>
+<div class="dbt"><span class="dbline flat" style="left:48.9%;width:0.0%"></span>
+<span class="dd d25" style="left:48.9%" data-tip="2025: 3,34"></span><span class="dd d26" style="left:48.9%" data-tip="2026: 3,34"></span></div>
+<div class="dbv"><span class="pill flat">±0,00</span></div></div><div class="dbr"><div class="dbl">Analysieren &amp; Reflektieren</div>
+<div class="dbt"><span class="dbline flat" style="left:46.7%;width:0.0%"></span>
+<span class="dd d25" style="left:46.7%" data-tip="2025: 3,32"></span><span class="dd d26" style="left:46.7%" data-tip="2026: 3,32"></span></div>
+<div class="dbv"><span class="pill flat">±0,00</span></div></div><div class="dbr"><div class="dbl">Gesamtindex (20 Aussagen)</div>
+<div class="dbt"><span class="dbline up" style="left:52.2%;width:6.7%"></span>
+<span class="dd d25" style="left:52.2%" data-tip="2025: 3,37"></span><span class="dd d26" style="left:58.9%" data-tip="2026: 3,43"></span></div>
+<div class="dbv"><span class="pill up">+0,06</span><span class="sig weak" title="p &lt; .05">○</span></div></div><div class="dbr axisrow"><span></span><div class="ticks"><span class="tick" style="left:11.1%">3,0</span><span class="tick" style="left:33.3%">3,2</span><span class="tick" style="left:55.6%">3,4</span><span class="tick" style="left:77.8%">3,6</span><span class="tick" style="left:100.0%">3,8</span></div><span></span></div></div>
+  <p class="lede" style="margin-top:14px">Der Zuwachs kommt fast vollständig aus <b>Produzieren & Präsentieren</b> (Urheberrecht, Produkte erstellen) sowie aus Suchen/Aufbewahren (Dateiablage). Kommunizieren, Problemlösen und Analysieren sind unverändert.</p>
+
+  <h3 style="margin-top:24px">Nach Gruppe</h3>
+  <div class="tbl"><table><thead><tr><th>Bereich</th><th class="n">keine iPad-Klasse</th><th class="n">iPad Jg. 7</th><th class="n">iPad Jg. 8–10</th></tr></thead><tbody><tr><td>Suchen, Verarbeiten, Aufbewahren</td><td class="n">3,29 → 3,34 <span class="pill sm flat">+0,04</span></td><td class="n">3,41 → 3,45 <span class="pill sm flat">+0,03</span></td><td class="n">3,57 → 3,64 <span class="pill sm flat">+0,07</span></td></tr><tr><td>Kommunizieren &amp; Kooperieren</td><td class="n">3,53 → 3,53 <span class="pill sm flat">+0,01</span></td><td class="n">3,48 → 3,48 <span class="pill sm flat">±0,00</span></td><td class="n">3,61 → 3,57 <span class="pill sm flat">−0,04</span></td></tr><tr><td>Produzieren &amp; Präsentieren</td><td class="n">2,98 → 3,14 <span class="pill sm up">+0,17</span><span class="sig" title="signifikant, p &lt; .01">●</span></td><td class="n">3,19 → 3,36 <span class="pill sm flat">+0,17</span></td><td class="n">3,40 → 3,52 <span class="pill sm flat">+0,12</span></td></tr><tr><td>Schützen &amp; sicher Agieren</td><td class="n">3,36 → 3,44 <span class="pill sm flat">+0,08</span></td><td class="n">3,64 → 3,68 <span class="pill sm flat">+0,04</span></td><td class="n">3,62 → 3,64 <span class="pill sm flat">+0,02</span></td></tr><tr><td>Problemlösen &amp; Handeln</td><td class="n">3,26 → 3,25 <span class="pill sm flat">−0,01</span></td><td class="n">3,37 → 3,30 <span class="pill sm flat">−0,07</span></td><td class="n">3,48 → 3,44 <span class="pill sm flat">−0,04</span></td></tr><tr><td>Analysieren &amp; Reflektieren</td><td class="n">3,26 → 3,26 <span class="pill sm flat">±0,00</span></td><td class="n">3,35 → 3,33 <span class="pill sm flat">−0,02</span></td><td class="n">3,45 → 3,38 <span class="pill sm flat">−0,07</span></td></tr><tr><td>Gesamtindex</td><td class="n">3,29 → 3,33 <span class="pill sm flat">+0,04</span></td><td class="n">3,41 → 3,43 <span class="pill sm flat">+0,02</span></td><td class="n">3,53 → 3,53 <span class="pill sm flat">+0,01</span></td></tr></tbody></table></div>
+  <p class="muted" style="font-size:12px;margin-top:6px">Die Gruppen bestehen in beiden Jahren aus anderen Schüler:innen. Die Gruppe „iPad Jg. 8–10“ hat 2026 eine neue Zusammensetzung: Jg. 8 ist neu dazugekommen, der Jahrgang von 2025 ist herausgewachsen. Ihr stabiler Wert (3,53 → 3,53) ist deshalb kein Hinweis auf Stagnation.</p>
+</section>
+
+<section id="kohorte">
+  <h2>Kohortenvergleich: iPad-Klasse Jg. 7 (2025) → Jg. 8 (2026)</h2>
+  <p class="lede">Das ist der aussagekräftigste Entwicklungsvergleich, weil hier derselbe Jahrgang ein Jahr später befragt wurde. Die Befragung ist anonym, deshalb werden Gruppenwerte verglichen und keine Einzelpersonen verfolgt (n = 78 → 44).</p>
+  <div class="ykey"><span><i class="k25"></i>Jg. 7 (2025)</span><span><i class="k26"></i>Jg. 8 (2026)</span></div>
+  <div class="two">
+    <div class="panel"><div class="dbr"><div class="dbl">Suchen, Verarbeiten, Aufbewahren</div>
+<div class="dbt"><span class="dbline up" style="left:56.7%;width:31.1%"></span>
+<span class="dd d25" style="left:56.7%" data-tip="Jg. 7 (2025): 3,41"></span><span class="dd d26" style="left:87.8%" data-tip="Jg. 8 (2026): 3,69"></span></div>
+<div class="dbv"><span class="pill up">+0,28</span><span class="sig" title="signifikant, p &lt; .01">●</span></div></div><div class="dbr"><div class="dbl">Kommunizieren &amp; Kooperieren</div>
+<div class="dbt"><span class="dbline flat" style="left:64.4%;width:5.6%"></span>
+<span class="dd d25" style="left:64.4%" data-tip="Jg. 7 (2025): 3,48"></span><span class="dd d26" style="left:70.0%" data-tip="Jg. 8 (2026): 3,53"></span></div>
+<div class="dbv"><span class="pill flat">+0,05</span></div></div><div class="dbr"><div class="dbl">Produzieren &amp; Präsentieren</div>
+<div class="dbt"><span class="dbline up" style="left:32.2%;width:47.8%"></span>
+<span class="dd d25" style="left:32.2%" data-tip="Jg. 7 (2025): 3,19"></span><span class="dd d26" style="left:80.0%" data-tip="Jg. 8 (2026): 3,62"></span></div>
+<div class="dbv"><span class="pill up">+0,43</span><span class="sig" title="signifikant, p &lt; .01">●</span></div></div><div class="dbr"><div class="dbl">Schützen &amp; sicher Agieren</div>
+<div class="dbt"><span class="dbline flat" style="left:82.2%;width:3.3%"></span>
+<span class="dd d25" style="left:82.2%" data-tip="Jg. 7 (2025): 3,64"></span><span class="dd d26" style="left:85.6%" data-tip="Jg. 8 (2026): 3,67"></span></div>
+<div class="dbv"><span class="pill flat">+0,03</span></div></div><div class="dbr"><div class="dbl">Problemlösen &amp; Handeln</div>
+<div class="dbt"><span class="dbline flat" style="left:52.2%;width:8.9%"></span>
+<span class="dd d25" style="left:52.2%" data-tip="Jg. 7 (2025): 3,37"></span><span class="dd d26" style="left:61.1%" data-tip="Jg. 8 (2026): 3,45"></span></div>
+<div class="dbv"><span class="pill flat">+0,08</span></div></div><div class="dbr"><div class="dbl">Analysieren &amp; Reflektieren</div>
+<div class="dbt"><span class="dbline flat" style="left:50.0%;width:8.9%"></span>
+<span class="dd d25" style="left:50.0%" data-tip="Jg. 7 (2025): 3,35"></span><span class="dd d26" style="left:58.9%" data-tip="Jg. 8 (2026): 3,43"></span></div>
+<div class="dbv"><span class="pill flat">+0,08</span></div></div><div class="dbr"><div class="dbl">Gesamtindex</div>
+<div class="dbt"><span class="dbline up" style="left:56.7%;width:16.7%"></span>
+<span class="dd d25" style="left:56.7%" data-tip="Jg. 7 (2025): 3,41"></span><span class="dd d26" style="left:73.3%" data-tip="Jg. 8 (2026): 3,56"></span></div>
+<div class="dbv"><span class="pill up">+0,15</span><span class="sig weak" title="p &lt; .05">○</span></div></div><div class="dbr axisrow"><span></span><div class="ticks"><span class="tick" style="left:11.1%">3,0</span><span class="tick" style="left:33.3%">3,2</span><span class="tick" style="left:55.6%">3,4</span><span class="tick" style="left:77.8%">3,6</span><span class="tick" style="left:100.0%">3,8</span></div><span></span></div></div>
+    <div><h3>Größte Veränderungen</h3>
+      <div class="tbl"><table><thead><tr><th>Aussage</th><th class="n">2025</th><th class="n">2026</th><th class="n">Δ</th></tr></thead><tbody><tr><td>Digitale Produkte erstellen &amp; zeigen</td><td class="n">3,00</td><td class="n">3,73</td><td class="n"><span class="pill sm up">+0,73</span><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>Inhalte versch. Formate einbauen</td><td class="n">3,12</td><td class="n">3,55</td><td class="n"><span class="pill sm up">+0,43</span><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>Online gemeinsam an Dokumenten arbeiten</td><td class="n">3,05</td><td class="n">3,41</td><td class="n"><span class="pill sm flat">+0,36</span></td></tr><tr><td>Dokumente speichern &amp; ordnen</td><td class="n">3,22</td><td class="n">3,57</td><td class="n"><span class="pill sm up">+0,35</span><span class="sig weak" title="p &lt; .05">○</span></td></tr><tr><td>Informationen vergleichen/prüfen</td><td class="n">3,37</td><td class="n">3,66</td><td class="n"><span class="pill sm up">+0,29</span><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>Passenden Kommunikationsweg wählen</td><td class="n">3,73</td><td class="n">3,41</td><td class="n"><span class="pill sm down">−0,32</span><span class="sig weak" title="p &lt; .05">○</span></td></tr></tbody></table></div>
+      <p class="muted" style="font-size:12px">Die letzte Zeile zeigt den einzigen spürbaren Rückgang. Denkbar ist, dass die Schüler:innen nach einem Jahr kritischer einschätzen, welcher Kanal passt.</p>
+    </div>
+  </div>
+</section>
+
+<section id="jahrgang">
+  <h2>iPad-Klassen vs. Nicht-iPad-Klassen im selben Jahrgang (2026)</h2>
+  <p class="lede">Hier liegt 2026 der methodische Gewinn: Weil der Jahrgang bekannt ist, lässt sich ausschließen, dass der Vorsprung der iPad-Klassen 2025 nur ein Alterseffekt war. 5 Datensätze mit widersprüchlichen Angaben (iPad-Klasse Jg. 7, aber Jahrgang 8–10) sind hier nicht enthalten.</p>
+  <div class="ykey"><span><i class="k25"></i>keine iPad-Klasse</span><span><i class="k26"></i>iPad-Klasse</span></div>
+  <div class="two">
+    <div class="panel"><h3>Gesamtindex je Jahrgang</h3><div class="dbr"><div class="dbl">Jahrgang 7<span class="mline muted">n = 26 ohne · 70 mit iPad</span></div>
+<div class="dbt"><span class="dbline up" style="left:35.6%;width:23.3%"></span>
+<span class="dd d25" style="left:35.6%" data-tip="keine iPad-Klasse (n = 26): 3,22"></span><span class="dd d26" style="left:58.9%" data-tip="iPad-Klasse (n = 70): 3,43"></span></div>
+<div class="dbv"><span class="pill up">+0,21</span><span class="sig weak" title="p &lt; .05">○</span></div></div><div class="dbr"><div class="dbl">Jahrgang 8<span class="mline muted">n = 27 ohne · 44 mit iPad</span></div>
+<div class="dbt"><span class="dbline up" style="left:52.2%;width:21.1%"></span>
+<span class="dd d25" style="left:52.2%" data-tip="keine iPad-Klasse (n = 27): 3,37"></span><span class="dd d26" style="left:73.3%" data-tip="iPad-Klasse (n = 44): 3,56"></span></div>
+<div class="dbv"><span class="pill up">+0,19</span><span class="sig weak" title="p &lt; .05">○</span></div></div><div class="dbr"><div class="dbl">Jahrgang 9<span class="mline muted">n = 67 ohne · 44 mit iPad</span></div>
+<div class="dbt"><span class="dbline flat" style="left:53.3%;width:3.3%"></span>
+<span class="dd d25" style="left:53.3%" data-tip="keine iPad-Klasse (n = 67): 3,38"></span><span class="dd d26" style="left:56.7%" data-tip="iPad-Klasse (n = 44): 3,41"></span></div>
+<div class="dbv"><span class="pill flat">+0,03</span></div></div><div class="dbr"><div class="dbl">Jahrgang 10<span class="mline muted">n = 21 ohne · 48 mit iPad</span></div>
+<div class="dbt"><span class="dbline up" style="left:44.4%;width:35.6%"></span>
+<span class="dd d25" style="left:44.4%" data-tip="keine iPad-Klasse (n = 21): 3,30"></span><span class="dd d26" style="left:80.0%" data-tip="iPad-Klasse (n = 48): 3,62"></span></div>
+<div class="dbv"><span class="pill up">+0,32</span><span class="sig" title="signifikant, p &lt; .01">●</span></div></div><div class="dbr axisrow"><span></span><div class="ticks"><span class="tick" style="left:11.1%">3,0</span><span class="tick" style="left:33.3%">3,2</span><span class="tick" style="left:55.6%">3,4</span><span class="tick" style="left:77.8%">3,6</span><span class="tick" style="left:100.0%">3,8</span></div><span></span></div></div>
+    <div><h3>Vorsprung der iPad-Klassen, jahrgangsbereinigt</h3>
+      <div class="tbl"><table><thead><tr><th>Bereich</th><th class="n">Differenz</th></tr></thead><tbody><tr><td>Suchen, Verarbeiten, Aufbewahren</td><td class="n"><span class="pill sm up">+0,26</span><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>Kommunizieren &amp; Kooperieren</td><td class="n"><span class="pill sm flat">+0,02</span></td></tr><tr><td>Produzieren &amp; Präsentieren</td><td class="n"><span class="pill sm up">+0,33</span><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>Schützen &amp; sicher Agieren</td><td class="n"><span class="pill sm up">+0,20</span><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>Problemlösen &amp; Handeln</td><td class="n"><span class="pill sm up">+0,15</span><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>Analysieren &amp; Reflektieren</td><td class="n"><span class="pill sm flat">+0,07</span></td></tr><tr class="tot"><td>Gesamtindex</td><td class="n"><span class="pill sm up">+0,17</span><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr></tbody></table></div>
+      <p class="muted" style="font-size:12px">Regressionsschätzung mit Jahrgang als Kontrollvariable (n = 347). Die Differenz ist in Skalenpunkten angegeben.</p>
+    </div>
+  </div>
+  <ul class="plain">
+    <li><b>Vorsprung in Jg. 7, 8 und 10</b>, am größten in Jg. 10 (3,62 vs. 3,30). Am deutlichsten ist er bei Dateiablage, eigenen Produkten und gesundheitsbewusster Nutzung.</li>
+    <li><b>Jg. 9 ohne Vorsprung</b> (3,41 vs. 3,38). In Jg. 9 und 10 kritisiert jeweils rund ein Drittel der iPad-Schüler:innen, dass das iPad zu selten oder nicht in allen Fächern genutzt wird (Jg. 8: 14 %). Die Daten erklären den Befund zu Jg. 9 nicht. Er ist aber ein guter Gesprächsanlass für die Klassenteams.</li>
+    <li><b>Kommunizieren und Analysieren</b> unterscheiden sich auch jahrgangsbereinigt nicht zwischen den Gruppen. Diese Kompetenzen entstehen offenbar nicht „mit dem Gerät“.</li>
+  </ul>
+</section>
+
+<section id="items">
+  <h2>Alle Aussagen im Vergleich</h2>
+  <p class="lede">Zustimmung = „stimme zu“ + „stimme eher zu“. Δ = Veränderung des Mittelwerts 2025 → 2026. Die Gruppenspalten zeigen dasselbe Δ je Gruppe.</p>
+  <div class="tbl"><table><thead><tr><th>Aussage</th><th class="n">Zustimmung</th><th class="n">Mittelwert</th><th class="n">Δ alle</th><th class="n">Δ keine</th><th class="n">Δ iPad 7</th><th class="n">Δ iPad 8–10</th></tr></thead><tbody><tr class="grp"><td colspan="7">Suchen, Verarbeiten, Aufbewahren</td></tr><tr><td>Gezielt im Internet suchen</td><td class="n">99 % → 99 %</td><td class="n">3,71 → 3,75</td><td class="n"><span class="pill sm flat">+0,04</span></td><td class="n">−0,03</td><td class="n">+0,09</td><td class="n">+0,06</td></tr><tr><td>Informationen vergleichen/prüfen</td><td class="n">94 % → 93 %</td><td class="n">3,34 → 3,40</td><td class="n"><span class="pill sm flat">+0,07</span></td><td class="n">+0,04</td><td class="n">−0,08</td><td class="n">+0,12</td></tr><tr><td>Dokumente speichern &amp; ordnen</td><td class="n">75 % → 84 %</td><td class="n">3,10 → 3,28</td><td class="n"><span class="pill sm up">+0,18</span><span class="sig" title="signifikant, p &lt; .01">●</span></td><td class="n">+0,13</td><td class="n">+0,09</td><td class="n">+0,03</td></tr><tr class="grp"><td colspan="7">Kommunizieren &amp; Kooperieren</td></tr><tr><td>Passenden Kommunikationsweg wählen</td><td class="n">95 % → 95 %</td><td class="n">3,65 → 3,61</td><td class="n"><span class="pill sm flat">−0,04</span></td><td class="n">+0,02</td><td class="n">−0,08</td><td class="n">−0,05</td></tr><tr><td>Dateien/Links teilen</td><td class="n">96 % → 95 %</td><td class="n">3,73 → 3,75</td><td class="n"><span class="pill sm flat">+0,02</span></td><td class="n">+0,03</td><td class="n">+0,08</td><td class="n">−0,09</td></tr><tr><td>Online gemeinsam an Dokumenten arbeiten</td><td class="n">80 % → 79 %</td><td class="n">3,19 → 3,21</td><td class="n"><span class="pill sm flat">+0,02</span></td><td class="n">−0,02</td><td class="n">−0,01</td><td class="n">−0,01</td></tr><tr><td>Wortwahl an Gegenüber anpassen</td><td class="n">93 % → 93 %</td><td class="n">3,57 → 3,57</td><td class="n"><span class="pill sm flat">±0,00</span></td><td class="n">±0,00</td><td class="n">+0,02</td><td class="n">±0,00</td></tr><tr class="grp"><td colspan="7">Produzieren &amp; Präsentieren</td></tr><tr><td>Digitale Produkte erstellen &amp; zeigen</td><td class="n">84 % → 90 %</td><td class="n">3,33 → 3,52</td><td class="n"><span class="pill sm up">+0,19</span><span class="sig" title="signifikant, p &lt; .01">●</span></td><td class="n">+0,09</td><td class="n">+0,44<span class="sig" title="signifikant, p &lt; .01">●</span></td><td class="n">−0,02</td></tr><tr><td>Inhalte versch. Formate einbauen</td><td class="n">84 % → 85 %</td><td class="n">3,22 → 3,25</td><td class="n"><span class="pill sm flat">+0,03</span></td><td class="n">−0,10</td><td class="n">+0,10</td><td class="n">−0,01</td></tr><tr><td>Urheberrecht beachten, eigene Werke schützen</td><td class="n">66 % → 83 %</td><td class="n">2,81 → 3,23</td><td class="n"><span class="pill sm up">+0,42</span><span class="sig" title="signifikant, p &lt; .01">●</span></td><td class="n">+0,51<span class="sig" title="signifikant, p &lt; .01">●</span></td><td class="n">−0,02</td><td class="n">+0,38<span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr class="grp"><td colspan="7">Schützen &amp; sicher Agieren</td></tr><tr><td>Gefahren im Internet kennen &amp; sich schützen</td><td class="n">91 % → 95 %</td><td class="n">3,51 → 3,59</td><td class="n"><span class="pill sm flat">+0,09</span></td><td class="n">+0,08</td><td class="n">+0,04</td><td class="n">+0,06</td></tr><tr><td>Auf persönliche Daten achten</td><td class="n">94 % → 96 %</td><td class="n">3,62 → 3,67</td><td class="n"><span class="pill sm flat">+0,04</span></td><td class="n">+0,05</td><td class="n">+0,02</td><td class="n">−0,05</td></tr><tr><td>Geräte gesundheitsbewusst nutzen</td><td class="n">86 % → 92 %</td><td class="n">3,30 → 3,45</td><td class="n"><span class="pill sm up">+0,14</span><span class="sig weak" title="p &lt; .05">○</span></td><td class="n">+0,11</td><td class="n">+0,06</td><td class="n">+0,03</td></tr><tr class="grp"><td colspan="7">Problemlösen &amp; Handeln</td></tr><tr><td>Technische Probleme selbst beheben</td><td class="n">83 % → 81 %</td><td class="n">3,15 → 3,15</td><td class="n"><span class="pill sm flat">−0,01</span></td><td class="n">−0,03</td><td class="n">+0,06</td><td class="n">−0,07</td></tr><tr><td>Passende App wählen</td><td class="n">94 % → 94 %</td><td class="n">3,56 → 3,55</td><td class="n"><span class="pill sm flat">−0,01</span></td><td class="n">−0,02</td><td class="n">−0,10</td><td class="n">−0,07</td></tr><tr><td>Wissenslücken erkennen &amp; Lösungen suchen</td><td class="n">93 % → 90 %</td><td class="n">3,41 → 3,42</td><td class="n"><span class="pill sm flat">+0,01</span></td><td class="n">±0,00</td><td class="n">−0,02</td><td class="n">−0,04</td></tr><tr><td>Digitale Medien zum Lernen nutzen</td><td class="n">88 % → 87 %</td><td class="n">3,39 → 3,37</td><td class="n"><span class="pill sm flat">−0,01</span></td><td class="n">−0,03</td><td class="n">−0,27<span class="sig weak" title="p &lt; .05">○</span></td><td class="n">−0,02</td></tr><tr><td>Algorithmen verstehen &amp; beschreiben</td><td class="n">81 % → 82 %</td><td class="n">3,16 → 3,19</td><td class="n"><span class="pill sm flat">+0,03</span></td><td class="n">+0,04</td><td class="n">−0,02</td><td class="n">±0,00</td></tr><tr class="grp"><td colspan="7">Analysieren &amp; Reflektieren</td></tr><tr><td>Medienwirkung einschätzen</td><td class="n">85 % → 86 %</td><td class="n">3,20 → 3,21</td><td class="n"><span class="pill sm flat">+0,01</span></td><td class="n">+0,03</td><td class="n">−0,06</td><td class="n">−0,08</td></tr><tr><td>Chancen &amp; Risiken der Digitalisierung erkennen</td><td class="n">94 % → 92 %</td><td class="n">3,44 → 3,43</td><td class="n"><span class="pill sm flat">−0,01</span></td><td class="n">−0,02</td><td class="n">+0,02</td><td class="n">−0,05</td></tr></tbody></table></div>
+</section>
+
+<section id="teilA">
+  <h2>Erfahrungen in iPad-Klassen Jg. 8–10</h2>
+  <p class="lede">Zustimmung in Prozent, 2025 (n = 102) → 2026 (n = 136). Bei negativ formulierten Aussagen (−) ist ein Anstieg ungünstig und deshalb rot markiert.</p>
+  <div class="ykey"><span><i class="k25"></i>2025</span><span><i class="k26"></i>2026</span><span><i class="lu"></i>signifikant günstiger</span><span><i class="ld"></i>signifikant ungünstiger</span></div>
+  <div class="panel"><h4 class="sub">Positiv formulierte Aussagen</h4><div class="dbr"><div class="dbl">Sicher im Umgang mit dem iPad</div>
+<div class="dbt"><span class="dbline flat" style="left:97.1%;width:2.2%"></span>
+<span class="dd d25" style="left:97.1%" data-tip="2025 (n = 102): 97 %"></span><span class="dd d26" style="left:99.3%" data-tip="2026 (n = 136): 99 %"></span></div>
+<div class="dbv"><span class="pill flat">+2 P.</span></div></div><div class="dbr"><div class="dbl">Unterricht abwechslungsreicher</div>
+<div class="dbt"><span class="dbline flat" style="left:91.2%;width:3.7%"></span>
+<span class="dd d25" style="left:91.2%" data-tip="2025 (n = 102): 91 %"></span><span class="dd d26" style="left:94.9%" data-tip="2026 (n = 136): 95 %"></span></div>
+<div class="dbv"><span class="pill flat">+4 P.</span></div></div><div class="dbr"><div class="dbl">Selbstständigeres Arbeiten</div>
+<div class="dbt"><span class="dbline down" style="left:87.5%;width:6.6%"></span>
+<span class="dd d25" style="left:94.1%" data-tip="2025 (n = 102): 94 %"></span><span class="dd d26" style="left:87.5%" data-tip="2026 (n = 136): 88 %"></span></div>
+<div class="dbv"><span class="pill down">−7 P.</span><span class="sig" title="signifikant, p &lt; .01">●</span></div></div><div class="dbr"><div class="dbl">Arbeitsmotivation insgesamt erhöht</div>
+<div class="dbt"><span class="dbline flat" style="left:85.3%;width:5.9%"></span>
+<span class="dd d25" style="left:91.2%" data-tip="2025 (n = 102): 91 %"></span><span class="dd d26" style="left:85.3%" data-tip="2026 (n = 136): 85 %"></span></div>
+<div class="dbv"><span class="pill flat">−6 P.</span></div></div><h4 class="sub">Negativ formulierte Aussagen <span class="muted">(Anstieg = ungünstig)</span></h4><div class="dbr"><div class="dbl"><span class="pol">−</span>Arbeiten hat sich verlangsamt</div>
+<div class="dbt"><span class="dbline down" style="left:11.8%;width:7.3%"></span>
+<span class="dd d25" style="left:11.8%" data-tip="2025 (n = 102): 12 %"></span><span class="dd d26" style="left:19.1%" data-tip="2026 (n = 136): 19 %"></span></div>
+<div class="dbv"><span class="pill down">+7 P.</span><span class="sig weak" title="p &lt; .05">○</span></div></div><div class="dbr"><div class="dbl"><span class="pol">−</span>Weniger Achten auf Rechtschreibung</div>
+<div class="dbt"><span class="dbline flat" style="left:19.1%;width:0.5%"></span>
+<span class="dd d25" style="left:19.6%" data-tip="2025 (n = 102): 20 %"></span><span class="dd d26" style="left:19.1%" data-tip="2026 (n = 136): 19 %"></span></div>
+<div class="dbv"><span class="pill flat">−0 P.</span></div></div><div class="dbr"><div class="dbl"><span class="pol">−</span>Unterricht durch Medien oft gestört</div>
+<div class="dbt"><span class="dbline flat" style="left:14.7%;width:5.2%"></span>
+<span class="dd d25" style="left:14.7%" data-tip="2025 (n = 102): 15 %"></span><span class="dd d26" style="left:19.9%" data-tip="2026 (n = 136): 20 %"></span></div>
+<div class="dbv"><span class="pill flat">+5 P.</span></div></div><div class="dbr"><div class="dbl"><span class="pol">−</span>Im Unterricht häufiger abgelenkt</div>
+<div class="dbt"><span class="dbline down" style="left:13.7%;width:16.4%"></span>
+<span class="dd d25" style="left:13.7%" data-tip="2025 (n = 102): 14 %"></span><span class="dd d26" style="left:30.1%" data-tip="2026 (n = 136): 30 %"></span></div>
+<div class="dbv"><span class="pill down">+16 P.</span><span class="sig" title="signifikant, p &lt; .01">●</span></div></div><div class="dbr"><div class="dbl"><span class="pol">−</span>Bei Hausaufgaben abgelenkt</div>
+<div class="dbt"><span class="dbline down" style="left:3.9%;width:4.2%"></span>
+<span class="dd d25" style="left:3.9%" data-tip="2025 (n = 102): 4 %"></span><span class="dd d26" style="left:8.1%" data-tip="2026 (n = 136): 8 %"></span></div>
+<div class="dbv"><span class="pill down">+4 P.</span><span class="sig weak" title="p &lt; .05">○</span></div></div><h4 class="sub">Uneinheitliches Bild</h4><div class="dbr"><div class="dbl"><span class="pol">±</span>Motivation/Interesse unverändert</div>
+<div class="dbt"><span class="dbline flat" style="left:59.8%;width:3.4%"></span>
+<span class="dd d25" style="left:59.8%" data-tip="2025 (n = 102): 60 %"></span><span class="dd d26" style="left:63.2%" data-tip="2026 (n = 136): 63 %"></span></div>
+<div class="dbv"><span class="pill flat">+3 P.</span></div></div><div class="dbr"><div class="dbl">Handschrift verbessert</div>
+<div class="dbt"><span class="dbline flat" style="left:38.2%;width:4.4%"></span>
+<span class="dd d25" style="left:38.2%" data-tip="2025 (n = 102): 38 %"></span><span class="dd d26" style="left:42.6%" data-tip="2026 (n = 136): 43 %"></span></div>
+<div class="dbv"><span class="pill flat">+4 P.</span></div></div><div class="dbr axisrow"><span></span><div class="ticks"><span class="tick" style="left:0.0%">0 %</span><span class="tick" style="left:25.0%">25 %</span><span class="tick" style="left:50.0%">50 %</span><span class="tick" style="left:75.0%">75 %</span><span class="tick" style="left:100.0%">100 %</span></div><span></span></div></div>
+  <h3 style="margin-top:24px">2026 nach Jahrgang</h3>
+  <div class="tbl"><table><thead><tr><th>Aussage (Zustimmung)</th><th class="n">2025 gesamt</th><th class="n">Jg. 8 (n = 44)</th><th class="n">Jg. 9 (n = 44)</th><th class="n">Jg. 10 (n = 48)</th></tr></thead><tbody><tr><td>Sicher im Umgang mit dem iPad</td><td class="n">97 %</td><td class="n">100 %</td><td class="n">100 %</td><td class="n">98 %</td></tr><tr><td>Motivation/Interesse unverändert</td><td class="n">60 %</td><td class="n">59 %</td><td class="n">54 %</td><td class="n">75 %</td></tr><tr><td>Unterricht abwechslungsreicher</td><td class="n">91 %</td><td class="n">100 %</td><td class="n">98 %</td><td class="n">88 %</td></tr><tr><td>Selbstständigeres Arbeiten</td><td class="n">94 %</td><td class="n">89 %</td><td class="n">91 %</td><td class="n">83 %</td></tr><tr><td><span class=pol>−</span>Arbeiten hat sich verlangsamt</td><td class="n">12 %</td><td class="n">23 %</td><td class="n">14 %</td><td class="n">21 %</td></tr><tr><td>Handschrift verbessert</td><td class="n">38 %</td><td class="n">48 %</td><td class="n">46 %</td><td class="n">35 %</td></tr><tr><td><span class=pol>−</span>Weniger Achten auf Rechtschreibung</td><td class="n">20 %</td><td class="n">16 %</td><td class="n">23 %</td><td class="n">19 %</td></tr><tr><td>Arbeitsmotivation insgesamt erhöht</td><td class="n">91 %</td><td class="n">89 %</td><td class="n">89 %</td><td class="n">79 %</td></tr><tr><td><span class=pol>−</span>Unterricht durch Medien oft gestört</td><td class="n">15 %</td><td class="n">27 %</td><td class="n">18 %</td><td class="n">15 %</td></tr><tr><td><span class=pol>−</span>Im Unterricht häufiger abgelenkt</td><td class="n">14 %</td><td class="n">32 %</td><td class="n">30 %</td><td class="n">29 %</td></tr><tr><td><span class=pol>−</span>Bei Hausaufgaben abgelenkt</td><td class="n">4 %</td><td class="n">7 %</td><td class="n">11 %</td><td class="n">6 %</td></tr></tbody></table></div>
+  <ul class="plain">
+    <li><b>Die Ablenkung hat sich etwa verdoppelt</b>, und das in allen Jahrgängen (Jg. 8: 32 %, Jg. 9: 30 %, Jg. 10: 29 %). Neu dazugekommen ist Jg. 8, der den Anstieg deshalb nicht allein erklärt.</li>
+    <li><b>Jg. 10 ist am zurückhaltendsten</b> bei Motivation (79 %) und Abwechslung (88 %). Hier könnte ein Gewöhnungseffekt nach drei Jahren wirken.</li>
+  </ul>
+  <div class="panel" style="margin-top:16px"><h3>Erstellte Produkte <span class="muted">(Anteil der iPad-Schüler:innen Jg. 8–10)</span></h3>
+    <div class="ykey"><span><i style="background:var(--y25);opacity:.55;border-radius:2px"></i>2025</span><span><i style="background:var(--accent);border-radius:2px"></i>2026</span></div><div class="pb"><div class="pb-label">Präsentationen</div><div class="pb-bars"><span class="pbar b25" style="width:99.0%" data-tip="2025: 99 %"></span><span class="pbar b26" style="width:97.8%" data-tip="2026: 98 %"></span></div><div class="pb-val"><span class="muted">99</span> → <b>98 %</b></div></div><div class="pb"><div class="pb-label">MindMap</div><div class="pb-bars"><span class="pbar b25" style="width:95.1%" data-tip="2025: 95 %"></span><span class="pbar b26" style="width:91.2%" data-tip="2026: 91 %"></span></div><div class="pb-val"><span class="muted">95</span> → <b>91 %</b></div></div><div class="pb"><div class="pb-label">Längere Texte</div><div class="pb-bars"><span class="pbar b25" style="width:74.5%" data-tip="2025: 74 %"></span><span class="pbar b26" style="width:68.4%" data-tip="2026: 68 %"></span></div><div class="pb-val"><span class="muted">74</span> → <b>68 %</b></div></div><div class="pb"><div class="pb-label">Filme</div><div class="pb-bars"><span class="pbar b25" style="width:63.7%" data-tip="2025: 64 %"></span><span class="pbar b26" style="width:72.8%" data-tip="2026: 73 %"></span></div><div class="pb-val"><span class="muted">64</span> → <b>73 %</b></div></div><div class="pb"><div class="pb-label">Sprachaufnahmen</div><div class="pb-bars"><span class="pbar b25" style="width:62.7%" data-tip="2025: 63 %"></span><span class="pbar b26" style="width:54.4%" data-tip="2026: 54 %"></span></div><div class="pb-val"><span class="muted">63</span> → <b>54 %</b></div></div><div class="pb"><div class="pb-label">Tutorials/Erklärfilme</div><div class="pb-bars"><span class="pbar b25" style="width:30.4%" data-tip="2025: 30 %"></span><span class="pbar b26" style="width:41.2%" data-tip="2026: 41 %"></span></div><div class="pb-val"><span class="muted">30</span> → <b>41 %</b></div></div><div class="pb"><div class="pb-label">Podcasts</div><div class="pb-bars"><span class="pbar b25" style="width:18.6%" data-tip="2025: 19 %"></span><span class="pbar b26" style="width:13.2%" data-tip="2026: 13 %"></span></div><div class="pb-val"><span class="muted">19</span> → <b>13 %</b></div></div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Filme und Erklärvideos werden häufiger genannt, Sprachaufnahmen und längere Texte seltener. Die Befragung 2026 lag früher im Schuljahr, deshalb sind etwas niedrigere Werte zu erwarten.</p></div>
+</section>
+
+<section id="freitext">
+  <h2>Freitexte im Vergleich</h2>
+  <p class="lede">Anteil der gültigen Antworten je Thema. Die Stichwortliste wurde 2026 um neue Themen erweitert (KI, App-Sperre, Teams, Einführung) und auf <b>beide</b> Jahre angewendet. Die Werte für 2025 weichen deshalb geringfügig vom Bericht 2025 ab.</p>
+  <div class="ykey"><span><i style="background:var(--y25);opacity:.55;border-radius:2px"></i>2025</span><span><i style="background:var(--accent);border-radius:2px"></i>2026</span></div>
+  <div class="cols"><div class="panel"><h3>„Schlecht finde ich, dass …“ <span class="muted">(n = 96 → 134)</span></h3><div class="pb"><div class="pb-label">„Nichts / keine Nachteile“</div><div class="pb-bars">
+<span class="pbar b25" style="width:73.1%" data-tip="2025: 19 von 96 (20 %)"></span>
+<span class="pbar b26" style="width:88.2%" data-tip="2026: 32 von 134 (24 %)"></span></div>
+<div class="pb-val"><span class="muted">20</span> → <b>24 %</b></div></div><div class="pb"><div class="pb-label">WLAN / Internet / Technikprobleme</div><div class="pb-bars">
+<span class="pbar b25" style="width:80.8%" data-tip="2025: 21 von 96 (22 %)"></span>
+<span class="pbar b26" style="width:79.9%" data-tip="2026: 29 von 134 (22 %)"></span></div>
+<div class="pb-val"><span class="muted">22</span> → <b>22 %</b></div></div><div class="pb"><div class="pb-label">Zu seltene / uneinheitliche Nutzung durch Lehrkräfte</div><div class="pb-bars">
+<span class="pbar b25" style="width:100.0%" data-tip="2025: 26 von 96 (27 %)"></span>
+<span class="pbar b26" style="width:60.6%" data-tip="2026: 22 von 134 (16 %)"></span></div>
+<div class="pb-val"><span class="muted">27</span> → <b>16 %</b></div></div><div class="pb"><div class="pb-label">Ablenkung (eigene / Mitschüler)</div><div class="pb-bars">
+<span class="pbar b25" style="width:73.1%" data-tip="2025: 19 von 96 (20 %)"></span>
+<span class="pbar b26" style="width:79.9%" data-tip="2026: 29 von 134 (22 %)"></span></div>
+<div class="pb-val"><span class="muted">20</span> → <b>22 %</b></div></div><div class="pb"><div class="pb-label">Akku / Laden / Vergessen</div><div class="pb-bars">
+<span class="pbar b25" style="width:19.2%" data-tip="2025: 5 von 96 (5 %)"></span>
+<span class="pbar b26" style="width:24.8%" data-tip="2026: 9 von 134 (7 %)"></span></div>
+<div class="pb-val"><span class="muted">5</span> → <b>7 %</b></div></div><div class="pb"><div class="pb-label">App-Sperren / Einschränkungen</div><div class="pb-bars">
+<span class="pbar b25" style="width:19.2%" data-tip="2025: 5 von 96 (5 %)"></span>
+<span class="pbar b26" style="width:13.8%" data-tip="2026: 5 von 134 (4 %)"></span></div>
+<div class="pb-val"><span class="muted">5</span> → <b>4 %</b></div></div><div class="pb"><div class="pb-label">Handschrift / langsameres Schreiben</div><div class="pb-bars">
+<span class="pbar b25" style="width:11.5%" data-tip="2025: 3 von 96 (3 %)"></span>
+<span class="pbar b26" style="width:16.5%" data-tip="2026: 6 von 134 (4 %)"></span></div>
+<div class="pb-val"><span class="muted">3</span> → <b>4 %</b></div></div><div class="pb"><div class="pb-label">Software (OneNote/Microsoft)</div><div class="pb-bars">
+<span class="pbar b25" style="width:19.2%" data-tip="2025: 5 von 96 (5 %)"></span>
+<span class="pbar b26" style="width:5.5%" data-tip="2026: 2 von 134 (1 %)"></span></div>
+<div class="pb-val"><span class="muted">5</span> → <b>1 %</b></div></div></div><div class="panel"><h3>Nachteile für mich <span class="muted">(n = 94 → 133)</span></h3><div class="pb"><div class="pb-label">„Nichts / keine Nachteile“</div><div class="pb-bars">
+<span class="pbar b25" style="width:100.0%" data-tip="2025: 37 von 94 (39 %)"></span>
+<span class="pbar b26" style="width:82.1%" data-tip="2026: 43 von 133 (32 %)"></span></div>
+<div class="pb-val"><span class="muted">39</span> → <b>32 %</b></div></div><div class="pb"><div class="pb-label">Ablenkung (eigene / Mitschüler)</div><div class="pb-bars">
+<span class="pbar b25" style="width:67.6%" data-tip="2025: 25 von 94 (27 %)"></span>
+<span class="pbar b26" style="width:82.1%" data-tip="2026: 43 von 133 (32 %)"></span></div>
+<div class="pb-val"><span class="muted">27</span> → <b>32 %</b></div></div><div class="pb"><div class="pb-label">WLAN / Internet / Technikprobleme</div><div class="pb-bars">
+<span class="pbar b25" style="width:40.5%" data-tip="2025: 15 von 94 (16 %)"></span>
+<span class="pbar b26" style="width:15.3%" data-tip="2026: 8 von 133 (6 %)"></span></div>
+<div class="pb-val"><span class="muted">16</span> → <b>6 %</b></div></div><div class="pb"><div class="pb-label">Handschrift / langsameres Schreiben</div><div class="pb-bars">
+<span class="pbar b25" style="width:21.6%" data-tip="2025: 8 von 94 (9 %)"></span>
+<span class="pbar b26" style="width:28.7%" data-tip="2026: 15 von 133 (11 %)"></span></div>
+<div class="pb-val"><span class="muted">9</span> → <b>11 %</b></div></div><div class="pb"><div class="pb-label">Zu seltene / uneinheitliche Nutzung durch Lehrkräfte</div><div class="pb-bars">
+<span class="pbar b25" style="width:21.6%" data-tip="2025: 8 von 94 (9 %)"></span>
+<span class="pbar b26" style="width:13.4%" data-tip="2026: 7 von 133 (5 %)"></span></div>
+<div class="pb-val"><span class="muted">9</span> → <b>5 %</b></div></div><div class="pb"><div class="pb-label">Akku / Laden / Vergessen</div><div class="pb-bars">
+<span class="pbar b25" style="width:8.1%" data-tip="2025: 3 von 94 (3 %)"></span>
+<span class="pbar b26" style="width:21.0%" data-tip="2026: 11 von 133 (8 %)"></span></div>
+<div class="pb-val"><span class="muted">3</span> → <b>8 %</b></div></div><div class="pb"><div class="pb-label">KI / ChatGPT</div><div class="pb-bars">
+<span class="pbar b25" style="width:2.7%" data-tip="2025: 1 von 94 (1 %)"></span>
+<span class="pbar b26" style="width:13.4%" data-tip="2026: 7 von 133 (5 %)"></span></div>
+<div class="pb-val"><span class="muted">1</span> → <b>5 %</b></div></div><div class="pb"><div class="pb-label">Bildschirmzeit / Gesundheit</div><div class="pb-bars">
+<span class="pbar b25" style="width:8.1%" data-tip="2025: 3 von 94 (3 %)"></span>
+<span class="pbar b26" style="width:3.8%" data-tip="2026: 2 von 133 (2 %)"></span></div>
+<div class="pb-val"><span class="muted">3</span> → <b>2 %</b></div></div></div></div><div class="cols" style="margin-top:16px"><div class="panel"><h3>Wodurch lenkt das iPad ab? <span class="muted">(n = 72 → 107)</span></h3><div class="pb"><div class="pb-label">Werde nicht abgelenkt</div><div class="pb-bars">
+<span class="pbar b25" style="width:100.0%" data-tip="2025: 27 von 72 (38 %)"></span>
+<span class="pbar b26" style="width:82.2%" data-tip="2026: 33 von 107 (31 %)"></span></div>
+<div class="pb-val"><span class="muted">38</span> → <b>31 %</b></div></div><div class="pb"><div class="pb-label">Nachrichten / Benachrichtigungen (Schulmanager, Teams)</div><div class="pb-bars">
+<span class="pbar b25" style="width:92.6%" data-tip="2025: 25 von 72 (35 %)"></span>
+<span class="pbar b26" style="width:42.4%" data-tip="2026: 17 von 107 (16 %)"></span></div>
+<div class="pb-val"><span class="muted">35</span> → <b>16 %</b></div></div><div class="pb"><div class="pb-label">Mitschüler</div><div class="pb-bars">
+<span class="pbar b25" style="width:22.2%" data-tip="2025: 6 von 72 (8 %)"></span>
+<span class="pbar b26" style="width:34.9%" data-tip="2026: 14 von 107 (13 %)"></span></div>
+<div class="pb-val"><span class="muted">8</span> → <b>13 %</b></div></div><div class="pb"><div class="pb-label">Technik / Updates / Störungen</div><div class="pb-bars">
+<span class="pbar b25" style="width:25.9%" data-tip="2025: 7 von 72 (10 %)"></span>
+<span class="pbar b26" style="width:24.9%" data-tip="2026: 10 von 107 (9 %)"></span></div>
+<div class="pb-val"><span class="muted">10</span> → <b>9 %</b></div></div><div class="pb"><div class="pb-label">Spiele</div><div class="pb-bars">
+<span class="pbar b25" style="width:18.5%" data-tip="2025: 5 von 72 (7 %)"></span>
+<span class="pbar b26" style="width:27.4%" data-tip="2026: 11 von 107 (10 %)"></span></div>
+<div class="pb-val"><span class="muted">7</span> → <b>10 %</b></div></div><div class="pb"><div class="pb-label">Zeichnen / andere Apps</div><div class="pb-bars">
+<span class="pbar b25" style="width:18.5%" data-tip="2025: 5 von 72 (7 %)"></span>
+<span class="pbar b26" style="width:27.4%" data-tip="2026: 11 von 107 (10 %)"></span></div>
+<div class="pb-val"><span class="muted">7</span> → <b>10 %</b></div></div><div class="pb"><div class="pb-label">YouTube / Internet / Social Media</div><div class="pb-bars">
+<span class="pbar b25" style="width:3.7%" data-tip="2025: 1 von 72 (1 %)"></span>
+<span class="pbar b26" style="width:24.9%" data-tip="2026: 10 von 107 (9 %)"></span></div>
+<div class="pb-val"><span class="muted">1</span> → <b>9 %</b></div></div><div class="pb"><div class="pb-label">Eigenes Handy</div><div class="pb-bars">
+<span class="pbar b25" style="width:7.4%" data-tip="2025: 2 von 72 (3 %)"></span>
+<span class="pbar b26" style="width:7.5%" data-tip="2026: 3 von 107 (3 %)"></span></div>
+<div class="pb-val"><span class="muted">3</span> → <b>3 %</b></div></div></div><div class="panel"><h3>Was möchtest du sonst noch sagen? <span class="muted">(n = 69 → 95)</span></h3><div class="pb"><div class="pb-label">Positive Gesamtbewertung</div><div class="pb-bars">
+<span class="pbar b25" style="width:75.4%" data-tip="2025: 23 von 69 (33 %)"></span>
+<span class="pbar b26" style="width:100.0%" data-tip="2026: 42 von 95 (44 %)"></span></div>
+<div class="pb-val"><span class="muted">33</span> → <b>44 %</b></div></div><div class="pb"><div class="pb-label">Mehr / verbindliche Nutzung durch alle Lehrkräfte</div><div class="pb-bars">
+<span class="pbar b25" style="width:85.2%" data-tip="2025: 26 von 69 (38 %)"></span>
+<span class="pbar b26" style="width:45.2%" data-tip="2026: 19 von 95 (20 %)"></span></div>
+<div class="pb-val"><span class="muted">38</span> → <b>20 %</b></div></div><div class="pb"><div class="pb-label">WLAN verbessern</div><div class="pb-bars">
+<span class="pbar b25" style="width:39.3%" data-tip="2025: 12 von 69 (17 %)"></span>
+<span class="pbar b26" style="width:9.5%" data-tip="2026: 4 von 95 (4 %)"></span></div>
+<div class="pb-val"><span class="muted">17</span> → <b>4 %</b></div></div><div class="pb"><div class="pb-label">Auch analog arbeiten / Gleichgewicht</div><div class="pb-bars">
+<span class="pbar b25" style="width:9.8%" data-tip="2025: 3 von 69 (4 %)"></span>
+<span class="pbar b26" style="width:11.9%" data-tip="2026: 5 von 95 (5 %)"></span></div>
+<div class="pb-val"><span class="muted">4</span> → <b>5 %</b></div></div><div class="pb"><div class="pb-label">Technik / Software / Akku verbessern</div><div class="pb-bars">
+<span class="pbar b25" style="width:13.1%" data-tip="2025: 4 von 69 (6 %)"></span>
+<span class="pbar b26" style="width:7.1%" data-tip="2026: 3 von 95 (3 %)"></span></div>
+<div class="pb-val"><span class="muted">6</span> → <b>3 %</b></div></div><div class="pb"><div class="pb-label">App-Sperre lockern</div><div class="pb-bars">
+<span class="pbar b25" style="width:3.3%" data-tip="2025: 1 von 69 (1 %)"></span>
+<span class="pbar b26" style="width:16.7%" data-tip="2026: 7 von 95 (7 %)"></span></div>
+<div class="pb-val"><span class="muted">1</span> → <b>7 %</b></div></div><div class="pb"><div class="pb-label">Einführung / Schulung (Schüler &amp; Lehrkräfte)</div><div class="pb-bars">
+<span class="pbar b25" style="width:6.6%" data-tip="2025: 2 von 69 (3 %)"></span>
+<span class="pbar b26" style="width:11.9%" data-tip="2026: 5 von 95 (5 %)"></span></div>
+<div class="pb-val"><span class="muted">3</span> → <b>5 %</b></div></div><div class="pb"><div class="pb-label">Mehr Kontrolle / Regeln</div><div class="pb-bars">
+<span class="pbar b25" style="width:6.6%" data-tip="2025: 2 von 69 (3 %)"></span>
+<span class="pbar b26" style="width:9.5%" data-tip="2026: 4 von 95 (4 %)"></span></div>
+<div class="pb-val"><span class="muted">3</span> → <b>4 %</b></div></div></div></div><div class="cols" style="margin-top:16px"><div class="panel"><h3>„Gut finde ich, dass …“ <span class="muted">(n = 101 → 134)</span></h3><div class="pb"><div class="pb-label">Abwechslung, Spaß, Motivation</div><div class="pb-bars">
+<span class="pbar b25" style="width:78.4%" data-tip="2025: 26 von 101 (26 %)"></span>
+<span class="pbar b26" style="width:100.0%" data-tip="2026: 44 von 134 (33 %)"></span></div>
+<div class="pb-val"><span class="muted">26</span> → <b>33 %</b></div></div><div class="pb"><div class="pb-label">Ordnung &amp; Übersicht (alles an einem Ort)</div><div class="pb-bars">
+<span class="pbar b25" style="width:72.4%" data-tip="2025: 24 von 101 (24 %)"></span>
+<span class="pbar b26" style="width:47.7%" data-tip="2026: 21 von 134 (16 %)"></span></div>
+<div class="pb-val"><span class="muted">24</span> → <b>16 %</b></div></div><div class="pb"><div class="pb-label">Weniger tragen / weniger Hefte &amp; Bücher</div><div class="pb-bars">
+<span class="pbar b25" style="width:66.3%" data-tip="2025: 22 von 101 (22 %)"></span>
+<span class="pbar b26" style="width:38.6%" data-tip="2026: 17 von 134 (13 %)"></span></div>
+<div class="pb-val"><span class="muted">22</span> → <b>13 %</b></div></div><div class="pb"><div class="pb-label">Schneller / effizienter arbeiten</div><div class="pb-bars">
+<span class="pbar b25" style="width:39.2%" data-tip="2025: 13 von 101 (13 %)"></span>
+<span class="pbar b26" style="width:34.1%" data-tip="2026: 15 von 134 (11 %)"></span></div>
+<div class="pb-val"><span class="muted">13</span> → <b>11 %</b></div></div><div class="pb"><div class="pb-label">Selbstständigkeit &amp; Flexibilität</div><div class="pb-bars">
+<span class="pbar b25" style="width:54.3%" data-tip="2025: 18 von 101 (18 %)"></span>
+<span class="pbar b26" style="width:15.9%" data-tip="2026: 7 von 134 (5 %)"></span></div>
+<div class="pb-val"><span class="muted">18</span> → <b>5 %</b></div></div><div class="pb"><div class="pb-label">Fehler leicht korrigieren / Gestaltung</div><div class="pb-bars">
+<span class="pbar b25" style="width:39.2%" data-tip="2025: 13 von 101 (13 %)"></span>
+<span class="pbar b26" style="width:27.3%" data-tip="2026: 12 von 134 (9 %)"></span></div>
+<div class="pb-val"><span class="muted">13</span> → <b>9 %</b></div></div><div class="pb"><div class="pb-label">Digitale Kompetenz &amp; Zukunft/Beruf</div><div class="pb-bars">
+<span class="pbar b25" style="width:33.2%" data-tip="2025: 11 von 101 (11 %)"></span>
+<span class="pbar b26" style="width:31.8%" data-tip="2026: 14 von 134 (10 %)"></span></div>
+<div class="pb-val"><span class="muted">11</span> → <b>10 %</b></div></div></div><div class="panel"><h3>Vorteile für mich <span class="muted">(n = 101 → 134)</span></h3><div class="pb"><div class="pb-label">Abwechslung, Spaß, Motivation</div><div class="pb-bars">
+<span class="pbar b25" style="width:85.2%" data-tip="2025: 23 von 101 (23 %)"></span>
+<span class="pbar b26" style="width:72.6%" data-tip="2026: 26 von 134 (19 %)"></span></div>
+<div class="pb-val"><span class="muted">23</span> → <b>19 %</b></div></div><div class="pb"><div class="pb-label">Weniger tragen / weniger Hefte &amp; Bücher</div><div class="pb-bars">
+<span class="pbar b25" style="width:88.9%" data-tip="2025: 24 von 101 (24 %)"></span>
+<span class="pbar b26" style="width:67.0%" data-tip="2026: 24 von 134 (18 %)"></span></div>
+<div class="pb-val"><span class="muted">24</span> → <b>18 %</b></div></div><div class="pb"><div class="pb-label">Digitale Kompetenz &amp; Zukunft/Beruf</div><div class="pb-bars">
+<span class="pbar b25" style="width:81.5%" data-tip="2025: 22 von 101 (22 %)"></span>
+<span class="pbar b26" style="width:64.2%" data-tip="2026: 23 von 134 (17 %)"></span></div>
+<div class="pb-val"><span class="muted">22</span> → <b>17 %</b></div></div><div class="pb"><div class="pb-label">Ordnung &amp; Übersicht (alles an einem Ort)</div><div class="pb-bars">
+<span class="pbar b25" style="width:100.0%" data-tip="2025: 27 von 101 (27 %)"></span>
+<span class="pbar b26" style="width:44.7%" data-tip="2026: 16 von 134 (12 %)"></span></div>
+<div class="pb-val"><span class="muted">27</span> → <b>12 %</b></div></div><div class="pb"><div class="pb-label">Schneller / effizienter arbeiten</div><div class="pb-bars">
+<span class="pbar b25" style="width:55.6%" data-tip="2025: 15 von 101 (15 %)"></span>
+<span class="pbar b26" style="width:55.8%" data-tip="2026: 20 von 134 (15 %)"></span></div>
+<div class="pb-val"><span class="muted">15</span> → <b>15 %</b></div></div><div class="pb"><div class="pb-label">Papier sparen / Umwelt</div><div class="pb-bars">
+<span class="pbar b25" style="width:33.3%" data-tip="2025: 9 von 101 (9 %)"></span>
+<span class="pbar b26" style="width:44.7%" data-tip="2026: 16 von 134 (12 %)"></span></div>
+<div class="pb-val"><span class="muted">9</span> → <b>12 %</b></div></div><div class="pb"><div class="pb-label">Teilen, Austausch &amp; Nachholen</div><div class="pb-bars">
+<span class="pbar b25" style="width:44.4%" data-tip="2025: 12 von 101 (12 %)"></span>
+<span class="pbar b26" style="width:14.0%" data-tip="2026: 5 von 134 (4 %)"></span></div>
+<div class="pb-val"><span class="muted">12</span> → <b>4 %</b></div></div></div></div>
+  <div class="cols" style="margin-top:16px">
+    <div><h3>Typische Stimmen 2026</h3>
+      <blockquote>„Ich finde es eine tolle Sache, aber finde die Regelung dass jeder Lehrer sich das selber aussuchen kann nicht so gut, da viele Lehrer es uns verbieten …“</blockquote>
+      <blockquote>„Wir arbeiten viel zu wenig mit den iPads und haben keine Einführung gehabt.“</blockquote>
+      <blockquote>„nach einer gewissen Zeit wird das iPad uninteressant und lenkt nicht mehr ab.“</blockquote></div>
+    <div><h3>Neue Themen 2026</h3>
+      <blockquote>„Ich muss ehrlich sein durch das IPad stehen die Chancen höher, dass man während den Unterrichtsaufgaben einfach eine KI benutzt …“</blockquote>
+      <blockquote>„Wenn man krank ist und zuhause ist sind die Apps trotzdem gesperrt …“</blockquote>
+      <blockquote>„Wenn ich am iPad mit dem Stift schreibe, bin ich deutlich langsamer als auf Papier.“</blockquote></div>
+  </div>
+</section>
+
+<section id="massnahmen">
+  <h2>Stand der Handlungsfelder aus 2025</h2>
+  <div class="tbl"><table><thead><tr><th>Handlungsfeld 2025</th><th>Indikator</th><th class="n">2025</th><th class="n">2026</th><th>Stand</th></tr></thead><tbody>
+    <tr><td>Verbindliche Nutzung in iPad-Klassen</td><td>Kritik „zu selten / nicht alle Lehrkräfte“ (Anteil an „schlecht“-Antworten)</td><td class="n">27 %</td><td class="n">16 %</td><td><span class="chip part">teilweise</span></td></tr>
+    <tr><td></td><td>Wunsch „mehr / verbindlich nutzen“ (Anteil an „sonst noch“)</td><td class="n">38 %</td><td class="n">20 %</td><td></td></tr>
+    <tr><td>WLAN (Raum 217, Fachräume)</td><td>Nennungen Raum 217 · WLAN-Wunsch</td><td class="n">6 · 17 %</td><td class="n">0 · 4 %</td><td><span class="chip ok">verbessert</span></td></tr>
+    <tr><td>Benachrichtigungen im Unterricht</td><td>Anteil Benachrichtigungen an Ablenkungsquellen</td><td class="n">35 %</td><td class="n">16 %</td><td><span class="chip ok">verbessert</span></td></tr>
+    <tr><td>Urheberrecht & Dateiorganisation</td><td>Zustimmung Urheberrecht · Dateiablage</td><td class="n">66 · 75 %</td><td class="n">83 · 84 %</td><td><span class="chip ok">verbessert</span></td></tr>
+    <tr><td>Kollaboration & Algorithmen</td><td>Zustimmung online zusammenarbeiten · Algorithmen</td><td class="n">80 · 81 %</td><td class="n">79 · 82 %</td><td><span class="chip open">unverändert</span></td></tr>
+  </tbody></table></div>
+
+  <h2 style="margin-top:32px">Handlungsfelder bis zur nächsten Befragung</h2>
+  <ol class="recs">
+    <li><b>Ablenkung im Unterricht angehen</b>Der Anteil hat sich verdoppelt, und genannt werden jetzt vor allem Spiele, YouTube und Mitschüler statt Benachrichtigungen. Sinnvoll sind gemeinsame Klassenregeln, Classroom-Steuerung durch die Lehrkräfte und eine Prüfung, ob Internet-Tabs während der Unterrichtszeit zugänglich bleiben müssen.</li>
+    <li><b>Verbindliche Nutzung, vor allem in Jg. 9 und 10</b>Die Kritik ist rückläufig, bleibt in diesen Jahrgängen aber bei rund einem Drittel. Das passt zum Ziel, die iPad-Klassen einheitlich zu gestalten, und sollte in den Klassenteams konkret vereinbart werden.</li>
+    <li><b>Umgang mit KI thematisieren</b>Das ist ein neues Thema aus Schülersicht, sowohl als Ablenkung als auch beim Erledigen von Aufgaben. Ein Baustein zu KI im Medienbildungskonzept wäre sinnvoll, zum Beispiel in „Analysieren & Reflektieren“, einem Bereich ohne Zuwachs.</li>
+    <li><b>App-Sperre prüfen</b>Mehrere Schüler:innen berichten, dass Apps auch zu Hause oder bei Krankheit gesperrt sind. Die Zeitfenster im MDM sollten auf Schulzeiten beschränkt sein.</li>
+    <li><b>Einführung für neue iPad-Klassen sichern</b>Einzelne Schüler:innen aus Jg. 9 und 10 berichten, keine Einführung gehabt zu haben. Der hohe Urheberrechtswert der Jg.-7-Klassen deutet darauf hin, dass die Einführung wirkt.</li>
+    <li><b>Kollaboration & Algorithmen</b>bleiben unverändert und zeigen keinen Vorsprung der iPad-Klassen. Dafür braucht es weiterhin gezielte Unterrichtsbausteine.</li>
+  </ol>
+</section>
+
+<section id="methodik">
+  <h2>Methodische Hinweise</h2>
+  <ul class="plain">
+    <li><b>Datenbasis:</b> finale Ergebnisse 2026 (n = 352). Gegenüber dem Zwischenstand vom 30.09. (n = 341) sind 11 Antworten hinzugekommen, vor allem aus der iPad-Klasse Jg. 10. Die Kernaussagen sind unverändert.</li>
+    <li><b>Erhebungszeitpunkt:</b> 2026 wurde im September erhoben, 2025 im Oktober/November. Die iPad-Klasse Jg. 7 hatte 2026 also weniger Zeit mit dem Gerät.</li>
+    <li><b>Zusammensetzung:</b> 2026 umfasst Jg. 7–10. Die Nicht-iPad-Gruppe 2025 ist nach Jahrgang unbekannt und könnte andere Jahrgänge enthalten haben. Veränderungen dieser Gruppe sind daher nur eingeschränkt interpretierbar, etwa der Anstieg beim Urheberrecht (+0,51).</li>
+    <li><b>Tests:</b> Mann-Whitney-U für Jahresvergleiche und Regression mit Jahrgangs-Kontrolle für 2026. Bei 20 Aussagen sind einzelne Zufallstreffer bei p &lt; .05 zu erwarten. Belastbar sind vor allem die mit ● markierten Befunde.</li>
+    <li><b>Datenqualität 2026:</b> 5 vollständig identische Datensätze (2025: 6) und 5 Angaben mit widersprüchlicher Kombination aus Gruppe und Jahrgang.</li>
+  </ul>
+  <details style="margin-top:20px"><summary>Referenztabelle aller Aussagen, 2025 und 2026</summary>
+    <div class="tbl"><table><thead><tr><th>Teil</th><th>Aussage</th><th class="n">Zust. 2025</th><th class="n">Zust. 2026</th><th class="n">M 2025</th><th class="n">M 2026</th><th class="n">Sig.</th></tr></thead><tbody><tr><td>A</td><td>Sicher im Umgang mit dem iPad</td><td class="n">97,1 %</td><td class="n">99,3 %</td><td class="n">3,73</td><td class="n">3,79</td><td class="n"></td></tr><tr><td>A</td><td>Motivation/Interesse unverändert</td><td class="n">59,8 %</td><td class="n">63,2 %</td><td class="n">2,77</td><td class="n">2,88</td><td class="n"></td></tr><tr><td>A</td><td>Unterricht abwechslungsreicher</td><td class="n">91,2 %</td><td class="n">94,9 %</td><td class="n">3,53</td><td class="n">3,57</td><td class="n"></td></tr><tr><td>A</td><td>Selbstständigeres Arbeiten</td><td class="n">94,1 %</td><td class="n">87,5 %</td><td class="n">3,61</td><td class="n">3,37</td><td class="n"><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>A</td><td>Arbeiten hat sich verlangsamt</td><td class="n">11,8 %</td><td class="n">19,1 %</td><td class="n">1,64</td><td class="n">1,89</td><td class="n"><span class="sig weak" title="p &lt; .05">○</span></td></tr><tr><td>A</td><td>Handschrift verbessert</td><td class="n">38,2 %</td><td class="n">42,6 %</td><td class="n">2,33</td><td class="n">2,35</td><td class="n"></td></tr><tr><td>A</td><td>Weniger Achten auf Rechtschreibung</td><td class="n">19,6 %</td><td class="n">19,1 %</td><td class="n">1,76</td><td class="n">1,85</td><td class="n"></td></tr><tr><td>A</td><td>Arbeitsmotivation insgesamt erhöht</td><td class="n">91,2 %</td><td class="n">85,3 %</td><td class="n">3,36</td><td class="n">3,19</td><td class="n"></td></tr><tr><td>A</td><td>Unterricht durch Medien oft gestört</td><td class="n">14,7 %</td><td class="n">19,9 %</td><td class="n">1,79</td><td class="n">1,93</td><td class="n"></td></tr><tr><td>A</td><td>Im Unterricht häufiger abgelenkt</td><td class="n">13,7 %</td><td class="n">30,1 %</td><td class="n">1,70</td><td class="n">2,07</td><td class="n"><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>A</td><td>Bei Hausaufgaben abgelenkt</td><td class="n">3,9 %</td><td class="n">8,1 %</td><td class="n">1,31</td><td class="n">1,51</td><td class="n"><span class="sig weak" title="p &lt; .05">○</span></td></tr><tr><td>B1</td><td>Gezielt im Internet suchen</td><td class="n">99,3 %</td><td class="n">99,1 %</td><td class="n">3,71</td><td class="n">3,75</td><td class="n"></td></tr><tr><td>B1</td><td>Informationen vergleichen/prüfen</td><td class="n">94,0 %</td><td class="n">93,2 %</td><td class="n">3,34</td><td class="n">3,40</td><td class="n"></td></tr><tr><td>B1</td><td>Dokumente speichern &amp; ordnen</td><td class="n">74,8 %</td><td class="n">84,1 %</td><td class="n">3,10</td><td class="n">3,28</td><td class="n"><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>B2</td><td>Passenden Kommunikationsweg wählen</td><td class="n">95,2 %</td><td class="n">95,2 %</td><td class="n">3,65</td><td class="n">3,61</td><td class="n"></td></tr><tr><td>B2</td><td>Dateien/Links teilen</td><td class="n">96,2 %</td><td class="n">95,2 %</td><td class="n">3,73</td><td class="n">3,75</td><td class="n"></td></tr><tr><td>B2</td><td>Online gemeinsam an Dokumenten arbeiten</td><td class="n">79,6 %</td><td class="n">78,7 %</td><td class="n">3,19</td><td class="n">3,21</td><td class="n"></td></tr><tr><td>B2</td><td>Wortwahl an Gegenüber anpassen</td><td class="n">93,0 %</td><td class="n">93,2 %</td><td class="n">3,57</td><td class="n">3,57</td><td class="n"></td></tr><tr><td>B3</td><td>Digitale Produkte erstellen &amp; zeigen</td><td class="n">83,7 %</td><td class="n">90,3 %</td><td class="n">3,33</td><td class="n">3,52</td><td class="n"><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>B3</td><td>Inhalte versch. Formate einbauen</td><td class="n">83,7 %</td><td class="n">84,9 %</td><td class="n">3,22</td><td class="n">3,25</td><td class="n"></td></tr><tr><td>B3</td><td>Urheberrecht beachten, eigene Werke schützen</td><td class="n">65,9 %</td><td class="n">83,2 %</td><td class="n">2,81</td><td class="n">3,23</td><td class="n"><span class="sig" title="signifikant, p &lt; .01">●</span></td></tr><tr><td>B4</td><td>Gefahren im Internet kennen &amp; sich schützen</td><td class="n">90,9 %</td><td class="n">94,6 %</td><td class="n">3,51</td><td class="n">3,59</td><td class="n"></td></tr><tr><td>B4</td><td>Auf persönliche Daten achten</td><td class="n">93,8 %</td><td class="n">95,7 %</td><td class="n">3,62</td><td class="n">3,67</td><td class="n"></td></tr><tr><td>B4</td><td>Geräte gesundheitsbewusst nutzen</td><td class="n">86,3 %</td><td class="n">91,8 %</td><td class="n">3,30</td><td class="n">3,45</td><td class="n"><span class="sig weak" title="p &lt; .05">○</span></td></tr><tr><td>B5</td><td>Technische Probleme selbst beheben</td><td class="n">82,7 %</td><td class="n">81,2 %</td><td class="n">3,15</td><td class="n">3,15</td><td class="n"></td></tr><tr><td>B5</td><td>Passende App wählen</td><td class="n">94,2 %</td><td class="n">93,8 %</td><td class="n">3,56</td><td class="n">3,55</td><td class="n"></td></tr><tr><td>B5</td><td>Wissenslücken erkennen &amp; Lösungen suchen</td><td class="n">92,8 %</td><td class="n">89,5 %</td><td class="n">3,41</td><td class="n">3,42</td><td class="n"></td></tr><tr><td>B5</td><td>Digitale Medien zum Lernen nutzen</td><td class="n">88,5 %</td><td class="n">86,6 %</td><td class="n">3,39</td><td class="n">3,37</td><td class="n"></td></tr><tr><td>B5</td><td>Algorithmen verstehen &amp; beschreiben</td><td class="n">80,8 %</td><td class="n">81,5 %</td><td class="n">3,16</td><td class="n">3,19</td><td class="n"></td></tr><tr><td>B6</td><td>Medienwirkung einschätzen</td><td class="n">85,1 %</td><td class="n">85,5 %</td><td class="n">3,20</td><td class="n">3,21</td><td class="n"></td></tr><tr><td>B6</td><td>Chancen &amp; Risiken der Digitalisierung erkennen</td><td class="n">93,5 %</td><td class="n">92,3 %</td><td class="n">3,44</td><td class="n">3,43</td><td class="n"></td></tr></tbody></table></div>
+    <p class="muted" style="font-size:12px">Teil A: nur iPad-Klassen Jg. 8–10. Teil B: alle Befragten.</p>
+  </details>
+</section>
+<footer style="padding-block:24px 0;font-size:12px;color:var(--muted)">Die Auswertung wurde mit Claude Opus 5.5 erstellt.</footer>
+</div>
+<div id="tip" hidden></div>
+<script>
+(function(){
+  var tip=document.getElementById('tip');
+  document.addEventListener('mouseover',function(e){var t=e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}tip.textContent=t.getAttribute('data-tip');tip.hidden=false;});
+  document.addEventListener('mousemove',function(e){if(tip.hidden)return;var x=Math.min(e.clientX+12,window.innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px';});
+})();
+</script>

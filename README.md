@@ -5,3 +5,5 @@ Single-File-HTML-Tools, gehostet über GitHub Pages. Kein Build-Schritt – jede
 ## Tools
 
 - [handball-torrechner.html](handball-torrechner.html) – Live-Torschützenmultiplikator-Rechner für E-Jugend-Handballspiele (TSV Korbach).
+- [medienkompetenz-2026.html](medienkompetenz-2026.html) – Auswertung der Schülerbefragung „Medienkompetenz“ 2026 (ALS Korbach).
+- [medienkompetenz-vergleich-2025-2026.html](medienkompetenz-vergleich-2025-2026.html) – Vergleich der Schülerbefragungen 2025 und 2026 inkl. Entwicklung.
