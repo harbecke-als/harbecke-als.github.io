@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mathe-Wettbewerb Hessen – Trainingsheft Klasse 8</title>
+<meta name="description" content="Trainingsheft für die 1. Runde des Mathematik-Wettbewerbs des Landes Hessen: Erklärungen, Übungsaufgaben und Karteikasten. Ohne Anmeldung, Fortschritt bleibt auf dem Gerät.">
+<meta name="theme-color" content="#2447D6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232447D6'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3E%C2%BD%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --paper: #F6F8FC; --grid: #DDE6F4; --sheet: #FFFFFF; --text: #1C2333; --muted: #586176;
+  --ink: #2447D6; --ink-soft: #E6ECFD; --on-ink: #FFFFFF; --line: #C7D2E6; --edge: #1C2333;
+  --red: #D2332B; --red-soft: #FDE9E7; --green: #17824A; --green-soft: #E2F5EA; --mark: #FFE566; --on-mark: #1C2333;
+  --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15302A; --grid: #1D3B34; --sheet: #1F3F37; --text: #F2F5EE; --muted: #B4C5BC;
+    --ink: #A9C1FF; --ink-soft: #2A4B52; --on-ink: #10231F; --line: #44635A; --edge: #0B1A16;
+    --red: #FF9A8F; --red-soft: #4A2F2C; --green: #86E3A8; --green-soft: #1F4A36; --mark: #F0D54A; --on-mark: #1C2333;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--body); font-size: 17px; line-height: 1.5; color: var(--text);
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px; min-height: 100vh;
+}
+h1, h2, h3 { font-family: var(--round); line-height: 1.2; margin: 0; }
+h1 { font-size: 1.65rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.08rem; }
+p { margin: 0 0 .7em; }
+a { color: var(--ink); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.hidden { display: none !important; }
+
+/* Seitenrahmen */
+#app { max-width: 780px; margin: 0 auto; padding: 18px 16px 110px; }
+.topbar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.topbar .brand { font-family: var(--round); font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none; }
+.topbar .xp { font-family: var(--round); font-weight: 700; font-size: .95rem; white-space: nowrap; }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; color: var(--ink); text-decoration: none; font-weight: 600; }
+.sub { color: var(--muted); font-size: .95rem; }
+.stack > * + * { margin-top: 16px; }
+
+/* Blätter und Karteikarten */
+.sheet { background: var(--sheet); border: 2px solid var(--edge); border-radius: 14px; padding: 18px; box-shadow: 4px 4px 0 var(--edge); }
+.sheet.flat { box-shadow: none; border-color: var(--line); }
+.card { background: var(--sheet); border: 2px solid var(--edge); border-radius: 10px; box-shadow: 4px 4px 0 var(--edge); overflow: hidden; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 2px solid var(--red); font-size: .9rem; color: var(--muted); }
+.card-head b { color: var(--text); font-family: var(--round); }
+.card-body { padding: 18px 16px; background-image: linear-gradient(transparent 31px, var(--ink-soft) 31px); background-size: 100% 32px; }
+.card-body .q { font-size: 1.12rem; line-height: 32px; margin: 0; }
+
+/* Knöpfe */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px; border-radius: 12px;
+  border: 2px solid var(--edge); background: var(--sheet); font-family: var(--round); font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--text); }
+.btn.primary { background: var(--ink); color: var(--on-ink); box-shadow: 3px 3px 0 var(--edge); }
+.btn.primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--edge); }
+.btn.small { min-height: 44px; padding: 0 14px; font-size: .95rem; }
+.btn.wide { width: 100%; }
+.btn.good { background: var(--green-soft); border-color: var(--green); }
+.btn.bad { background: var(--red-soft); border-color: var(--red); }
+.btn[disabled] { opacity: .45; cursor: default; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > .btn { flex: 1 1 140px; }
+
+/* Start: Abreißkalender, Karteikasten */
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.cal { width: 104px; border: 2px solid var(--edge); border-radius: 10px; background: var(--sheet); text-align: center; box-shadow: 4px 4px 0 var(--edge); overflow: hidden; }
+.cal .cal-top { background: var(--red); color: #fff; font-family: var(--round); font-weight: 700; font-size: .8rem; padding: 3px 0; }
+@media (prefers-color-scheme: dark) { .cal .cal-top { color: #2A1210; } }
+.cal .cal-num { font-family: var(--round); font-weight: 800; font-size: 2.7rem; line-height: 1.1; padding-top: 4px; }
+.cal .cal-unit { font-size: .8rem; color: var(--muted); padding-bottom: 6px; }
+.kasten { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: start; margin-top: 12px; }
+.fach { text-align: center; }
+.fach .stapel { height: 74px; display: flex; align-items: flex-end; border: 2px solid var(--edge); border-top: none; border-radius: 0 0 8px 8px; background: var(--paper); padding: 0 3px; }
+.fach .stapel i { display: block; width: 100%; border: 2px solid var(--edge); border-bottom: none; border-radius: 4px 4px 0 0;
+  background: repeating-linear-gradient(var(--sheet) 0 3px, var(--line) 3px 4px); min-height: 0; }
+.fach.due .stapel i { background: repeating-linear-gradient(var(--mark) 0 3px, #C9A800 3px 4px); }
+.fach .n { font-family: var(--round); font-weight: 800; font-size: 1.15rem; }
+.fach .lbl { font-size: .72rem; color: var(--muted); line-height: 1.25; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { text-align: center; padding: 12px 6px; }
+.stat .big { font-family: var(--round); font-weight: 800; font-size: 1.5rem; line-height: 1.1; }
+.stat .lbl { font-size: .8rem; color: var(--muted); }
+.ring { width: 64px; height: 64px; display: block; margin: 0 auto 4px; }
+.ring circle { fill: none; stroke-width: 7; }
+.ring .bg { stroke: var(--line); } .ring .fg { stroke: var(--green); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.ring text { font-family: var(--round); font-weight: 800; font-size: 15px; fill: var(--text); }
+.bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; }
+.bar .b1 { background: var(--red); } .bar .b2 { background: #E59A2F; } .bar .b3 { background: var(--mark); } .bar .b4 { background: #8CCB6B; } .bar .b5 { background: var(--green); }
+.bar .lv { background: var(--ink); }
+
+/* Themenliste */
+.topics { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 640px) { .topics { grid-template-columns: 1fr 1fr; } }
+.topic { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; padding: 12px 14px; text-decoration: none; color: var(--text);
+  background: var(--sheet); border: 2px solid var(--line); border-radius: 12px; min-height: 72px; }
+.topic:hover { border-color: var(--edge); }
+.topic .ico { width: 46px; height: 46px; border-radius: 10px; background: var(--ink-soft); color: var(--ink); display: grid; place-items: center; font-family: var(--round); font-weight: 800; font-size: 1.35rem; }
+.topic .name { font-family: var(--round); font-weight: 700; }
+.topic .meta { font-size: .82rem; color: var(--muted); margin: 1px 0 6px; }
+.done-mark { color: var(--green); font-weight: 800; }
+
+/* Lernpfad */
+.merke { background: var(--mark); color: var(--on-mark); border-radius: 10px; padding: 14px 16px 14px 18px; border: 2px solid var(--edge); }
+.merke h3 { margin-bottom: 6px; }
+.merke ul, .traps ul { margin: 0; padding-left: 1.15em; }
+.merke li + li, .traps li + li { margin-top: 6px; }
+.traps { border-left: 5px solid var(--red); padding: 4px 0 4px 14px; }
+.steps { list-style: none; margin: 12px 0 0; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 10px 0; border-top: 1px dashed var(--line); }
+.steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); color: var(--ink); display: grid; place-items: center; font-family: var(--round); font-weight: 700; font-size: .9rem; }
+.steps .math { font-size: 1.08rem; font-weight: 600; }
+.steps .why { color: var(--muted); font-size: .95rem; margin-top: 2px; }
+.lesson-list { list-style: none; padding: 0; margin: 0; }
+.lesson-list li + li { margin-top: 8px; }
+.lesson-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--text); background: var(--sheet); font-weight: 600; }
+.lesson-link:hover { border-color: var(--edge); }
+.smileys { display: flex; gap: 10px; }
+.smileys button { flex: 1; min-height: 56px; font-size: 1.7rem; border: 2px solid var(--line); border-radius: 10px; background: var(--sheet); }
+.smileys button.on { border-color: var(--edge); background: var(--mark); }
+
+/* Aufgaben */
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 2px; font-size: .92em; }
+.fr > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px 1px; }
+.fr > span:last-child { padding: 1px 3px 0; }
+.fig { display: block; width: 100%; height: auto; margin: 10px auto; background: var(--sheet); border-radius: 8px; }
+.fig line, .fig .shape, .fig .arc { stroke: var(--text); stroke-width: 1.6; fill: none; }
+.fig .bold { stroke-width: 2.4; } .fig .dash { stroke-dasharray: 5 4; } .fig .dim { stroke: var(--muted); stroke-width: 1.1; } .fig .grid { stroke: var(--line); stroke-width: 1; }
+.fig .tint { fill: var(--ink-soft); } .fig .blank { fill: var(--sheet); } .fig .fa { fill: var(--mark); } .fig .arc { stroke: var(--ink); }
+.fig .pointer { fill: var(--red); stroke: none; }
+.fig text { fill: var(--text); font-family: var(--body); font-size: 12.5px; stroke: none; }
+.fig text.name { font-weight: 700; font-size: 13.5px; } .fig text.tick { font-size: 10px; fill: var(--muted); }
+.answer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; }
+.field { display: inline-flex; align-items: center; gap: 6px; font-size: 1.08rem; }
+.field input, input.gap { font: inherit; font-size: 1.1rem; width: 6.2em; min-height: 48px; padding: 0 10px; text-align: center; border: 2px solid var(--edge); border-radius: 10px; background: var(--sheet); color: var(--text); }
+input.gap { width: 4.4em; min-height: 40px; margin: 2px 3px; }
+input.set { width: 100%; max-width: 15em; }
+input.ok { border-color: var(--green); background: var(--green-soft); }
+input.no { border-color: var(--red); background: var(--red-soft); }
+.keys { display: flex; gap: 8px; margin-top: 12px; }
+.keys button { min-width: 48px; min-height: 44px; border: 2px solid var(--line); border-radius: 10px; background: var(--sheet); font-size: 1.15rem; font-weight: 700; }
+.opts { display: grid; gap: 8px; margin-top: 16px; }
+.opts.chips { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.opt { text-align: left; min-height: 52px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--sheet); font-size: 1.02rem; }
+.opts.chips .opt { text-align: center; font-weight: 700; }
+.opt.sel { border-color: var(--ink); background: var(--ink-soft); }
+.opt.ok { border-color: var(--green); background: var(--green-soft); }
+.opt.no { border-color: var(--red); background: var(--red-soft); }
+.fb { border-radius: 10px; padding: 12px 14px; margin-top: 14px; border: 2px solid; }
+.fb.ok { border-color: var(--green); background: var(--green-soft); }
+.fb.no { border-color: var(--red); background: var(--red-soft); }
+.fb.tip { border-color: var(--edge); background: var(--mark); color: var(--on-mark); }
+.fb b { font-family: var(--round); }
+.sol { margin: 8px 0 0; padding-left: 1.2em; } .sol li + li { margin-top: 4px; }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 4px 0 14px; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--edge); background: var(--sheet); }
+.dots i.ok { background: var(--green); } .dots i.no { background: var(--red); } .dots i.half { background: var(--mark); } .dots i.cur { box-shadow: 0 0 0 3px var(--ink-soft); border-color: var(--ink); }
+.tag { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--ink-soft); color: var(--ink); font-size: .8rem; font-weight: 700; }
+.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* Originale, Fortschritt */
+.orig-task { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px dashed var(--line); }
+.orig-task .nr { font-family: var(--round); font-weight: 800; }
+.orig-task .what { font-size: .93rem; } .orig-task .what small { color: var(--muted); display: block; }
+.tick { display: flex; gap: 6px; }
+.tick button { width: 46px; height: 44px; border: 2px solid var(--line); border-radius: 10px; background: var(--sheet); font-size: 1.1rem; font-weight: 800; }
+.tick button.on-ok { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.tick button.on-no { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+details.year { background: var(--sheet); border: 2px solid var(--line); border-radius: 12px; padding: 0 16px; }
+details.year[open] { border-color: var(--edge); padding-bottom: 14px; }
+details.year summary { min-height: 56px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-family: var(--round); font-weight: 700; font-size: 1.1rem; list-style: none; }
+details.year summary::-webkit-details-marker { display: none; }
+.timer { font-family: var(--round); font-weight: 800; font-size: 2rem; font-variant-numeric: tabular-nums; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { border: 2px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; background: var(--sheet); opacity: .5; }
+.badge.got { opacity: 1; border-color: var(--edge); background: var(--mark); color: var(--on-mark); }
+.badge .em { font-size: 1.7rem; line-height: 1.2; } .badge .nm { font-family: var(--round); font-weight: 700; font-size: .92rem; } .badge .ds { font-size: .78rem; }
+.trow { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 8px 0; }
+.trow .tl { display: flex; justify-content: space-between; font-size: .93rem; }
+select, input[type=date], textarea { font: inherit; min-height: 48px; padding: 6px 10px; border: 2px solid var(--edge); border-radius: 10px; background: var(--sheet); color: var(--text); max-width: 100%; }
+textarea { width: 100%; min-height: 90px; font-size: .8rem; font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px dashed var(--line); flex-wrap: wrap; }
+.warn { background: var(--red-soft); border: 2px solid var(--red); border-radius: 10px; padding: 10px 14px; font-size: .93rem; }
+.note { font-size: .88rem; color: var(--muted); }
+
+/* Navigation */
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; background: var(--sheet); border-top: 2px solid var(--edge); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs a { flex: 1; max-width: 160px; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-decoration: none; color: var(--muted); font-size: .74rem; font-weight: 600; }
+nav.tabs a .ti { font-size: 1.3rem; line-height: 1.1; font-family: var(--round); font-weight: 800; }
+nav.tabs a.on { color: var(--ink); box-shadow: inset 0 4px 0 var(--ink); }
+@media (min-width: 768px) {
+  body { font-size: 18px; }
+  #app { padding: 26px 24px 120px; border-left: 2px solid rgba(210, 51, 43, .45); min-height: 100vh; }
+  .hero { gap: 22px; }
+  .cal { width: 124px; }
+}
+
+/* Konfetti am Ende einer Runde */
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9; }
+.confetti i { position: absolute; top: -12px; width: 9px; height: 14px; animation: fall 1.8s ease-in forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(540deg); opacity: .8; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } .shake { animation: none; } }
+
+.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 10; max-width: 92vw; padding: 10px 16px; border-radius: 999px;
+  background: var(--edge); color: var(--sheet); font-family: var(--round); font-weight: 700; font-size: .95rem; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.toast + .toast { bottom: 132px; }
+@media (prefers-color-scheme: dark) { .toast { background: var(--mark); color: var(--on-mark); } }
+noscript p { max-width: 600px; margin: 40px auto; padding: 0 16px; }
+
+.expr { white-space: nowrap; font-size: 1.18em; font-weight: 600; display: inline-block; padding: 6px 0 2px; line-height: 1.3; }
+
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" aria-label="Hauptnavigation">
+  <a href="#/" data-tab=""><span class="ti" aria-hidden="true">🏠</span>Start</a>
+  <a href="#/pfade" data-tab="pfade"><span class="ti" aria-hidden="true">📘</span>Lernpfade</a>
+  <a href="#/ueben" data-tab="ueben"><span class="ti" aria-hidden="true">🗂️</span>Üben</a>
+  <a href="#/originale" data-tab="originale"><span class="ti" aria-hidden="true">📜</span>Originale</a>
+  <a href="#/fortschritt" data-tab="fortschritt"><span class="ti" aria-hidden="true">📈</span>Fortschritt</a>
+</nav>
+<noscript><p>Dieses Trainingsheft braucht JavaScript. Bitte aktiviere JavaScript in deinem Browser.</p></noscript>
+<script>
+/* ====================================================================
+   INHALTE  –  Lernpfade, Aufgaben, Original-Zuordnung
+   Schreibweisen in Texten:  {3/4} = Bruch,  x^2 = Hochzahl,
+   [[12]] = Lücke im Lückenbeispiel (nur dort).
+   Aufgabenfelder:  a = eine Zahl/ein Bruch,  f = mehrere Felder,
+   set = Lösungsmenge,  mc = eine Antwort,  pick = mehrere Antworten,
+   self = Selbstkontrolle.  l = Niveau (1/2 Pflicht, 3 Wahl).
+   IDs nie ändern – daran hängt der gespeicherte Fortschritt.
+   ==================================================================== */
+
+/* ---------- Abbildungen (SVG, ohne externe Dateien) ---------- */
+const F = (() => {
+  const rad = d => d * Math.PI / 180;
+  const n = v => Math.round(v * 10) / 10;
+  const pt = (cx, cy, r, deg) => [cx + r * Math.cos(rad(deg)), cy - r * Math.sin(rad(deg))];
+  const svg = (w, h, inner) => `<svg class="fig" viewBox="0 0 ${w} ${h}" style="max-width:${w * 1.25}px" role="img" aria-label="Abbildung, nicht maßstabsgetreu">${inner}</svg>`;
+  const line = (x1, y1, x2, y2, c = '') => `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" class="${c}"/>`;
+  const text = (x, y, s, c = 'lab') => `<text x="${n(x)}" y="${n(y)}" class="${c}" text-anchor="middle" dominant-baseline="central">${s}</text>`;
+  const poly = (pts, c = 'shape') => `<polygon class="${c}" points="${pts.map(p => n(p[0]) + ',' + n(p[1])).join(' ')}"/>`;
+  const rect = (x, y, w, h, c = 'shape') => `<rect class="${c}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/>`;
+  const arc = (cx, cy, r, a1, a2) => {
+    const [x1, y1] = pt(cx, cy, r, a1), [x2, y2] = pt(cx, cy, r, a2);
+    return `<path class="arc" d="M${n(x1)} ${n(y1)}A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 0 ${n(x2)} ${n(y2)}"/>`;
+  };
+  const ang = (cx, cy, a1, a2, label, r = 17) => {
+    const wide = a2 - a1 > 80;
+    const [x, y] = pt(cx, cy, r + (wide ? 13 : 19), (a1 + a2) / 2);
+    return arc(cx, cy, r, a1, a2) + text(x, y, label);
+  };
+  /* waagerechte/senkrechte Maßlinie mit Beschriftung */
+  const dimH = (x1, x2, y, label) => line(x1, y, x2, y, 'dim') + line(x1, y - 4, x1, y + 4, 'dim') + line(x2, y - 4, x2, y + 4, 'dim') + text((x1 + x2) / 2, y + 12, label);
+  const dimV = (x, y1, y2, label) => line(x, y1, x, y2, 'dim') + line(x - 4, y1, x + 4, y1, 'dim') + line(x - 4, y2, x + 4, y2, 'dim') +
+    `<text x="${n(x - 10)}" y="${n((y1 + y2) / 2)}" class="lab" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 ${n(x - 10)} ${n((y1 + y2) / 2)})">${label}</text>`;
+
+  /* Zwei Parallelen g, h mit einer schneidenden Geraden.
+     top/bot: Beschriftungen der vier Winkel [rechts oben, links oben, links unten, rechts unten] */
+  const par = (top, bot) => {
+    const T = 53.13, secs = [[0, T], [T, 180], [180, 180 + T], [180 + T, 360]];
+    let o = line(15, 50, 285, 50) + line(15, 130, 285, 130) + line(87.5, 180, 222.5, 0) + text(276, 38, 'g', 'name') + text(276, 118, 'h', 'name');
+    [[185, 50, top], [125, 130, bot]].forEach(([cx, cy, ls]) => ls.forEach((l, i) => { if (l) o += ang(cx, cy, secs[i][0], secs[i][1], l); }));
+    return svg(300, 180, o);
+  };
+
+  /* Dreieck: P = [[x,y] für A, B, C], v = Eckennamen, a = Winkelbeschriftungen, s = Seiten (gegenüber der Ecke) */
+  const tri = (P, { v = ['A', 'B', 'C'], a = [], s = [] } = {}) => {
+    const c = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+    let o = poly(P);
+    P.forEach((p, i) => {
+      const q = P[(i + 1) % 3], r = P[(i + 2) % 3];
+      const d = [p[0] - c[0], p[1] - c[1]], len = Math.hypot(d[0], d[1]);
+      if (v[i]) o += text(p[0] + d[0] / len * 13, p[1] + d[1] / len * 13, v[i], 'name');
+      if (a[i]) {
+        const deg = (u) => Math.atan2(-(u[1] - p[1]), u[0] - p[0]) * 180 / Math.PI;
+        let lo = deg(q), hi = deg(r);
+        if ((((hi - lo) % 360) + 360) % 360 > 180) [lo, hi] = [hi, lo];
+        hi = lo + (((hi - lo) % 360) + 360) % 360;
+        o += ang(p[0], p[1], lo, hi, a[i], 15);
+      }
+      if (s[i]) {
+        const m = [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2], e = [m[0] - c[0], m[1] - c[1]], l2 = Math.hypot(e[0], e[1]);
+        o += text(m[0] + e[0] / l2 * 14, m[1] + e[1] / l2 * 14, s[i]);
+      }
+    });
+    return o;
+  };
+
+  /* Quadernetz: vier Seitenflächen (a, b, a, b) nebeneinander, Deckel und Boden an der ersten Fläche */
+  const net = (a, b, c, wLabel, hLabel, aLabel) => {
+    const u = 11, x0 = 46, y0 = 30 + b * u;
+    let o = '', x = x0;
+    [a, b, a, b].forEach(w => { o += rect(x, y0, w * u, c * u); x += w * u; });
+    o += rect(x0, y0 - b * u, a * u, b * u) + rect(x0, y0 + c * u, a * u, b * u);
+    o += text(x0 + a * u / 2, y0 - b * u - 11, aLabel);
+    o += dimH(x0, x0 + (2 * a + 2 * b) * u, y0 + c * u + b * u + 12, wLabel);
+    o += dimV(x0 - 14, y0 - b * u, y0 + c * u + b * u, hLabel);
+    return svg(x0 + (2 * a + 2 * b) * u + 16, y0 + c * u + b * u + 36, o);
+  };
+
+  /* Glücksrad mit gleich großen Feldern */
+  const wheel = (labels, fills = []) => {
+    const k = labels.length, cx = 85, cy = 92, r = 66;
+    let o = '';
+    labels.forEach((l, i) => {
+      const a1 = 90 - i * 360 / k, a2 = 90 - (i + 1) * 360 / k;
+      const [x1, y1] = pt(cx, cy, r, a1), [x2, y2] = pt(cx, cy, r, a2), [tx, ty] = pt(cx, cy, r * 0.62, (a1 + a2) / 2);
+      o += `<path class="shape ${fills[i] || ''}" d="M${cx} ${cy}L${n(x1)} ${n(y1)}A${r} ${r} 0 0 1 ${n(x2)} ${n(y2)}Z"/>` + text(tx, ty, l, 'name');
+    });
+    o += `<polygon class="pointer" points="${cx - 8},8 ${cx + 8},8 ${cx},26"/>`;
+    return svg(170, 166, o);
+  };
+
+  return { svg, line, text, poly, rect, ang, dimH, dimV, par, tri, net, wheel };
+})();
+
+/* ---------- Einzelne Abbildungen ---------- */
+const FIG = {
+  zickzack: F.svg(300, 170,
+    F.line(15, 30, 285, 30) + F.line(15, 145, 285, 145) + F.line(70, 30, 175, 92, 'bold') + F.line(175, 92, 85, 145, 'bold') +
+    F.text(276, 18, 'g', 'name') + F.text(276, 133, 'h', 'name') + F.text(190, 92, 'P', 'name') + F.text(60, 18, 'A', 'name') + F.text(75, 158, 'B', 'name') +
+    F.ang(70, 30, 329.4, 360, '35°', 24) + F.ang(85, 145, 0, 30.5, '50°', 24) + F.text(150, 92, 'δ')),
+  winkelhalb: F.svg(280, 170,
+    F.tri([[30, 140], [250, 140], [165, 25]], { a: ['50°', '70°', ''] }) + F.line(165, 25, 132, 140, 'dash') + F.text(132, 153, 'D', 'name') + F.text(118, 127, 'ε')),
+  trapez: F.svg(280, 150,
+    F.poly([[30, 115], [240, 115], [165, 30], [75, 30]]) + F.line(75, 30, 75, 115, 'dash') +
+    F.text(135, 129, 'a = 7 cm') + F.text(120, 18, 'c = 3 cm') + F.text(115, 75, 'h = 4 cm')),
+  lform: F.svg(280, 200,
+    F.poly([[40, 20], [160, 20], [160, 74], [240, 74], [240, 128], [40, 128]]) +
+    F.dimH(40, 240, 144, '10 cm') + F.dimV(26, 20, 128, '6 cm') + F.text(200, 62, '4 cm') + F.text(178, 46, '3 cm')),
+  haus: F.svg(240, 190,
+    F.rect(40, 80, 160, 90) + F.poly([[40, 80], [200, 80], [120, 26]]) + F.line(120, 26, 120, 80, 'dash') +
+    F.text(120, 182, '8 cm') + F.text(22, 125, '5 cm') + F.text(140, 58, '3 cm')),
+  gitter: (() => {
+    const u = 26, x0 = 30, y0 = 150, X = x => x0 + x * u, Y = y => y0 - y * u;
+    let o = '';
+    for (let i = 0; i <= 8; i++) o += F.line(X(i), Y(0), X(i), Y(5), 'grid') + (i ? F.text(X(i), Y(0) + 12, i, 'tick') : '');
+    for (let j = 0; j <= 5; j++) o += F.line(X(0), Y(j), X(8), Y(j), 'grid') + (j ? F.text(X(0) - 10, Y(j), j, 'tick') : '');
+    o += F.line(X(0), Y(0), X(8) + 8, Y(0), 'bold') + F.line(X(0), Y(0), X(0), Y(5) - 8, 'bold');
+    o += F.poly([[X(1), Y(1)], [X(7), Y(1)], [X(5), Y(4)], [X(1), Y(4)]], 'shape tint');
+    o += F.text(X(1) - 9, Y(1) + 9, 'A', 'name') + F.text(X(7) + 9, Y(1) + 9, 'B', 'name') + F.text(X(5) + 9, Y(4) - 9, 'C', 'name') + F.text(X(1) - 9, Y(4) - 9, 'D', 'name');
+    return F.svg(260, 172, o);
+  })(),
+  rechteckM: F.svg(280, 170,
+    F.rect(40, 25, 200, 120) + F.poly([[40, 145], [240, 145], [140, 25]], 'shape tint') +
+    F.text(30, 155, 'A', 'name') + F.text(250, 155, 'B', 'name') + F.text(250, 16, 'C', 'name') + F.text(30, 16, 'D', 'name') + F.text(140, 13, 'M', 'name') +
+    F.text(140, 158, '12 cm') + F.text(262, 85, '8 cm')),
+  rahmen: F.svg(280, 190,
+    F.rect(30, 20, 200, 150, 'shape tint') + F.rect(80, 45, 100, 100, 'shape blank') +
+    F.text(130, 181, '4x') + F.text(246, 95, '3x') + F.text(130, 95, '2x')),
+  rad4: F.wheel(['1', '2', '3', '4']),
+  rad8: F.wheel(['★', '', '', '★', '', '', '★', ''], ['fa', '', '', 'fa', '', '', 'fa', '']),
+  wuerfelnetz: (() => {
+    const u = 34, x0 = 20, y0 = 44, cell = (cx, cy, l) => F.rect(x0 + cx * u, y0 + cy * u, u, u) + F.text(x0 + cx * u + u / 2, y0 + cy * u + u / 2, l, 'name');
+    return F.svg(180, 126, cell(0, 0, '1') + cell(1, 0, '2') + cell(2, 0, '1') + cell(3, 0, '2') + cell(1, -1, '3') + cell(1, 1, '2'));
+  })()
+};
+
+/* ---------- Lernpfade ---------- */
+const TOPICS = [
+{ id: 'bruch', name: 'Brüche und rationale Zahlen', short: 'Brüche', icon: '½', where: 'Pflichtteil, oft die erste Aufgabe',
+  idea: 'Fast jedes Jahr gehört Rechnen ohne Taschenrechner zum Pflichtteil: Brüche addieren, multiplizieren und dividieren, dazu Dezimalzahlen und negative Zahlen. Wer hier sicher ist, holt schnelle Punkte und hat mehr Zeit für die Wahlaufgaben.',
+  lessons: [
+  { t: 'Brüche addieren und subtrahieren',
+    merke: ['Brüche darfst du nur addieren oder subtrahieren, wenn sie den gleichen Nenner haben.',
+      'Bringe beide Brüche auf den Hauptnenner (das kleinste gemeinsame Vielfache der Nenner). Erweitern heißt: Zähler und Nenner mit derselben Zahl multiplizieren.',
+      'Dann nur die Zähler verrechnen, der Nenner bleibt. Am Ende vollständig kürzen.'],
+    ex: { q: 'Berechne {5/6} − {3/8} und kürze vollständig.', steps: [
+      ['Hauptnenner von 6 und 8: 24', '24 ist die kleinste Zahl, die in beiden Reihen vorkommt: 6, 12, 18, 24 und 8, 16, 24.'],
+      ['{5/6} = {20/24} und {3/8} = {9/24}', 'Erweitern mit 4 und mit 3.'],
+      ['{20/24} − {9/24} = {11/24}', 'Nur die Zähler subtrahieren. 11 und 24 haben keinen gemeinsamen Teiler, das Ergebnis ist schon gekürzt.']] },
+    gap: { q: 'Berechne {2/3} − {3/4}.', steps: [
+      'Hauptnenner von 3 und 4: [[12]]',
+      '{2/3} = {[[8]]/12} und {3/4} = {[[9]]/12}',
+      '{8/12} − {9/12} = [[-1/12]]'] },
+    traps: ['Nicht Zähler und Nenner getrennt addieren: {1/2} + {1/3} ist nicht {2/5}.',
+      'Vorzeichen im Blick behalten: Ist der zweite Bruch größer, wird das Ergebnis negativ.',
+      'Ergebnis immer auf Kürzbarkeit prüfen – „kürze vollständig“ steht fast immer dabei.'] },
+  { t: 'Multiplizieren, dividieren, Vorrangregeln',
+    merke: ['Multiplizieren: Zähler mal Zähler, Nenner mal Nenner. Vorher über Kreuz kürzen spart Rechenarbeit.',
+      'Dividieren: mit dem Kehrwert multiplizieren.',
+      'Punkt vor Strich gilt auch bei Brüchen, Klammern zuerst.',
+      'Dezimalzahlen kannst du in Brüche umwandeln: 0,5 = {1/2}, 0,25 = {1/4}, 0,75 = {3/4}, 0,2 = {1/5}.'],
+    ex: { q: 'Berechne {3/4} : {9/10}.', steps: [
+      ['{3/4} : {9/10} = {3/4} · {10/9}', 'Dividieren heißt: mit dem Kehrwert multiplizieren.'],
+      ['= {3 · 10/4 · 9}', 'Zähler mal Zähler, Nenner mal Nenner – aber noch nicht ausrechnen.'],
+      ['= {1 · 5/2 · 3}', 'Kürzen: 3 und 9 durch 3, 10 und 4 durch 2.'],
+      ['= {5/6}', 'Fertig und vollständig gekürzt.']] },
+    gap: { q: 'Berechne {1/2} + {2/3} · {3/4}.', steps: [
+      'Zuerst die Multiplikation: {2/3} · {3/4} = [[1/2]]',
+      'Dann die Addition: {1/2} + {1/2} = [[1]]'] },
+    traps: ['Beim Dividieren nur den zweiten Bruch umdrehen, nicht den ersten.',
+      'Punkt vor Strich: Bei {1/2} + {2/3} · {3/4} nicht von links nach rechts rechnen.',
+      'Minus mal Minus ergibt Plus, Minus mal Plus ergibt Minus.'] }] },
+
+{ id: 'prozent', name: 'Prozentrechnung', short: 'Prozent', icon: '%', where: 'Pflichtteil (oft zweimal) und Wahlaufgabe W3',
+  idea: 'Prozentaufgaben kommen in jedem Jahrgang vor – oft sogar zweimal im Pflichtteil und noch einmal als Wahlaufgabe. Die Rechnungen sind kurz. Die Schwierigkeit steckt in der Frage: Worauf beziehen sich die Prozent?',
+  lessons: [
+  { t: 'Grundwert, Prozentwert, Prozentsatz',
+    merke: ['Der Grundwert G ist das Ganze (100 %), der Prozentwert W ist der Anteil, der Prozentsatz p % gibt den Anteil in Prozent an.',
+      'Mit dem Dreisatz kommst du immer ans Ziel: erst auf 1 % (oder 5 %, 10 %) rechnen, dann auf den gesuchten Wert.',
+      'Prozentsatz gesucht: Anteil durch Ganzes. 18 von 72 sind {18/72} = {1/4} = 25 %.',
+      'Bequeme Prozentsätze: 50 % = {1/2}, 25 % = {1/4}, 20 % = {1/5}, 10 % = {1/10}, 75 % = {3/4}.'],
+    ex: { q: '45 % der Kinder einer Schule kommen zu Fuß. Das sind 270 Kinder. Wie viele Kinder hat die Schule?', steps: [
+      ['45 % ≙ 270 Kinder', 'Gegeben ist der Anteil, gesucht ist das Ganze (100 %).'],
+      ['5 % ≙ 30 Kinder', 'Durch 9 teilen. 5 % ist hier bequemer als 1 %.'],
+      ['100 % ≙ 600 Kinder', 'Mal 20. Die Schule hat 600 Kinder.']] },
+    gap: { q: 'Ein Fahrrad kostet 480 €. Im Angebot wird es 15 % billiger. Wie viel Euro spart man?', steps: [
+      '10 % von 480 € sind [[48]] €.',
+      '5 % sind die Hälfte davon: [[24]] €.',
+      '15 % sind zusammen [[72]] €.'] },
+    traps: ['Prozentsatz gesucht? Immer durch den Grundwert teilen, nicht durch den Prozentwert.',
+      'Genau lesen: „um 20 % gesenkt“ ist etwas anderes als „auf 20 % gesenkt“.'] },
+  { t: 'Veränderter Grundwert und Rückwärtsrechnen',
+    merke: ['Wird ein Preis um 20 % erhöht, entspricht der neue Preis 120 % des alten. Wird er um 20 % gesenkt, entspricht der neue Preis 80 %.',
+      'Rückwärts rechnen: Der neue Preis ist nicht 100 %. Schreibe zuerst auf, wie viel Prozent der neue Preis ist, dann mit dem Dreisatz zurück auf 100 %.',
+      'Prozentuale Veränderung = Unterschied geteilt durch den Ausgangswert. Bei „Wie viel Prozent teurer als …?“ steht der Ausgangswert hinter dem „als“.'],
+    ex: { q: 'Nach einer Preissenkung um 30 % kostet ein Rucksack 56 €. Wie teuer war er vorher?', steps: [
+      ['56 € ≙ 70 %', '100 % − 30 % = 70 %. Der neue Preis ist 70 % des alten.'],
+      ['8 € ≙ 10 %', 'Durch 7 teilen.'],
+      ['80 € ≙ 100 %', 'Mal 10. Vorher kostete der Rucksack 80 €.'],
+      ['Probe: 30 % von 80 € sind 24 €, 80 € − 24 € = 56 € ✓', 'Die Probe zeigt: Du darfst nicht einfach 30 % von 56 € aufschlagen.']] },
+    gap: { q: 'Eine Einzelfahrt kostet 2,50 €, eine Viererkarte 8 €. Wie viel Prozent spart man mit der Viererkarte gegenüber vier Einzelfahrten?', steps: [
+      'Vier Einzelfahrten kosten [[10]] €.',
+      'Die Ersparnis beträgt [[2]] €.',
+      'Bezugsgröße sind die vier Einzelfahrten: 2 € von 10 € sind [[20]] %.'] },
+    traps: ['Erst um 10 % erhöhen und dann um 10 % senken ergibt nicht den alten Preis – der Grundwert hat sich geändert.',
+      'Beim Rückwärtsrechnen nie die Prozente vom neuen Preis berechnen.',
+      'Bei Vergleichen ist der Wert hinter „als“ oder „gegenüber“ der Grundwert.'] }] },
+
+{ id: 'zuordnung', name: 'Zuordnungen und Verhältnisse', short: 'Zuordnungen', icon: '⇄', where: 'Pflichtteil: Tabellen, Dreisatz, Verhältnis, Geschwindigkeit',
+  idea: 'Tabellen ergänzen, Preise und Zeiten umrechnen, Verhältnisse kürzen, Geschwindigkeiten bestimmen: Solche Aufgaben stehen jedes Jahr im Pflichtteil. Entscheidend ist der erste Schritt – proportional oder antiproportional?',
+  lessons: [
+  { t: 'Proportional und antiproportional',
+    merke: ['Proportional: Verdoppelt sich die eine Größe, verdoppelt sich auch die andere (je mehr, desto mehr). Der Quotient y : x ist immer gleich.',
+      'Antiproportional: Verdoppelt sich die eine Größe, halbiert sich die andere (je mehr, desto weniger). Das Produkt x · y ist immer gleich.',
+      'Dreisatz: erst auf eine Einheit rechnen, dann auf die gesuchte Menge. Bei antiproportionalen Zuordnungen wird auf der einen Seite geteilt und auf der anderen multipliziert.'],
+    ex: { q: '3 Bagger heben eine Grube in 12 Tagen aus. Wie lange brauchen 4 Bagger?', steps: [
+      ['Mehr Bagger, weniger Tage', 'Je mehr, desto weniger: Die Zuordnung ist antiproportional.'],
+      ['3 Bagger ≙ 12 Tage', 'Das ist der Ausgangspunkt.'],
+      ['1 Bagger ≙ 36 Tage', 'Ein Bagger allein braucht dreimal so lange: mal 3.'],
+      ['4 Bagger ≙ 9 Tage', 'Vier Bagger brauchen ein Viertel davon: durch 4. Kontrolle: 3 · 12 = 4 · 9 = 36.']] },
+    gap: { q: '8 Flaschen Saft kosten 10 €. Was kosten 12 Flaschen?', steps: [
+      '4 Flaschen kosten die Hälfte: [[5]] €.',
+      '12 Flaschen sind dreimal so viele: [[15]] €.'] },
+    traps: ['Nicht jede Zuordnung ist proportional: erst „je mehr, desto …“ prüfen.',
+      'Bei antiproportionalen Zuordnungen bleibt das Produkt gleich, nicht der Quotient.'] },
+  { t: 'Verhältnisse und Geschwindigkeit',
+    merke: ['Ein Verhältnis a : b kürzt du wie einen Bruch: beide Zahlen durch denselben Teiler teilen. 480 : 360 = 4 : 3.',
+      'Das Verhältnis 2 : 3 bedeutet: 2 + 3 = 5 gleich große Teile. Der erste Anteil ist {2/5} des Ganzen.',
+      'Geschwindigkeit = Weg : Zeit. Für km/h muss die Zeit in Stunden stehen: 20 min = {1/3} h, 45 min = {3/4} h.',
+      'Ohne Brüche geht es oft schneller: auf 60 Minuten hochrechnen.'],
+    ex: { q: 'Jonas fährt 9 km in 30 Minuten zur Schule. Zurück fährt er nur mit {3/4} dieser Geschwindigkeit. Wie lange braucht er für den Rückweg?', steps: [
+      ['9 km in 30 min ≙ 18 km in 60 min', 'Auf dem Hinweg fährt Jonas 18 km/h.'],
+      ['{3/4} · 18 km/h = 13,5 km/h', 'Geschwindigkeit auf dem Rückweg.'],
+      ['Zeit = 9 km : 13,5 km/h = {2/3} h', '9 : 13,5 = 18 : 27 = {2/3}.'],
+      ['{2/3} h = 40 min', 'Schneller Weg: {3/4} der Geschwindigkeit bedeutet {4/3} der Zeit, also {4/3} · 30 min = 40 min.']] },
+    gap: { q: 'Ein Bildschirm hat das Seitenverhältnis 3 : 2 und ist 1800 Pixel breit. Wie hoch ist er?', steps: [
+      '3 Teile entsprechen 1800 Pixeln, 1 Teil entspricht [[600]] Pixeln.',
+      'Die Höhe sind 2 Teile: [[1200]] Pixel.'] },
+    traps: ['Minuten nicht als Kommazahl schreiben: 1 h 30 min sind 1,5 h und nicht 1,3 h.',
+      'Beim Verhältnis auf die Reihenfolge achten: 4 : 3 ist nicht 3 : 4.',
+      'Weniger Geschwindigkeit bedeutet mehr Zeit – das ist antiproportional.'] }] },
+
+{ id: 'terme', name: 'Terme und Zahlenrätsel', short: 'Terme', icon: 'x', where: 'Pflichtteil und manchmal Wahlaufgabe W3',
+  idea: 'Terme sind die Sprache des Wettbewerbs: Werte einsetzen, zusammenfassen, Klammern auflösen und zu einer Figur oder einem Zahlenrätsel selbst einen Term aufstellen. Diese Werkzeuge brauchst du auch für die Gleichungen in Wahlaufgabe W1.',
+  lessons: [
+  { t: 'Einsetzen und vereinfachen',
+    merke: ['Einsetzen: Jede Variable durch die Zahl ersetzen. Negative Zahlen immer in Klammern setzen.',
+      'Zusammenfassen: Nur gleichartige Terme (gleiche Variable) addieren oder subtrahieren: 5a + 2a = 7a, aber 5a + 2b bleibt stehen.',
+      'Klammer ausmultiplizieren: Jeder Summand in der Klammer wird multipliziert: 3(x − 4) = 3x − 12.',
+      'Minusklammer: Steht ein Minus vor der Klammer, drehen sich alle Vorzeichen in der Klammer um: −(2x − 5) = −2x + 5.'],
+    ex: { q: 'Vereinfache 5(2x − 3) − (4x − 7).', steps: [
+      ['= 10x − 15 − (4x − 7)', 'Erste Klammer ausmultiplizieren: 5 · 2x und 5 · (−3).'],
+      ['= 10x − 15 − 4x + 7', 'Minusklammer: Beide Vorzeichen drehen sich um.'],
+      ['= 6x − 8', 'Gleichartige Terme zusammenfassen: 10x − 4x und −15 + 7.']] },
+    gap: { q: 'Berechne den Wert von 4x − 3y für x = 2 und y = −5.', steps: [
+      '4 · 2 − 3 · (−5) = 8 + [[15]]',
+      '= [[23]]'] },
+    traps: ['−3 · (−5) ist +15. Vorzeichenfehler kosten hier die meisten Punkte.',
+      'x · x ist x^2, nicht 2x.',
+      'Bei −(4x − 7) wird aus −7 ein +7.'] },
+  { t: 'Terme aufstellen und Zahlenrätsel',
+    merke: ['Übersetze Schritt für Schritt: „das Dreifache einer Zahl“ wird 3x, „um 4 vermindert“ wird − 4, „die Summe halbieren“ braucht eine Klammer.',
+      'Bei Figuren: Erst die Längen mit der Variablen beschriften, dann Umfang oder Flächeninhalt als Term schreiben und vereinfachen.',
+      'Rückwärts fragen heißt Gleichung lösen: Term gleich dem Ergebnis setzen.',
+      'Begründen mit Termen: 2x ist für jede ganze Zahl x gerade, 2x + 1 ist immer ungerade.'],
+    ex: { q: 'Zahlenrätsel: Denke dir eine Zahl, verdreifache sie, addiere 12 und teile das Ergebnis durch 3. Stelle einen Term auf und vereinfache ihn. Welche Startzahl führt zum Ergebnis 10?', steps: [
+      ['(3x + 12) : 3', 'x ist die gedachte Zahl. Die Klammer ist nötig, weil die ganze Summe geteilt wird.'],
+      ['= x + 4', 'Jeden Summanden durch 3 teilen: 3x : 3 = x und 12 : 3 = 4.'],
+      ['x + 4 = 10', 'Rückwärts fragen: Term gleich dem gewünschten Ergebnis setzen.'],
+      ['x = 6', 'Die Startzahl ist 6. Probe: 6 · 3 = 18, 18 + 12 = 30, 30 : 3 = 10 ✓']] },
+    gap: { q: 'Ein Rechteck ist x cm breit und 5 cm länger als breit. Gib einen Term für den Umfang an.', steps: [
+      'Die Länge beträgt x + [[5]] cm.',
+      'Umfang: 2 · x + 2 · (x + 5) = 2x + 2x + [[10]]',
+      '= [[4]]x + 10'] },
+    traps: ['Klammer vergessen: „Addiere 12 und halbiere“ ist (x + 12) : 2 und nicht x + 12 : 2.',
+      'Beim Teilen einer Klammer jeden Summanden teilen.'] }] },
+
+{ id: 'gleichung', name: 'Gleichungen und Ungleichungen', short: 'Gleichungen', icon: '=', where: 'Wahlaufgabe W1 – jedes Jahr',
+  idea: 'Wahlaufgabe W1 ist seit Jahren dieselbe Sorte Aufgabe: Gleichungen und Ungleichungen lösen und die Lösungsmenge angeben. Sie ist die am besten planbare Wahlaufgabe – wer die Schritte sicher beherrscht, kann hier sehr viele Punkte holen.',
+  lessons: [
+  { t: 'Lineare Gleichungen mit Klammern',
+    merke: ['Reihenfolge: Klammern auflösen, auf jeder Seite zusammenfassen, alle x auf eine Seite und alle Zahlen auf die andere bringen, durch die Zahl vor x teilen.',
+      'Äquivalenzumformung: Auf beiden Seiten immer dasselbe tun. Schreibe die Umformung hinter einen Strich: | − 3x.',
+      'Lösungsmenge angeben: L = {4}. Im Wettbewerb wird die Rechnung verlangt, nicht nur das Ergebnis.',
+      'Probe im Kopf: Lösung in beide Seiten einsetzen.'],
+    ex: { q: 'Löse 3(2x − 4) = 4x − (x + 3).', steps: [
+      ['6x − 12 = 4x − x − 3', 'Links ausmultiplizieren, rechts die Minusklammer auflösen.'],
+      ['6x − 12 = 3x − 3', 'Rechts zusammenfassen.'],
+      ['3x − 12 = −3', '| − 3x'],
+      ['3x = 9', '| + 12'],
+      ['x = 3, also L = {3}', '| : 3. Probe: links 3 · 2 = 6, rechts 12 − 6 = 6 ✓']] },
+    gap: { q: 'Löse 5x + 8 = 2(x − 5).', steps: [
+      '5x + 8 = 2x − [[10]]',
+      '3x + 8 = −10, also 3x = [[-18]]',
+      'x = [[-6]]'] },
+    traps: ['Minusklammer: −(x + 3) = −x − 3.',
+      'Beim Ausmultiplizieren den zweiten Summanden nicht vergessen: 3(2x − 4) = 6x − 12.',
+      'Negative Lösungen sind völlig normal – nicht verunsichern lassen.'] },
+  { t: 'Ungleichungen, Produkte und Quadrate',
+    merke: ['Ungleichungen löst du wie Gleichungen. Einzige Ausnahme: Beim Multiplizieren oder Dividieren mit einer negativen Zahl dreht sich das Zeichen um.',
+      'Die Grundmenge entscheidet: Bei ℤ zählst du alle ganzen Zahlen auf, die passen, zum Beispiel L = {−1; 0; 1; 2}.',
+      'Ein Produkt ist genau dann 0, wenn ein Faktor 0 ist: (x − 3)(x + 5) = 0 hat die Lösungen 3 und −5.',
+      'x^2 = 25 hat zwei Lösungen: 5 und −5.'],
+    ex: { q: 'Für welche ganzen Zahlen gilt x^2 + 3 < 20?', steps: [
+      ['x^2 < 17', '| − 3'],
+      ['4^2 = 16 < 17, aber 5^2 = 25 > 17', 'Quadratzahlen probieren: Bis 4 passt es.'],
+      ['(−4)^2 = 16', 'Auch negative Zahlen passen, denn das Quadrat einer negativen Zahl ist positiv.'],
+      ['L = {−4; −3; −2; −1; 0; 1; 2; 3; 4}', 'Alle ganzen Zahlen von −4 bis 4 – die 0 nicht vergessen.']] },
+    gap: { q: 'Löse −4x + 2 ≥ −10 für positive ganze Zahlen.', steps: [
+      '−4x ≥ [[-12]]',
+      'Division durch −4 dreht das Zeichen um: x ≤ [[3]]',
+      'Positive ganze Zahlen bis 3: Das sind [[3]] Lösungen, nämlich 1, 2 und 3.'] },
+    traps: ['Das Zeichen dreht sich nur bei Division oder Multiplikation mit einer negativen Zahl um – nicht beim Addieren oder Subtrahieren.',
+      'Bei x^2 = 49 die negative Lösung nicht vergessen.',
+      '< und ≤ unterscheiden: Bei x < 5 gehört die 5 nicht dazu.'] }] },
+
+{ id: 'winkel', name: 'Winkel berechnen', short: 'Winkel', icon: '∠', where: 'Pflichtteil – jedes Jahr',
+  idea: 'Eine Figur mit parallelen Geraden oder ein Dreieck, ein paar Winkel sind gegeben, die anderen sollst du berechnen. Die Abbildungen sind nie maßstabsgetreu – Messen hilft nicht, du brauchst die Winkelsätze.',
+  lessons: [
+  { t: 'Winkel an Geraden und Parallelen',
+    merke: ['Nebenwinkel ergänzen sich zu 180°.',
+      'Scheitelwinkel liegen sich an einer Kreuzung gegenüber und sind gleich groß.',
+      'An parallelen Geraden gilt: Stufenwinkel (gleiche Lage an beiden Kreuzungen) sind gleich groß, Wechselwinkel (Z-Form) sind gleich groß.',
+      'An einer Kreuzung gibt es deshalb nur zwei verschiedene Winkelgrößen: α und 180° − α.'],
+    ex: { q: 'Die Geraden g und h sind parallel. Bestimme α, β und γ.', fig: F.par(['62°', '', '', ''], ['α', 'β', 'γ', '']), steps: [
+      ['α = 62°', 'α ist Stufenwinkel zum gegebenen Winkel: gleiche Lage an beiden Kreuzungen, und g ist parallel zu h.'],
+      ['β = 180° − 62° = 118°', 'β ist Nebenwinkel von α.'],
+      ['γ = 62°', 'γ ist Scheitelwinkel von α.']] },
+    gap: { q: 'Die Geraden g und h sind parallel. Bestimme α und β.', fig: F.par(['', '130°', '', ''], ['β', '', '', 'α']), steps: [
+      'α ist Wechselwinkel zum gegebenen Winkel, also genauso groß: α = [[130]]°',
+      'β ist Nebenwinkel von α: β = 180° − 130° = [[50]]°'] },
+    traps: ['Stufen- und Wechselwinkel sind nur gleich groß, wenn die Geraden wirklich parallel sind (steht im Text).',
+      'Nicht messen: „Abbildung nicht maßstabsgetreu“ heißt, dass nur Rechnen zählt.',
+      'Zu jeder Winkelangabe eine kurze Begründung schreiben, zum Beispiel „Nebenwinkel“.'] },
+  { t: 'Winkel im Dreieck',
+    merke: ['Winkelsumme im Dreieck: α + β + γ = 180°. Im Viereck sind es 360°.',
+      'Gleichschenkliges Dreieck: Die beiden Basiswinkel sind gleich groß. Gleichseitiges Dreieck: alle Winkel 60°.',
+      'Eine Winkelhalbierende teilt den Winkel in zwei gleich große Teile.',
+      'Ein Außenwinkel ist so groß wie die beiden nicht anliegenden Innenwinkel zusammen.'],
+    ex: { q: 'Im gleichschenkligen Dreieck ABC mit |AC| = |BC| ist γ = 44°. Die Winkelhalbierende von α schneidet BC im Punkt D. Wie groß ist der Winkel bei D im Dreieck ABD?', steps: [
+      ['α = β = (180° − 44°) : 2 = 68°', 'Die Basiswinkel liegen an der Basis AB und sind gleich groß.'],
+      ['Winkel bei A im Dreieck ABD: 68° : 2 = 34°', 'Die Winkelhalbierende teilt α in zwei gleiche Teile.'],
+      ['Winkel bei D: 180° − 34° − 68° = 78°', 'Winkelsumme im Dreieck ABD: Bei A liegen 34°, bei B liegen 68°.']] },
+    gap: { q: 'In einem Dreieck ist α = 35°. β ist doppelt so groß wie α. Wie groß ist γ?', steps: [
+      'β = [[70]]°',
+      'γ = 180° − 35° − 70° = [[75]]°'] },
+    traps: ['Im gleichschenkligen Dreieck erst klären, welche Seiten gleich lang sind – die Basiswinkel liegen an der dritten Seite.',
+      'Teildreiecke nutzen: Wenn eine Hilfslinie eingezeichnet ist, gilt die Winkelsumme auch im kleinen Dreieck.'] }] },
+
+{ id: 'symmetrie', name: 'Symmetrie', short: 'Symmetrie', icon: '⋈', where: 'Pflichtteil – jedes Jahr',
+  idea: 'Buchstaben, Symbole oder Vierecke: Du sollst entscheiden, was achsensymmetrisch und was punktsymmetrisch ist. Die Aufgabe kostet wenig Zeit, wenn du die beiden Proben kennst.',
+  lessons: [
+  { t: 'Achsen- und Punktsymmetrie erkennen',
+    merke: ['Achsensymmetrisch: Die Figur lässt sich so falten, dass beide Hälften genau aufeinanderliegen. Die Faltlinie ist die Symmetrieachse.',
+      'Punktsymmetrisch: Die Figur sieht nach einer halben Drehung (180°) genauso aus wie vorher. Probe: Blatt oder iPad auf den Kopf drehen.',
+      'Eine Figur kann beides sein (H, O, X), nur eines (A, N) oder keines von beiden (F, G).',
+      'Hat eine Figur zwei zueinander senkrechte Symmetrieachsen, ist sie auch punktsymmetrisch.'],
+    ex: { q: 'Untersuche die Großbuchstaben H, N und A auf Symmetrie.', steps: [
+      ['H: zwei Achsen und punktsymmetrisch', 'Senkrechte und waagerechte Faltlinie funktionieren. Auf den Kopf gedreht bleibt H ein H.'],
+      ['N: keine Achse, aber punktsymmetrisch', 'Faltet man N, liegen die Hälften nicht aufeinander. Um 180° gedreht sieht N aber gleich aus.'],
+      ['A: eine senkrechte Achse, nicht punktsymmetrisch', 'Auf den Kopf gedreht zeigt die Spitze nach unten.']] },
+    gap: { q: 'Wie viele Symmetrieachsen haben die Figuren?', steps: [
+      'Rechteck (kein Quadrat): [[2]] Achsen – die Diagonalen gehören nicht dazu.',
+      'Quadrat: [[4]] Achsen – zwei Mittellinien und zwei Diagonalen.',
+      'Gleichseitiges Dreieck: [[3]] Achsen.'] },
+    traps: ['Die Diagonalen eines Rechtecks sind keine Symmetrieachsen – beim Falten liegen die Ecken nicht aufeinander.',
+      'Ein Parallelogramm ist punktsymmetrisch, hat aber keine Symmetrieachse.',
+      '„Punktsymmetrisch, aber nicht achsensymmetrisch“: beide Proben einzeln durchführen (N, S, Z).'] },
+  { t: 'Vierecke und Spiegeln im Koordinatensystem',
+    merke: ['Punktsymmetrisch sind alle Parallelogramme – also auch Rechteck, Raute und Quadrat.',
+      'Symmetrieachsen: Quadrat 4, Rechteck 2, Raute 2 (die Diagonalen), Drachenviereck 1, gleichschenkliges Trapez 1, Parallelogramm 0.',
+      'Spiegeln im Koordinatensystem: An der y-Achse wechselt die x-Koordinate das Vorzeichen, an der x-Achse die y-Koordinate.',
+      'Punktspiegelung am Ursprung: Beide Koordinaten wechseln das Vorzeichen.'],
+    ex: { q: 'Der Punkt P(3 | −2) wird zuerst an der y-Achse gespiegelt, dann der Bildpunkt an der x-Achse. Wo liegt der Endpunkt?', steps: [
+      ['P′(−3 | −2)', 'Spiegelung an der y-Achse: x wechselt das Vorzeichen, y bleibt.'],
+      ['P″(−3 | 2)', 'Spiegelung an der x-Achse: y wechselt das Vorzeichen, x bleibt.'],
+      ['Das ist dasselbe wie eine Punktspiegelung am Ursprung.', 'Beide Koordinaten haben das Vorzeichen gewechselt.']] },
+    gap: { q: 'Der Punkt A(−4 | 1) wird am Ursprung gespiegelt.', steps: [
+      'x-Koordinate des Bildpunkts: [[4]]',
+      'y-Koordinate des Bildpunkts: [[-1]]'] },
+    traps: ['Raute: Symmetrieachsen sind die Diagonalen, nicht die Mittellinien.',
+      'Beim Spiegeln an der y-Achse ändert sich x – nicht y.'] }] },
+
+{ id: 'flaeche', name: 'Flächen und Körper', short: 'Flächen', icon: '▱', where: 'Pflichtteil: Flächeninhalt, Umfang, Quader',
+  idea: 'Flächeninhalt, Umfang und Volumen gehören fest zum Pflichtteil – oft als zusammengesetzte Figur oder als Quadernetz, bei dem du die Maße erst richtig zuordnen musst. Die Formeln musst du auswendig können, eine Formelsammlung gibt es nicht.',
+  lessons: [
+  { t: 'Flächeninhalt und Umfang',
+    merke: ['Rechteck: A = a · b. Parallelogramm: A = g · h.',
+      'Dreieck: A = {g · h/2}. Die Höhe steht senkrecht auf der Grundseite.',
+      'Trapez: A = {(a + c) · h/2}, a und c sind die parallelen Seiten.',
+      'Zusammengesetzte Figuren zerlegen oder zu einem Rechteck ergänzen und das Fehlende abziehen.'],
+    ex: { q: 'Die Figur besteht aus einem Rechteck und einem aufgesetzten Dreieck. Berechne den Flächeninhalt.', fig: FIG.haus, steps: [
+      ['A(Rechteck) = 8 cm · 5 cm = 40 cm²', 'Länge mal Breite.'],
+      ['A(Dreieck) = {8 cm · 3 cm/2} = 12 cm²', 'Grundseite mal Höhe, dann halbieren.'],
+      ['A = 40 cm² + 12 cm² = 52 cm²', 'Teilflächen addieren. Einheit nicht vergessen.']] },
+    gap: { q: 'Ein Trapez hat die parallelen Seiten a = 9 cm und c = 5 cm und die Höhe h = 6 cm.', steps: [
+      'a + c = [[14]] cm',
+      'A = {14 cm · 6 cm/2} = [[42]] cm²'] },
+    traps: ['Beim Dreieck das Halbieren nicht vergessen.',
+      'Die Höhe ist nicht die schräge Seite, sondern der senkrechte Abstand.',
+      'Flächen in cm², Längen in cm – im Antwortsatz die richtige Einheit schreiben.'] },
+  { t: 'Quader: Volumen, Oberfläche, Netz',
+    merke: ['Volumen: V = a · b · c.',
+      'Oberfläche: O = 2 · (a · b + a · c + b · c) – sechs Rechtecke, je zwei sind gleich.',
+      'Im Netz kommt jede Kantenlänge mehrfach vor. Beschrifte zuerst alle Strecken mit a, b oder c, dann rechne fehlende Längen aus.',
+      '1 Liter = 1 dm³ = 1000 cm³.'],
+    ex: { q: 'Das Netz eines Quaders ist insgesamt 22 cm breit und 13 cm hoch. Die Kante a ist 6 cm lang. Berechne das Volumen.', fig: F.net(6, 5, 3, '22 cm', '13 cm', 'a = 6 cm'), steps: [
+      ['2a + 2b = 22 cm, also b = 5 cm', 'In der mittleren Reihe liegen vier Seitenflächen nebeneinander: a, b, a, b. Aus 12 cm + 2b = 22 cm folgt b = 5 cm.'],
+      ['b + c + b = 13 cm, also c = 3 cm', 'Deckel und Boden sind jeweils b hoch, dazwischen liegt die Höhe c.'],
+      ['V = 6 cm · 5 cm · 3 cm = 90 cm³', 'Alle drei Kantenlängen multiplizieren.']] },
+    gap: { q: 'Ein Quader hat die Kanten 4 cm, 3 cm und 5 cm.', steps: [
+      'V = 4 · 3 · 5 = [[60]] cm³',
+      'O = 2 · (12 + 20 + 15) = [[94]] cm²'] },
+    traps: ['Volumen in cm³, Oberfläche in cm².',
+      'Beim Netz nicht einfach die gegebenen Zahlen multiplizieren – erst prüfen, welche Kante gemeint ist.'] }] },
+
+{ id: 'konstruktion', name: 'Dreiecke konstruieren', short: 'Konstruktion', icon: '△', where: 'Wahlaufgabe W2 – jedes Jahr',
+  idea: 'In Wahlaufgabe W2 konstruierst du Dreiecke mit Zirkel und Geodreieck – erst aus Seiten und Winkeln, dann mit Höhe, Winkelhalbierender oder Seitenhalbierender. Hier planst du am Bildschirm und konstruierst auf Papier. Die Kontrollmaße zeigen dir, ob deine Zeichnung stimmt.',
+  lessons: [
+  { t: 'Planfigur und Kongruenzsätze',
+    merke: ['Immer zuerst eine Planfigur skizzieren und die gegebenen Stücke farbig markieren.',
+      'Standardbezeichnung: Seite a liegt gegenüber von A, der Winkel α liegt bei A. Die Seite c ist die Strecke AB.',
+      'Eindeutig konstruierbar ist ein Dreieck bei SSS (drei Seiten), SWS (zwei Seiten und der eingeschlossene Winkel), WSW (eine Seite und zwei Winkel) und SsW (zwei Seiten und der Winkel gegenüber der größeren Seite).',
+      'Dreiecksungleichung: Zwei Seiten zusammen müssen länger sein als die dritte.'],
+    ex: { q: 'Konstruiere das Dreieck ABC mit c = 6 cm, α = 40° und γ = 75°.', steps: [
+      ['β = 180° − 40° − 75° = 65°', 'γ liegt nicht an der Seite c. Du brauchst die beiden Winkel an c, also erst β berechnen.'],
+      ['Strecke AB mit 6 cm zeichnen', 'Beginne mit der gegebenen Seite.'],
+      ['α = 40° in A und β = 65° in B antragen', 'Beide freien Schenkel nach oben zeichnen.'],
+      ['Der Schnittpunkt der Schenkel ist C', 'Dreieck beschriften. Kontrolle: Bei C misst du 75°.']] },
+    gap: { q: 'Prüfe, ob es ein Dreieck mit a = 4 cm, b = 5 cm und c = 10 cm gibt.', steps: [
+      'Die beiden kürzeren Seiten sind zusammen [[9]] cm lang.',
+      'Das ist kürzer als die längste Seite mit [[10]] cm – die Kreisbögen treffen sich nicht, es gibt kein Dreieck.'] },
+    traps: ['Drei Winkel (WWW) legen nur die Form fest, nicht die Größe – das Dreieck ist nicht eindeutig.',
+      'Zwei Seiten und der Winkel gegenüber der kleineren Seite können zwei verschiedene Dreiecke ergeben.',
+      'Hilfslinien dünn zeichnen und stehen lassen – sie gehören zur Lösung.'] },
+  { t: 'Höhe, Winkelhalbierende, Seitenhalbierende',
+    merke: ['Höhe h<sub>c</sub>: senkrechter Abstand von C zur Seite c. Zeichne eine Parallele zu c im Abstand h<sub>c</sub> (Höhenstreifen) – C liegt auf dieser Parallelen.',
+      'Winkelhalbierende w<sub>α</sub>: halbiert den Winkel bei A und endet auf der Gegenseite a.',
+      'Seitenhalbierende s<sub>c</sub>: verbindet C mit dem Mittelpunkt von c.',
+      'Strategie: Zuerst ein Teildreieck konstruieren, das du mit den gegebenen Stücken schon zeichnen kannst, dann ergänzen.'],
+    ex: { q: 'Konstruiere das Dreieck ABC mit c = 7 cm, β = 50° und h<sub>c</sub> = 4 cm.', steps: [
+      ['Strecke AB mit 7 cm zeichnen', 'Mit der gegebenen Seite beginnen.'],
+      ['β = 50° in B antragen', 'C liegt irgendwo auf dem freien Schenkel.'],
+      ['Parallele zu AB im Abstand 4 cm zeichnen', 'Alle Punkte mit Abstand 4 cm von AB liegen auf dieser Parallelen.'],
+      ['Der Schnittpunkt von Schenkel und Parallele ist C', 'C mit A verbinden. Kontrolle: Die Seite a ist etwa 5,2 cm lang.']] },
+    gap: { q: 'Von einem Dreieck sind c = 8 cm, s<sub>c</sub> = 5 cm und a = 5 cm gegeben. Plane die Konstruktion.', steps: [
+      'Der Mittelpunkt M von c ist von A und B jeweils [[4]] cm entfernt.',
+      'Kreis um M mit Radius [[5]] cm (das ist s<sub>c</sub>).',
+      'Kreis um B mit Radius [[5]] cm (das ist a). Der Schnittpunkt der Kreise ist C.'] },
+    traps: ['Die Höhe steht senkrecht auf der Seite – sie trifft die Seite meist nicht in der Mitte.',
+      'Die Winkelhalbierende endet auf der gegenüberliegenden Seite, aber nicht unbedingt in deren Mittelpunkt.',
+      'Planfigur zuerst: Ohne Skizze verliert man bei drei Bedingungen den Überblick.'] }] },
+
+{ id: 'wkeit', name: 'Wahrscheinlichkeit', short: 'Zufall', icon: '⚄', where: 'Pflichtteil und Wahlaufgabe W4 – jedes Jahr',
+  idea: 'Würfel, Glücksrad, Urne oder Kartenstapel: Im Pflichtteil steht immer eine Wahrscheinlichkeitsaufgabe und mit W4 dazu eine ganze Wahlaufgabe. Du darfst Ergebnisse als Bruch, Produkt oder Summe stehen lassen – wichtig ist der richtige Ansatz.',
+  lessons: [
+  { t: 'Laplace und Pfadregeln',
+    merke: ['Sind alle Ergebnisse gleich wahrscheinlich, gilt: P = Anzahl der günstigen Ergebnisse : Anzahl aller Ergebnisse.',
+      'Mehrstufig (zweimal würfeln, zweimal drehen): Baumdiagramm zeichnen.',
+      'Pfadregel: Entlang eines Pfades multiplizieren.',
+      'Summenregel: Gehören mehrere Pfade zum Ereignis, ihre Wahrscheinlichkeiten addieren.'],
+    ex: { q: 'Ein Glücksrad hat 5 gleich große Felder: 3 rote und 2 blaue. Es wird zweimal gedreht. Wie groß ist die Wahrscheinlichkeit für zwei verschiedene Farben?', steps: [
+      ['P(rot) = {3/5}, P(blau) = {2/5}', 'Bei jedem Dreh gleich, weil sich das Rad nicht verändert.'],
+      ['P(rot, blau) = {3/5} · {2/5} = {6/25}', 'Pfadregel: entlang des Pfades multiplizieren.'],
+      ['P(blau, rot) = {2/5} · {3/5} = {6/25}', 'Die andere Reihenfolge ist ein eigener Pfad.'],
+      ['P(verschieden) = {6/25} + {6/25} = {12/25}', 'Summenregel: beide Pfade addieren.']] },
+    gap: { q: 'Ein Würfel wird zweimal geworfen. Wie groß ist die Wahrscheinlichkeit für zwei Sechsen?', steps: [
+      'P(Sechs) bei einem Wurf: {1/[[6]]}',
+      'P(zwei Sechsen) = {1/6} · {1/6} = {1/[[36]]}'] },
+    traps: ['Reihenfolge beachten: „eine rote und eine blaue“ sind zwei Pfade.',
+      'Entlang des Pfades multiplizieren, zwischen den Pfaden addieren – nicht umgekehrt.'] },
+  { t: 'Ohne Zurücklegen und Gegenereignis',
+    merke: ['Ohne Zurücklegen ändert sich nach jedem Zug die Anzahl: Zähler und Nenner im zweiten Schritt anpassen.',
+      'Gegenereignis: P(mindestens einmal) = 1 − P(keinmal). Das ist fast immer der kürzere Weg.',
+      'Alle Wahrscheinlichkeiten an einer Verzweigung ergeben zusammen 1.',
+      '„Sicher“ heißt: auch im ungünstigsten Fall. Dafür den schlechtesten Verlauf durchdenken.'],
+    ex: { q: 'In einer Urne liegen 4 rote und 6 blaue Kugeln. Es werden zwei Kugeln ohne Zurücklegen gezogen. Wie groß ist die Wahrscheinlichkeit, dass mindestens eine Kugel rot ist?', steps: [
+      ['Gegenereignis: beide Kugeln blau', '„Mindestens eine rot“ hat drei Pfade, das Gegenteil nur einen.'],
+      ['P(blau, blau) = {6/10} · {5/9}', 'Nach dem ersten Zug sind nur noch 5 blaue unter 9 Kugeln.'],
+      ['= {30/90} = {1/3}', 'Ausrechnen und kürzen.'],
+      ['P(mindestens eine rot) = 1 − {1/3} = {2/3}', 'Gegenwahrscheinlichkeit.']] },
+    gap: { q: 'In einer Tüte sind 5 Gummibärchen: 2 rote und 3 gelbe. Du nimmst zwei nacheinander heraus. Wie groß ist die Wahrscheinlichkeit für zwei gelbe?', steps: [
+      'Erster Zug gelb: {3/[[5]]}',
+      'Zweiter Zug gelb: {[[2]]/4}',
+      'P = {3/5} · {2/4} = {6/20} = {3/[[10]]}'] },
+    traps: ['Ohne Zurücklegen den Nenner im zweiten Zug um 1 verkleinern.',
+      '„Mindestens eine“ nicht mit „genau eine“ verwechseln.'] }] }
+];
+
+/* ---------- Aufgaben (eigene Aufgaben im Format des Wettbewerbs) ---------- */
+const RIDDLE = 'Zahlenrätsel: Denke dir eine Zahl, multipliziere sie mit 4, addiere 10 und halbiere das Ergebnis. ';
+const TASKS = [
+/* Brüche */
+{ id: 'bru01', t: 'bruch', l: 1, mini: 1, q: 'Berechne und kürze vollständig: {3/4} − {5/6}', a: '-1/12', red: 1, h: 'Der Hauptnenner von 4 und 6 ist 12.', s: ['{3/4} = {9/12} und {5/6} = {10/12}', '{9/12} − {10/12} = −{1/12}'] },
+{ id: 'bru02', t: 'bruch', l: 1, mini: 1, q: 'Berechne und kürze vollständig: {4/9} · {3/8}', a: '1/6', red: 1, h: 'Vor dem Multiplizieren über Kreuz kürzen: 4 mit 8 und 3 mit 9.', s: ['{4 · 3/9 · 8} = {1 · 1/3 · 2}', '= {1/6}'] },
+{ id: 'bru03', t: 'bruch', l: 1, mini: 1, q: 'Berechne und kürze vollständig: {5/6} : {10/3}', a: '1/4', red: 1, h: 'Mit dem Kehrwert multiplizieren: {5/6} · {3/10}.', s: ['{5/6} · {3/10}', 'Kürzen: 5 mit 10 und 3 mit 6 ergibt {1 · 1/2 · 2} = {1/4}'] },
+{ id: 'bru04', t: 'bruch', l: 1, q: 'Berechne: {2/3} + {3/5}', a: '19/15', red: 1, h: 'Hauptnenner 15.', s: ['{10/15} + {9/15} = {19/15}'] },
+{ id: 'bru05', t: 'bruch', l: 1, q: 'Berechne: −{1/2} + {3/8}', a: '-1/8', red: 1, h: 'Erweitere {1/2} auf Achtel.', s: ['−{4/8} + {3/8} = −{1/8}'] },
+{ id: 'bru06', t: 'bruch', l: 1, q: 'Berechne: 0,4 · 0,25', a: '0,1', h: '0,25 ist ein Viertel.', s: ['0,25 = {1/4}', '0,4 : 4 = 0,1'] },
+{ id: 'bru07', t: 'bruch', l: 2, q: 'Berechne und kürze vollständig: {7/12} − {3/4} + {1/3}', a: '1/6', red: 1, h: 'Alle drei Brüche auf Zwölftel bringen.', s: ['{7/12} − {9/12} + {4/12} = {2/12}', '= {1/6}'] },
+{ id: 'bru08', t: 'bruch', l: 2, q: 'Berechne: {2/5} + {3/5} · {1/2}', a: '7/10', red: 1, h: 'Punkt vor Strich.', s: ['{3/5} · {1/2} = {3/10}', '{4/10} + {3/10} = {7/10}'] },
+{ id: 'bru09', t: 'bruch', l: 2, q: 'Berechne und kürze vollständig: (−{3/4}) : {9/8}', a: '-2/3', red: 1, h: 'Mit dem Kehrwert {8/9} multiplizieren. Das Ergebnis ist negativ.', s: ['−{3/4} · {8/9} = −{3 · 8/4 · 9}', 'Kürzen: −{1 · 2/1 · 3} = −{2/3}'] },
+{ id: 'bru10', t: 'bruch', l: 2, q: 'Berechne: 1,5 − {3/4} · 4', a: '-1,5', h: 'Erst die Multiplikation: {3/4} · 4 = 3.', s: ['{3/4} · 4 = 3', '1,5 − 3 = −1,5'] },
+{ id: 'bru11', t: 'bruch', l: 2, q: 'Berechne: ({1/2} − {2/3}) · 6', a: '-1', h: 'Die Klammer zuerst: {3/6} − {4/6}.', s: ['{3/6} − {4/6} = −{1/6}', '−{1/6} · 6 = −1'] },
+{ id: 'bru12', t: 'bruch', l: 3, q: 'Berechne und kürze vollständig: ({3/4} − {1/3}) : ({1/2} + {1/3})', a: '1/2', red: 1, h: 'Beide Klammern einzeln ausrechnen: {5/12} und {5/6}.', s: ['{3/4} − {1/3} = {9/12} − {4/12} = {5/12}', '{1/2} + {1/3} = {5/6}', '{5/12} : {5/6} = {5/12} · {6/5} = {1/2}'] },
+{ id: 'bru13', t: 'bruch', l: 3, q: 'Welche Zahl musst du zu {5/8} addieren, um −{1/4} zu erhalten?', a: '-7/8', red: 1, h: 'Gesucht ist −{1/4} − {5/8}.', s: ['x = −{1/4} − {5/8}', '= −{2/8} − {5/8} = −{7/8}'] },
+{ id: 'bru14', t: 'bruch', l: 2, q: 'Welche Zahl ist am größten?', mc: ['{3/5}', '0,58', '{7/12}', '{5/9}'], c: 0, h: 'Wandle alle Zahlen in Dezimalzahlen um.', s: ['{3/5} = 0,6', '{7/12} ≈ 0,583 und {5/9} ≈ 0,556', '0,6 ist am größten.'] },
+{ id: 'bru15', t: 'bruch', l: 2, q: 'Berechne: 2{1/2} · 1{1/5}', a: '3', h: 'Gemischte Zahlen zuerst in Brüche umwandeln: {5/2} und {6/5}.', s: ['{5/2} · {6/5} = {30/10}', '= 3'] },
+
+/* Prozent */
+{ id: 'pro01', t: 'prozent', l: 1, mini: 1, q: 'Wie viel sind 35 % von 240 €?', a: '84', u: '€', h: '10 % sind 24 €, 5 % sind 12 €.', s: ['10 % ≙ 24 €, 30 % ≙ 72 €, 5 % ≙ 12 €', '72 € + 12 € = 84 €'] },
+{ id: 'pro02', t: 'prozent', l: 1, mini: 1, q: 'Ein Fahrrad kostete 400 €. Der Preis wurde auf 340 € gesenkt. Um wie viel Prozent wurde der Preis reduziert?', a: '15', u: '%', h: 'Unterschied durch den alten Preis teilen.', s: ['400 € − 340 € = 60 €', '{60/400} = {15/100} = 15 %'] },
+{ id: 'pro03', t: 'prozent', l: 1, mini: 1, q: 'Nach einer Erhöhung um 25 % kostet ein Ticket 50 €. Wie teuer war es vorher?', a: '40', u: '€', h: 'Die 50 € entsprechen 125 %.', s: ['50 € ≙ 125 %', '10 € ≙ 25 %', '40 € ≙ 100 %'] },
+{ id: 'pro04', t: 'prozent', l: 1, q: '18 von 72 Kindern kommen mit dem Bus. Wie viel Prozent sind das?', a: '25', u: '%', h: 'Kürze den Bruch {18/72}.', s: ['{18/72} = {1/4}', '= 25 %'] },
+{ id: 'pro05', t: 'prozent', l: 1, q: '12 % einer Wanderstrecke sind 30 km. Wie lang ist die ganze Strecke?', a: '250', u: 'km', h: 'Rechne erst auf 1 % (oder auf 4 %).', s: ['12 % ≙ 30 km', '4 % ≙ 10 km', '100 % ≙ 250 km'] },
+{ id: 'pro06', t: 'prozent', l: 1, q: 'Eine Jacke kostet 80 €. Der Preis wird um 15 % gesenkt. Berechne den neuen Preis.', a: '68', u: '€', h: '15 % von 80 € sind 12 €.', s: ['10 % ≙ 8 €, 5 % ≙ 4 €, also 15 % ≙ 12 €', '80 € − 12 € = 68 €'] },
+{ id: 'pro07', t: 'prozent', l: 2, q: 'Der Preis einer Hose wurde um 20 % gesenkt und beträgt jetzt 64 €. Wie teuer war die Hose vorher?', a: '80', u: '€', h: 'Die 64 € entsprechen 80 %.', s: ['64 € ≙ 80 %', '8 € ≙ 10 %', '80 € ≙ 100 %'] },
+{ id: 'pro08', t: 'prozent', l: 2, q: 'Eine Tageskarte für das Schwimmbad kostet 24 €, eine Halbtageskarte 15 €. a) Wie viel Prozent teurer sind zwei Halbtageskarten gegenüber einer Tageskarte? b) Wie viel Prozent spart man mit der Tageskarte gegenüber zwei Halbtageskarten?', f: [{ l: 'a)', a: '25', u: '%' }, { l: 'b)', a: '20', u: '%' }], h: 'Der Unterschied beträgt beide Male 6 €. Die Bezugsgröße wechselt: erst 24 €, dann 30 €.', s: ['Zwei Halbtageskarten: 30 €, Unterschied 6 €', 'a) {6/24} = {1/4} = 25 %', 'b) {6/30} = {1/5} = 20 %'] },
+{ id: 'pro09', t: 'prozent', l: 2, q: 'Ein Preis von 200 € wird erst um 10 % erhöht und danach um 10 % gesenkt. Wie hoch ist der Endpreis?', a: '198', u: '€', h: 'Die Senkung bezieht sich auf den erhöhten Preis.', s: ['200 € + 20 € = 220 €', '10 % von 220 € sind 22 €', '220 € − 22 € = 198 €'] },
+{ id: 'pro10', t: 'prozent', l: 2, q: 'In einer Klasse mit 25 Kindern sind 40 % Mädchen. Wie viele Jungen sind in der Klasse?', a: '15', h: 'Die Jungen sind 60 % der Klasse.', s: ['Jungen: 100 % − 40 % = 60 %', '10 % ≙ 2,5 Kinder, 60 % ≙ 15 Kinder'] },
+{ id: 'pro11', t: 'prozent', l: 3, q: 'Ein Sportverein hat 150 Mitglieder. 60 % davon sind Jugendliche, und 30 % der Jugendlichen spielen Handball. Wie viele Jugendliche spielen Handball?', a: '27', h: 'Zwei Schritte mit zwei verschiedenen Grundwerten: erst 150, dann die Anzahl der Jugendlichen.', s: ['60 % von 150 sind 90 Jugendliche', '30 % von 90 sind 27'] },
+{ id: 'pro12', t: 'prozent', l: 3, q: 'An einem Zeltlager nehmen 45 % Mädchen teil. Es sind 66 Jungen dabei. Wie viele Kinder nehmen insgesamt teil?', a: '120', h: 'Die 66 Jungen entsprechen 55 %.', s: ['66 Jungen ≙ 55 %', '6 ≙ 5 %', '120 ≙ 100 %'] },
+{ id: 'pro13', t: 'prozent', l: 3, q: '5 Liter Saftschorle mit 40 % Saftanteil werden mit 3 Litern Wasser verdünnt. Wie groß ist der Saftanteil der neuen Mischung?', a: '25', u: '%', h: 'Die Saftmenge bleibt gleich, nur die Gesamtmenge ändert sich.', s: ['Saft: 40 % von 5 l sind 2 l', 'Neue Gesamtmenge: 8 l', '{2/8} = {1/4} = 25 %'] },
+{ id: 'pro14', t: 'prozent', l: 3, q: 'Ein Preis steigt um 25 %. Um wie viel Prozent muss der neue Preis gesenkt werden, damit wieder der alte Preis gilt?', a: '20', u: '%', h: 'Rechne mit einem Beispiel: alter Preis 100 €.', s: ['Aus 100 € werden 125 €', 'Es müssen 25 € von 125 € abgezogen werden', '{25/125} = {1/5} = 20 %'] },
+{ id: 'pro15', t: 'prozent', l: 2, q: 'Nach 30 % Rabatt kostet ein Pullover 49 €. Wie hoch war der ursprüngliche Preis?', a: '70', u: '€', h: 'Die 49 € entsprechen 70 %.', s: ['49 € ≙ 70 %', '7 € ≙ 10 %', '70 € ≙ 100 %'] },
+
+/* Zuordnungen */
+{ id: 'zuo01', t: 'zuordnung', l: 1, mini: 1, q: '6 Hefte kosten 4,50 €. Wie viel kosten 10 Hefte?', a: '7,5', u: '€', h: 'Rechne erst den Preis für 2 Hefte aus.', s: ['2 Hefte ≙ 1,50 €', '10 Hefte ≙ 7,50 €'] },
+{ id: 'zuo02', t: 'zuordnung', l: 1, mini: 1, q: '4 Pumpen füllen ein Becken in 9 Stunden. Wie lange brauchen 6 gleiche Pumpen?', a: '6', u: 'h', h: 'Mehr Pumpen, weniger Zeit: Das Produkt bleibt gleich.', s: ['4 · 9 = 36 Pumpenstunden', '36 : 6 = 6 Stunden'] },
+{ id: 'zuo03', t: 'zuordnung', l: 1, mini: 1, q: 'Ein Display hat das Seitenverhältnis 16 : 9. Die lange Seite hat 1280 Pixel. Wie viele Pixel hat die kurze Seite?', a: '720', u: 'Pixel', h: '16 Teile entsprechen 1280 Pixeln.', s: ['1 Teil ≙ 1280 : 16 = 80 Pixel', '9 Teile ≙ 720 Pixel'] },
+{ id: 'zuo04', t: 'zuordnung', l: 1, q: 'Kürze das Verhältnis 360 : 480 vollständig.', f: [{ l: '', a: '3', u: ':' }, { l: '', a: '4' }], h: 'Beide Zahlen sind durch 120 teilbar.', s: ['360 : 120 = 3 und 480 : 120 = 4', '360 : 480 = 3 : 4'] },
+{ id: 'zuo05', t: 'zuordnung', l: 1, q: 'Bei einer proportionalen Zuordnung gehört zu x = 3 der Wert y = 7,5. Welcher Wert gehört zu x = 8?', a: '20', h: 'Zu x = 1 gehört y = 2,5.', s: ['7,5 : 3 = 2,5', '8 · 2,5 = 20'] },
+{ id: 'zuo06', t: 'zuordnung', l: 2, q: 'Ein Futtervorrat reicht für 12 Tiere 15 Tage. Wie lange reicht er für 20 Tiere?', a: '9', u: 'Tage', h: 'Das Produkt aus Tieren und Tagen bleibt gleich.', s: ['12 · 15 = 180 Tagesrationen', '180 : 20 = 9 Tage'] },
+{ id: 'zuo07', t: 'zuordnung', l: 2, q: 'Lea fährt mit dem Rad 12 km in 40 Minuten. Berechne ihre Durchschnittsgeschwindigkeit.', a: '18', u: 'km/h', h: 'Rechne auf 60 Minuten hoch: erst auf 20 Minuten.', s: ['40 min ≙ 12 km', '20 min ≙ 6 km', '60 min ≙ 18 km, also 18 km/h'] },
+{ id: 'zuo08', t: 'zuordnung', l: 2, q: 'Lea fährt 12 km mit 18 km/h zur Oma. Zurück fährt sie mit {2/3} dieser Geschwindigkeit. Wie viele Minuten braucht sie für den Rückweg?', a: '60', u: 'min', h: '{2/3} von 18 km/h sind 12 km/h.', s: ['{2/3} · 18 km/h = 12 km/h', '12 km mit 12 km/h dauern 1 h = 60 min'] },
+{ id: 'zuo09', t: 'zuordnung', l: 2, q: 'In einer Woche hat eine Klasse 32 Unterrichtsstunden zu je 45 Minuten. Die Stunden sollen auf 60 Minuten verlängert werden, die gesamte Unterrichtszeit bleibt gleich. Wie viele Stunden hat die Klasse dann pro Woche?', a: '24', h: 'Berechne zuerst die gesamte Unterrichtszeit in Minuten.', s: ['32 · 45 min = 1440 min', '1440 min : 60 min = 24 Stunden'] },
+{ id: 'zuo10', t: 'zuordnung', l: 2, q: 'Für eine Schorle werden Saft und Wasser im Verhältnis 2 : 3 gemischt. Wie viele Milliliter Saft sind in 1,5 Litern Schorle?', a: '600', u: 'ml', h: '2 + 3 = 5 Teile entsprechen 1500 ml.', s: ['1 Teil ≙ 1500 ml : 5 = 300 ml', '2 Teile Saft ≙ 600 ml'] },
+{ id: 'zuo11', t: 'zuordnung', l: 3, q: '5 Maler streichen eine Halle in 12 Tagen. Nach 4 Tagen wird ein Maler krank. Wie viele Tage brauchen die übrigen 4 Maler noch für den Rest?', a: '10', u: 'Tage', h: 'Nach 4 Tagen fehlt noch die Arbeit von 5 Malern für 8 Tage.', s: ['Restarbeit: 5 · 8 = 40 Malertage', '40 : 4 = 10 Tage'] },
+{ id: 'zuo12', t: 'zuordnung', l: 3, q: 'Zwei Zahlen stehen im Verhältnis 3 : 5 und haben die Summe 96. Wie groß ist die größere Zahl?', a: '60', h: '3 + 5 = 8 Teile entsprechen 96.', s: ['1 Teil ≙ 96 : 8 = 12', '5 Teile ≙ 60'] },
+{ id: 'zuo13', t: 'zuordnung', l: 1, q: 'Welche Zuordnung ist antiproportional?', mc: ['Anzahl der Brötchen → Preis', 'Geschwindigkeit → Fahrzeit für eine feste Strecke', 'Alter eines Kindes → Körpergröße', 'Seitenlänge eines Quadrats → Umfang'], c: 1, h: 'Gesucht ist „je mehr, desto weniger“ mit gleichbleibendem Produkt.', s: ['Doppelte Geschwindigkeit bedeutet halbe Fahrzeit.', 'Geschwindigkeit mal Zeit ergibt immer dieselbe Strecke.'] },
+{ id: 'zuo14', t: 'zuordnung', l: 2, q: 'Auf einer Karte im Maßstab 1 : 25 000 ist ein Wanderweg 6 cm lang. Wie lang ist der Weg in Wirklichkeit?', a: '1,5', u: 'km', h: '1 cm auf der Karte sind 25 000 cm = 250 m in Wirklichkeit.', s: ['6 · 25 000 cm = 150 000 cm', '= 1500 m = 1,5 km'] },
+
+/* Terme */
+{ id: 'ter01', t: 'terme', l: 1, mini: 1, q: 'Berechne den Wert des Terms 3x − 2y für x = 4 und y = −5.', a: '22', h: 'Setze −5 in Klammern ein: −2 · (−5) = +10.', s: ['3 · 4 − 2 · (−5)', '= 12 + 10 = 22'] },
+{ id: 'ter02', t: 'terme', l: 1, mini: 1, q: 'Vereinfache: 5a − 3b + 2a + 7b', f: [{ l: '=', a: '7', u: '· a +' }, { l: '', a: '4', u: '· b' }], h: 'Fasse die a-Terme und die b-Terme getrennt zusammen.', s: ['5a + 2a = 7a', '−3b + 7b = 4b', '= 7a + 4b'] },
+{ id: 'ter03', t: 'terme', l: 1, mini: 1, q: 'Der Term 3x + y hat den Wert 10. Es ist y = −5. Bestimme x.', a: '5', h: '3x − 5 = 10', s: ['3x + (−5) = 10', '3x = 15', 'x = 5'] },
+{ id: 'ter04', t: 'terme', l: 1, q: 'Vereinfache: 4(2x − 3) − 5x. Trage die Zahlen ein (negative Zahlen mit Minuszeichen).', f: [{ l: '=', a: '3', u: '· x +' }, { l: '(', a: '-12', u: ')' }], h: 'Erst ausmultiplizieren: 8x − 12.', s: ['8x − 12 − 5x', '= 3x − 12'] },
+{ id: 'ter05', t: 'terme', l: 2, q: 'Vereinfache: −(3a − 5) + 2(a + 4). Trage die Zahlen ein (negative Zahlen mit Minuszeichen).', f: [{ l: '=', a: '-1', u: '· a +' }, { l: '', a: '13' }], h: 'Minusklammer: −3a + 5.', s: ['−3a + 5 + 2a + 8', '= −a + 13'] },
+{ id: 'ter06', t: 'terme', l: 2, q: 'Ein Rechteck hat die Seitenlängen x und x + 3. Gib einen vereinfachten Term für den Umfang an.', f: [{ l: 'u =', a: '4', u: '· x +' }, { l: '', a: '6' }], h: 'Umfang: zweimal die eine Seite plus zweimal die andere.', s: ['u = 2 · x + 2 · (x + 3)', '= 2x + 2x + 6 = 4x + 6'] },
+{ id: 'ter07', t: 'terme', l: 2, q: RIDDLE + 'Welches Ergebnis erhältst du für die Startzahl 7?', a: '19', h: 'Schritt für Schritt: 7 · 4, dann + 10, dann halbieren.', s: ['7 · 4 = 28', '28 + 10 = 38', '38 : 2 = 19'] },
+{ id: 'ter08', t: 'terme', l: 2, q: RIDDLE + 'Stelle einen Term für die Startzahl x auf und vereinfache ihn.', f: [{ l: '=', a: '2', u: '· x +' }, { l: '', a: '5' }], h: 'Term: (4x + 10) : 2. Jeden Summanden halbieren.', s: ['(4x + 10) : 2', '= 2x + 5'] },
+{ id: 'ter09', t: 'terme', l: 3, q: RIDDLE + 'Das Ergebnis ist 31. Wie lautet die Startzahl?', a: '13', h: 'Der vereinfachte Term ist 2x + 5.', s: ['2x + 5 = 31', '2x = 26', 'x = 13'] },
+{ id: 'ter10', t: 'terme', l: 3, q: RIDDLE + 'Bei welcher Startzahl ist das Ergebnis genauso groß wie die Startzahl?', a: '-5', h: 'Setze den Term 2x + 5 gleich x.', s: ['2x + 5 = x', 'x + 5 = 0', 'x = −5'] },
+{ id: 'ter11', t: 'terme', l: 3, q: RIDDLE + 'Warum kann das Ergebnis für eine ganze Startzahl niemals 30 sein?', mc: ['2x ist immer gerade, also ist 2x + 5 immer ungerade.', 'Das Ergebnis ist immer kleiner als 30.', 'Das Ergebnis ist immer durch 5 teilbar, 30 aber nicht.', 'Beim Halbieren entsteht immer eine Kommazahl.'], c: 0, h: 'Untersuche den vereinfachten Term 2x + 5.', s: ['Der Term ist 2x + 5.', '2x ist gerade, gerade plus 5 ist ungerade.', '30 ist gerade und kann deshalb nicht herauskommen.'] },
+{ id: 'ter12', t: 'terme', l: 2, q: 'Vereinfache: x(x + 4) − x^2 + 3x', f: [{ l: '=', a: '7', u: '· x' }], h: 'x · (x + 4) = x^2 + 4x.', s: ['x^2 + 4x − x^2 + 3x', '= 7x'] },
+{ id: 'ter13', t: 'terme', l: 2, q: 'Mit der Formel F = 1,8 · C + 32 rechnet man Grad Celsius (C) in Grad Fahrenheit (F) um. Wie viel Grad Fahrenheit sind 25 °C?', a: '77', u: '°F', h: '1,8 · 25 = 45', s: ['F = 1,8 · 25 + 32', '= 45 + 32 = 77'] },
+{ id: 'ter14', t: 'terme', l: 3, q: 'Mit der Formel F = 1,8 · C + 32 rechnet man Grad Celsius (C) in Grad Fahrenheit (F) um. Wie viel Grad Celsius sind 50 °F?', a: '10', u: '°C', h: 'Setze F = 50 ein und löse nach C auf.', s: ['50 = 1,8 · C + 32', '18 = 1,8 · C', 'C = 10'] },
+{ id: 'ter15', t: 'terme', l: 3, q: 'Aus Streichhölzern wird eine Kette aus Quadraten gelegt: 1 Quadrat braucht 4 Hölzer, 2 Quadrate brauchen 7 Hölzer, 3 Quadrate brauchen 10 Hölzer. a) Wie viele Hölzer braucht man für 20 Quadrate? b) Wie viele Quadrate kann man mit genau 100 Hölzern legen?', f: [{ l: 'a)', a: '61' }, { l: 'b)', a: '33' }], h: 'Jedes weitere Quadrat braucht 3 Hölzer: Der Term ist 3n + 1.', s: ['Term für n Quadrate: 3n + 1', 'a) 3 · 20 + 1 = 61', 'b) 3n + 1 = 100, also n = 33'] },
+{ id: 'ter16', t: 'terme', l: 2, fig: FIG.rahmen, q: 'Aus einem Rechteck mit den Seitenlängen 4x und 3x wird ein Quadrat mit der Seitenlänge 2x ausgeschnitten. a) Gib einen vereinfachten Term für die gefärbte Fläche an. b) Welcher Anteil des ganzen Rechtecks wurde ausgeschnitten?', f: [{ l: 'a) A =', a: '8', u: '· x²' }, { l: 'b)', a: '1/3', red: 1 }], h: 'Rechteck: 4x · 3x = 12x². Quadrat: 2x · 2x = 4x².', s: ['a) 12x² − 4x² = 8x²', 'b) {4x²/12x²} = {1/3}'] },
+
+/* Gleichungen */
+{ id: 'gle01', t: 'gleichung', l: 1, mini: 1, q: 'Löse die Gleichung: 5x − 7 = 3x + 9', a: '8', pre: 'x =', h: 'Bringe die x-Terme nach links: | − 3x.', s: ['2x − 7 = 9', '2x = 16', 'x = 8'] },
+{ id: 'gle02', t: 'gleichung', l: 1, mini: 1, q: 'Löse die Gleichung: 3(x − 4) = 2x + 5', a: '17', pre: 'x =', h: 'Klammer auflösen: 3x − 12.', s: ['3x − 12 = 2x + 5', 'x − 12 = 5', 'x = 17'] },
+{ id: 'gle03', t: 'gleichung', l: 1, mini: 1, q: 'Gib die Lösungsmenge an: (x − 3)(x + 5) = 0', set: '-5;3', h: 'Ein Produkt ist 0, wenn einer der Faktoren 0 ist.', s: ['x − 3 = 0 ergibt x = 3', 'x + 5 = 0 ergibt x = −5', 'L = {−5; 3}'] },
+{ id: 'gle04', t: 'gleichung', l: 1, q: 'Löse die Gleichung: 7x + 12 = 2x − 13', a: '-5', pre: 'x =', h: '| − 2x und dann | − 12.', s: ['5x + 12 = −13', '5x = −25', 'x = −5'] },
+{ id: 'gle05', t: 'gleichung', l: 2, q: 'Löse die Gleichung: 4(2x + 1) − 3(x − 2) = 25', a: '3', pre: 'x =', h: 'Achtung bei −3 · (−2) = +6.', s: ['8x + 4 − 3x + 6 = 25', '5x + 10 = 25', 'x = 3'] },
+{ id: 'gle06', t: 'gleichung', l: 2, q: 'Löse die Gleichung: 10 − (3x − 4) = 2(x + 2)', a: '2', pre: 'x =', h: 'Minusklammer: 10 − 3x + 4.', s: ['14 − 3x = 2x + 4', '10 = 5x', 'x = 2'] },
+{ id: 'gle07', t: 'gleichung', l: 2, q: 'Gib alle ganzen Zahlen an, für die gilt: −4 < 2x ≤ 6', set: '-1;0;1;2;3', h: 'Teile alles durch 2: −2 < x ≤ 3.', s: ['−2 < x ≤ 3', '−2 gehört nicht dazu, 3 gehört dazu', 'L = {−1; 0; 1; 2; 3}'] },
+{ id: 'gle08', t: 'gleichung', l: 2, q: 'Gib die Lösungsmenge an: x^2 = 49', set: '-7;7', h: 'Es gibt zwei Lösungen.', s: ['7 · 7 = 49 und (−7) · (−7) = 49', 'L = {−7; 7}'] },
+{ id: 'gle09', t: 'gleichung', l: 2, q: 'Gib alle ganzen Zahlen an, für die gilt: x^2 < 10', set: '-3;-2;-1;0;1;2;3', h: '3^2 = 9 passt noch, 4^2 = 16 nicht mehr. Negative Zahlen und die 0 nicht vergessen.', s: ['3^2 = 9 < 10, aber 4^2 = 16 > 10', 'L = {−3; −2; −1; 0; 1; 2; 3}'] },
+{ id: 'gle10', t: 'gleichung', l: 3, q: 'Gib alle positiven ganzen Zahlen an, für die gilt: −2x + 3 > −7', set: '1;2;3;4', h: 'Beim Teilen durch −2 dreht sich das Zeichen um.', s: ['−2x > −10', 'x < 5', 'L = {1; 2; 3; 4}'] },
+{ id: 'gle11', t: 'gleichung', l: 3, q: 'Löse die Gleichung: (x + 2)^2 = x^2 + 20', a: '4', pre: 'x =', h: '(x + 2)^2 = (x + 2)(x + 2) = x^2 + 4x + 4. Das x^2 fällt auf beiden Seiten weg.', s: ['x^2 + 4x + 4 = x^2 + 20', '4x + 4 = 20', 'x = 4'] },
+{ id: 'gle12', t: 'gleichung', l: 3, q: 'Gib die Lösungsmenge an: x(x − 6) = 0', set: '0;6', h: 'Auch x allein ist ein Faktor.', s: ['x = 0 oder x − 6 = 0', 'L = {0; 6}'] },
+{ id: 'gle13', t: 'gleichung', l: 3, q: 'Gib die Lösungsmenge an: (2x − 8)(x + 1) = 0', set: '-1;4', h: 'Setze jeden Faktor einzeln gleich 0.', s: ['2x − 8 = 0 ergibt x = 4', 'x + 1 = 0 ergibt x = −1', 'L = {−1; 4}'] },
+{ id: 'gle14', t: 'gleichung', l: 3, q: 'Gib die Lösungsmenge an: x^2 − 5 = 20', set: '-5;5', h: 'Erst | + 5.', s: ['x^2 = 25', 'L = {−5; 5}'] },
+{ id: 'gle15', t: 'gleichung', l: 2, q: 'Drei aufeinanderfolgende ganze Zahlen haben die Summe 87. Wie heißt die kleinste der drei Zahlen?', a: '28', h: 'Nenne die Zahlen x, x + 1 und x + 2.', s: ['x + (x + 1) + (x + 2) = 87', '3x + 3 = 87', 'x = 28'] },
+{ id: 'gle16', t: 'gleichung', l: 3, q: 'Gib alle natürlichen Zahlen einschließlich der 0 an, für die gilt: 3(x − 1) ≤ 2x + 1', set: '0;1;2;3;4', h: 'Klammer auflösen, dann | − 2x.', s: ['3x − 3 ≤ 2x + 1', 'x ≤ 4', 'L = {0; 1; 2; 3; 4}'] },
+
+/* Winkel */
+{ id: 'win01', t: 'winkel', l: 1, mini: 1, q: 'Ein Winkel ist 65° groß. Wie groß ist sein Nebenwinkel?', a: '115', u: '°', h: 'Nebenwinkel ergänzen sich zu 180°.', s: ['180° − 65° = 115°'] },
+{ id: 'win02', t: 'winkel', l: 1, mini: 1, q: 'In einem Dreieck sind α = 48° und β = 75°. Berechne γ.', a: '57', u: '°', h: 'Die Winkelsumme im Dreieck beträgt 180°.', s: ['γ = 180° − 48° − 75°', '= 57°'] },
+{ id: 'win03', t: 'winkel', l: 1, mini: 1, fig: F.par(['70°', '', '', ''], ['α', 'β', '', '']), q: 'Die Geraden g und h sind parallel. Bestimme α und β.', f: [{ l: 'α =', a: '70', u: '°' }, { l: 'β =', a: '110', u: '°' }], h: 'α ist Stufenwinkel zum gegebenen Winkel, β ist Nebenwinkel von α.', s: ['α = 70° (Stufenwinkel)', 'β = 180° − 70° = 110° (Nebenwinkel)'] },
+{ id: 'win04', t: 'winkel', l: 1, q: 'In einem gleichschenkligen Dreieck sind die Basiswinkel jeweils 35° groß. Wie groß ist der Winkel an der Spitze?', a: '110', u: '°', h: 'Beide Basiswinkel von 180° abziehen.', s: ['180° − 2 · 35°', '= 110°'] },
+{ id: 'win05', t: 'winkel', l: 1, q: 'In einem gleichschenkligen Dreieck ist der Winkel an der Spitze 40° groß. Wie groß ist ein Basiswinkel?', a: '70', u: '°', h: 'Für beide Basiswinkel zusammen bleiben 140°.', s: ['180° − 40° = 140°', '140° : 2 = 70°'] },
+{ id: 'win06', t: 'winkel', l: 2, fig: F.par(['', '125°', '', ''], ['α', '', '', 'β']), q: 'Die Geraden g und h sind parallel. Bestimme α und β.', f: [{ l: 'α =', a: '55', u: '°' }, { l: 'β =', a: '125', u: '°' }], h: 'β ist Wechselwinkel zum gegebenen Winkel. α und β liegen nebeneinander an derselben Geraden.', s: ['β = 125° (Wechselwinkel)', 'α = 180° − 125° = 55° (Nebenwinkel von β)'] },
+{ id: 'win07', t: 'winkel', l: 2, q: 'In einem Dreieck ABC ist α = 60°. Der Außenwinkel bei C ist 130° groß. Berechne β.', a: '70', u: '°', h: 'Der Außenwinkel bei C ist so groß wie α und β zusammen.', s: ['α + β = 130°', 'β = 130° − 60° = 70°'] },
+{ id: 'win08', t: 'winkel', l: 2, fig: FIG.winkelhalb, q: 'Im Dreieck ABC sind α = 50° und β = 70°. Die Winkelhalbierende von γ schneidet AB im Punkt D. Wie groß ist der Winkel ε bei D im Dreieck ADC?', a: '100', u: '°', h: 'Berechne erst γ und halbiere. Dann die Winkelsumme im Dreieck ADC nutzen.', s: ['γ = 180° − 50° − 70° = 60°', 'Halber Winkel bei C: 30°', 'ε = 180° − 50° − 30° = 100°'] },
+{ id: 'win09', t: 'winkel', l: 2, q: 'In einem Dreieck ist β doppelt so groß wie α, und γ ist dreimal so groß wie α. Bestimme alle drei Winkel.', f: [{ l: 'α =', a: '30', u: '°' }, { l: 'β =', a: '60', u: '°' }, { l: 'γ =', a: '90', u: '°' }], h: 'Gleichung aufstellen: α + 2α + 3α = 180°.', s: ['6α = 180°', 'α = 30°, β = 60°, γ = 90°'] },
+{ id: 'win10', t: 'winkel', l: 3, fig: FIG.zickzack, q: 'Die Geraden g und h sind parallel. Der Streckenzug von A über P nach B schließt mit g einen Winkel von 35° und mit h einen Winkel von 50° ein. Wie groß ist der Winkel δ bei P?', a: '85', u: '°', h: 'Zeichne in Gedanken eine Parallele zu g durch P. Sie teilt δ in zwei Wechselwinkel.', s: ['Hilfsparallele durch P zeichnen', 'Oberer Teil: 35° (Wechselwinkel), unterer Teil: 50° (Wechselwinkel)', 'δ = 35° + 50° = 85°'] },
+{ id: 'win11', t: 'winkel', l: 3, q: 'Im gleichschenkligen Dreieck ABC mit |AC| = |BC| ist der Außenwinkel bei C 100° groß. Wie groß ist α?', a: '50', u: '°', h: 'Der Außenwinkel ist so groß wie α und β zusammen, und α = β.', s: ['α + β = 100°', 'α = β (Basiswinkel)', 'α = 50°'] },
+{ id: 'win12', t: 'winkel', l: 3, q: 'Im Dreieck ABC gilt |AB| = |AC| und α = 40°. Die Winkelhalbierende von β schneidet AC im Punkt D. Wie groß ist der Winkel bei D im Dreieck BCD?', a: '75', u: '°', h: 'Die Basis ist BC, also β = γ = 70°. Im Dreieck BCD liegen bei B dann 35°.', s: ['β = γ = (180° − 40°) : 2 = 70°', 'Halber Winkel bei B: 35°', 'Winkel bei D: 180° − 35° − 70° = 75°'] },
+{ id: 'win13', t: 'winkel', l: 1, q: 'Zwei Geraden schneiden sich. Einer der vier Winkel ist 38° groß. Wie groß ist der größte Winkel an dieser Kreuzung?', a: '142', u: '°', h: 'An einer Kreuzung gibt es nur zwei Winkelgrößen: 38° und den Nebenwinkel.', s: ['180° − 38° = 142°'] },
+{ id: 'win14', t: 'winkel', l: 2, q: 'In einem Viereck sind drei Winkel 85°, 95° und 110° groß. Wie groß ist der vierte Winkel?', a: '70', u: '°', h: 'Die Winkelsumme im Viereck beträgt 360°.', s: ['85° + 95° + 110° = 290°', '360° − 290° = 70°'] },
+
+/* Symmetrie */
+{ id: 'sym01', t: 'symmetrie', l: 1, mini: 1, q: 'Welche Großbuchstaben (Blockschrift) haben eine senkrechte Symmetrieachse?', pick: ['A', 'B', 'M', 'N', 'T', 'S'], c: [0, 2, 4], h: 'Stell dir eine senkrechte Faltlinie durch die Mitte des Buchstabens vor.', s: ['A, M und T lassen sich an einer senkrechten Linie falten.', 'B hat eine waagerechte Achse, N und S haben keine Achse.'] },
+{ id: 'sym02', t: 'symmetrie', l: 1, mini: 1, q: 'Welche Großbuchstaben (Blockschrift) sind punktsymmetrisch?', pick: ['H', 'N', 'E', 'S', 'Z', 'A'], c: [0, 1, 3, 4], h: 'Dreh den Buchstaben in Gedanken um 180°.', s: ['H, N, S und Z sehen nach einer halben Drehung gleich aus.', 'E und A stehen danach auf dem Kopf.'] },
+{ id: 'sym03', t: 'symmetrie', l: 1, mini: 1, q: 'Wie viele Symmetrieachsen hat ein Rechteck, das kein Quadrat ist?', a: '2', h: 'Prüfe die Diagonalen genau: Liegen die Ecken beim Falten aufeinander?', s: ['Nur die beiden Mittellinien sind Symmetrieachsen.', 'Die Diagonalen sind keine: 2 Achsen.'] },
+{ id: 'sym04', t: 'symmetrie', l: 1, q: 'Wie viele Symmetrieachsen hat ein Quadrat?', a: '4', h: 'Mittellinien und Diagonalen zählen.', s: ['2 Mittellinien und 2 Diagonalen: 4 Achsen.'] },
+{ id: 'sym05', t: 'symmetrie', l: 1, q: 'Wie viele Symmetrieachsen hat ein gleichseitiges Dreieck?', a: '3', h: 'Durch jede Ecke verläuft eine Achse.', s: ['Jede Achse geht durch eine Ecke und die Mitte der gegenüberliegenden Seite: 3 Achsen.'] },
+{ id: 'sym06', t: 'symmetrie', l: 2, q: 'Welche Figuren sind punktsymmetrisch, aber nicht achsensymmetrisch?', pick: ['Parallelogramm (kein Rechteck, keine Raute)', 'Raute', 'Buchstabe N', 'Buchstabe X', 'Buchstabe Z', 'gleichseitiges Dreieck'], c: [0, 2, 4], h: 'Zwei Proben für jede Figur: halbe Drehung und Falten.', s: ['Parallelogramm, N und Z: halbe Drehung passt, Falten nicht.', 'Raute und X haben zusätzlich Achsen, das gleichseitige Dreieck ist nicht punktsymmetrisch.'] },
+{ id: 'sym07', t: 'symmetrie', l: 2, q: 'Wie viele Symmetrieachsen hat ein regelmäßiges Sechseck?', a: '6', h: 'Achsen durch gegenüberliegende Ecken und durch gegenüberliegende Seitenmitten.', s: ['3 Achsen durch Ecken und 3 Achsen durch Seitenmitten: 6 Achsen.'] },
+{ id: 'sym08', t: 'symmetrie', l: 2, q: 'Welche Vierecke sind immer punktsymmetrisch?', pick: ['Quadrat', 'Rechteck', 'Raute', 'Parallelogramm', 'Drachenviereck', 'gleichschenkliges Trapez'], c: [0, 1, 2, 3], h: 'Punktsymmetrisch sind genau die Vierecke, bei denen gegenüberliegende Seiten parallel sind.', s: ['Alle Parallelogramme sind punktsymmetrisch – dazu gehören Quadrat, Rechteck und Raute.', 'Drachenviereck und gleichschenkliges Trapez haben nur eine Achse.'] },
+{ id: 'sym09', t: 'symmetrie', l: 2, q: 'Das Wort OTTO wird in Blockschrift geschrieben. Welche Aussage stimmt für das ganze Wort?', mc: ['Es hat genau eine Symmetrieachse (senkrecht).', 'Es hat eine senkrechte und eine waagerechte Symmetrieachse.', 'Es ist punktsymmetrisch, aber nicht achsensymmetrisch.', 'Es ist weder achsen- noch punktsymmetrisch.'], c: 0, h: 'Das T hat keine waagerechte Achse und steht nach einer halben Drehung auf dem Kopf.', s: ['Senkrechte Achse zwischen den beiden T: passt.', 'Waagerechte Achse und halbe Drehung scheitern am T.'] },
+{ id: 'sym10', t: 'symmetrie', l: 2, q: 'Welche Wörter haben in Blockschrift eine waagerechte Symmetrieachse?', pick: ['BOB', 'TIM', 'EDE', 'UWE', 'KID', 'ANNA'], c: [0, 2, 4], h: 'Jeder einzelne Buchstabe muss eine waagerechte Achse haben: B, C, D, E, H, I, K, O, X.', s: ['BOB, EDE und KID bestehen nur aus solchen Buchstaben.', 'T, M, U, W, A und N haben keine waagerechte Achse.'] },
+{ id: 'sym11', t: 'symmetrie', l: 3, q: 'Welche Wörter sind in Blockschrift als ganzes Wort punktsymmetrisch?', pick: ['NOON', 'SOS', 'OTTO', 'ANNA', 'OHO', 'ZOO'], c: [0, 1, 4], h: 'Jeder Buchstabe muss selbst punktsymmetrisch sein (H, I, N, O, S, X, Z), und das Wort muss rückwärts gleich lauten.', s: ['NOON, SOS und OHO bestehen aus punktsymmetrischen Buchstaben und sind rückwärts gleich.', 'OTTO und ANNA scheitern an T und A, ZOO lautet rückwärts OOZ.'] },
+{ id: 'sym12', t: 'symmetrie', l: 2, q: 'Wie viele Symmetrieachsen hat ein Drachenviereck, das keine Raute ist?', a: '1', h: 'Nur eine der beiden Diagonalen ist Symmetrieachse.', s: ['Die Diagonale zwischen den beiden Ecken, an denen gleich lange Seiten zusammentreffen: 1 Achse.'] },
+{ id: 'sym13', t: 'symmetrie', l: 3, q: 'Der Punkt A(3 | −1) wird am Ursprung gespiegelt. Gib die Koordinaten des Bildpunkts an.', f: [{ l: 'A′(', a: '-3', u: '|' }, { l: '', a: '1', u: ')' }], h: 'Bei der Punktspiegelung am Ursprung wechseln beide Koordinaten das Vorzeichen.', s: ['x: aus 3 wird −3', 'y: aus −1 wird 1', 'A′(−3 | 1)'] },
+{ id: 'sym14', t: 'symmetrie', l: 2, q: 'Der Punkt P(4 | −2) wird an der x-Achse gespiegelt. Gib die Koordinaten des Bildpunkts an.', f: [{ l: 'P′(', a: '4', u: '|' }, { l: '', a: '2', u: ')' }], h: 'An der x-Achse wechselt nur die y-Koordinate das Vorzeichen.', s: ['x bleibt 4', 'y: aus −2 wird 2', 'P′(4 | 2)'] },
+
+/* Flächen und Körper */
+{ id: 'fla01', t: 'flaeche', l: 1, mini: 1, q: 'Ein Dreieck hat die Grundseite g = 8 cm und die zugehörige Höhe h = 5 cm. Berechne den Flächeninhalt.', a: '20', u: 'cm²', h: 'A = g · h : 2', s: ['A = {8 cm · 5 cm/2}', '= 20 cm²'] },
+{ id: 'fla02', t: 'flaeche', l: 1, mini: 1, fig: FIG.trapez, q: 'Berechne den Flächeninhalt des Trapezes.', a: '20', u: 'cm²', h: 'A = (a + c) · h : 2', s: ['a + c = 10 cm', 'A = {10 cm · 4 cm/2} = 20 cm²'] },
+{ id: 'fla03', t: 'flaeche', l: 1, mini: 1, q: 'Ein Quader ist 5 cm lang, 4 cm breit und 3 cm hoch. Berechne das Volumen.', a: '60', u: 'cm³', h: 'V = a · b · c', s: ['V = 5 cm · 4 cm · 3 cm', '= 60 cm³'] },
+{ id: 'fla04', t: 'flaeche', l: 1, q: 'Ein Parallelogramm hat die Grundseite g = 9 cm und die Höhe h = 4 cm. Berechne den Flächeninhalt.', a: '36', u: 'cm²', h: 'A = g · h', s: ['A = 9 cm · 4 cm = 36 cm²'] },
+{ id: 'fla05', t: 'flaeche', l: 1, q: 'Ein Rechteck hat den Umfang 26 cm. Eine Seite ist 8 cm lang. Berechne den Flächeninhalt.', a: '40', u: 'cm²', h: 'Zwei benachbarte Seiten sind zusammen halb so lang wie der Umfang.', s: ['a + b = 13 cm, also b = 5 cm', 'A = 8 cm · 5 cm = 40 cm²'] },
+{ id: 'fla06', t: 'flaeche', l: 2, fig: FIG.lform, q: 'Berechne Flächeninhalt und Umfang der Figur. Alle Ecken sind rechtwinklig.', f: [{ l: 'A =', a: '48', u: 'cm²' }, { l: 'u =', a: '32', u: 'cm' }], h: 'Fläche: großes Rechteck minus die fehlende Ecke. Beim Umfang ersetzen die beiden inneren Strecken genau die fehlenden äußeren.', s: ['A = 10 cm · 6 cm − 4 cm · 3 cm = 48 cm²', 'u = 2 · (10 cm + 6 cm) = 32 cm'] },
+{ id: 'fla07', t: 'flaeche', l: 2, q: 'Ein Dreieck hat den Flächeninhalt 24 cm² und die Grundseite g = 8 cm. Wie lang ist die zugehörige Höhe?', a: '6', u: 'cm', h: 'g · h muss doppelt so groß sein wie der Flächeninhalt.', s: ['g · h = 48 cm²', 'h = 48 cm² : 8 cm = 6 cm'] },
+{ id: 'fla08', t: 'flaeche', l: 2, q: 'Ein Quader hat das Volumen 120 cm³. Zwei Kanten sind 5 cm und 4 cm lang. Wie lang ist die dritte Kante?', a: '6', u: 'cm', h: 'Teile das Volumen durch die Grundfläche.', s: ['5 cm · 4 cm = 20 cm²', '120 cm³ : 20 cm² = 6 cm'] },
+{ id: 'fla09', t: 'flaeche', l: 2, q: 'Ein Quader hat die Kantenlängen 6 cm, 3 cm und 2 cm. Berechne die Oberfläche.', a: '72', u: 'cm²', h: 'Drei verschiedene Rechtecke, jedes kommt zweimal vor.', s: ['18 cm² + 12 cm² + 6 cm² = 36 cm²', 'O = 2 · 36 cm² = 72 cm²'] },
+{ id: 'fla10', t: 'flaeche', l: 2, q: 'Ein Würfel hat die Oberfläche 150 cm². Berechne sein Volumen.', a: '125', u: 'cm³', h: 'Eine der sechs Flächen hat 25 cm².', s: ['150 cm² : 6 = 25 cm², also Kante 5 cm', 'V = 5 cm · 5 cm · 5 cm = 125 cm³'] },
+{ id: 'fla11', t: 'flaeche', l: 3, fig: F.net(5, 4, 6, '18 cm', '14 cm', 'a = 5 cm'), q: 'Das Netz eines Quaders ist insgesamt 18 cm breit und 14 cm hoch. Die Kante a ist 5 cm lang. Berechne das Volumen des Quaders.', a: '120', u: 'cm³', h: 'In der mittleren Reihe liegen die Flächen a, b, a, b nebeneinander. In der Höhe liegen b, c, b übereinander.', s: ['2 · 5 cm + 2b = 18 cm, also b = 4 cm', '4 cm + c + 4 cm = 14 cm, also c = 6 cm', 'V = 5 cm · 4 cm · 6 cm = 120 cm³'] },
+{ id: 'fla12', t: 'flaeche', l: 3, q: 'Ein Trapez hat den Flächeninhalt 30 cm². Die parallelen Seiten sind 9 cm und 6 cm lang. Berechne die Höhe.', a: '4', u: 'cm', h: '(a + c) · h muss 60 cm² ergeben.', s: ['(9 cm + 6 cm) · h = 60 cm²', 'h = 60 cm² : 15 cm = 4 cm'] },
+{ id: 'fla13', t: 'flaeche', l: 3, fig: FIG.gitter, q: 'Die Punkte A(1 | 1), B(7 | 1), C(5 | 4) und D(1 | 4) bilden ein Viereck. Berechne den Flächeninhalt in Kästchen (Flächeneinheiten).', a: '15', h: 'Das Viereck ist ein Trapez: AB und DC sind parallel.', s: ['|AB| = 6, |DC| = 4, Höhe 3', 'A = {(6 + 4) · 3/2} = 15'] },
+{ id: 'fla14', t: 'flaeche', l: 3, fig: FIG.rechteckM, q: 'Im Rechteck ABCD ist M der Mittelpunkt der Seite CD. a) Berechne den Flächeninhalt des Dreiecks ABM. b) Welchen Anteil des Rechtecks nimmt das Dreieck ein?', f: [{ l: 'a) A =', a: '48', u: 'cm²' }, { l: 'b)', a: '1/2', red: 1 }], h: 'Das Dreieck hat die Grundseite AB und die Höhe 8 cm – egal, wo M auf CD liegt.', s: ['a) A = {12 cm · 8 cm/2} = 48 cm²', 'b) Rechteck: 96 cm², Anteil {48/96} = {1/2}'] },
+{ id: 'fla15', t: 'flaeche', l: 2, q: 'Ein quaderförmiges Aquarium ist 50 cm lang, 30 cm breit und 40 cm hoch. Wie viele Liter Wasser passen hinein?', a: '60', u: 'Liter', h: '1000 cm³ sind 1 Liter.', s: ['V = 50 cm · 30 cm · 40 cm = 60 000 cm³', '60 000 cm³ = 60 dm³ = 60 Liter'] },
+
+/* Konstruktion */
+{ id: 'kon01', t: 'konstruktion', l: 1, mini: 1, q: 'Ein Dreieck soll aus c = 6 cm, α = 40° und β = 65° konstruiert werden. Welcher Kongruenzsatz passt?', mc: ['SSS', 'SWS', 'WSW', 'SsW'], c: 2, h: 'Gegeben sind eine Seite und die beiden Winkel, die an ihr anliegen.', s: ['α und β liegen an der Seite c.', 'Winkel – Seite – Winkel: WSW.'] },
+{ id: 'kon02', t: 'konstruktion', l: 1, mini: 1, q: 'Ein Dreieck soll aus a = 5 cm, b = 7 cm und γ = 50° konstruiert werden. Welcher Kongruenzsatz passt?', mc: ['SSS', 'SWS', 'WSW', 'SsW'], c: 1, h: 'γ liegt bei C – genau zwischen den Seiten a und b.', s: ['Der Winkel γ wird von a und b eingeschlossen.', 'Seite – Winkel – Seite: SWS.'] },
+{ id: 'kon03', t: 'konstruktion', l: 1, mini: 1, q: 'Gibt es ein Dreieck mit den Seitenlängen 3 cm, 4 cm und 8 cm?', mc: ['Ja, es ist eindeutig konstruierbar.', 'Ja, es gibt sogar zwei verschiedene.', 'Nein, denn 3 cm + 4 cm ist kleiner als 8 cm.', 'Nein, denn die Seitenlängen sind verschieden.'], c: 2, h: 'Prüfe die Dreiecksungleichung.', s: ['3 cm + 4 cm = 7 cm < 8 cm', 'Die Kreisbögen um die Endpunkte der längsten Seite treffen sich nicht.'] },
+{ id: 'kon04', t: 'konstruktion', l: 1, self: 1, q: 'Konstruiere auf Papier das Dreieck ABC mit c = 6 cm, α = 50° und β = 60°. Miss anschließend die Seite b.', s: ['Strecke AB mit 6 cm zeichnen', 'α = 50° in A und β = 60° in B antragen', 'Der Schnittpunkt der freien Schenkel ist C'], k: 'Kontrolle: b ≈ 5,5 cm, a ≈ 4,9 cm, γ = 70°. Abweichungen bis 2 mm sind in Ordnung.' },
+{ id: 'kon05', t: 'konstruktion', l: 1, self: 1, q: 'Konstruiere auf Papier das Dreieck ABC mit a = 5 cm, b = 6 cm und c = 7 cm. Miss anschließend den Winkel γ.', s: ['Strecke AB mit 7 cm zeichnen', 'Kreis um A mit Radius 6 cm (Seite b)', 'Kreis um B mit Radius 5 cm (Seite a)', 'Ein Schnittpunkt der Kreise ist C'], k: 'Kontrolle: γ ≈ 78°, α ≈ 44°, β ≈ 57°. Abweichungen bis 2° sind in Ordnung.' },
+{ id: 'kon06', t: 'konstruktion', l: 2, self: 1, q: 'Konstruiere auf Papier das Dreieck ABC mit b = 5 cm, c = 7 cm und α = 40°. Miss anschließend die Seite a.', s: ['Strecke AB mit 7 cm zeichnen', 'α = 40° in A antragen', 'Auf dem freien Schenkel 5 cm abtragen: Punkt C', 'C mit B verbinden'], k: 'Kontrolle: a ≈ 4,5 cm.' },
+{ id: 'kon07', t: 'konstruktion', l: 2, q: 'Von einem Dreieck sind c = 5 cm, α = 35° und γ = 80° gegeben. Für die Konstruktion brauchst du den zweiten Winkel an der Seite c. Wie groß ist er?', a: '65', pre: 'β =', u: '°', h: 'Winkelsumme im Dreieck.', s: ['β = 180° − 35° − 80°', '= 65°'] },
+{ id: 'kon08', t: 'konstruktion', l: 2, self: 1, q: 'Konstruiere auf Papier das Dreieck ABC mit c = 6 cm, α = 50° und h<sub>c</sub> = 3 cm. Miss anschließend die Seite b.', s: ['Strecke AB mit 6 cm zeichnen', 'α = 50° in A antragen', 'Parallele zu AB im Abstand 3 cm zeichnen (Höhenstreifen)', 'Der Schnittpunkt von Parallele und freiem Schenkel ist C, dann C mit B verbinden'], k: 'Kontrolle: b ≈ 3,9 cm.' },
+{ id: 'kon09', t: 'konstruktion', l: 3, self: 1, q: 'Konstruiere auf Papier das Dreieck ABC mit c = 7 cm, α = 60° und w<sub>α</sub> = 4 cm. Miss anschließend die Seite b.', s: ['Strecke AB mit 7 cm zeichnen und α = 60° in A antragen', 'α halbieren: Hilfslinie unter 30°', 'Auf der Winkelhalbierenden 4 cm abtragen: Punkt D', 'Die Gerade durch B und D schneidet den freien Schenkel von α in C'], k: 'Kontrolle: b ≈ 3,4 cm.' },
+{ id: 'kon10', t: 'konstruktion', l: 3, self: 1, q: 'Konstruiere auf Papier das Dreieck ABC mit a = 5 cm, c = 6 cm und s<sub>c</sub> = 4 cm. Miss anschließend die Seite b.', s: ['Strecke AB mit 6 cm zeichnen und den Mittelpunkt M markieren', 'Kreis um M mit Radius 4 cm (Seitenhalbierende)', 'Kreis um B mit Radius 5 cm (Seite a)', 'Ein Schnittpunkt der Kreise ist C, dann C mit A verbinden'], k: 'Kontrolle: b = 5 cm. Das Dreieck ist gleichschenklig, C liegt genau über M.' },
+{ id: 'kon11', t: 'konstruktion', l: 2, q: 'Mit welchen Angaben ist ein Dreieck nicht eindeutig konstruierbar?', mc: ['a = 4 cm, b = 5 cm, c = 6 cm', 'α = 50°, β = 60°, γ = 70°', 'b = 4 cm, c = 6 cm, α = 45°', 'c = 5 cm, α = 30°, β = 80°'], c: 1, h: 'Welche Angabe legt nur die Form fest, aber nicht die Größe?', s: ['Drei Winkel legen nur die Form fest.', 'Es gibt beliebig viele verschieden große Dreiecke mit diesen Winkeln.'] },
+{ id: 'kon12', t: 'konstruktion', l: 3, q: 'Gegeben sind a = 4 cm, b = 6 cm und α = 30°. Wie viele verschiedene Dreiecke lassen sich damit konstruieren?', mc: ['keines', 'genau eines', 'zwei', 'unendlich viele'], c: 2, h: 'Der Winkel α liegt der kleineren Seite gegenüber. Der Kreis um C mit Radius 4 cm kann den Schenkel zweimal schneiden.', s: ['Der Abstand von C zum freien Schenkel beträgt 3 cm – das ist kleiner als a = 4 cm.', 'Der Kreis um C schneidet den Schenkel in zwei Punkten: zwei Dreiecke.'] },
+{ id: 'kon13', t: 'konstruktion', l: 2, self: 1, q: 'Konstruiere auf Papier ein gleichschenkliges Dreieck ABC mit der Basis c = 6 cm und der Höhe h<sub>c</sub> = 4 cm. Miss anschließend einen Schenkel.', s: ['Strecke AB mit 6 cm zeichnen', 'Mittelsenkrechte von AB konstruieren', 'Auf der Mittelsenkrechten vom Mittelpunkt aus 4 cm abtragen: Punkt C', 'C mit A und B verbinden'], k: 'Kontrolle: Beide Schenkel sind 5 cm lang.' },
+
+/* Wahrscheinlichkeit */
+{ id: 'wke01', t: 'wkeit', l: 1, mini: 1, q: 'Ein Würfel wird einmal geworfen. Wie groß ist die Wahrscheinlichkeit für eine Zahl größer als 4? Kürze vollständig.', a: '1/3', red: 1, h: 'Günstig sind die 5 und die 6.', s: ['2 günstige von 6 Ergebnissen', '{2/6} = {1/3}'] },
+{ id: 'wke02', t: 'wkeit', l: 1, mini: 1, q: 'In einer Urne liegen 3 rote und 2 blaue Kugeln. Es wird zweimal mit Zurücklegen gezogen. Wie groß ist die Wahrscheinlichkeit für zwei rote Kugeln?', a: '9/25', h: 'Bei jedem Zug ist P(rot) = {3/5}.', s: ['{3/5} · {3/5}', '= {9/25}'] },
+{ id: 'wke03', t: 'wkeit', l: 1, mini: 1, q: 'In einer Urne liegen 3 rote und 2 blaue Kugeln. Es wird zweimal ohne Zurücklegen gezogen. Wie groß ist die Wahrscheinlichkeit für zwei rote Kugeln?', a: '3/10', h: 'Beim zweiten Zug sind nur noch 2 rote unter 4 Kugeln.', s: ['{3/5} · {2/4}', '= {6/20} = {3/10}'] },
+{ id: 'wke04', t: 'wkeit', l: 1, fig: FIG.rad8, q: 'Das Glücksrad hat 8 gleich große Felder. Die Felder mit Stern sind Gewinnfelder. Wie groß ist die Wahrscheinlichkeit für einen Gewinn?', a: '3/8', h: 'Zähle die Felder mit Stern.', s: ['3 Gewinnfelder von 8 Feldern', 'P(Gewinn) = {3/8}'] },
+{ id: 'wke05', t: 'wkeit', l: 2, q: 'In einer Tüte sind 4 Erdbeer- und 6 Zitronenbonbons. Du nimmst zwei Bonbons nacheinander heraus. Wie groß ist die Wahrscheinlichkeit für zwei verschiedene Sorten?', a: '8/15', h: 'Zwei Pfade: erst Erdbeer, dann Zitrone – und umgekehrt.', s: ['P(E, Z) = {4/10} · {6/9} = {24/90}', 'P(Z, E) = {6/10} · {4/9} = {24/90}', '{48/90} = {8/15}'] },
+{ id: 'wke06', t: 'wkeit', l: 2, fig: FIG.wuerfelnetz, q: 'Aus dem Netz wird ein Würfel gefaltet. Er wird zweimal geworfen. Wie groß ist die Wahrscheinlichkeit für die Augensumme 4?', a: '13/36', h: 'Der Würfel hat zweimal die 1, dreimal die 2 und einmal die 3. Summe 4 entsteht durch (1, 3), (3, 1) und (2, 2).', s: ['P(1, 3) = {2/6} · {1/6} = {2/36}, P(3, 1) = {2/36}', 'P(2, 2) = {3/6} · {3/6} = {9/36}', '{2/36} + {2/36} + {9/36} = {13/36}'] },
+{ id: 'wke07', t: 'wkeit', l: 2, q: 'Eine Münze wird dreimal geworfen. Wie groß ist die Wahrscheinlichkeit für mindestens einmal Kopf?', a: '7/8', h: 'Gegenereignis: dreimal Zahl.', s: ['P(dreimal Zahl) = {1/2} · {1/2} · {1/2} = {1/8}', '1 − {1/8} = {7/8}'] },
+{ id: 'wke08', t: 'wkeit', l: 2, q: 'Ein Würfel wird zweimal geworfen. a) Wie groß ist die Wahrscheinlichkeit für keine Sechs? b) Wie groß ist die Wahrscheinlichkeit für mindestens eine Sechs?', f: [{ l: 'a)', a: '25/36' }, { l: 'b)', a: '11/36' }], h: 'P(keine Sechs) bei einem Wurf ist {5/6}. b) ist das Gegenereignis von a).', s: ['a) {5/6} · {5/6} = {25/36}', 'b) 1 − {25/36} = {11/36}'] },
+{ id: 'wke09', t: 'wkeit', l: 2, fig: FIG.rad4, q: 'Das Glücksrad wird zweimal gedreht. Die erste Ziffer ist die Zehnerziffer, die zweite die Einerziffer einer zweistelligen Zahl. a) Wie groß ist die Wahrscheinlichkeit für eine Zahl kleiner als 20? b) Wie groß ist die Wahrscheinlichkeit für die Quersumme 5?', f: [{ l: 'a)', a: '1/4' }, { l: 'b)', a: '1/4' }], h: 'Es gibt 4 · 4 = 16 gleich wahrscheinliche Zahlen. Zähle die günstigen.', s: ['a) 11, 12, 13, 14: {4/16} = {1/4}', 'b) 14, 23, 32, 41: {4/16} = {1/4}'] },
+{ id: 'wke10', t: 'wkeit', l: 3, q: 'In einer Urne liegen 3 rote, 2 gelbe und 1 blaue Kugel. Es werden zwei Kugeln ohne Zurücklegen gezogen. Wie groß ist die Wahrscheinlichkeit für zwei Kugeln gleicher Farbe?', a: '4/15', h: 'Zwei Pfade: rot–rot und gelb–gelb. Blau–blau ist unmöglich.', s: ['P(rot, rot) = {3/6} · {2/5} = {6/30}', 'P(gelb, gelb) = {2/6} · {1/5} = {2/30}', '{8/30} = {4/15}'] },
+{ id: 'wke11', t: 'wkeit', l: 3, q: 'In einer Schublade liegen einzeln 6 schwarze, 4 weiße und 2 graue Socken. Wie viele Socken muss man im Dunkeln mindestens herausnehmen, um sicher zwei gleichfarbige zu haben?', a: '4', h: 'Denke an den ungünstigsten Fall: erst von jeder Farbe eine.', s: ['Im ungünstigsten Fall zieht man erst 3 verschiedenfarbige Socken.', 'Die vierte Socke muss zu einer der drei Farben passen: 4 Socken.'] },
+{ id: 'wke12', t: 'wkeit', l: 3, fig: FIG.rad4, q: 'Das Glücksrad wird zweimal gedreht. Wie groß ist die Wahrscheinlichkeit, dass die Summe der beiden Zahlen mindestens 7 beträgt?', a: '3/16', h: 'Günstig sind (3, 4), (4, 3) und (4, 4).', s: ['16 mögliche Ergebnisse', 'Günstig: (3, 4), (4, 3), (4, 4)', 'P = {3/16}'] },
+{ id: 'wke13', t: 'wkeit', l: 3, q: 'Zwei Würfel werden geworfen. Anna gewinnt bei gerader Augensumme, Ben bei ungerader. Ist das Spiel fair?', mc: ['Ja, beide gewinnen mit Wahrscheinlichkeit {1/2}.', 'Nein, Anna gewinnt häufiger, weil es mehr gerade Summen gibt.', 'Nein, Ben gewinnt häufiger, weil die 7 am häufigsten fällt.', 'Das kann man nicht berechnen.'], c: 0, h: 'Eine Summe ist ungerade, wenn genau ein Würfel eine ungerade Zahl zeigt.', s: ['Ungerade Summe: (gerade, ungerade) oder (ungerade, gerade)', '{1/2} · {1/2} + {1/2} · {1/2} = {1/2}', 'Beide haben die gleiche Chance.'] },
+{ id: 'wke14', t: 'wkeit', l: 2, q: 'In einer Lostrommel liegen 200 Lose: 10 Hauptgewinne, 40 Trostpreise, der Rest sind Nieten. Wie groß ist die Wahrscheinlichkeit, eine Niete zu ziehen? Kürze vollständig.', a: '3/4', red: 1, h: 'Berechne zuerst die Anzahl der Nieten.', s: ['200 − 10 − 40 = 150 Nieten', '{150/200} = {3/4}'] },
+{ id: 'wke15', t: 'wkeit', l: 3, q: 'In einer Urne liegen 4 rote und einige blaue Kugeln. Die Wahrscheinlichkeit, eine rote Kugel zu ziehen, beträgt {1/3}. Wie viele blaue Kugeln liegen in der Urne?', a: '8', h: '4 rote Kugeln sind ein Drittel aller Kugeln.', s: ['4 Kugeln ≙ {1/3}, also insgesamt 12 Kugeln', '12 − 4 = 8 blaue Kugeln'] }
+];
+
+/* ---------- Original-Aufgaben: nur Verweise auf das offizielle Archiv ---------- */
+const ORIG_BASE = 'https://mathematik-wettbewerb.de/pages/aufgloes/';
+const W1 = ['gleichung', 'Lösungsmengen bestimmen'], W2 = ['konstruktion', 'Dreiecke aus drei Angaben'];
+const ORIG = [
+{ y: '2025/2026', file: 'mw2025_2026_1r', tasks: {
+  P1: ['terme', 'Zahlenpaare und Termwerte'], P2: ['prozent', 'Preise vergleichen'], P3: ['zuordnung', 'Zeiten umrechnen'], P4: ['winkel', 'Winkel an Parallelen'],
+  P5: ['symmetrie', 'Symmetrie von Buchstaben'], P6: ['wkeit', 'Würfel mit Buchstaben'], P7: ['zuordnung', 'Seitenverhältnis'], P8: ['terme', 'Flächenterm aufstellen'],
+  W1, W2, W3: ['prozent', 'Prozent-Sachaufgabe'], W4: ['wkeit', 'Glücksrad, zweimal drehen'] } },
+{ y: '2024/2025', file: 'mw2024_2025_1r', tasks: {
+  P1: ['bruch', 'Bruchrechnen'], P2: ['prozent', 'Preisänderungen'], P3: ['winkel', 'Winkel an Parallelen'], P4: ['zuordnung', 'Geschwindigkeit und Zeit'],
+  P5: ['symmetrie', 'Symmetrie von Symbolen'], P6: ['wkeit', 'Ziehen ohne Zurücklegen'], P7: ['flaeche', 'Quadernetz und Volumen'], P8: ['flaeche', 'Flächeninhalt einer Figur'],
+  W1, W2, W3: ['terme', 'Zahlenrätsel mit Termen'], W4: ['wkeit', 'Urne, mehrere Ziehungen'] } },
+{ y: '2023/2024', file: 'mw2023_2024_1r', tasks: {
+  P1: ['zuordnung', 'Proportionale Tabelle'], P2: ['prozent', 'Vermehrter und verminderter Grundwert'], P3: ['winkel', 'Winkel an Parallelen und im Dreieck'], P4: ['wkeit', 'Gegenereignis und Pfadregeln'],
+  P5: ['symmetrie', 'Achsen- und Punktsymmetrie'], P6: ['terme', 'Formel: einsetzen und umstellen'], P7: ['zuordnung', 'Antiproportionale Zuordnung'], P8: ['flaeche', 'Flächeninhalt aus Dreiecken'],
+  W1, W2, W3: ['prozent', 'Anteile einer Strecke'], W4: ['wkeit', 'Baumdiagramm'] } },
+{ y: '2022/2023', file: 'mw2022_2023_1r', tasks: {
+  P1: ['bruch', 'Brüche und Dezimalzahlen'], P2: ['prozent', 'Vermehrter Grundwert'], P3: ['prozent', 'Rabatt'], P4: ['zuordnung', 'Dreisatz'],
+  P5: ['winkel', 'Gleichschenkliges Dreieck'], P6: ['wkeit', 'Besonderer Würfel'], P7: ['symmetrie', 'Achsen- und Punktsymmetrie'], P8: ['flaeche', 'Viereck im Koordinatensystem'],
+  W1, W2, W3: ['prozent', 'Mischungsaufgabe'], W4: ['wkeit', 'Ziehen ohne Zurücklegen'] } },
+{ y: '2021/2022', file: 'mw2021_2022_1r', tasks: {
+  P1: ['gleichung', 'Textaufgabe mit Gleichung'], P2: ['prozent', 'Anteile vergleichen'], P3: ['winkel', 'Winkel im Dreieck'], P4: ['wkeit', 'Ziehen ohne Zurücklegen'],
+  P5: ['symmetrie', 'Symmetrie erkennen'], P6: ['terme', 'Termwert berechnen'], P7: ['zuordnung', 'Proportionale Tabelle'], P8: ['terme', 'Terme für Umfang und Fläche'],
+  W1, W2, W3: ['terme', 'Muster und Zahlenfolgen'], W4: ['wkeit', 'Mehrstufiges Zufallsexperiment'] } }
+];
+
+</script>
+<script>
+/* ====================================================================
+   APP  –  Leitner-System, Lernpfade, Speicherung im Browser
+   ==================================================================== */
+(() => {
+'use strict';
+
+/* ---------- Hilfen ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = s => String(s).replace(/ < /g, ' &lt; ').replace(/\{([^{}]+?)\/([^{}]+?)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>').replace(/\^(\d+)/g, '<sup>$1</sup>');
+const fmtQ = q => {
+  const m = String(q).match(/^([^:]{3,60}[^\d\s:]): (.{1,48})$/);
+  const html = m ? `${fmt(m[1])}:<br><span class="expr">${fmt(m[2])}</span>` : fmt(q);
+  return html.replace(/ ([ab]\)) /g, '<br>$1 ');
+};
+const pad = n => String(n).padStart(2, '0');
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => dstr(new Date());
+const parseD = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return dstr(d); };
+const dayDiff = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(parseD(s));
+const deDate = s => parseD(s).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+const stars = l => '★'.repeat(l);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/* ---------- Zahlen und Lösungsmengen lesen ---------- */
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+function parseNum(raw) {
+  let s = String(raw).replace(/[−–—]/g, '-').replace(/^[^=]*=/, '').replace(/[a-zA-ZäöüÄÖÜ€%°²³′']+\.?/g, ' ').replace(/\s*\/\s*/g, '/').trim().replace(/^\+\s*/, '').replace(/^-\s+/, '-');
+  let m;
+  if ((m = s.match(/^(-?)(\d+)\s+(\d+)\/(\d+)$/))) {
+    const d = +m[4]; if (!d) return null;
+    const n = (+m[2]) * d + (+m[3]);
+    return { n: m[1] ? -n : n, d, frac: true, red: gcd(+m[3], d) === 1 };
+  }
+  if ((m = s.match(/^(-?\d+)\/(\d+)$/))) {
+    const n = +m[1], d = +m[2]; if (!d) return null;
+    return { n, d, frac: true, red: gcd(n, d) === 1 };
+  }
+  s = s.replace(/\s/g, '');
+  if ((m = s.match(/^(-?)(\d+)(?:[.,](\d+))?$/))) {
+    const dec = m[3] || '', n = parseInt(m[2] + dec, 10);
+    return { n: m[1] ? -n : n, d: Math.pow(10, dec.length), frac: false, red: true };
+  }
+  return null;
+}
+const eqNum = (a, b) => !!a && !!b && a.n * b.d === b.n * a.d;
+function parseSet(raw) {
+  const s = String(raw).replace(/[−–—]/g, '-').replace(/L\s*=/i, '').replace(/[{}]/g, ' ').trim();
+  if (!s) return null;
+  const out = [];
+  for (const p of s.split(/[;,\s]+/).filter(Boolean)) { if (!/^-?\d+$/.test(p)) return null; out.push(+p); }
+  return [...new Set(out)].sort((a, b) => a - b);
+}
+
+/* ---------- Inhalte verknüpfen ---------- */
+const TOPIC = {}; TOPICS.forEach(t => { TOPIC[t.id] = t; });
+const CARD = {};
+TASKS.forEach(t => { CARD[t.id] = t; });
+const ORIGCARDS = [];
+ORIG.forEach(o => Object.keys(o.tasks).forEach(nr => {
+  const c = { id: 'o' + o.y.slice(0, 4) + nr, orig: 1, y: o.y, nr, file: o.file, t: o.tasks[nr][0], what: o.tasks[nr][1], l: nr[0] === 'W' ? 3 : 2 };
+  CARD[c.id] = c; ORIGCARDS.push(c);
+}));
+const kind = c => c.orig ? 'orig' : c.self ? 'self' : c.mc ? 'mc' : c.pick ? 'pick' : c.set ? 'set' : 'num';
+const fieldsOf = c => c.f || [{ l: c.pre || '', a: c.a, u: c.u || '', red: c.red }];
+
+/* ---------- Speicher (nur im Browser, mit Ersatz im Arbeitsspeicher) ---------- */
+const KEY = 'mwh8.progress.v1';
+const IV = [0, 0, 1, 2, 4, 7];            // Wiederholung nach so vielen Tagen, Index = Fach
+const IVTXT = ['', 'heute', 'nach 1 Tag', 'nach 2 Tagen', 'nach 4 Tagen', 'nach 7 Tagen'];
+const DEFAULT_EXAM = '2026-12-03';
+const fresh = () => ({ v: 1, cards: {}, xp: 0, streak: { n: 0, last: '' }, day: { d: '', n: 0, goal: false }, goal: 10, paths: {}, exam: DEFAULT_EXAM,
+  stats: { ans: 0, ok: 0, sessions: 0, perfect: 0 }, timer: null });
+const int = (v, lo, hi, def) => (Number.isInteger(v) && v >= lo && v <= hi) ? v : def;
+function sanitize(o) {
+  const s = fresh();
+  if (!o || typeof o !== 'object') return s;
+  if (o.cards && typeof o.cards === 'object') {
+    for (const id of Object.keys(o.cards)) {
+      const c = o.cards[id];
+      if (c && typeof c === 'object' && isDate(c.d)) s.cards[id] = { b: int(c.b, 1, 5, 1), d: c.d, n: int(c.n, 0, 1e6, 1), ok: int(c.ok, 0, 1e6, 0) };
+    }
+  }
+  s.xp = int(o.xp, 0, 1e7, 0);
+  if (o.streak && isDate(o.streak.last)) s.streak = { n: int(o.streak.n, 0, 1e5, 0), last: o.streak.last };
+  if (o.day && isDate(o.day.d)) s.day = { d: o.day.d, n: int(o.day.n, 0, 1e5, 0), goal: !!o.day.goal };
+  s.goal = [5, 10, 15, 20].includes(o.goal) ? o.goal : 10;
+  if (o.paths && typeof o.paths === 'object') {
+    TOPICS.forEach(t => {
+      const p = o.paths[t.id];
+      if (p && typeof p === 'object') s.paths[t.id] = { les: t.lessons.map((_, i) => !!(Array.isArray(p.les) && p.les[i])), mini: !!p.mini, smiley: int(p.smiley, 0, 3, 0) };
+    });
+  }
+  if (isDate(o.exam)) s.exam = o.exam;
+  if (o.stats && typeof o.stats === 'object') ['ans', 'ok', 'sessions', 'perfect'].forEach(k => { s.stats[k] = int(o.stats[k], 0, 1e7, 0); });
+  if (o.timer && typeof o.timer === 'object' && typeof o.timer.end === 'number' && typeof o.timer.y === 'string') s.timer = { y: o.timer.y, end: o.timer.end };
+  return s;
+}
+let storageOk = true;
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return sanitize(JSON.parse(raw));
+    localStorage.setItem(KEY + '.test', '1'); localStorage.removeItem(KEY + '.test');
+  } catch (e) { storageOk = false; }
+  return fresh();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch (e) { storageOk = false; }
+}
+let S = load();
+
+/* ---------- Motivation: Punkte, Stufen, Serie, Abzeichen ---------- */
+const LEVELS = [[0, 'Startklar'], [100, 'Rechenfuchs'], [300, 'Bruchbändiger'], [600, 'Prozentprofi'], [1000, 'Termtüftler'], [1600, 'Winkelwächter'],
+  [2400, 'Gleichungsknacker'], [3500, 'Zufallszähmer'], [5000, 'Wettbewerbs-Ass'], [7000, 'Mathe-Champion']];
+function levelInfo(xp) {
+  let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][0]) i++;
+  const cur = LEVELS[i][0], next = i + 1 < LEVELS.length ? LEVELS[i + 1][0] : null;
+  return { nr: i + 1, name: LEVELS[i][1], next, pct: next ? Math.round((xp - cur) / (next - cur) * 100) : 100 };
+}
+const streakNow = () => (S.streak.last === today() || S.streak.last === addDays(today(), -1)) ? S.streak.n : 0;
+const dayCount = () => S.day.d === today() ? S.day.n : 0;
+const path = id => S.paths[id] || (S.paths[id] = { les: TOPIC[id].lessons.map(() => false), mini: false, smiley: 0 });
+const lessonsDone = () => TOPICS.reduce((n, t) => n + (S.paths[t.id] ? S.paths[t.id].les.filter(Boolean).length : 0), 0);
+const pathDone = t => !!S.paths[t.id] && S.paths[t.id].les.every(Boolean);
+const inBox = b => TASKS.filter(t => S.cards[t.id] && S.cards[t.id].b === b).length;
+const BADGES = [
+  { id: 'first', em: '🚀', nm: 'Losgelegt', ds: 'Erste Runde beendet', test: () => S.stats.sessions >= 1 },
+  { id: 'perfect', em: '🎯', nm: 'Volltreffer', ds: 'Runde ohne Fehler', test: () => S.stats.perfect >= 1 },
+  { id: 'streak3', em: '🔥', nm: 'Dranbleiber', ds: '3 Tage in Folge geübt', test: () => S.streak.n >= 3 },
+  { id: 'streak7', em: '🌋', nm: 'Wochenserie', ds: '7 Tage in Folge geübt', test: () => S.streak.n >= 7 },
+  { id: 'path5', em: '🧭', nm: 'Pfadfinder', ds: '5 Lernpfade abgeschlossen', test: () => TOPICS.filter(pathDone).length >= 5 },
+  { id: 'path10', em: '🗺️', nm: 'Alles gelesen', ds: 'Alle Lernpfade abgeschlossen', test: () => TOPICS.every(pathDone) },
+  { id: 'all', em: '🧩', nm: 'Allrounder', ds: 'In jedem Thema 5 Karten geübt', test: () => TOPICS.every(t => TASKS.filter(k => k.t === t.id && S.cards[k.id]).length >= 5) },
+  { id: 'm25', em: '🗂️', nm: 'Fach 5', ds: '25 Karten im letzten Fach', test: () => inBox(5) >= 25 },
+  { id: 'm75', em: '🏅', nm: 'Karteimeister', ds: '75 Karten im letzten Fach', test: () => inBox(5) >= 75 },
+  { id: 'orig', em: '📜', nm: 'Probelauf', ds: 'Ein Original-Jahrgang komplett abgehakt', test: () => ORIG.some(o => Object.keys(o.tasks).every(nr => S.cards['o' + o.y.slice(0, 4) + nr])) }
+];
+const gotBadges = () => BADGES.filter(b => b.test()).map(b => b.id);
+function flash(msg) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 2600);
+}
+function withBadges(fn) {
+  const before = gotBadges(); fn();
+  BADGES.filter(b => b.test() && !before.includes(b.id)).forEach(b => flash(`${b.em} Neues Abzeichen: ${b.nm}`));
+}
+function addXp(n) {
+  const before = levelInfo(S.xp).nr; S.xp += n;
+  const after = levelInfo(S.xp);
+  if (after.nr > before) flash(`Stufe ${after.nr} erreicht: ${after.name}`);
+}
+function confetti() {
+  const box = document.createElement('div'); box.className = 'confetti';
+  const colors = ['#2447D6', '#D2332B', '#17824A', '#FFE566', '#E59A2F'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('i');
+    p.style.left = Math.random() * 100 + '%'; p.style.background = colors[i % colors.length]; p.style.animationDelay = Math.random() * 0.6 + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 2800);
+}
+
+/* ---------- Leitner-System ---------- */
+function touchDay() {
+  const t = today();
+  if (S.day.d !== t) S.day = { d: t, n: 0, goal: false };
+  S.day.n++;
+  if (S.streak.last !== t) { S.streak.n = S.streak.last === addDays(t, -1) ? S.streak.n + 1 : 1; S.streak.last = t; }
+  if (!S.day.goal && S.day.n >= S.goal) { S.day.goal = true; addXp(25); flash('Tagesziel geschafft: 25 Punkte extra'); }
+}
+function grade(id, res) {               // res: 'first' | 'second' | 'fail'
+  const t = today(), c = S.cards[id] || (S.cards[id] = { b: 0, d: t, n: 0, ok: 0 });
+  c.n++;
+  if (res === 'first') { c.b = Math.min(5, Math.max(c.b, 1) + 1); c.ok++; c.d = addDays(t, IV[c.b]); }
+  else if (res === 'second') { c.b = Math.max(c.b, 1); c.d = addDays(t, 1); }
+  else { c.b = 1; c.d = t; }
+  S.stats.ans++; if (res === 'first') S.stats.ok++;
+  touchDay();
+}
+const dueCards = (topic) => Object.keys(S.cards).filter(id => CARD[id] && S.cards[id].d <= today() && (!topic || CARD[id].t === topic))
+  .sort((a, b) => S.cards[a].b - S.cards[b].b || (S.cards[a].d < S.cards[b].d ? -1 : 1));
+const newCards = (topic) => TASKS.filter(t => !S.cards[t.id] && (!topic || t.t === topic));
+function freshOrder(n) {
+  // neue Karten reihum aus den Themen, begonnene Lernpfade zuerst, leichte Aufgaben zuerst
+  const order = TOPICS.slice().sort((a, b) => (S.paths[b.id] ? 1 : 0) - (S.paths[a.id] ? 1 : 0));
+  const lists = order.map(t => newCards(t.id).sort((a, b) => a.l - b.l));
+  const out = [];
+  for (let r = 0; out.length < n && lists.some(l => l.length > r); r++) lists.forEach(l => { if (l[r] && out.length < n) out.push(l[r].id); });
+  return out;
+}
+function dailyQueue() {
+  const size = S.goal, due = dueCards().slice(0, size);
+  return due.concat(freshOrder(size - due.length));
+}
+function topicQueue(topic) {
+  const size = 8, due = dueCards(topic).slice(0, size);
+  let q = due.concat(newCards(topic).sort((a, b) => a.l - b.l).slice(0, size - due.length).map(t => t.id));
+  if (!q.length) q = TASKS.filter(t => t.t === topic).sort((a, b) => (S.cards[a.id].d < S.cards[b.id].d ? -1 : 1)).slice(0, size).map(t => t.id);
+  return q;
+}
+function boxCounts() {
+  const box = [0, 0, 0, 0, 0, 0], due = [0, 0, 0, 0, 0, 0], t = today();
+  Object.keys(S.cards).forEach(id => { if (!CARD[id]) return; const c = S.cards[id]; box[c.b]++; if (c.d <= t) due[c.b]++; });
+  return { box, due, fresh: newCards().length, dueAll: due.reduce((a, b) => a + b, 0) };
+}
+const fitness = (topic) => {
+  const ts = TASKS.filter(t => !topic || t.t === topic);
+  return Math.round(ts.reduce((s, t) => s + (S.cards[t.id] ? S.cards[t.id].b : 0), 0) / (ts.length * 5) * 100);
+};
+
+/* ---------- Übungsrunde ---------- */
+let ses = null;
+const newState = () => ({ tries: 0, done: false, res: null, vals: [], marks: [], sel: [], shown: false, msg: null });
+function startSession(q, meta) {
+  if (!q.length) return;
+  ses = Object.assign({ q: q.slice(), i: 0, res: [], xp: 0, rq: {}, closed: false, st: newState() }, meta);
+  if (location.hash === '#/runde') render(true); else location.hash = '#/runde';   // sonst zeichnet das hashchange-Ereignis
+}
+function finishCard(res) {
+  const id = ses.q[ses.i], c = CARD[id], st = ses.st;
+  withBadges(() => {
+    grade(id, res);
+    const gain = res === 'first' ? (c.orig ? (c.nr[0] === 'W' ? 30 : 15) : c.self ? 8 * c.l : 10 * c.l) : res === 'second' ? 5 : 0;
+    if (gain) { addXp(gain); ses.xp += gain; }
+    st.gain = gain;
+  });
+  st.done = true; st.res = res;
+  ses.res.push({ id, res });
+  if (res === 'fail' && !ses.rq[id]) { ses.rq[id] = 1; ses.q.push(id); }
+  save();
+}
+function checkCard() {
+  const id = ses.q[ses.i], c = CARD[id], st = ses.st, k = kind(c);
+  let ok = false;
+  st.msg = null;
+  if (k === 'num') {
+    const fs = fieldsOf(c);
+    st.vals = $$('.answer input').map(i => i.value);
+    if (st.vals.some(v => !v.trim())) { st.msg = ['tip', 'Trag zuerst eine Antwort ein.']; return; }
+    st.marks = fs.map((f, i) => {
+      const p = parseNum(st.vals[i]);
+      if (!p) return 'bad';
+      if (!eqNum(p, parseNum(f.a))) return 'no';
+      return (f.red && p.frac && !p.red) ? 'unred' : 'ok';
+    });
+    if (st.marks.includes('bad')) { st.msg = ['tip', 'Das kann ich nicht lesen. Schreib eine Zahl wie 2,5 oder einen Bruch wie 3/4.']; return; }
+    if (!st.marks.includes('no') && st.marks.includes('unred')) { st.msg = ['tip', 'Richtig gerechnet, aber noch nicht vollständig gekürzt.']; return; }
+    ok = st.marks.every(m => m === 'ok');
+  } else if (k === 'set') {
+    st.vals = [$('.answer input').value];
+    const p = parseSet(st.vals[0]);
+    if (!st.vals[0].trim()) { st.msg = ['tip', 'Trag zuerst eine Antwort ein.']; return; }
+    if (!p) { st.msg = ['tip', 'Schreib die Zahlen mit Strichpunkt getrennt, zum Beispiel: -2; 5']; return; }
+    ok = p.join(';') === parseSet(c.set).join(';');
+    st.marks = [ok ? 'ok' : 'no'];
+  } else if (k === 'mc' || k === 'pick') {
+    if (!st.sel.length) { st.msg = ['tip', 'Wähle zuerst eine Antwort aus.']; return; }
+    const want = (k === 'mc' ? [c.c] : c.c).slice().sort().join(',');
+    ok = st.sel.slice().sort().join(',') === want;
+  }
+  if (ok) finishCard(st.tries === 0 ? 'first' : 'second');
+  else if (st.tries === 0) { st.tries = 1; st.msg = ['tip', 'Noch nicht richtig. Tipp: ' + fmt(c.h || 'Rechne noch einmal in Ruhe nach.')]; if (k !== 'num' && k !== 'set') st.sel = []; }
+  else finishCard('fail');
+}
+function closeSession() {
+  if (ses.closed) return;
+  ses.closed = true;
+  withBadges(() => {
+    S.stats.sessions++;
+    const firsts = {}; ses.res.forEach(r => { if (!(r.id in firsts)) firsts[r.id] = r.res; });
+    const vals = Object.values(firsts);
+    ses.sum = { n: vals.length, first: vals.filter(v => v === 'first').length, second: vals.filter(v => v === 'second').length, fail: vals.filter(v => v === 'fail').length };
+    if (vals.length >= 5 && ses.sum.first === vals.length) S.stats.perfect++;
+    addXp(15); ses.xp += 15;
+    if (ses.mode === 'mini') path(ses.topic).mini = true;
+  });
+  save();
+  if (ses.sum.fail === 0) confetti();
+}
+
+/* ---------- Bausteine ---------- */
+const ring = (pct, label) => `<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26"/>${pct > 0 ? `<circle class="fg" cx="32" cy="32" r="26" stroke-dasharray="${(Math.min(100, pct) / 100 * 163.4).toFixed(1)} 163.4"/>` : ''}<text x="32" y="33" text-anchor="middle" dominant-baseline="central">${label}</text></svg>`;
+function boxBar(topic) {
+  const ts = TASKS.filter(t => !topic || t.t === topic), cnt = [0, 0, 0, 0, 0, 0];
+  ts.forEach(t => { cnt[S.cards[t.id] ? S.cards[t.id].b : 0]++; });
+  return `<div class="bar" role="img" aria-label="Verteilung auf die Fächer">${[1, 2, 3, 4, 5].map(b => `<i class="b${b}" style="width:${cnt[b] / ts.length * 100}%"></i>`).join('')}</div>`;
+}
+function kasten() {
+  const { box, due } = boxCounts(), max = Math.max(8, ...box.slice(1));
+  return `<div class="kasten" role="img" aria-label="Karteikasten mit fünf Fächern">${[1, 2, 3, 4, 5].map(b =>
+    `<div class="fach${due[b] ? ' due' : ''}"><div class="stapel"><i style="height:${Math.round(box[b] / max * 66)}px${box[b] ? '' : ';border:none'}"></i></div><div class="n">${box[b]}</div><div class="lbl">Fach ${b}<br>${IVTXT[b]}</div></div>`).join('')}</div>`;
+}
+function topbar() {
+  const lv = levelInfo(S.xp);
+  return `<div class="topbar"><a class="brand" href="#/">Mathe-Wettbewerb Hessen</a><span class="xp" title="Stufe ${lv.nr}: ${lv.name}">${S.xp} Punkte</span></div>` +
+    (storageOk ? '' : '<p class="warn">Dieser Browser speichert gerade nichts (zum Beispiel im privaten Modus). Dein Fortschritt geht verloren, wenn du die Seite schließt.</p>');
+}
+const topicCard = t => {
+  const p = S.paths[t.id], done = p ? p.les.filter(Boolean).length : 0;
+  return `<a class="topic" href="#/thema/${t.id}"><span class="ico" aria-hidden="true">${t.icon}</span><span><span class="name">${t.name}</span>
+    <span class="meta" style="display:block">Lernpfad ${done} von ${t.lessons.length}${pathDone(t) ? ' <span class="done-mark">✓</span>' : ''}, ${TASKS.filter(k => k.t === t.id).length} Aufgaben</span>${boxBar(t.id)}</span></a>`;
+};
+function nextLesson() {
+  for (const t of TOPICS) for (let i = 0; i < t.lessons.length; i++) if (!(S.paths[t.id] && S.paths[t.id].les[i])) return { t, i };
+  return null;
+}
+
+/* ---------- Seiten ---------- */
+function viewHome() {
+  const days = dayDiff(today(), S.exam), bc = boxCounts(), q = dailyQueue(), lv = levelInfo(S.xp), nl = nextLesson();
+  const dueN = Math.min(bc.dueAll, S.goal), newN = q.length - dueN;
+  const cal = days > 0 ? `<div class="cal"><div class="cal-top">noch</div><div class="cal-num">${days}</div><div class="cal-unit">${days === 1 ? 'Tag' : 'Tage'}</div></div>`
+    : days === 0 ? '<div class="cal"><div class="cal-top">heute</div><div class="cal-num">★</div><div class="cal-unit">Viel Erfolg</div></div>'
+    : '<div class="cal"><div class="cal-top">vorbei</div><div class="cal-num">✓</div><div class="cal-unit">geschafft</div></div>';
+  const lead = days > 0 ? `Die 1. Runde ist am ${deDate(S.exam)}.` : days === 0 ? 'Heute ist Wettbewerbstag.' : `Die 1. Runde war am ${deDate(S.exam)}. Den Termin kannst du unter Fortschritt ändern.`;
+  const cta = q.length ? `<button class="btn primary wide" data-act="daily">Heute üben</button><p class="sub" style="margin:8px 0 0">${dueN ? plural(dueN, 'Karte', 'Karten') + ' zur Wiederholung' : ''}${dueN && newN ? ', ' : ''}${newN ? plural(newN, 'neue Karte', 'neue Karten') : ''}</p>`
+    : '<p><b>Für heute ist alles wiederholt.</b> Morgen warten wieder Karten auf dich – oder du übst unten ein einzelnes Thema.</p>';
+  return `${topbar()}<div class="stack">
+  <section class="sheet"><div class="hero">${cal}<div><h1>Dein Trainingsheft für den Mathe-Wettbewerb</h1><p class="sub" style="margin:6px 0 0">${lead}</p></div></div>
+    <div style="margin-top:16px">${cta}</div></section>
+  <section class="sheet flat"><h2>Dein Karteikasten</h2><p class="sub" style="margin:4px 0 0">Richtig gelöst wandert eine Karte ein Fach weiter und kommt später wieder. Bei einem Fehler geht sie zurück in Fach 1.</p>${kasten()}
+    <p class="note" style="margin:10px 0 0">${plural(bc.fresh, 'Aufgabe wartet', 'Aufgaben warten')} noch auf den ersten Versuch.</p></section>
+  <section class="stats">
+    <div class="sheet flat stat">${ring(dayCount() / S.goal * 100, `${Math.min(dayCount(), 99)}/${S.goal}`)}<div class="lbl">Tagesziel</div></div>
+    <div class="sheet flat stat"><div class="big">${streakNow() ? '🔥 ' : ''}${streakNow()}</div><div class="lbl">${streakNow() === 1 ? 'Tag' : 'Tage'} in Folge</div></div>
+    <div class="sheet flat stat"><div class="big">Stufe ${lv.nr}</div><div class="lbl">${lv.name}</div><div class="bar" style="margin-top:6px"><i class="lv" style="width:${lv.pct}%"></i></div></div>
+  </section>
+  ${nl ? `<section class="sheet flat"><h2>Weiter im Lernpfad</h2><p style="margin:6px 0 12px">${nl.t.name}: ${nl.t.lessons[nl.i].t}</p><a class="btn wide" href="#/lektion/${nl.t.id}/${nl.i}">Erklärung öffnen</a></section>` : ''}
+  <section><h2 style="margin-bottom:10px">Alle Themen</h2><div class="topics">${TOPICS.map(topicCard).join('')}</div></section>
+  </div>`;
+}
+
+function viewPaths() {
+  return `${topbar()}<div class="stack"><div><h1>Lernpfade</h1><p class="sub" style="margin:6px 0 0">Zu jedem Thema gibt es zwei kurze Erklärungen mit einem vorgerechneten Beispiel, einem Beispiel mit Lücken und einem Minicheck.</p></div>
+  <div class="topics">${TOPICS.map(topicCard).join('')}</div></div>`;
+}
+
+function viewTopic(id) {
+  const t = TOPIC[id]; if (!t) return viewHome();
+  const p = S.paths[id], due = dueCards(id).filter(x => !CARD[x].orig).length, fr = newCards(id).length, all = TASKS.filter(k => k.t === id).length;
+  const refs = ORIGCARDS.filter(c => c.t === id);
+  const smile = p && p.mini ? `<p style="margin:14px 0 6px">Wie sicher fühlst du dich in diesem Thema?</p><div class="smileys">${['☹', '😐', '☺'].map((s, i) => `<button data-act="smiley" data-topic="${id}" data-v="${i + 1}" class="${p.smiley === i + 1 ? 'on' : ''}" aria-label="Einschätzung ${i + 1} von 3">${s}</button>`).join('')}</div>` : '';
+  return `${topbar()}<a class="back" href="#/pfade">‹ Alle Lernpfade</a><div class="stack">
+  <div><h1>${t.name}</h1><p style="margin:8px 0 0"><span class="tag">Im Wettbewerb: ${t.where}</span></p></div>
+  <section class="sheet"><h2>Darum geht es</h2><p style="margin:8px 0 0">${t.idea}</p></section>
+  <section class="sheet flat"><h2 style="margin-bottom:10px">Lernpfad</h2><ol class="lesson-list">${t.lessons.map((l, i) =>
+    `<li><a class="lesson-link" href="#/lektion/${id}/${i}"><span>${i + 1}. ${l.t}</span><span class="done-mark">${p && p.les[i] ? '✓' : ''}</span></a></li>`).join('')}
+    <li><button class="lesson-link" style="width:100%;font:inherit;font-weight:600;cursor:pointer" data-act="mini" data-topic="${id}"><span>Minicheck: 3 Aufgaben</span><span class="done-mark">${p && p.mini ? '✓' : ''}</span></button></li></ol>${smile}</section>
+  <section class="sheet flat"><h2>Üben</h2><p class="sub" style="margin:6px 0 10px">${all} Aufgaben, davon ${due} zur Wiederholung fällig und ${fr} neu. Wettbewerbs-Fitness in diesem Thema: ${fitness(id)} %.</p>${boxBar(id)}
+    <button class="btn primary wide" style="margin-top:14px" data-act="topic" data-topic="${id}">Thema üben</button></section>
+  <section class="sheet flat"><h2>Originalaufgaben zu diesem Thema</h2><p class="sub" style="margin:6px 0 8px">Aus dem Archiv des Wettbewerbs, Aufgabengruppe A. Der Link öffnet das Aufgabenblatt des Jahrgangs.</p>
+    ${refs.map(c => `<div class="orig-task" style="grid-template-columns:44px 1fr"><span class="nr">${c.nr}</span><span class="what"><a href="${ORIG_BASE}${c.file}.pdf" target="_blank" rel="noopener">${c.y}: ${c.what}</a></span></div>`).join('')}</section>
+  </div>`;
+}
+
+let les = null;
+function gapHtml(step, vals, marks, base) {
+  let k = base;
+  return fmt(step).replace(/\[\[(.+?)\]\]/g, (_, ans) => { const i = k++; return `<input class="gap ${marks[i] || ''}" data-ans="${esc(ans)}" value="${esc(vals[i] || '')}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Lücke">`; });
+}
+function viewLesson(id, idx) {
+  const t = TOPIC[id], l = t && t.lessons[idx]; if (!l) return viewHome();
+  const done = !!(S.paths[id] && S.paths[id].les[idx]);
+  if (!les || les.key !== id + '/' + idx) les = { key: id + '/' + idx, shown: done ? l.ex.steps.length : 1, vals: [], marks: [], tries: 0, gapDone: false };
+  const exOpen = les.shown >= l.ex.steps.length;
+  let base = 0;
+  const gapSteps = l.gap.steps.map(s => { const h = gapHtml(s, les.vals, les.marks, base); base += (s.match(/\[\[/g) || []).length; return `<li><div class="math">${h}</div></li>`; }).join('');
+  return `${topbar()}<a class="back" href="#/thema/${id}">‹ ${t.name}</a><div class="stack">
+  <div><p class="sub" style="margin:0">Erklärung ${idx + 1} von ${t.lessons.length}</p><h1>${l.t}</h1></div>
+  <section class="merke"><h3>Merke</h3><ul>${l.merke.map(m => `<li>${fmt(m)}</li>`).join('')}</ul></section>
+  <section class="sheet"><h2>Beispiel mit Lösung</h2><p style="margin:8px 0 0">${fmt(l.ex.q)}</p>${l.ex.fig || ''}
+    <ol class="steps">${l.ex.steps.slice(0, les.shown).map(s => `<li><div><div class="math">${fmt(s[0])}</div><div class="why">${fmt(s[1])}</div></div></li>`).join('')}</ol>
+    ${exOpen ? '' : '<button class="btn wide" data-act="step">Nächsten Schritt zeigen</button><p class="note" style="margin:8px 0 0">Überlege erst selbst, wie es weitergeht.</p>'}</section>
+  ${exOpen ? `<section class="sheet"><h2>Jetzt du: Beispiel mit Lücken</h2><p style="margin:8px 0 0">${fmt(l.gap.q)}</p>${l.gap.fig || ''}
+    <ol class="steps" id="gaps">${gapSteps}</ol>
+    ${les.gapDone ? '<div class="fb ok"><b>Alle Lücken stimmen.</b></div>' : `${les.msg ? `<div class="fb tip">${les.msg}</div>` : ''}<div class="keys" aria-label="Sonderzeichen">${keyRow()}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="gapcheck">Lücken prüfen</button>${les.tries >= 2 ? '<button class="btn" data-act="gapfill">Lösung eintragen</button>' : ''}</div>`}</section>` : ''}
+  ${exOpen && (les.gapDone || done) ? `<section class="sheet flat"><h2>Achtung, Falle</h2><div class="traps" style="margin-top:10px"><ul>${l.traps.map(m => `<li>${fmt(m)}</li>`).join('')}</ul></div>
+    <button class="btn primary wide" style="margin-top:16px" data-act="lessondone" data-topic="${id}" data-idx="${idx}">${done ? 'Zurück zum Thema' : 'Erklärung abschließen'}</button></section>` : ''}
+  </div>`;
+}
+
+const keyRow = () => ['−', '/', ',', ';'].map(k => `<button type="button" data-act="key" data-key="${k === '−' ? '-' : k}" aria-label="Zeichen ${k} einfügen">${k}</button>`).join('');
+function answerHtml(c, st) {
+  const k = kind(c), lock = st.done ? ' disabled' : '';
+  if (k === 'num') {
+    return `<div class="answer">${fieldsOf(c).map((f, i) => {
+      const m = st.marks[i], cls = st.done && st.res !== 'fail' ? 'ok' : m === 'ok' ? 'ok' : (m === 'no' || m === 'bad' || m === 'unred') ? 'no' : '';
+      return `<label class="field"><span>${f.l || ''}</span><input class="${cls}" value="${esc(st.vals[i] || '')}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Antwort ${i + 1}"${lock}><span>${f.u || ''}</span></label>`;
+    }).join('')}</div>${st.done ? '' : `<div class="keys">${keyRow()}</div>`}`;
+  }
+  if (k === 'set') {
+    const cls = st.done && st.res !== 'fail' ? 'ok' : st.marks[0] === 'no' ? 'no' : '';
+    return `<div class="answer"><label class="field" style="flex:1"><span>L = {</span><input class="set ${cls}" value="${esc(st.vals[0] || '')}" placeholder="z. B. -2; 5" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Lösungsmenge"${lock}><span>}</span></label></div>${st.done ? '' : `<div class="keys">${keyRow()}</div>`}`;
+  }
+  if (k === 'mc' || k === 'pick') {
+    const opts = c.mc || c.pick, good = k === 'mc' ? [c.c] : c.c;
+    return `${k === 'pick' ? '<p class="note" style="margin:10px 0 0">Mehrere Antworten sind richtig. Tippe alle passenden an.</p>' : ''}<div class="opts${k === 'pick' && opts.every(o => o.length <= 6) ? ' chips' : ''}">${opts.map((o, i) => {
+      let cls = st.sel.includes(i) ? ' sel' : '';
+      if (st.done) cls = good.includes(i) ? ' ok' : st.sel.includes(i) ? ' no' : '';
+      return `<button class="opt${cls}" data-act="opt" data-i="${i}" aria-pressed="${st.sel.includes(i)}"${lock}>${fmt(o)}</button>`;
+    }).join('')}</div>`;
+  }
+  return '';
+}
+function solutionHtml(c) {
+  if (c.orig) return '';
+  let want = '';
+  const k = kind(c);
+  if (k === 'num') want = fieldsOf(c).map(f => `${f.l || ''} ${fmt(/^-?\d+\/\d+$/.test(f.a) ? (f.a[0] === '-' ? '−' : '') + '{' + f.a.replace('-', '') + '}' : f.a.replace('-', '−'))} ${f.u || ''}`).join(' &nbsp; ');
+  if (k === 'set') want = 'L = {' + c.set.replace(/-/g, '−').replace(/;/g, '; ') + '}';
+  return `${want ? `<p style="margin:8px 0 0">Richtige Antwort: <b>${want}</b></p>` : ''}<ol class="sol">${c.s.map(s => `<li>${fmt(s)}</li>`).join('')}</ol>${c.k ? `<p style="margin:8px 0 0"><b>${c.k}</b></p>` : ''}`;
+}
+function viewSession() {
+  if (!ses) { location.hash = '#/ueben'; return viewPractice(); }
+  if (ses.i >= ses.q.length) return viewSummary();
+  const id = ses.q[ses.i], c = CARD[id], st = ses.st, k = kind(c), t = TOPIC[c.t], cs = S.cards[id];
+  const dots = ses.q.map((qid, i) => { const r = ses.res[i]; return `<i class="${r ? (r.res === 'first' ? 'ok' : r.res === 'second' ? 'half' : 'no') : i === ses.i ? 'cur' : ''}"></i>`; }).join('');
+  let body, actions;
+  if (k === 'orig') {
+    body = `<p class="q">Original-Aufgabe ${c.nr} aus dem Wettbewerb ${c.y}, Aufgabengruppe A: ${c.what}.</p>
+      <div class="row" style="margin-top:14px"><a class="btn small" href="${ORIG_BASE}${c.file}.pdf" target="_blank" rel="noopener">Aufgabenblatt öffnen</a><a class="btn small" href="${ORIG_BASE}${c.file}_loes_ohne_pkte.pdf" target="_blank" rel="noopener">Lösungen öffnen</a></div>
+      <p class="note" style="margin:12px 0 0">Löse die Aufgabe auf Papier, vergleiche mit der Lösung und trage dein Ergebnis ein.</p>`;
+  } else {
+    body = `<p class="q">${fmtQ(c.q)}</p>${c.fig || ''}${answerHtml(c, st)}`;
+    if (k === 'self' && st.shown && !st.done) body += `<div class="fb tip"><b>So geht es</b>${solutionHtml(c)}</div>`;
+  }
+  if (st.msg && !st.done) body += `<div class="fb ${st.msg[0]}" role="status">${st.msg[1]}</div>`;
+  if (st.done) {
+    const head = st.res === 'first' ? `Richtig! +${st.gain} Punkte` : st.res === 'second' ? `Im zweiten Anlauf geschafft. +${st.gain} Punkte` : 'Das üben wir noch einmal.';
+    const move = st.res === 'first' ? `Die Karte wandert in Fach ${S.cards[id].b} und kommt ${IVTXT[S.cards[id].b]} wieder.` : st.res === 'second' ? 'Die Karte bleibt in ihrem Fach und kommt morgen wieder.' : 'Die Karte geht zurück in Fach 1 und kommt am Ende dieser Runde noch einmal.';
+    body += `<div class="fb ${st.res === 'fail' ? 'no' : 'ok'}" role="status"><b>${head}</b><p style="margin:4px 0 0">${move}</p>${solutionHtml(c)}</div>`;
+    actions = `<button class="btn primary wide" data-act="next">${ses.i + 1 < ses.q.length ? 'Weiter' : 'Runde auswerten'}</button>`;
+  } else if (k === 'orig' || (k === 'self' && st.shown)) {
+    actions = `<div class="row"><button class="btn good" data-act="selfok">Richtig gelöst</button><button class="btn bad" data-act="selfno">Noch nicht</button></div>`;
+  } else if (k === 'self') {
+    actions = '<button class="btn primary wide" data-act="reveal">Lösungsweg und Kontrollmaße zeigen</button>';
+  } else {
+    actions = '<button class="btn primary wide" data-act="check">Prüfen</button>';
+  }
+  return `${topbar()}<a class="back" href="#/" data-act="quit">‹ Runde beenden</a>
+  <div class="dots" aria-label="Fortschritt in dieser Runde: Karte ${ses.i + 1} von ${ses.q.length}">${dots}</div>
+  <article class="card" data-id="${id}"><div class="card-head"><span><b>${c.orig ? 'Original' : t.short}</b> &nbsp;${c.orig ? '' : `<span aria-label="Niveau ${c.l} von 3">${stars(c.l)}</span> ${c.l === 3 ? 'Wahl-Niveau' : 'Pflicht-Niveau'}`}</span><span>${cs && !st.done ? 'Fach ' + cs.b : st.done ? '' : 'neu'}</span></div>
+  <div class="card-body">${body}</div></article>
+  <div style="margin-top:18px">${actions}</div>`;
+}
+function viewSummary() {
+  closeSession();
+  const s = ses.sum, mini = ses.mode === 'mini', p = mini ? path(ses.topic) : null, more = dailyQueue().length;
+  const smile = mini ? `<p style="margin:14px 0 6px">Wie sicher fühlst du dich in diesem Thema?</p><div class="smileys">${['☹', '😐', '☺'].map((x, i) => `<button data-act="smiley" data-topic="${ses.topic}" data-v="${i + 1}" class="${p.smiley === i + 1 ? 'on' : ''}" aria-label="Einschätzung ${i + 1} von 3">${x}</button>`).join('')}</div>` : '';
+  return `${topbar()}<div class="stack"><section class="sheet"><h1>${s.fail === 0 ? 'Runde ohne Fehler!' : 'Runde geschafft'}</h1>
+    <p style="margin:10px 0 0">${plural(s.first, 'Karte', 'Karten')} sofort richtig${s.second ? `, ${s.second} im zweiten Anlauf` : ''}${s.fail ? `, ${plural(s.fail, 'Karte liegt', 'Karten liegen')} wieder in Fach 1` : ''}.</p>
+    <p style="margin:6px 0 0"><b>+${ses.xp} Punkte</b> in dieser Runde, ${streakNow() === 1 ? '1 Tag' : streakNow() + ' Tage'} in Folge geübt.</p>${smile}</section>
+  <section class="sheet flat"><h2>Dein Karteikasten</h2>${kasten()}</section>
+  <div class="row">${ses.mode === 'topic' ? `<button class="btn primary" data-act="topic" data-topic="${ses.topic}">Noch eine Runde im Thema</button>` : more && !mini ? '<button class="btn primary" data-act="daily">Noch eine Runde</button>' : ''}
+    <a class="btn" href="${mini ? '#/thema/' + ses.topic : '#/'}">${mini ? 'Zurück zum Thema' : 'Zur Startseite'}</a></div></div>`;
+}
+
+function viewPractice() {
+  const bc = boxCounts(), q = dailyQueue();
+  return `${topbar()}<div class="stack"><div><h1>Üben mit dem Karteikasten</h1><p class="sub" style="margin:6px 0 0">Jede Aufgabe ist eine Karteikarte. Neue Karten beginnen vorn. Was du sicher kannst, kommt seltener – was noch wackelt, kommt täglich.</p></div>
+  <section class="sheet">${kasten()}<p class="sub" style="margin:12px 0 14px">${plural(bc.dueAll, 'Karte ist', 'Karten sind')} heute fällig, ${plural(bc.fresh, 'Aufgabe ist', 'Aufgaben sind')} noch neu.</p>
+    ${q.length ? '<button class="btn primary wide" data-act="daily">Heute üben</button>' : '<p><b>Für heute ist alles wiederholt.</b></p>'}</section>
+  <section><h2 style="margin-bottom:10px">Ein einzelnes Thema üben</h2><div class="topics">${TOPICS.map(t =>
+    `<button class="topic" style="font:inherit;text-align:left;cursor:pointer" data-act="topic" data-topic="${t.id}"><span class="ico" aria-hidden="true">${t.icon}</span><span><span class="name">${t.name}</span><span class="meta" style="display:block">${dueCards(t.id).length} fällig, ${newCards(t.id).length} neu</span>${boxBar(t.id)}</span></button>`).join('')}</div></section></div>`;
+}
+
+const timerLeft = () => S.timer ? Math.max(0, Math.round((S.timer.end - Date.now()) / 1000)) : 0;
+const mmss = s => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+function viewOrig() {
+  const tm = S.timer ? `<section class="sheet"><h2>Probelauf ${S.timer.y}</h2><div class="timer" id="timer" aria-live="off">${mmss(timerLeft())}</div>
+    <p class="sub" style="margin:4px 0 12px" id="timernote">${timerLeft() ? 'Bearbeite das Aufgabenblatt auf Papier. Ohne Taschenrechner und ohne Formelsammlung.' : 'Die Zeit ist um. Vergleiche mit den Lösungen und hake unten ab.'}</p>
+    <button class="btn small" data-act="timerstop">Probelauf beenden</button></section>` : '';
+  return `${topbar()}<div class="stack"><div><h1>Originalaufgaben</h1><p class="sub" style="margin:6px 0 0">Die echten Aufgabenblätter der letzten Jahre aus dem Archiv des Wettbewerbs. Bearbeite die Aufgabengruppe A auf Papier: 8 Pflichtaufgaben und 2 der 4 Wahlaufgaben in 90 Minuten, nur mit Schreib- und Zeichenmaterial.</p></div>
+  ${tm}
+  ${ORIG.map((o, n) => {
+    const nrs = Object.keys(o.tasks), ticked = nrs.filter(nr => S.cards['o' + o.y.slice(0, 4) + nr]).length;
+    return `<details class="year"${(S.timer ? S.timer.y === o.y : n === 0) ? ' open' : ''}><summary><span>${o.y}</span><span class="sub" style="font-family:var(--body);font-weight:400;font-size:.9rem;white-space:nowrap">${ticked} von ${nrs.length} abgehakt</span></summary>
+    <div class="row" style="margin-bottom:10px"><a class="btn small" href="${ORIG_BASE}${o.file}.pdf" target="_blank" rel="noopener">Aufgabenblatt öffnen</a><a class="btn small" href="${ORIG_BASE}${o.file}_loes_ohne_pkte.pdf" target="_blank" rel="noopener">Lösungen öffnen</a>
+      ${S.timer ? '' : `<button class="btn small" data-act="timerstart" data-y="${o.y}">90-Minuten-Probelauf starten</button>`}</div>
+    ${nrs.map(nr => { const id = 'o' + o.y.slice(0, 4) + nr, c = S.cards[id], okk = c && c.b > 1, no = c && c.b === 1;
+      return `<div class="orig-task"><span class="nr">${nr}</span><span class="what">${o.tasks[nr][1]}${TOPIC[o.tasks[nr][0]].name === o.tasks[nr][1] ? '' : `<small>${TOPIC[o.tasks[nr][0]].name}</small>`}</span>
+      <span class="tick"><button class="${okk ? 'on-ok' : ''}" data-act="otick" data-id="${id}" data-v="ok" aria-label="${nr} richtig gelöst" aria-pressed="${!!okk}">✓</button><button class="${no ? 'on-no' : ''}" data-act="otick" data-id="${id}" data-v="no" aria-label="${nr} noch nicht gelöst" aria-pressed="${!!no}">✗</button></span></div>`; }).join('')}
+    <p class="note" style="margin:10px 0 0">Mit ✗ markierte Aufgaben legt das Trainingsheft in Fach 1. Sie tauchen bei „Heute üben“ wieder auf.</p></details>`; }).join('')}
+  <p class="note">Die Aufgabenblätter und Lösungen stammen vom Mathematik-Wettbewerb des Landes Hessen und werden hier nur verlinkt. Die Übungsaufgaben in diesem Trainingsheft sind eigene Aufgaben im gleichen Format.</p></div>`;
+}
+
+let resetArmed = false, ioMsg = '';
+function viewProgress() {
+  const lv = levelInfo(S.xp), acc = S.stats.ans ? Math.round(S.stats.ok / S.stats.ans * 100) : 0, got = gotBadges();
+  const code = (() => { try { return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); } catch (e) { return ''; } })();
+  return `${topbar()}<div class="stack"><h1>Dein Fortschritt</h1>
+  <section class="sheet"><div class="stats" style="margin-bottom:14px">
+    <div class="stat">${ring(fitness(), fitness() + '%')}<div class="lbl">Wettbewerbs-Fitness</div></div>
+    <div class="stat"><div class="big">${S.stats.ans}</div><div class="lbl">Antworten, ${acc} % sofort richtig</div></div>
+    <div class="stat"><div class="big">Stufe ${lv.nr}</div><div class="lbl">${lv.name}${lv.next ? `, noch ${lv.next - S.xp} Punkte` : ''}</div></div></div>
+    ${TOPICS.map(t => `<a class="trow" href="#/thema/${t.id}" style="text-decoration:none;color:inherit"><span class="tl"><b>${t.name}</b><span>${fitness(t.id)} %</span></span>${boxBar(t.id)}</a>`).join('')}
+    <p class="note" style="margin:10px 0 0">Farben von links nach rechts: Fach 1 bis Fach 5. Grau sind Aufgaben, die du noch nicht versucht hast.</p></section>
+  <section><h2 style="margin-bottom:10px">Abzeichen</h2><div class="badges">${BADGES.map(b => `<div class="badge${got.includes(b.id) ? ' got' : ''}"><div class="em" aria-hidden="true">${b.em}</div><div class="nm">${b.nm}</div><div class="ds">${b.ds}</div></div>`).join('')}</div></section>
+  <section class="sheet flat"><h2>Einstellungen</h2>
+    <div class="setting"><label for="goal">Tagesziel</label><select id="goal" data-change="goal">${[5, 10, 15, 20].map(g => `<option value="${g}"${S.goal === g ? ' selected' : ''}>${g} Karten pro Tag</option>`).join('')}</select></div>
+    <div class="setting"><label for="exam">Termin der 1. Runde</label><input type="date" id="exam" data-change="exam" value="${S.exam}"></div>
+    <div class="setting" style="display:block"><p style="margin:0 0 6px"><b>Fortschritt sichern oder auf ein anderes Gerät mitnehmen</b></p>
+      <p class="note">Dein Fortschritt liegt nur in diesem Browser auf diesem Gerät. Es gibt kein Konto und es werden keine Daten übertragen. Mit dem Code kannst du ihn sichern und woanders wieder einlesen.</p>
+      <textarea id="code" aria-label="Sicherungscode" spellcheck="false">${code}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn small" data-act="copy">Code kopieren</button><button class="btn small" data-act="import">Code aus dem Feld einlesen</button></div>
+      ${ioMsg ? `<p class="note" role="status" style="margin:8px 0 0"><b>${ioMsg}</b></p>` : ''}</div>
+    <div class="setting"><span>Alles löschen und neu anfangen</span><button class="btn small ${resetArmed ? 'bad' : ''}" data-act="reset">${resetArmed ? 'Wirklich alles löschen' : 'Fortschritt löschen'}</button></div>
+  </section></div>`;
+}
+
+/* ---------- Selbsttest der Inhalte:  ?check=1  ---------- */
+function runCheck() {
+  const err = [], ids = new Set();
+  TASKS.forEach(t => {
+    if (ids.has(t.id)) err.push(`${t.id}: doppelte ID`); ids.add(t.id);
+    if (!TOPIC[t.t]) err.push(`${t.id}: unbekanntes Thema`);
+    if (![1, 2, 3].includes(t.l)) err.push(`${t.id}: Niveau fehlt`);
+    if (!t.q || !Array.isArray(t.s) || !t.s.length) err.push(`${t.id}: Frage oder Lösungsweg fehlt`);
+    const k = kind(t);
+    if (k === 'num') fieldsOf(t).forEach(f => { const p = parseNum(f.a); if (!p) err.push(`${t.id}: Antwort „${f.a}“ nicht lesbar`); else if (f.red && p.frac && !p.red) err.push(`${t.id}: Antwort nicht gekürzt`); });
+    if (k === 'set' && !parseSet(t.set)) err.push(`${t.id}: Lösungsmenge nicht lesbar`);
+    if (k === 'mc' && !(t.c >= 0 && t.c < t.mc.length)) err.push(`${t.id}: richtige Antwort fehlt`);
+    if (k === 'pick' && !(Array.isArray(t.c) && t.c.length && t.c.every(i => i >= 0 && i < t.pick.length))) err.push(`${t.id}: richtige Antworten fehlen`);
+    if (k === 'self' && !t.k) err.push(`${t.id}: Kontrollmaß fehlt`);
+    if (k !== 'self' && !t.h) err.push(`${t.id}: Tipp fehlt`);
+    if (/\{[^{}]*$/.test(t.q)) err.push(`${t.id}: Bruchklammer nicht geschlossen`);
+  });
+  TOPICS.forEach(t => {
+    const mine = TASKS.filter(k => k.t === t.id);
+    if (mine.filter(k => k.mini).length !== 3) err.push(`${t.id}: Minicheck braucht genau 3 Aufgaben`);
+    if (mine.length < 10) err.push(`${t.id}: weniger als 10 Aufgaben`);
+    t.lessons.forEach((l, i) => {
+      if (!l.merke.length || !l.ex.steps.length || !l.traps.length) err.push(`${t.id}/${i}: Erklärung unvollständig`);
+      const gaps = l.gap.steps.join(' ').match(/\[\[(.+?)\]\]/g) || [];
+      if (!gaps.length) err.push(`${t.id}/${i}: keine Lücken`);
+      gaps.forEach(g => { if (!parseNum(g.slice(2, -2))) err.push(`${t.id}/${i}: Lücke ${g} nicht lesbar`); });
+    });
+  });
+  ORIG.forEach(o => { if (Object.keys(o.tasks).length !== 12) err.push(`${o.y}: nicht 12 Aufgaben`); Object.values(o.tasks).forEach(x => { if (!TOPIC[x[0]]) err.push(`${o.y}: unbekanntes Thema ${x[0]}`); }); });
+  return err;
+}
+function viewCheck() {
+  const err = runCheck();
+  return `${topbar()}<section class="sheet" id="checkreport" data-errors="${err.length}"><h1>Selbsttest der Inhalte</h1><p>${TOPICS.length} Themen, ${TOPICS.reduce((n, t) => n + t.lessons.length, 0)} Erklärungen, ${TASKS.length} Aufgaben, ${ORIGCARDS.length} Original-Verweise.</p>
+  ${err.length ? `<div class="fb no"><b>${err.length} Fehler</b><ul>${err.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>` : '<div class="fb ok"><b>Alles in Ordnung.</b></div>'}</section>`;
+}
+
+/* ---------- Routing und Darstellung ---------- */
+const app = $('#app');
+let lastRoute = '';
+const route = () => location.hash.replace(/^#\/?/, '').split('/');
+function render(top) {
+  const r = route(), key = r.join('/');
+  let html;
+  if (/[?&]check=1/.test(location.search)) html = viewCheck();
+  else if (r[0] === 'pfade') html = viewPaths();
+  else if (r[0] === 'thema') html = viewTopic(r[1]);
+  else if (r[0] === 'lektion') html = viewLesson(r[1], +r[2]);
+  else if (r[0] === 'runde') html = viewSession();
+  else if (r[0] === 'ueben') html = viewPractice();
+  else if (r[0] === 'originale') html = viewOrig();
+  else if (r[0] === 'fortschritt') html = viewProgress();
+  else html = viewHome();
+  app.innerHTML = html;
+  const tab = r[0] === 'thema' || r[0] === 'lektion' ? 'pfade' : r[0] === 'runde' ? 'ueben' : (r[0] || '');
+  $$('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+  if (top || key !== lastRoute) window.scrollTo(0, 0);
+  lastRoute = key;
+}
+window.addEventListener('hashchange', () => { resetArmed = false; ioMsg = ''; render(); });
+
+let lastInput = null;
+document.addEventListener('focusin', e => { if (e.target.matches('input.gap, .answer input')) lastInput = e.target; });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.matches('input')) return;
+  const b = e.target.matches('input.gap') ? $('[data-act="gapcheck"]') : e.target.closest('.card-body') ? $('[data-act="check"]') : null;
+  if (b) { e.preventDefault(); b.click(); }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.change;
+  if (k === 'goal') { S.goal = +e.target.value; save(); render(); }
+  if (k === 'exam' && isDate(e.target.value)) { S.exam = e.target.value; save(); }
+});
+
+const ACT = {
+  daily: () => startSession(dailyQueue(), { mode: 'daily' }),
+  topic: el => startSession(topicQueue(el.dataset.topic), { mode: 'topic', topic: el.dataset.topic }),
+  mini: el => startSession(TASKS.filter(t => t.t === el.dataset.topic && t.mini).map(t => t.id), { mode: 'mini', topic: el.dataset.topic }),
+  quit: () => { ses = null; },
+  check: () => { checkCard(); render(); if (ses.st.msg && !ses.st.done) { const c = $('.card'); if (c) c.classList.add('shake'); } },
+  opt: el => { const st = ses.st, i = +el.dataset.i, c = CARD[ses.q[ses.i]]; if (st.done) return;
+    if (c.mc) st.sel = [i]; else st.sel = st.sel.includes(i) ? st.sel.filter(x => x !== i) : st.sel.concat(i);
+    st.msg = null; render(); },
+  reveal: () => { ses.st.shown = true; render(); },
+  selfok: () => { finishCard('first'); render(); },
+  selfno: () => { finishCard('fail'); render(); },
+  next: () => { ses.i++; ses.st = newState(); render(true); },
+  key: el => { const inp = lastInput && document.contains(lastInput) ? lastInput : $('.answer input, input.gap'); if (!inp || inp.disabled) return;
+    const a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, b = inp.selectionEnd == null ? a : inp.selectionEnd;
+    inp.value = inp.value.slice(0, a) + el.dataset.key + inp.value.slice(b); inp.focus(); try { inp.setSelectionRange(a + 1, a + 1); } catch (e) { /* ohne Auswahl */ } },
+  step: () => { les.shown++; render(); },
+  gapcheck: () => { const ins = $$('#gaps input.gap'); les.vals = ins.map(i => i.value);
+    les.marks = ins.map(i => eqNum(parseNum(i.value), parseNum(i.dataset.ans)) ? 'ok' : 'no');
+    if (les.marks.every(m => m === 'ok')) { les.gapDone = true; les.msg = null; } else { les.tries++; les.msg = 'Die rot markierten Lücken stimmen noch nicht. Schau dir das Beispiel oben noch einmal an.'; }
+    render(); },
+  gapfill: () => { const ins = $$('#gaps input.gap'); les.vals = ins.map(i => i.dataset.ans.replace('.', ',')); les.marks = ins.map(() => 'ok'); les.gapDone = true; les.msg = null; render(); },
+  lessondone: el => { const p = path(el.dataset.topic), i = +el.dataset.idx;
+    if (!p.les[i]) withBadges(() => { p.les[i] = true; addXp(20); flash('Erklärung abgeschlossen: 20 Punkte'); });
+    save(); les = null; location.hash = '#/thema/' + el.dataset.topic; },
+  smiley: el => { path(el.dataset.topic).smiley = +el.dataset.v; save(); render(); },
+  otick: el => { const id = el.dataset.id, c = S.cards[id], want = el.dataset.v, cur = c ? (c.b > 1 ? 'ok' : 'no') : '';
+    if (cur === want) return;
+    withBadges(() => { const okBefore = c ? c.ok : 0; delete S.cards[id]; grade(id, want === 'ok' ? 'first' : 'fail'); S.cards[id].ok += okBefore;
+      if (want === 'ok' && !okBefore) addXp(CARD[id].nr[0] === 'W' ? 30 : 15); });
+    save(); render(); },
+  timerstart: el => { S.timer = { y: el.dataset.y, end: Date.now() + 90 * 60 * 1000 }; save(); render(true); },
+  timerstop: () => { S.timer = null; save(); render(); },
+  copy: () => { const ta = $('#code'); ta.select();
+    const done = ok => { ioMsg = ok ? 'Code kopiert.' : 'Kopieren hat nicht geklappt. Markiere den Code und kopiere ihn von Hand.'; render(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => done(true), () => done(false));
+    else { let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } done(ok); } },
+  import: () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))); if (!o || o.v !== 1) throw new Error('v');
+      S = sanitize(o); save(); ioMsg = 'Fortschritt eingelesen.'; } catch (e) { ioMsg = 'Dieser Code ist nicht lesbar. Füge den vollständigen Code in das Feld ein.'; } render(); },
+  reset: () => { if (!resetArmed) { resetArmed = true; render(); return; } resetArmed = false; S = fresh(); ses = null; les = null; save(); ioMsg = 'Fortschritt gelöscht.'; render(true); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.act];
+  if (fn) fn(el);
+});
+
+setInterval(() => {
+  const el = $('#timer'); if (!el || !S.timer) return;
+  const left = timerLeft(); el.textContent = mmss(left);
+  if (!left) { const n = $('#timernote'); if (n) n.textContent = 'Die Zeit ist um. Vergleiche mit den Lösungen und hake unten ab.'; }
+}, 1000);
+
+render(true);
+})();
+
+</script>
+</body>
+</html>
