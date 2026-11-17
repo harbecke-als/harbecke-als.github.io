@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pythagoras-Werkstatt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: Karopapier als Grund, darauf eine Bühne (Zeichnung links, Rechnung und Regler rechts). Zwei Bereiche: Animationen, Duelle. */
+:root {
+  --bg: #f1f5fa; --paper: #ffffff; --grid: #dbe4f0; --ink: #16233b; --muted: #55647e; --line: #c2cede;
+  --kat: #c8372d; --hyp: #1f5fbf; --fa: #d98200; --fb: #0c8a81; --fh: #7448c2; --ok: #1c8548; --soft: #e8eef6;
+  --font: "Avenir Next", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --math: "Cambria Math", "STIX Two Text", "Times New Roman", Times, serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1828; --paper: #172338; --grid: #1c2a43; --ink: #e8eef8; --muted: #a0b0c9; --line: #34466a;
+  --kat: #ff7d70; --hyp: #72abff; --fa: #ffb648; --fb: #46cfc3; --fh: #b99dff; --ok: #5fd08e; --soft: #1f2e49; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1828; --paper: #172338; --grid: #1c2a43; --ink: #e8eef8; --muted: #a0b0c9; --line: #34466a;
+  --kat: #ff7d70; --hyp: #72abff; --fa: #ffb648; --fb: #46cfc3; --fh: #b99dff; --ok: #5fd08e; --soft: #1f2e49; color-scheme: dark }
+
+*, *::before, *::after { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px; -webkit-text-size-adjust: 100% }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px }
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px }
+h1 { margin: 0; font-size: 30px; line-height: 1.1; letter-spacing: -0.01em; font-weight: 700 }
+h1 span { color: var(--hyp) }
+.sub { margin: 4px 0 0; color: var(--muted); font-size: 15px }
+h2 { margin: 0; font-size: 21px; line-height: 1.2; text-wrap: balance }
+h3 { margin: 0; font-size: 16px }
+p { margin: 0 }
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--hyp); outline-offset: 2px }
+
+.tabs { display: flex; gap: 4px; background: var(--soft); padding: 4px; border-radius: 12px; border: 1px solid var(--line) }
+.tabs button { border: 0; background: transparent; padding: 10px 20px; min-height: 44px; border-radius: 9px; font-weight: 600; color: var(--muted) }
+.tabs button[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.18) }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px }
+.chip { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 9px 16px; min-height: 44px; font-weight: 600; font-size: 15px }
+.chip small { font-weight: 500; color: var(--muted); margin-left: 6px }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink) }
+.chip[aria-pressed="true"] small { color: inherit; opacity: .75 }
+
+.stage { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); overflow: hidden }
+.stage > .draw { padding: 12px; border-right: 1px solid var(--line); display: flex; align-items: center; justify-content: center; min-width: 0 }
+.stage svg { width: 100%; height: auto; max-height: 72vh; display: block }
+.stage > .side { padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.ref { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+.lead { color: var(--muted); font-size: 15px }
+.info { display: flex; flex-direction: column; gap: 6px; font-size: 17px }
+.eq { font-family: var(--math); font-size: 19px; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.eq.big { font-size: 22px; font-weight: 700; padding: 8px 12px; background: var(--soft); border-radius: 8px }
+.eq.dim { opacity: .25 }
+.sw { width: 14px; height: 14px; border-radius: 3px; flex: none; opacity: .75 }
+.sw.fa { background: var(--fa) } .sw.fb { background: var(--fb) } .sw.fc { background: var(--hyp) } .sw.fh { background: var(--fh) }
+.say { font-size: 16px; padding: 10px 12px; border-left: 4px solid var(--hyp); background: var(--soft); border-radius: 0 8px 8px 0 }
+.verdict { font-weight: 700; font-size: 18px }
+.verdict.r { color: var(--ok) } .verdict.s { color: var(--fa) } .verdict.o { color: var(--fh) }
+.controls { display: flex; flex-direction: column; gap: 12px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line) }
+.ctl { display: grid; grid-template-columns: auto minmax(0, 1fr) 4.2em; align-items: center; gap: 12px; font-size: 15px }
+.ctl output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600 }
+input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--hyp) }
+.seg { display: flex; flex-wrap: wrap; gap: 6px }
+.seg button { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 8px 14px; min-height: 44px; font-size: 15px; font-weight: 600 }
+.seg button[aria-pressed="true"] { background: var(--hyp); border-color: var(--hyp); color: var(--paper) }
+.btn { border: 0; background: var(--hyp); color: var(--paper); border-radius: 10px; padding: 10px 20px; min-height: 48px; font-weight: 700; font-size: 16px }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line) }
+.btn:disabled { opacity: .45; cursor: default }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+
+/* SVG */
+svg text { font-family: var(--font); font-size: 15px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-weight: 600 }
+svg text.m { font-family: var(--math); font-style: italic; font-size: 18px }
+svg text.sm { font-size: 13px; font-weight: 500; fill: var(--muted) }
+svg .tri { fill: var(--paper); stroke: none }
+svg .tri4 { fill: var(--muted); fill-opacity: .32; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round }
+svg .kat { stroke: var(--kat); stroke-width: 3.5; stroke-linecap: round; fill: none }
+svg .hyp { stroke: var(--hyp); stroke-width: 3.5; stroke-linecap: round; fill: none }
+svg .aux { stroke: var(--ink); stroke-width: 2; fill: none; stroke-linecap: round }
+svg .dash { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; fill: none }
+svg .frame { fill: none; stroke: var(--ink); stroke-width: 2 }
+svg .fa { fill: var(--fa); fill-opacity: .32; stroke: var(--fa); stroke-width: 1.5 }
+svg .fb { fill: var(--fb); fill-opacity: .32; stroke: var(--fb); stroke-width: 1.5 }
+svg .fc { fill: var(--hyp); fill-opacity: .26; stroke: var(--hyp); stroke-width: 1.5 }
+svg .fh { fill: var(--fh); fill-opacity: .32; stroke: var(--fh); stroke-width: 1.5 }
+svg .hl { fill: var(--fa); fill-opacity: .25; stroke: none }
+svg .cells { stroke: var(--ink); stroke-opacity: .28; stroke-width: 1; fill: none }
+svg .ra { fill: none; stroke: var(--ink); stroke-width: 1.5 }
+svg .dot { fill: var(--ink); stroke: none }
+svg .pt { fill: var(--paper); stroke: var(--ink); stroke-width: 2 }
+svg .shape { fill: var(--soft); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round }
+
+/* Duelle */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px }
+.gcard { text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; min-height: 150px }
+.gcard:hover { border-color: var(--hyp) }
+.gcard b { font-size: 19px }
+.gcard span { color: var(--muted); font-size: 15px }
+.gcard em { font-style: normal; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--hyp); font-weight: 700; margin-top: auto }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px }
+.field { display: flex; flex-direction: column; gap: 6px }
+.field > label, .field > .lbl { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+.duel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: stretch }
+.pl { background: var(--paper); border: 2px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.pl.p0 { border-color: var(--fb) } .pl.p1 { border-color: var(--fa) }
+.pl h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+.pl.p0 h3 { color: var(--fb) } .pl.p1 h3 { color: var(--fa) }
+.pl h3 b { font-size: 22px; font-variant-numeric: tabular-nums; color: var(--ink) }
+.pl.turn { box-shadow: 0 0 0 4px var(--soft) }
+.pl.off { opacity: .5 }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.opts.one { grid-template-columns: 1fr }
+.opt { border: 1px solid var(--line); background: var(--soft); border-radius: 10px; min-height: 62px; padding: 6px; font-size: 19px; font-weight: 700; font-family: var(--math); font-variant-numeric: tabular-nums }
+.opt.txt { font-family: var(--font); font-size: 16px }
+.opt.good { background: var(--ok); border-color: var(--ok); color: var(--paper) }
+.opt.bad { border-color: var(--kat); color: var(--kat); text-decoration: line-through }
+.opt:disabled { cursor: default }
+.note { min-height: 1.5em; font-size: 14px; color: var(--muted) }
+.mid { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; text-align: center; min-width: 0 }
+.q { font-size: 26px; font-weight: 700; font-family: var(--math); line-height: 1.3; text-wrap: balance }
+.q small { display: block; font-family: var(--font); font-size: 15px; font-weight: 600; color: var(--muted); margin-top: 4px }
+.msg { min-height: 1.5em; font-weight: 600 }
+.rope { width: 100%; position: relative; height: 46px }
+.rope .track { position: absolute; left: 0; right: 0; top: 21px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--fb) 0 12%, var(--line) 12% 88%, var(--fa) 88% 100%) }
+.rope i { position: absolute; top: 14px; width: 2px; height: 18px; background: var(--line); margin-left: -1px }
+.rope .knot { position: absolute; top: 9px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: var(--ink); border: 4px solid var(--paper); box-shadow: 0 0 0 2px var(--ink); transition: left .35s ease }
+.est { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; line-height: 1.1 }
+.fine { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100% }
+.cell { border: 1px solid var(--line); background: var(--soft); border-radius: 10px; min-height: 60px; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums }
+.cell.sel0 { background: var(--fb); border-color: var(--fb); color: var(--paper) }
+.cell.sel1 { background: var(--fa); border-color: var(--fa); color: var(--paper) }
+.win { text-align: center; align-items: center }
+.win h2 { font-size: 28px }
+.calc { font-family: var(--math); font-size: 19px; font-variant-numeric: tabular-nums; min-height: 1.5em }
+.calc.ok { color: var(--ok) } .calc.no { color: var(--kat) }
+
+@media (max-width: 760px) {
+  h1 { font-size: 25px }
+  .stage { grid-template-columns: minmax(0, 1fr) }
+  .stage > .draw { border-right: 0; border-bottom: 1px solid var(--line) }
+  .duel { grid-template-columns: minmax(0, 1fr) }
+  .duel .mid { order: -1 }
+  .q { font-size: 22px }
+}
+@media (prefers-reduced-motion: reduce) { .rope .knot { transition: none } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Pythagoras-<span>Werkstatt</span></h1>
+      <p class="sub">Klasse 9 · Satzgruppe des Pythagoras · Zusammenhänge ansehen, dann im Duell anwenden</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-anim" aria-selected="true" aria-controls="view-anim">Animationen</button>
+      <button role="tab" id="tab-duel" aria-selected="false" aria-controls="view-duel">Duelle</button>
+    </div>
+  </header>
+
+  <main id="view-anim" role="tabpanel" aria-labelledby="tab-anim" style="display:flex;flex-direction:column;gap:16px">
+    <div class="chips" id="anim-nav"></div>
+    <section class="stage">
+      <div class="draw"><svg id="svg" viewBox="0 0 480 440" role="img" aria-label="Zeichnung zur Animation"></svg></div>
+      <div class="side">
+        <div><p class="ref" id="a-ref"></p><h2 id="a-title"></h2></div>
+        <p class="lead" id="a-lead"></p>
+        <div class="info" id="a-info" aria-live="polite"></div>
+        <div class="controls" id="a-ctl"></div>
+      </div>
+    </section>
+  </main>
+
+  <main id="view-duel" role="tabpanel" aria-labelledby="tab-duel" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div id="game"></div>
+  </main>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const num = (x, d = 1) => String(Number(x.toFixed(d))).replace('.', ',');
+const rnd = (a, b) => a + Math.random() * (b - a);
+const ri = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = arr => arr[ri(0, arr.length - 1)];
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = ri(0, i); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const isInt = x => Math.abs(x - Math.round(x)) < 1e-9;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+/* ---------- SVG-Helfer ---------- */
+const W = 480, H = 440;
+function fit(x0, x1, y0, y1, w = W, h = H, m = 26, top = 0) {
+  const s = Math.min((w - 2 * m) / (x1 - x0), (h - 2 * m) / (y1 - y0));
+  const ox = (w - (x1 - x0) * s) / 2 - x0 * s, oy = top + h / 2 + (y1 + y0) * s / 2;
+  const P = (x, y) => [ox + x * s, oy - y * s]; P.s = s; return P;
+}
+const f1 = v => v.toFixed(1);
+const pts = (P, arr) => arr.map(p => P(p[0], p[1]).map(f1).join(',')).join(' ');
+const poly = (P, arr, cls, extra = '') => `<polygon points="${pts(P, arr)}" class="${cls}" ${extra}/>`;
+const seg = (P, a, b, cls, extra = '') => { const p = P(a[0], a[1]), q = P(b[0], b[1]); return `<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" class="${cls}" ${extra}/>`; };
+const txt = (P, x, y, s, cls = '', dx = 0, dy = 0, extra = '') => { const p = P(x, y); return `<text x="${f1(p[0] + dx)}" y="${f1(p[1] + dy)}" class="${cls}" ${extra}>${s}</text>`; };
+const dot = (P, p, cls = 'dot', r = 3.5) => { const q = P(p[0], p[1]); return `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${r}" class="${cls}"/>`; };
+function ra(P, V, d1, d2, k = 14) { // rechter Winkel bei V, d1/d2 Einheitsvektoren
+  const v = P(V[0], V[1]), a = [v[0] + d1[0] * k, v[1] - d1[1] * k], c = [v[0] + d2[0] * k, v[1] - d2[1] * k], b = [a[0] + d2[0] * k, a[1] - d2[1] * k];
+  return `<polyline points="${f1(a[0])},${f1(a[1])} ${f1(b[0])},${f1(b[1])} ${f1(c[0])},${f1(c[1])}" class="ra"/><circle cx="${f1((v[0] + b[0]) / 2)}" cy="${f1((v[1] + b[1]) / 2)}" r="1.8" class="dot"/>`;
+}
+function cells(P, O, u, v, n) { // Kästchen in einem Quadrat mit ganzzahliger Seite n
+  let g = ''; n = Math.round(n);
+  for (let i = 1; i < n; i++) {
+    g += seg(P, [O[0] + u[0] * i, O[1] + u[1] * i], [O[0] + u[0] * i + v[0] * n, O[1] + u[1] * i + v[1] * n], 'cells');
+    g += seg(P, [O[0] + v[0] * i, O[1] + v[1] * i], [O[0] + v[0] * i + u[0] * n, O[1] + v[1] * i + u[1] * n], 'cells');
+  }
+  return g;
+}
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const sq = x => num(x * x, 2);
+const root = (x2) => isInt(Math.sqrt(x2)) ? `= ${num(Math.sqrt(x2))}` : `≈ ${num(Math.sqrt(x2), 2)}`;
+
+/* ---------- Animationen ---------- */
+const ANIMS = [
+{
+  id: 'flaechen', chip: 'Der Satz', ref: 'Buch S. 50–51', title: 'Kathetenquadrate und Hypotenusenquadrat',
+  lead: 'Verändere die Katheten. Vergleiche die beiden kleinen Quadrate mit dem großen.',
+  state: { a: 3, b: 4 },
+  controls: [
+    { key: 'a', label: 'Kathete a', min: 2, max: 8, step: 0.5, unit: ' cm' },
+    { key: 'b', label: 'Kathete b', min: 2, max: 8, step: 0.5, unit: ' cm' } ],
+  play: { key: 'b', dur: 5000, yoyo: true },
+  draw(s) {
+    const a = s.a, b = s.b, c = Math.hypot(a, b), P = fit(-b, a + b, -a, a + b);
+    const A = [0, b], B = [a, 0], C = [0, 0];
+    let g = poly(P, [[0, 0], [a, 0], [a, -a], [0, -a]], 'fa') + poly(P, [[0, 0], [0, b], [-b, b], [-b, 0]], 'fb') + poly(P, [A, B, [a + b, a], [b, a + b]], 'fc');
+    if (isInt(a)) g += cells(P, [0, -a], [1, 0], [0, 1], a);
+    if (isInt(b)) g += cells(P, [-b, 0], [1, 0], [0, 1], b);
+    if (isInt(c)) g += cells(P, A, [a / c, -b / c], [b / c, a / c], c);
+    g += poly(P, [A, B, C], 'tri') + seg(P, C, B, 'kat') + seg(P, C, A, 'kat') + seg(P, A, B, 'hyp') + ra(P, C, [1, 0], [0, 1]);
+    g += txt(P, a / 2, -a / 2, `a² = ${sq(a)}`) + txt(P, -b / 2, b / 2, `b² = ${sq(b)}`) + txt(P, (a + b) / 2 + b / 2, (a + b) / 2 + a / 2, `c² = ${num(c * c, 2)}`);
+    g += txt(P, a / 2, 0, 'a', 'm', 4, -12) + txt(P, 0, b / 2, 'b', 'm', 12, 0) + txt(P, a / 2, b / 2, 'c', 'm', 11 * b / c, -11 * a / c);
+    const info = `
+      <div class="eq"><span class="sw fa"></span>a² = ${num(a)}² = ${sq(a)} cm²</div>
+      <div class="eq"><span class="sw fb"></span>b² = ${num(b)}² = ${sq(b)} cm²</div>
+      <div class="eq"><span class="sw fc"></span>c² = ${num(c * c, 2)} cm²</div>
+      <div class="eq big">a² + b² = ${sq(a)} + ${sq(b)} = ${num(c * c, 2)} = c²</div>
+      <div class="eq">c = √${num(c * c, 2)} ${root(c * c)} cm</div>
+      <p class="say">Die beiden Kathetenquadrate sind zusammen immer genau so groß wie das Hypotenusenquadrat. Das gilt nur, weil bei C ein rechter Winkel liegt.</p>`;
+    return { svg: g, info };
+  }
+},
+{
+  id: 'beweis', chip: 'Der Beweis', ref: 'Buch S. 51', title: 'Warum gilt a² + b² = c²?',
+  lead: 'Vier gleiche rechtwinklige Dreiecke liegen in einem Quadrat. Verschiebe sie und beobachte die freie Fläche.',
+  state: { a: 3, t: 0 },
+  controls: [
+    { key: 't', label: 'Verschieben', min: 0, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + ' %' },
+    { key: 'a', label: 'Form', min: 2, max: 6, step: 0.5, fmt: v => `a = ${num(v)}` } ],
+  play: { key: 't', dur: 6000 },
+  draw(s) {
+    const a = s.a, S = 8, b = S - a, t = s.t, P = fit(0, S, 0, S, W, H, 44);
+    const st = i => ease(clamp(t * 3 - i));
+    const mv = (tri, d, k) => tri.map(p => [p[0] + d[0] * k, p[1] + d[1] * k]);
+    const o0 = 1 - clamp(t * 4), o1 = clamp((t - .8) / .2);
+    let g = poly(P, [[a, 0], [S, a], [b, S], [0, b]], 'fc', `opacity="${o0}"`);
+    g += poly(P, [[0, 0], [a, 0], [a, a], [0, a]], 'fa', `opacity="${o1}"`) + poly(P, [[a, a], [S, a], [S, S], [a, S]], 'fb', `opacity="${o1}"`);
+    g += poly(P, [[S, 0], [S, a], [a, 0]], 'tri4');
+    g += poly(P, mv([[0, S], [0, b], [b, S]], [a, -b], st(0)), 'tri4');
+    g += poly(P, mv([[0, 0], [a, 0], [0, b]], [0, a], st(1)), 'tri4');
+    g += poly(P, mv([[S, S], [b, S], [S, a]], [-b, 0], st(2)), 'tri4');
+    g += poly(P, [[0, 0], [S, 0], [S, S], [0, S]], 'frame');
+    g += txt(P, S / 2, S / 2, 'c²', 'm', 0, 0, `opacity="${o0}"`) + txt(P, a / 2, a / 2, 'a²', 'm', 0, 0, `opacity="${o1}"`) + txt(P, a + b / 2, a + b / 2, 'b²', 'm', 0, 0, `opacity="${o1}"`);
+    g += txt(P, a / 2, 0, 'a', 'm', 0, 18) + txt(P, a + b / 2, 0, 'b', 'm', 0, 18) + txt(P, S, a / 2, 'a', 'm', 16, 0) + txt(P, S, a + b / 2, 'b', 'm', 16, 0);
+    const free = S * S - 2 * a * b;
+    const say = t < .02 ? 'Im Quadrat mit der Seitenlänge a + b liegen vier gleiche Dreiecke. Frei bleibt ein Quadrat mit der Seitenlänge c, also die Fläche c².'
+      : t > .98 ? 'Jetzt bleiben zwei Quadrate frei: a² und b². Die freie Fläche hat sich nicht geändert. Also gilt a² + b² = c².'
+      : 'Die Dreiecke werden nur verschoben. Ihre Fläche bleibt gleich, also bleibt auch die freie Fläche gleich.';
+    const info = `
+      <div class="eq">Großes Quadrat: (a + b)² = ${S}² = ${S * S}</div>
+      <div class="eq">Vier Dreiecke: 4 · ½ · ${num(a)} · ${num(b)} = ${num(2 * a * b)}</div>
+      <div class="eq big">Freie Fläche: ${S * S} − ${num(2 * a * b)} = ${num(free)}</div>
+      <div class="eq ${t < .02 ? '' : 'dim'}"><span class="sw fc"></span>vorher: c² = ${num(free)}</div>
+      <div class="eq ${t > .98 ? '' : 'dim'}"><span class="sw fa"></span><span class="sw fb"></span>nachher: a² + b² = ${sq(a)} + ${sq(b)} = ${num(free)}</div>
+      <p class="say">${say}</p>`;
+    return { svg: g, info };
+  }
+},
+{
+  id: 'strecken', chip: 'Längen berechnen', ref: 'Buch S. 54–55', title: 'Das rechtwinklige Dreieck in der Figur finden',
+  lead: 'Strategie: Hilfslinie einzeichnen, rechtwinkliges Dreieck erkennen, Satz des Pythagoras aufstellen.',
+  state: { fig: 'rect', t: 0 },
+  controls: [
+    { type: 'choice', key: 'fig', label: 'Figur', options: [['rect', 'Rechteck'], ['iso', 'Gleichschenklig'], ['equi', 'Gleichseitig']], reset: { t: 0 } },
+    { key: 't', label: 'Schritt', min: 0, max: 3, step: 0.02, fmt: v => `${Math.min(4, Math.floor(v + 1.001))} von 4` } ],
+  play: { key: 't', dur: 8000 },
+  draw(s) {
+    const t = s.t, d = ease(clamp(t)), hl = clamp(t - 1), F = {
+      rect: { shape: [[0, 0], [7, 0], [7, 4], [0, 4]], aux: [[0, 0], [7, 4]], tri: [[0, 0], [7, 0], [7, 4]], rv: [7, 0], d1: [-1, 0], d2: [0, 1], box: [0, 7, 0, 4],
+        labs: P => txt(P, 3.5, 0, 'a = 7 cm', '', 0, 18) + txt(P, 7, 2, 'b = 4 cm', '', 44, 0), auxLab: P => txt(P, 3.5, 2, 'e', 'm', -10, -12),
+        find: 'Die Diagonale e teilt das Rechteck in zwei rechtwinklige Dreiecke. Die Seiten a und b sind die Katheten, e ist die Hypotenuse.',
+        calc: ['e² = a² + b²', 'e² = 7² + 4² = 49 + 16 = 65', 'e = √65 ≈ 8,1 cm'], need: 'Gesucht: Länge der Diagonale e.', auxName: 'Hilfslinie: die Diagonale e.' },
+      iso: { shape: [[0, 0], [6, 0], [3, Math.sqrt(40)]], aux: [[3, Math.sqrt(40)], [3, 0]], tri: [[3, 0], [6, 0], [3, Math.sqrt(40)]], rv: [3, 0], d1: [1, 0], d2: [0, 1], box: [0, 6, 0, 6.4],
+        labs: P => txt(P, 3, 0, 'g = 6 cm', '', 0, 18) + txt(P, 4.5, Math.sqrt(40) / 2, 's = 7 cm', '', 44, 0) + txt(P, 1.5, Math.sqrt(40) / 2, 's', 'm', -14, 0), auxLab: P => txt(P, 3, 2.6, 'h', 'm', -12, 0),
+        find: 'Die Höhe h steht senkrecht auf g und halbiert die Grundseite. Katheten sind h und g : 2 = 3 cm, die Hypotenuse ist der Schenkel s.',
+        calc: ['h² + (g : 2)² = s²', 'h² = 7² − 3² = 49 − 9 = 40', 'h = √40 ≈ 6,3 cm'], need: 'Gesucht: Höhe h auf der Grundseite g.', auxName: 'Hilfslinie: die Höhe h.' },
+      equi: { shape: [[0, 0], [4, 0], [2, Math.sqrt(12)]], aux: [[2, Math.sqrt(12)], [2, 0]], tri: [[2, 0], [4, 0], [2, Math.sqrt(12)]], rv: [2, 0], d1: [1, 0], d2: [0, 1], box: [0, 4, 0, 3.6],
+        labs: P => txt(P, 2, 0, 'a = 4 cm', '', 0, 18) + txt(P, 3, Math.sqrt(12) / 2, 'a', 'm', 16, 0) + txt(P, 1, Math.sqrt(12) / 2, 'a', 'm', -16, 0), auxLab: P => txt(P, 2, 1.4, 'h', 'm', -12, 0),
+        find: 'Die Höhe h halbiert die Grundseite. Katheten sind h und a : 2 = 2 cm, die Hypotenuse ist die Seite a.',
+        calc: ['h² + (a : 2)² = a²', 'h² = 4² − 2² = 16 − 4 = 12', 'h = √12 ≈ 3,5 cm'], need: 'Gesucht: Höhe h im gleichseitigen Dreieck.', auxName: 'Hilfslinie: die Höhe h.' }
+    }[s.fig];
+    const P = fit(F.box[0], F.box[1], F.box[2], F.box[3], W, H, 64);
+    let g = poly(P, F.shape, 'shape');
+    if (hl > 0) g += poly(P, F.tri, 'hl', `opacity="${hl}"`);
+    const [p, q] = F.aux, e = [p[0] + (q[0] - p[0]) * d, p[1] + (q[1] - p[1]) * d];
+    if (d > 0) g += seg(P, p, e, 'aux');
+    if (hl > 0) {
+      // Seiten des Hilfsdreiecks: zwei Katheten an rv, Hypotenuse gegenüber
+      const others = F.tri.filter(v => v !== F.tri.find(u => u[0] === F.rv[0] && u[1] === F.rv[1]));
+      g += `<g opacity="${hl}">` + seg(P, F.rv, others[0], 'kat') + seg(P, F.rv, others[1], 'kat') + seg(P, others[0], others[1], 'hyp') + ra(P, F.rv, F.d1, F.d2) + '</g>';
+    }
+    g += F.labs(P) + (d > .6 ? F.auxLab(P) : '');
+    const step = Math.min(3, Math.floor(t + 0.001));
+    const says = [F.need, F.auxName, F.find, 'Satz des Pythagoras im Hilfsdreieck aufstellen und nach der gesuchten Länge auflösen.'];
+    const info = `
+      <p class="say">${says[step]}</p>
+      <div class="eq ${t >= 2.01 ? '' : 'dim'}">${F.calc[0]}</div>
+      <div class="eq ${t >= 2.4 ? '' : 'dim'}">${F.calc[1]}</div>
+      <div class="eq big ${t >= 2.8 ? '' : 'dim'}">${F.calc[2]}</div>
+      <div class="eq"><span class="sw" style="background:var(--kat)"></span>Katheten <span class="sw" style="background:var(--hyp)"></span>Hypotenuse</div>`;
+    return { svg: g, info };
+  }
+},
+{
+  id: 'kehrsatz', chip: 'Kehrsatz', ref: 'Buch S. 66–67', title: 'Rechtwinklig, spitzwinklig oder stumpfwinklig?',
+  lead: 'Verschiebe C nach oben und unten. Vergleiche a² + b² mit c².',
+  state: { h: 4.8 },
+  controls: [{ key: 'h', label: 'Höhe von C', min: 1.5, max: 9, step: 0.05, fmt: v => num(v, 2) }],
+  play: { key: 'h', dur: 7000, yoyo: true },
+  draw(s) {
+    const h = s.h, p = 3.6, q = 6.4, c = 10, a = Math.hypot(p, h), b = Math.hypot(q, h), sum = a * a + b * b;
+    const P = fit(-0.6, 10.6, -0.4, 9.4, W, 300, 22);
+    const A = [0, 0], B = [10, 0], C = [q, h];
+    const gam = Math.acos(clamp((sum - c * c) / (2 * a * b), -1, 1)) * 180 / Math.PI;
+    const right = Math.abs(sum - 100) < 1e-6, acute = sum > 100;
+    let g = seg(P, [q, -0.2], [q, 9.4], 'dash') + poly(P, [A, B, C], 'shape');
+    g += seg(P, C, B, 'kat') + seg(P, C, A, 'kat') + seg(P, A, B, 'hyp');
+    if (right) g += ra(P, C, [-q / b, -h / b], [p / a, -h / a], 13);
+    g += dot(P, C, 'pt', 7);
+    g += txt(P, 0, 0, 'A', '', -10, 12) + txt(P, 10, 0, 'B', '', 10, 12) + txt(P, q, h, 'C', '', 14, -12);
+    g += txt(P, q + p / 2, h / 2, 'a', 'm', 14, -4) + txt(P, q / 2, h / 2, 'b', 'm', -14, -4) + txt(P, 5, 0, 'c = 10', '', 0, 16);
+    g += txt(P, q, h, `γ = ${Math.round(gam)}°`, 'sm', -4, 34);
+    // Flächenvergleich als Balken
+    const k = (W - 60) / 220, y1 = 334, y2 = 388, x0 = 30;
+    g += `<rect x="${x0}" y="${y1}" width="${f1(a * a * k)}" height="26" class="fa"/><rect x="${f1(x0 + a * a * k)}" y="${y1}" width="${f1(b * b * k)}" height="26" class="fb"/>`;
+    g += `<rect x="${x0}" y="${y2}" width="${f1(100 * k)}" height="26" class="fc"/>`;
+    g += `<line x1="${f1(x0 + 100 * k)}" y1="${y1 - 8}" x2="${f1(x0 + 100 * k)}" y2="${y2 + 34}" class="dash"/>`;
+    g += `<text x="${x0}" y="${y1 - 12}" class="sm" style="text-anchor:start">a² + b² = ${num(sum, 1)}</text><text x="${x0}" y="${y2 - 12}" class="sm" style="text-anchor:start">c² = 100</text>`;
+    const sign = right ? '=' : acute ? '&gt;' : '&lt;';
+    const info = `
+      <div class="eq"><span class="sw fa"></span>a² = ${num(a * a, 1)}</div>
+      <div class="eq"><span class="sw fb"></span>b² = ${num(b * b, 1)}</div>
+      <div class="eq"><span class="sw fc"></span>c² = 100</div>
+      <div class="eq big">a² + b² = ${num(sum, 1)} ${sign} c²</div>
+      <p class="verdict ${right ? 'r' : acute ? 's' : 'o'}">${right ? 'Rechter Winkel bei C (γ = 90°)' : acute ? `Spitzer Winkel bei C (γ ≈ ${Math.round(gam)}°)` : `Stumpfer Winkel bei C (γ ≈ ${Math.round(gam)}°)`}</p>
+      <p class="say">${right ? 'Nur in dieser Lage gilt a² + b² = c². Umgekehrt: Gilt die Gleichung, dann ist das Dreieck rechtwinklig.' : acute ? 'C liegt höher: a und b sind länger, also ist a² + b² größer als c².' : 'C liegt tiefer: a und b sind kürzer, also ist a² + b² kleiner als c².'}</p>`;
+    return { svg: g, info };
+  }
+},
+{
+  id: 'euklid', chip: 'Höhen- und Kathetensatz', ref: 'Buch S. 68–73', title: 'Höhensatz und Kathetensatz des Euklid',
+  lead: 'Verschiebe den Höhenfußpunkt. Flächen in derselben Farbe sind gleich groß.',
+  state: { mode: 'h', p: 3.6 },
+  controls: [
+    { type: 'choice', key: 'mode', label: 'Satz', options: [['h', 'Höhensatz'], ['k', 'Kathetensatz']] },
+    { key: 'p', label: 'Abschnitt p', min: 1, max: 9, step: 0.1, fmt: v => num(v) + ' cm' } ],
+  play: { key: 'p', dur: 7000, yoyo: true },
+  draw(s) {
+    const p = s.p, c = 10, q = c - p, h = Math.sqrt(p * q), a = Math.hypot(p, h), b = Math.hypot(q, h);
+    const A = [0, 0], B = [c, 0], C = [q, h], D = [q, 0];
+    const P = s.mode === 'h' ? fit(-2.4, 10.4, -9.4, 5.4) : fit(-5.4, 15.4, -10.4, 12.6, W, H, 12);
+    const arc = () => { const l = P(0, 0), r = P(10, 0), rad = 5 * P.s; return `<path d="M ${f1(l[0])} ${f1(l[1])} A ${f1(rad)} ${f1(rad)} 0 0 1 ${f1(r[0])} ${f1(r[1])}" class="dash"/>`; };
+    let g = arc(), info;
+    if (s.mode === 'h') {
+      g += poly(P, [[0, 0], [q, 0], [q, -p], [0, -p]], 'fh') + poly(P, [A, B, C], 'tri') + poly(P, [[q - h, 0], [q, 0], [q, h], [q - h, h]], 'fh');
+      g += seg(P, C, B, 'kat') + seg(P, C, A, 'kat') + seg(P, A, B, 'hyp') + seg(P, C, D, 'aux') + ra(P, D, [1, 0], [0, 1], 11) + ra(P, C, [-q / b, -h / b], [p / a, -h / a], 11);
+      g += txt(P, q - h / 2, h / 2, 'h²', 'm') + txt(P, q / 2, -p / 2, 'p · q', 'm');
+      g += txt(P, q / 2, 0, 'q', 'm', 0, -11) + txt(P, q + p / 2, 0, 'p', 'm', 0, 14) + txt(P, q, h / 2, 'h', 'm', 11, 0) + txt(P, 0, -p / 2, 'p', 'm', -12, 0);
+      g += txt(P, 0, 0, 'A', '', -11, -9) + txt(P, 10, 0, 'B', '', 12, 0) + txt(P, q, h, 'C', '', 0, -13);
+      info = `
+        <div class="eq">p = ${num(p)} cm, q = ${num(q)} cm</div>
+        <div class="eq"><span class="sw fh"></span>Rechteck: p · q = ${num(p)} · ${num(q)} = ${num(p * q, 2)} cm²</div>
+        <div class="eq"><span class="sw fh"></span>Höhenquadrat: h² = ${num(h * h, 2)} cm²</div>
+        <div class="eq big">h² = p · q</div>
+        <div class="eq">h = √${num(p * q, 2)} ${root(p * q)} cm</div>
+        <p class="say">Das Quadrat über der Höhe ist immer so groß wie das Rechteck aus den beiden Hypotenusenabschnitten p und q.</p>`;
+    } else {
+      g += poly(P, [[0, 0], [q, 0], [q, -c], [0, -c]], 'fb') + poly(P, [[q, 0], [c, 0], [c, -c], [q, -c]], 'fa');
+      g += poly(P, [A, C, [q - h, h + q], [-h, q]], 'fb') + poly(P, [C, B, [c + h, p], [q + h, h + p]], 'fa') + poly(P, [A, B, C], 'tri');
+      g += seg(P, C, B, 'kat') + seg(P, C, A, 'kat') + seg(P, A, B, 'hyp') + seg(P, C, D, 'aux') + seg(P, D, [q, -c], 'dash') + ra(P, C, [-q / b, -h / b], [p / a, -h / a], 10);
+      g += txt(P, (q - h) / 2, (h + q) / 2, 'b²', 'm') + txt(P, (q + c + h) / 2, (h + p) / 2, 'a²', 'm') + txt(P, q / 2, -c / 2, 'c · q', 'm') + txt(P, q + p / 2, -c / 2, 'c · p', 'm');
+      g += txt(P, q / 2, 0, 'q', 'm', 0, 12) + txt(P, q + p / 2, 0, 'p', 'm', 0, 12) + txt(P, c, -c / 2, 'c', 'm', 12, 0);
+      info = `
+        <div class="eq"><span class="sw fa"></span>a² = ${num(a * a, 2)} und c · p = 10 · ${num(p)} = ${num(c * p, 2)}</div>
+        <div class="eq"><span class="sw fb"></span>b² = ${num(b * b, 2)} und c · q = 10 · ${num(q)} = ${num(c * q, 2)}</div>
+        <div class="eq big">a² = c · p &nbsp; b² = c · q</div>
+        <div class="eq">a² + b² = c · p + c · q = c · (p + q) = c²</div>
+        <p class="say">Jedes Kathetenquadrat ist so groß wie das Rechteck aus der Hypotenuse und dem anliegenden Hypotenusenabschnitt. Zusammen ergeben die beiden Rechtecke das Hypotenusenquadrat.</p>`;
+    }
+    return { svg: g, info };
+  }
+}];
+
+let cur = null, raf = 0;
+const svgEl = $('#svg');
+function redraw() { const r = cur.draw(cur.state); svgEl.innerHTML = r.svg; $('#a-info').innerHTML = r.info; }
+function stopPlay() { if (raf) cancelAnimationFrame(raf); raf = 0; const b = $('#a-play'); if (b) b.textContent = 'Abspielen'; }
+function syncCtl() {
+  cur.controls.forEach(c => {
+    if (c.type === 'choice') document.querySelectorAll(`[data-choice="${c.key}"]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === cur.state[c.key])));
+    else { const el = $('#c-' + c.key); el.value = cur.state[c.key]; $('#o-' + c.key).textContent = c.fmt ? c.fmt(cur.state[c.key]) : num(cur.state[c.key]) + (c.unit || ''); }
+  });
+}
+function showAnim(id) {
+  stopPlay();
+  cur = ANIMS.find(a => a.id === id) || ANIMS[0];
+  store.set('pw-anim', cur.id);
+  document.querySelectorAll('#anim-nav .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === cur.id)));
+  $('#a-ref').textContent = cur.ref; $('#a-title').textContent = cur.title; $('#a-lead').textContent = cur.lead;
+  $('#a-ctl').innerHTML = cur.controls.map(c => c.type === 'choice'
+    ? `<div class="field"><span class="lbl">${c.label}</span><div class="seg">${c.options.map(o => `<button type="button" data-choice="${c.key}" data-val="${o[0]}">${o[1]}</button>`).join('')}</div></div>`
+    : `<div class="ctl"><label for="c-${c.key}">${c.label}</label><input type="range" id="c-${c.key}" data-key="${c.key}" min="${c.min}" max="${c.max}" step="${c.step}"><output id="o-${c.key}" for="c-${c.key}"></output></div>`
+  ).join('') + `<div class="row"><button type="button" class="btn" id="a-play">Abspielen</button></div>`;
+  syncCtl(); redraw();
+}
+$('#a-ctl').addEventListener('input', e => { const k = e.target.dataset.key; if (!k) return; stopPlay(); cur.state[k] = parseFloat(e.target.value); syncCtl(); redraw(); });
+$('#a-ctl').addEventListener('click', e => {
+  const ch = e.target.closest('[data-choice]');
+  if (ch) { stopPlay(); const c = cur.controls.find(x => x.key === ch.dataset.choice); cur.state[c.key] = ch.dataset.val; Object.assign(cur.state, c.reset || {}); syncCtl(); redraw(); return; }
+  if (e.target.id === 'a-play') {
+    if (raf) { stopPlay(); return; }
+    const pl = cur.play, c = cur.controls.find(x => x.key === pl.key), t0 = performance.now();
+    e.target.textContent = 'Anhalten';
+    const tick = now => {
+      let u = clamp((now - t0) / pl.dur);
+      const v = pl.yoyo ? (u < .5 ? u * 2 : 2 - u * 2) : u;
+      cur.state[pl.key] = Math.round((c.min + (c.max - c.min) * v) / c.step) * c.step;
+      syncCtl(); redraw();
+      if (u < 1) raf = requestAnimationFrame(tick); else stopPlay();
+    };
+    raf = requestAnimationFrame(tick);
+  }
+});
+$('#anim-nav').innerHTML = ANIMS.map(a => `<button type="button" class="chip" data-id="${a.id}">${a.chip}<small>${a.ref.replace('Buch ', '')}</small></button>`).join('');
+$('#anim-nav').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) showAnim(b.dataset.id); });
+
+/* ---------- Duelle ---------- */
+const TRIPLES = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [15, 20, 25], [10, 24, 26], [20, 21, 29], [18, 24, 30], [16, 30, 34], [21, 28, 35], [12, 35, 37], [15, 36, 39], [9, 40, 41]];
+const GAMES = {
+  tau: { name: 'Tauziehen', tag: 'Tempo', desc: 'Beide sehen dieselbe Aufgabe. Wer zuerst richtig tippt, zieht das Seil einen Schritt zu sich. Ein falscher Tipp sperrt bis zur nächsten Aufgabe.' },
+  est: { name: 'Schätz-Duell', tag: 'Ohne Taschenrechner', desc: 'Zwei Seiten sind gegeben, die dritte wird geschätzt. Wer näher am genauen Wert liegt, holt den Punkt. Fünf Runden.' },
+  tri: { name: 'Tripel-Jagd', tag: 'Abwechselnd', desc: 'Zwölf Zahlen liegen aus. Tippe drei Zahlen an, die ein rechtwinkliges Dreieck ergeben. Wer zuerst vier Tripel findet, gewinnt.' }
+};
+const CATS = [['mix', 'Gemischt'], ['sq', 'Quadratzahlen und Wurzeln'], ['side', 'Fehlende Seite'], ['kind', 'Winkelart (Kehrsatz)'], ['eq', 'Richtige Gleichung']];
+const LEVELS = ['leicht', 'mittel', 'stark'];
+const cfg = { game: null, mode: 'cpu', level: 1, cat: 'mix' };
+const gameEl = $('#game');
+let timers = [], st = null;
+const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+const pname = i => cfg.mode === 'cpu' ? ['Du', 'Computer'][i] : ['Spieler 1', 'Spieler 2'][i];
+const isCpu = i => cfg.mode === 'cpu' && i === 1;
+
+function showMenu() {
+  clearTimers(); st = null; cfg.game = null;
+  gameEl.innerHTML = `<div class="cards">${Object.keys(GAMES).map(k => `<button type="button" class="gcard" data-act="pick" data-val="${k}"><em>${GAMES[k].tag}</em><b>${GAMES[k].name}</b><span>${GAMES[k].desc}</span></button>`).join('')}</div>`;
+}
+function showSetup() {
+  clearTimers(); st = null;
+  const G = GAMES[cfg.game], segs = (act, opts, val) => `<div class="seg">${opts.map(o => `<button type="button" data-act="${act}" data-val="${o[0]}" aria-pressed="${String(o[0]) === String(val)}">${o[1]}</button>`).join('')}</div>`;
+  gameEl.innerHTML = `<section class="panel">
+    <div><p class="ref">${G.tag}</p><h2>${G.name}</h2></div>
+    <p class="lead">${G.desc}</p>
+    <div class="field"><span class="lbl">Gegner</span>${segs('mode', [['cpu', 'Gegen den Computer'], ['2p', 'Zu zweit an einem Gerät']], cfg.mode)}</div>
+    ${cfg.mode === 'cpu' ? `<div class="field"><span class="lbl">Stärke des Computers</span>${segs('level', LEVELS.map((l, i) => [i, l]), cfg.level)}</div>` : ''}
+    ${cfg.game === 'tau' ? `<div class="field"><span class="lbl">Aufgaben</span>${segs('cat', CATS, cfg.cat)}</div>` : ''}
+    <div class="row"><button type="button" class="btn" data-act="start">Duell starten</button><button type="button" class="btn ghost" data-act="menu">Andere Spiele</button></div>
+  </section>`;
+}
+function plHtml(i, body) { return `<section class="pl p${i}" id="pl${i}"><h3><span>${pname(i)}</span><b id="sc${i}"></b></h3>${body}</section>`; }
+function finish(w, text) {
+  clearTimers(); st = null;
+  gameEl.innerHTML = `<section class="panel win"><p class="ref">${GAMES[cfg.game].name}</p><h2>${w < 0 ? 'Unentschieden' : cfg.mode === 'cpu' ? (w === 0 ? 'Du hast gewonnen' : 'Der Computer hat gewonnen') : pname(w) + ' gewinnt'}</h2><p class="lead">${text}</p>
+    <div class="row"><button type="button" class="btn" data-act="start">Nochmal</button><button type="button" class="btn ghost" data-act="setup">Einstellungen</button><button type="button" class="btn ghost" data-act="menu">Andere Spiele</button></div></section>`;
+}
+const quitRow = `<div class="row"><button type="button" class="btn ghost" data-act="setup">Duell beenden</button></div>`;
+
+/* --- Tauziehen --- */
+function mkOpts(correct, cands) {
+  const set = [correct];
+  shuffle(cands).forEach(c => { if (set.length < 4 && c > 0 && !set.includes(c)) set.push(c); });
+  while (set.length < 4) { const c = correct + ri(-6, 6); if (c > 0 && !set.includes(c)) set.push(c); }
+  shuffle(set);
+  return { options: set.map(String), correct: set.indexOf(correct) };
+}
+const QGEN = {
+  sq() {
+    const n = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25]);
+    if (Math.random() < .5) return Object.assign({ html: `${n}² = ?` }, mkOpts(n * n, [(n + 1) * (n + 1), (n - 1) * (n - 1), n * n + 10, n * n - 10, 2 * n, n * n + n]));
+    return Object.assign({ html: `√${n * n} = ?` }, mkOpts(n, [n + 1, n - 1, n + 2, n - 2, n + 10]));
+  },
+  side() {
+    let [a, b, c] = pick(TRIPLES); if (Math.random() < .5) [a, b] = [b, a];
+    if (Math.random() < .5) return Object.assign({ html: `Katheten ${a} cm und ${b} cm<small>Wie lang ist die Hypotenuse?</small>` }, mkOpts(c, [a + b, c + 1, c - 1, c + 2, c - 2]), { unit: ' cm' });
+    return Object.assign({ html: `Hypotenuse ${c} cm, Kathete ${a} cm<small>Wie lang ist die andere Kathete?</small>` }, mkOpts(b, [c - a, b + 1, b - 1, b + 2, c + a]), { unit: ' cm' });
+  },
+  kind() {
+    let [a, b, c] = pick(TRIPLES.filter(t => t[2] <= 30)); let d = pick([0, 0, -1, 1, -2, 2]);
+    if (c + d <= Math.max(a, b) || c + d >= a + b) d = 0;
+    return { html: `a = ${a} cm, b = ${b} cm, c = ${c + d} cm<small>Welcher Winkel liegt bei C?</small>`, options: ['rechter Winkel', 'spitzer Winkel', 'stumpfer Winkel'], correct: d === 0 ? 0 : d < 0 ? 1 : 2, txt: true };
+  },
+  eq() {
+    const L = shuffle(pick([['r', 's', 't'], ['x', 'y', 'z'], ['g', 'h', 'i'], ['k', 'm', 'n'], ['u', 'v', 'w'], ['e', 'f', 'g']]).slice()), [h, k1, k2] = L;
+    const good = pick([`${h}² = ${k1}² + ${k2}²`, `${k1}² = ${h}² − ${k2}²`, `${k2}² = ${h}² − ${k1}²`]);
+    const bad = shuffle([`${k1}² = ${h}² + ${k2}²`, `${k2}² = ${h}² + ${k1}²`, `${h}² = ${k1}² − ${k2}²`, `${h} = ${k1} + ${k2}`, `${k1}² = ${k2}² − ${h}²`]).slice(0, 3);
+    const options = shuffle([good, ...bad]);
+    return { html: `Rechtwinkliges Dreieck, Hypotenuse ${h}<small>Katheten ${[k1, k2].sort().join(' und ')}. Welche Gleichung stimmt?</small>`, options, correct: options.indexOf(good) };
+  }
+};
+function tauStart() {
+  st = { g: 'tau', pos: 0, round: 0 };
+  gameEl.innerHTML = `<div class="duel">
+    ${plHtml(0, `<div class="opts" id="o0"></div><p class="note" id="n0"></p>`)}
+    <section class="mid"><div class="q" id="q"></div><div class="rope"><div class="track"></div>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<i style="left:${i * 12.5}%"></i>`).join('')}<div class="knot" id="knot" style="left:50%"></div></div><p class="msg" id="msg">Vier Schritte bis zum Sieg</p></section>
+    ${plHtml(1, `<div class="opts" id="o1"></div><p class="note" id="n1"></p>`)}
+  </div>${quitRow}`;
+  tauNext();
+}
+function tauNext() {
+  if (!st) return;
+  st.round++; st.lock = [false, false]; st.busy = false;
+  const cat = cfg.cat === 'mix' ? pick(['sq', 'side', 'kind', 'eq']) : cfg.cat;
+  const q = st.q = QGEN[cat]();
+  $('#q').innerHTML = q.html;
+  [0, 1].forEach(p => {
+    $('#n' + p).textContent = isCpu(p) ? 'überlegt …' : '';
+    $('#o' + p).className = 'opts' + (q.options.length === 3 || cat === 'eq' ? ' one' : '');
+    $('#o' + p).innerHTML = q.options.map((o, i) => `<button type="button" class="opt${q.txt ? ' txt' : ''}" data-ans="${p}:${i}" ${isCpu(p) ? 'disabled' : ''}>${o}${q.unit || ''}</button>`).join('');
+  });
+  if (cfg.mode === 'cpu') {
+    const round = st.round, d = [[5, 8], [3, 5], [1.8, 3]][cfg.level], acc = [.7, .85, .95][cfg.level];
+    later(() => { if (!st || st.round !== round || st.busy) return; let i = q.correct; if (Math.random() > acc) { do { i = ri(0, q.options.length - 1); } while (i === q.correct); } tauAnswer(1, i); }, rnd(d[0], d[1]) * 1000);
+  }
+}
+function tauAnswer(p, i) {
+  if (!st || st.g !== 'tau' || st.busy || st.lock[p]) return;
+  const q = st.q, btn = $(`[data-ans="${p}:${i}"]`);
+  if (i === q.correct) {
+    st.busy = true; st.pos += p === 0 ? -1 : 1;
+    btn.classList.add('good'); $('#knot').style.left = (50 + st.pos * 12.5) + '%';
+    $('#msg').textContent = `${pname(p)} ${cfg.mode === 'cpu' && p === 0 ? 'ziehst' : 'zieht'} das Seil.`;
+    $('#n' + p).textContent = 'Richtig';
+    if (Math.abs(st.pos) >= 4) later(() => finish(p, 'Das Seil ist ganz auf einer Seite.'), 1000); else later(tauNext, 1200);
+  } else {
+    st.lock[p] = true; btn.classList.add('bad');
+    document.querySelectorAll(`[data-ans^="${p}:"]`).forEach(b => b.disabled = true);
+    $('#n' + p).textContent = 'Falsch, gesperrt bis zur nächsten Aufgabe';
+    if (st.lock[0] && st.lock[1]) {
+      st.busy = true;
+      document.querySelectorAll(`[data-ans$=":${q.correct}"]`).forEach(b => b.classList.add('good'));
+      $('#msg').textContent = 'Beide falsch. Das Seil bleibt stehen.'; later(tauNext, 1800);
+    }
+  }
+}
+
+/* --- Schätz-Duell --- */
+function estStart() {
+  st = { g: 'est', round: 0, score: [0, 0] };
+  const body = i => isCpu(i) ? `<div class="est" id="ev${i}">?</div><p class="note" id="n${i}"></p>`
+    : `<div class="est" id="ev${i}">10,0</div><input type="range" id="es${i}" data-est="${i}" min="1" max="20" step="0.1" value="10" aria-label="Schätzung ${pname(i)}">
+       <div class="fine"><button type="button" class="btn ghost" data-step="${i}:-0.1">− 0,1</button><button type="button" class="btn ghost" data-step="${i}:0.1">+ 0,1</button></div>
+       <button type="button" class="btn" data-lock="${i}" id="lk${i}">Fertig</button><p class="note" id="n${i}"></p>`;
+  gameEl.innerHTML = `<div class="duel">${plHtml(0, body(0))}
+    <section class="mid"><p class="ref" id="rd"></p><svg id="esvg" viewBox="0 0 300 210" style="width:100%;max-width:340px" role="img" aria-label="Rechtwinkliges Dreieck"></svg><div class="q" id="q"></div><p class="calc" id="calc"></p><button type="button" class="btn" data-act="estnext" id="enext" hidden>Nächste Runde</button></section>
+    ${plHtml(1, body(1))}</div>${quitRow}`;
+  estNext();
+}
+function estNext() {
+  if (!st) return;
+  if (st.round >= 5) { const [x, y] = st.score; finish(x === y ? -1 : x > y ? 0 : 1, `Endstand ${x} : ${y}`); return; }
+  st.round++; st.val = [10, 10]; st.locked = [false, false];
+  let a, b, c, ask;
+  const flat = (x, y) => Math.max(x, y) / Math.min(x, y) > 2.5; // sehr flache Dreiecke lassen keinen Platz für Beschriftungen
+  if (Math.random() < .55) { do { a = ri(2, 12); b = ri(2, 12); } while (isInt(Math.hypot(a, b)) || flat(a, b)); ask = 'c'; c = Math.hypot(a, b); }
+  else { do { c = ri(6, 16); a = ri(2, c - 2); b = Math.sqrt(c * c - a * a); } while (isInt(b) || flat(a, b)); ask = 'b'; }
+  st.truth = ask === 'c' ? c : b;
+  st.calc = ask === 'c' ? `c = √(${a}² + ${b}²) = √${a * a + b * b} ≈ ${num(c, 2)} cm` : `b = √(${c}² − ${a}²) = √${c * c - a * a} ≈ ${num(b, 2)} cm`;
+  const P = fit(0, a, 0, b, 228, 210, 30); // links Platz für die Beschriftung von b
+  $('#esvg').innerHTML = '<g transform="translate(68 0)">' + poly(P, [[0, 0], [a, 0], [0, b]], 'shape') + seg(P, [0, 0], [a, 0], 'kat') + seg(P, [0, 0], [0, b], 'kat') + seg(P, [a, 0], [0, b], 'hyp') + ra(P, [0, 0], [1, 0], [0, 1], 11)
+    + txt(P, a / 2, 0, `a = ${a} cm`, '', 0, 16) + txt(P, 0, b / 2, ask === 'b' ? 'b = ?' : `b = ${b} cm`, '', -10, 0, 'style="text-anchor:end"') + txt(P, a / 2, b / 2, ask === 'c' ? 'c = ?' : `c = ${c} cm`, '', 12, -10, 'style="text-anchor:start"') + '</g>';
+  $('#rd').textContent = `Runde ${st.round} von 5`;
+  $('#q').innerHTML = `${ask === 'c' ? 'Hypotenuse c' : 'Kathete b'} schätzen<small>Tipp: Zwischen welchen Quadratzahlen liegt ${ask}²?</small>`;
+  $('#calc').textContent = ''; $('#calc').className = 'calc'; $('#enext').hidden = true;
+  [0, 1].forEach(i => {
+    $('#sc' + i).textContent = st.score[i]; $('#n' + i).textContent = isCpu(i) ? 'hat geschätzt' : '';
+    if (isCpu(i)) { st.val[i] = clamp(Math.round((st.truth + rnd(-1, 1) * [1.5, .6, .2][cfg.level]) * 10) / 10, 1, 20); st.locked[i] = true; $('#ev' + i).textContent = '?'; }
+    else { $('#es' + i).value = 10; $('#es' + i).disabled = false; $('#ev' + i).textContent = '10,0'; $('#lk' + i).disabled = false; document.querySelectorAll(`[data-step^="${i}:"]`).forEach(b => b.disabled = false); }
+  });
+}
+function estSet(i, v) { if (!st || st.g !== 'est' || st.locked[i]) return; st.val[i] = clamp(Math.round(v * 10) / 10, 1, 20); $('#es' + i).value = st.val[i]; $('#ev' + i).textContent = st.val[i].toFixed(1).replace('.', ','); }
+function estLock(i) {
+  if (!st || st.g !== 'est' || st.locked[i]) return;
+  st.locked[i] = true; $('#es' + i).disabled = true; $('#lk' + i).disabled = true; document.querySelectorAll(`[data-step^="${i}:"]`).forEach(b => b.disabled = true);
+  if (cfg.mode === '2p' && !(st.locked[0] && st.locked[1])) { $('#ev' + i).textContent = '✓'; $('#n' + i).textContent = 'Schätzung verdeckt'; }
+  if (st.locked[0] && st.locked[1]) {
+    const d = st.val.map(v => Math.abs(v - st.truth)), w = Math.abs(d[0] - d[1]) < 1e-9 ? -1 : d[0] < d[1] ? 0 : 1;
+    [0, 1].forEach(k => { if (w === k || w === -1) st.score[k]++; $('#ev' + k).textContent = st.val[k].toFixed(1).replace('.', ','); $('#n' + k).textContent = `Abweichung ${num(d[k], 2)}` + (w === k ? ' · Punkt' : w === -1 ? ' · Punkt' : ''); $('#sc' + k).textContent = st.score[k]; });
+    $('#calc').textContent = st.calc; $('#calc').className = 'calc ok';
+    $('#enext').hidden = false; $('#enext').textContent = st.round >= 5 ? 'Ergebnis anzeigen' : 'Nächste Runde';
+  }
+}
+
+/* --- Tripel-Jagd --- */
+const isTriple = v => { const s = v.slice().sort((x, y) => x - y); return s[0] * s[0] + s[1] * s[1] === s[2] * s[2]; };
+function findTriples(nums) { const r = []; for (let i = 0; i < nums.length; i++) for (let j = i + 1; j < nums.length; j++) for (let k = j + 1; k < nums.length; k++) if (isTriple([nums[i], nums[j], nums[k]])) r.push([i, j, k]); return r; }
+function triBoard() {
+  for (;;) {
+    const t = shuffle(TRIPLES.slice()), set = new Set(t[0]);
+    const t2 = t.slice(1).find(x => x.every(n => !set.has(n))); t2.forEach(n => set.add(n));
+    while (set.size < 12) set.add(ri(3, 41));
+    const nums = shuffle([...set]);
+    if (findTriples(nums).length >= 2) return nums;
+  }
+}
+function triStart() {
+  st = { g: 'tri', score: [0, 0], turn: Math.random() < .5 ? 0 : 1, sel: [], busy: false };
+  if (cfg.mode === 'cpu') st.turn = 0;
+  gameEl.innerHTML = `<div class="duel">${plHtml(0, `<p class="note" id="n0"></p>`)}
+    <section class="mid"><div class="q" id="q"></div><div class="board" id="board"></div><p class="calc" id="calc"></p></section>
+    ${plHtml(1, `<p class="note" id="n1"></p>`)}</div>${quitRow}`;
+  st.nums = triBoard(); triRender();
+}
+function triRender() {
+  $('#board').innerHTML = st.nums.map((n, i) => `<button type="button" class="cell${st.sel.includes(i) ? ' sel' + st.turn : ''}" data-cell="${i}">${n}</button>`).join('');
+  [0, 1].forEach(i => { $('#sc' + i).textContent = st.score[i] + ' / 4'; $('#pl' + i).classList.toggle('off', st.turn !== i); $('#n' + i).textContent = st.turn === i ? (isCpu(i) ? 'sucht …' : 'Tippe drei Zahlen an') : 'wartet'; });
+  $('#q').innerHTML = `${pname(st.turn)} ${cfg.mode === 'cpu' && st.turn === 0 ? 'bist' : 'ist'} dran<small>Finde drei Zahlen mit a² + b² = c²</small>`;
+}
+function triTurn() {
+  if (!st) return; st.sel = []; st.busy = false; triRender();
+  if (isCpu(st.turn)) {
+    st.busy = true;
+    const all = findTriples(st.nums); let choice = pick(all);
+    if (Math.random() > [.4, .65, .9][cfg.level]) { do { choice = shuffle(st.nums.map((_, i) => i)).slice(0, 3); } while (isTriple(choice.map(i => st.nums[i]))); }
+    choice.forEach((c, k) => later(() => { if (!st) return; st.sel.push(c); triRender(); if (k === 2) triCheck(); }, 1400 + k * 600));
+  }
+}
+function triCheck() {
+  st.busy = true;
+  const v = st.sel.map(i => st.nums[i]).sort((x, y) => x - y), ok = isTriple(v), s = v[0] * v[0] + v[1] * v[1];
+  $('#calc').textContent = ok ? `${v[0]}² + ${v[1]}² = ${v[0] * v[0]} + ${v[1] * v[1]} = ${s} = ${v[2]}²` : `${v[0]}² + ${v[1]}² = ${s}, aber ${v[2]}² = ${v[2] * v[2]}`;
+  $('#calc').className = 'calc ' + (ok ? 'ok' : 'no');
+  if (ok) { st.score[st.turn]++; $('#sc' + st.turn).textContent = st.score[st.turn] + ' / 4'; }
+  const turn = st.turn;
+  later(() => {
+    if (!st) return;
+    if (st.score[turn] >= 4) { finish(turn, `Endstand ${st.score[0]} : ${st.score[1]}`); return; }
+    if (ok) st.nums = triBoard();
+    st.turn = 1 - turn; $('#calc').textContent = ''; triTurn();
+  }, ok ? 2200 : 2600);
+}
+function triTap(i) {
+  if (!st || st.g !== 'tri' || st.busy || isCpu(st.turn)) return;
+  const k = st.sel.indexOf(i); if (k >= 0) st.sel.splice(k, 1); else st.sel.push(i);
+  triRender(); if (st.sel.length === 3) triCheck();
+}
+
+function start() { clearTimers(); ({ tau: tauStart, est: estStart, tri: () => { triStart(); triTurn(); } })[cfg.game](); }
+function act(el) {
+  const d = el.dataset;
+  if (d.ans) { const [p, i] = d.ans.split(':').map(Number); if (!isCpu(p)) tauAnswer(p, i); return; }
+  if (d.cell) return triTap(Number(d.cell));
+  if (d.lock) return estLock(Number(d.lock));
+  if (d.step) { const [i, s] = d.step.split(':').map(Number); return estSet(i, st.val[i] + s); }
+  switch (d.act) {
+    case 'pick': cfg.game = d.val; showSetup(); break;
+    case 'mode': cfg.mode = d.val; showSetup(); break;
+    case 'level': cfg.level = Number(d.val); showSetup(); break;
+    case 'cat': cfg.cat = d.val; showSetup(); break;
+    case 'start': start(); break;
+    case 'setup': showSetup(); break;
+    case 'menu': showMenu(); break;
+    case 'estnext': estNext(); break;
+  }
+}
+// pointerdown statt click: zwei Finger gleichzeitig lösen auf dem iPad sonst keinen Klick aus
+gameEl.addEventListener('pointerdown', e => { const el = e.target.closest('button'); if (el && !el.disabled) { e.preventDefault(); act(el); } });
+gameEl.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const el = e.target.closest('button'); if (el && !el.disabled) { e.preventDefault(); act(el); } });
+gameEl.addEventListener('input', e => { if (e.target.dataset.est) estSet(Number(e.target.dataset.est), parseFloat(e.target.value)); });
+
+/* ---------- Bereiche ---------- */
+function showTab(name) {
+  const duel = name === 'duel';
+  $('#view-anim').hidden = duel; $('#view-duel').hidden = !duel;
+  $('#tab-anim').setAttribute('aria-selected', String(!duel)); $('#tab-duel').setAttribute('aria-selected', String(duel));
+  if (duel) { stopPlay(); if (!cfg.game) showMenu(); }
+  store.set('pw-tab', name);
+}
+$('#tab-anim').addEventListener('click', () => showTab('anim'));
+$('#tab-duel').addEventListener('click', () => showTab('duel'));
+showAnim(store.get('pw-anim') || 'flaechen');
+showTab(store.get('pw-tab') === 'duel' ? 'duel' : 'anim');
+})();
+</script>
+</body>
+</html>
