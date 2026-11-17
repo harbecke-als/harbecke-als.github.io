@@ -218,14 +218,185 @@ noscript p { max-width: 600px; margin: 40px auto; padding: 0 16px; }
 
 .expr { white-space: nowrap; font-size: 1.18em; font-weight: 600; display: inline-block; padding: 6px 0 2px; line-height: 1.3; }
 
+
+/* ====================================================================
+   DUELL-ARENA  –  Vollbild-Bereich #duel, nur hier gültig
+   ==================================================================== */
+:root { --p2: #C2620F; --p2-soft: #FCEBDB; }
+@media (prefers-color-scheme: dark) { :root { --p2: #F3A35C; --p2-soft: #4A3424; } }
+body.duel-open { overflow: hidden; }
+#duel { position: fixed; inset: 0; z-index: 8; display: grid; min-height: 0; overflow: hidden; background: var(--paper); color: var(--text);
+  user-select: none; -webkit-user-select: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#duel[hidden] { display: none; }
+#duel.solo { grid-template: "top" auto "mid" auto "p1" minmax(0, 1fr) / minmax(0, 1fr); }
+#duel.two { grid-template: "top" auto "p2" minmax(0, 1fr) "mid" auto "p1" minmax(0, 1fr) / minmax(0, 1fr); }
+#duel.fieldmode { grid-template: "top" auto "mid" minmax(0, 1fr) / minmax(0, 1fr); }
+@media (orientation: landscape) and (min-width: 700px) {
+  #duel.two { grid-template: "top top" auto "mid mid" auto "p1 p2" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+  #duel.two .dhalf.dp1 { border-right: 2px solid var(--line); }
+}
+@media (orientation: portrait), (max-width: 699px) {
+  #duel.two .dhalf.dp2 { transform: rotate(180deg); }
+  #duel .dmodal.flip .ddialog { transform: rotate(180deg); }
+}
+#duel button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+#duel .dtop { grid-area: top; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; background: var(--sheet); border-bottom: 2px solid var(--edge); }
+#duel .dttl { font-family: var(--round); font-weight: 800; font-size: 1.1rem; text-align: center; }
+#duel .dghost { background: var(--sheet); border: 2px solid var(--edge); border-radius: 12px; padding: 8px 16px; min-height: 48px; font-family: var(--round); font-weight: 700; }
+#duel .dghost.dsm { min-height: 40px; padding: 4px 12px; font-size: .9rem; }
+#duel .dmid { grid-area: mid; padding: 10px 16px; background: var(--sheet); border-bottom: 2px solid var(--line); display: grid; gap: 8px; }
+#duel.two .dmid { border-top: 2px solid var(--line); }
+#duel.fieldmode .dmid { overflow-y: auto; align-content: start; justify-items: center; background: transparent; border: none; }
+
+/* Seil */
+#duel .drope { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+#duel .dend { font-family: var(--round); font-weight: 800; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#duel .de1 { color: var(--ink); } #duel .de2 { color: var(--p2); text-align: right; }
+#duel .dtrack { position: relative; height: 34px; }
+#duel .dseg-l, #duel .dseg-r { position: absolute; top: 0; bottom: 0; width: calc(100% / 9); border-radius: 8px; }
+#duel .dseg-l { left: 0; background: var(--ink-soft); border: 2px dashed var(--ink); }
+#duel .dseg-r { right: 0; background: var(--p2-soft); border: 2px dashed var(--p2); }
+#duel .dline { position: absolute; left: 0; right: 0; top: 15px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, #A77B43 0 10px, #8A6232 10px 14px); }
+#duel .dcenter { position: absolute; left: 50%; top: 2px; bottom: 2px; width: 2px; background: var(--muted); transform: translateX(-1px); }
+#duel .dknot { position: absolute; top: 3px; width: 28px; height: 28px; border-radius: 50%; background: var(--mark); border: 3px solid var(--edge); transform: translateX(-50%); transition: left .5s cubic-bezier(.3, 1.4, .5, 1); }
+#duel .dropeinfo { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--muted); }
+
+/* Punkte, Zeit, Computer */
+#duel .dscore { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+#duel .ds { font-family: var(--round); font-weight: 800; font-size: 1.7rem; font-variant-numeric: tabular-nums; line-height: 1; }
+#duel .ds small { display: block; font-size: .85rem; font-weight: 700; color: var(--muted); }
+#duel .ds1 { color: var(--ink); } #duel .ds2 { color: var(--p2); text-align: right; }
+#duel .dround { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+#duel .dtbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+#duel .dtfill { height: 100%; width: 100%; background: var(--text); opacity: .5; }
+#duel .dcpu { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-size: .9rem; }
+#duel .dcn { font-weight: 700; color: var(--p2); }
+#duel .dcbar { height: 10px; border-radius: 5px; background: var(--p2-soft); overflow: hidden; }
+#duel .dcfill { height: 100%; width: 0; background: var(--p2); }
+#duel .dcst { color: var(--muted); min-width: 9ch; text-align: right; }
+#duel .dcst.ok { color: var(--green); font-weight: 700; } #duel .dcst.no { color: var(--red); font-weight: 700; }
+
+/* Spielerhälften */
+#duel .dhalf { min-height: 0; overflow-y: auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px; border-top: 6px solid var(--ink); }
+#duel .dhalf.dp1 { grid-area: p1; } #duel .dhalf.dp2 { grid-area: p2; border-top-color: var(--p2); }
+#duel .dwho { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+#duel .dnm { font-family: var(--round); font-weight: 800; font-size: 1.1rem; }
+#duel .dp1 .dnm, #duel .dnm.t0 { color: var(--ink); } #duel .dp2 .dnm, #duel .dnm.t1 { color: var(--p2); }
+#duel .dpst { font-size: .85rem; color: var(--muted); text-align: right; }
+#duel .dqhead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#duel .dtag { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--ink-soft); color: var(--ink); font-size: .8rem; font-weight: 700; }
+#duel .dpos { font-size: .8rem; color: var(--muted); }
+#duel .dprompt { font-size: 1.1rem; line-height: 1.45; max-width: 70ch; }
+#duel .dterm { font-size: 1.35rem; font-weight: 600; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+#duel .dfigwrap { display: flex; justify-content: center; }
+#duel .dfig { width: 100%; max-width: 300px; max-height: 170px; background: var(--sheet); border-radius: 8px; }
+#duel.two .dfig { max-height: 128px; }
+#duel .dfig .dln { stroke: var(--text); stroke-width: 2.2; fill: none; }
+#duel .dfig .dthin { stroke: var(--text); stroke-width: 1.3; fill: none; }
+#duel .dfig .ddash { stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+#duel .dfig .dtri { fill: var(--ink-soft); stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+#duel .dfig .dtri2 { fill: var(--line); stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+#duel .dfig .dtri3 { fill: var(--muted); fill-opacity: .45; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+#duel .dfig .dgrey { fill: var(--muted); fill-opacity: .55; stroke: var(--text); stroke-width: 2; }
+#duel .dfig .dwhite { fill: var(--sheet); stroke: var(--text); stroke-width: 2; }
+#duel .dfig .darc { fill: var(--line); stroke: var(--text); stroke-width: 1.3; }
+#duel .dfig .darc-ask { fill: var(--mark); stroke: #B08A00; stroke-width: 2; }
+#duel .dfig .dlb { font: 600 15px var(--body); fill: var(--text); }
+#duel .dfig .dlb.dsm { font-size: 13px; }
+#duel .dfig .dlb-ask { font: 800 17px var(--body); fill: var(--text); }
+#duel svg.dsym { width: 64px; height: 64px; }
+#duel svg.dsym.dbig { width: 120px; height: 120px; }
+#duel.two svg.dsym.dbig { width: 96px; height: 96px; }
+#duel .dsym .dsf { fill: var(--text); }
+#duel .dsym .dsl { fill: none; stroke: var(--text); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+#duel .dvt { border-collapse: collapse; margin: 8px 0 0; font-variant-numeric: tabular-nums; background: var(--sheet); }
+#duel .dvt th, #duel .dvt td { border: 1.5px solid var(--edge); padding: 6px 14px; text-align: center; min-width: 52px; }
+#duel .dvt th { background: var(--ink-soft); }
+
+#duel .dchoices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#duel .dchoices.three { grid-template-columns: 1fr 1fr 1fr; }
+#duel .dch { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; padding: 10px 12px 10px 36px; background: var(--sheet); border: 2px solid var(--line); border-radius: 12px; font-size: 1.25rem; font-weight: 600; line-height: 1.25; text-align: center; font-variant-numeric: tabular-nums; }
+#duel .dch:active { transform: scale(.98); }
+#duel .dkey { position: absolute; left: 8px; top: 8px; font-size: .7rem; font-weight: 700; color: var(--muted); width: 20px; height: 20px; border-radius: 6px; background: var(--paper); display: grid; place-items: center; }
+#duel .dchoices.pics .dch { min-height: 84px; }
+#duel .dchoices.small .dch { font-size: 1rem; }
+#duel .dch:disabled { cursor: default; }
+#duel .dch.sel { border-color: var(--edge); box-shadow: inset 0 0 0 2px var(--edge); }
+#duel .dch.ok { background: var(--green-soft); border-color: var(--green); }
+#duel .dch.no { background: var(--red-soft); border-color: var(--red); }
+#duel .dch.cpu { outline: 3px dashed var(--p2); outline-offset: 2px; }
+#duel .locked .dch:not(.ok):not(.no) { opacity: .5; }
+#duel .dfb { display: grid; gap: 8px; }
+#duel .dverdict { font-family: var(--round); font-weight: 800; font-size: 1.3rem; }
+#duel .dverdict.ok { color: var(--green); } #duel .dverdict.no { color: var(--red); } #duel .dverdict.neu { color: var(--muted); }
+#duel .dexplain { background: var(--sheet); border-left: 5px solid var(--mark); border-radius: 8px; padding: 10px 12px; font-size: 1rem; }
+#duel .dnext { justify-self: start; background: var(--ink); color: var(--on-ink); border: 2px solid var(--edge); border-radius: 12px; padding: 10px 26px; min-height: 52px; font-family: var(--round); font-weight: 800; font-size: 1.05rem; box-shadow: 3px 3px 0 var(--edge); }
+#duel .flash-ok { animation: dpop .45s; }
+#duel .flash-no { animation: dshake .4s; }
+@keyframes dpop { 40% { transform: scale(1.02); } }
+@keyframes dshake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* Drei in einer Reihe */
+#duel .dturn { font-family: var(--round); font-weight: 800; font-size: 1.2rem; text-align: center; }
+#duel .dturn.t0 { color: var(--ink); } #duel .dturn.t1 { color: var(--p2); }
+#duel .dboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(92vw, 62vh, 520px); }
+#duel .dcell { aspect-ratio: 1; border-radius: 16px; border: 2px solid var(--edge); background: var(--sheet); display: grid; place-content: center; justify-items: center; gap: 4px; padding: 6px; text-align: center; box-shadow: 3px 3px 0 var(--edge); }
+#duel .dic { font-family: var(--round); font-weight: 800; font-size: clamp(22px, 5vw, 34px); }
+#duel .dtn { font-size: clamp(11px, 2.2vw, 14px); color: var(--muted); line-height: 1.15; }
+#duel .dcell.o0 { background: var(--ink); color: var(--on-ink); } #duel .dcell.o1 { background: var(--p2); color: var(--on-ink); }
+#duel .dcell.o0 .dtn, #duel .dcell.o1 .dtn { color: inherit; opacity: .85; }
+#duel .dcell.pick, #duel .dcell.winl { box-shadow: 0 0 0 4px var(--mark); }
+#duel .dcell:disabled { cursor: default; }
+#duel .dfscore { display: flex; gap: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#duel .dfscore .a { color: var(--ink); } #duel .dfscore .b { color: var(--p2); }
+#duel .dhint { margin: 0; color: var(--muted); font-size: .9rem; text-align: center; max-width: 60ch; }
+
+/* Dialoge */
+#duel .dmodal { position: fixed; inset: 0; background: rgba(12, 20, 30, .5); display: grid; place-items: center; padding: 16px; z-index: 1; }
+#duel .dmodal[hidden] { display: none; }
+#duel .ddialog { background: var(--paper); border: 2px solid var(--edge); border-radius: 16px; width: min(720px, 100%); max-height: 100%; overflow-y: auto; padding: 16px 18px 20px; display: grid; gap: 12px; box-shadow: 5px 5px 0 var(--edge); }
+#duel .ddialog.end { background: var(--sheet); }
+#duel .dtrophy { font-family: var(--round); font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 800; line-height: 1.1; }
+#duel .dtrophy.t0 { color: var(--ink); } #duel .dtrophy.t1 { color: var(--p2); }
+#duel .dendscore { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#duel .dreward { background: var(--mark); color: var(--on-mark); border: 2px solid var(--edge); border-radius: 10px; padding: 10px 14px; font-weight: 600; }
+#duel .dpractice { background: var(--paper); border-radius: 10px; padding: 10px 14px; display: grid; gap: 6px; }
+#duel .dpractice h3 { font-size: 1rem; }
+#duel .dpractice ul { margin: 0; padding-left: 20px; }
+#duel .drow { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 520px) { #duel .dprompt { font-size: 1rem; } #duel .dch { font-size: 1.1rem; min-height: 54px; } #duel .dchoices.three { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { #duel *, #duel *::before, #duel *::after { animation: none !important; transition: none !important; } }
+
+/* Duell-Seite im Trainingsheft */
+.choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice-row .btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); box-shadow: 3px 3px 0 var(--edge); }
+.modes { display: grid; gap: 8px; }
+@media (min-width: 640px) { .modes { grid-template-columns: repeat(3, 1fr); } }
+.mode { text-align: left; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--sheet); display: grid; gap: 4px; }
+.mode b { font-family: var(--round); font-size: 1.05rem; }
+.mode span { font-size: .85rem; color: var(--muted); }
+.mode[aria-pressed="true"] { border-color: var(--edge); background: var(--ink-soft); box-shadow: 3px 3px 0 var(--edge); }
+.namefields { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 12px; }
+.namefields label { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); font-weight: 600; }
+.namefields input { font: inherit; min-height: 48px; padding: 0 12px; width: 220px; max-width: 100%; border: 2px solid var(--edge); border-radius: 10px; background: var(--sheet); color: var(--text); }
+.dtopics { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 8px; }
+.dtopics .topic .name { min-width: 0; overflow-wrap: anywhere; }
+.dtopics .topic { min-height: 60px; grid-template-columns: 38px 1fr; padding: 8px 10px; font: inherit; text-align: left; cursor: pointer; }
+.dtopics .topic .ico { width: 38px; height: 38px; font-size: 1.1rem; }
+.dtopics .topic[aria-pressed="false"] { opacity: .55; }
+.dtopics .topic[aria-pressed="true"] { border-color: var(--edge); }
+@media (max-width: 360px) { nav.tabs a { font-size: .64rem; } }
+
 </style>
 </head>
 <body>
 <main id="app"></main>
+<div id="duel" hidden></div>
 <nav class="tabs" aria-label="Hauptnavigation">
   <a href="#/" data-tab=""><span class="ti" aria-hidden="true">🏠</span>Start</a>
   <a href="#/pfade" data-tab="pfade"><span class="ti" aria-hidden="true">📘</span>Lernpfade</a>
   <a href="#/ueben" data-tab="ueben"><span class="ti" aria-hidden="true">🗂️</span>Üben</a>
+  <a href="#/duell" data-tab="duell"><span class="ti" aria-hidden="true">⚔️</span>Duell</a>
   <a href="#/originale" data-tab="originale"><span class="ti" aria-hidden="true">📜</span>Originale</a>
   <a href="#/fortschritt" data-tab="fortschritt"><span class="ti" aria-hidden="true">📈</span>Fortschritt</a>
 </nav>
@@ -920,6 +1091,1064 @@ const ORIG = [
 </script>
 <script>
 /* ====================================================================
+   DUELL-ARENA  –  Aufgabengeneratoren und Duell-Engine (eigene Aufgaben)
+   Läuft im Bereich #duel. Schnittstelle: window.MWDuel.open(cfg, hooks)
+   ==================================================================== */
+window.MWDuel = (() => {
+'use strict';
+/* ================= Aufgabengeneratoren =================
+   Jede Funktion GEN[thema]() liefert ein Objekt
+   {topic, pos, prompt, fig, choices[], answer, explain, pics}
+   Falsche Antwortoptionen bilden typische Fehler ab. */
+
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; }
+const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+function fmt(x) {
+  if (typeof x !== "number" || !isFinite(x)) return "?";
+  let r = Math.round(x * 100) / 100; if (r === 0) r = 0;
+  return (r < 0 ? "−" : "") + String(Math.abs(r)).replace(".", ",");
+}
+const negP = v => (v < 0 ? "(" + fmt(v) + ")" : fmt(v));
+function iv(s) { // Variablen kursiv setzen
+  const isL = ch => !!ch && /[A-Za-zÄÖÜäöüß]/.test(ch);
+  let o = "";
+  for (let i = 0; i < s.length; i++) { const c = s[i]; o += ("xyab".includes(c) && !isL(s[i - 1]) && !isL(s[i + 1])) ? "<i>" + c + "</i>" : c; }
+  return o;
+}
+function frHTML(n, d) { const s = n < 0 ? "−" : ""; n = Math.abs(n); return d === 1 ? s + n : `${s}<span class="fr"><span>${n}</span><span>${d}</span></span>`; }
+class Fr {
+  constructor(n, d = 1) { if (d === 0) throw new Error("Nenner 0"); if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); this.n = n / g; this.d = d / g; }
+  add(o) { return new Fr(this.n * o.d + o.n * this.d, this.d * o.d); }
+  sub(o) { return new Fr(this.n * o.d - o.n * this.d, this.d * o.d); }
+  mul(o) { return new Fr(this.n * o.n, this.d * o.d); }
+  div(o) { return new Fr(this.n * o.d, this.d * o.n); }
+  val() { return this.n / this.d; }
+  key() { return this.n + "/" + this.d; }
+  html() { return frHTML(this.n, this.d); }
+}
+const sfr = (n, d) => (d === 0 ? null : new Fr(n, d));
+const pfr = f => (f.n < 0 ? `(${f.html()})` : f.html());
+
+const C = {
+  num: (x, u = "") => ({ html: fmt(x) + (u ? "&nbsp;" + u : ""), key: "n" + Math.round(x * 100), ok: typeof x === "number" && isFinite(x) }),
+  pos: (x, u = "") => ({ html: fmt(x) + (u ? "&nbsp;" + u : ""), key: "n" + Math.round(x * 100), ok: typeof x === "number" && isFinite(x) && x > 0 }),
+  fr: f => (f ? { html: f.html(), key: "f" + f.key(), ok: true } : null),
+  prob: f => (f ? { html: f.html(), key: "f" + f.key(), ok: f.n >= 0 && f.n <= f.d } : null),
+  txt: s => ({ html: s, key: "t" + s, ok: true }),
+  deg: x => ({ html: fmt(x) + "°", key: "d" + Math.round(x * 100), ok: x > 0 && x < 360 })
+};
+
+function makeChoices(correct, wrong, filler, n) {
+  const opts = [correct], seen = new Set([correct.key]);
+  const add = d => { if (d && d.ok !== false && !seen.has(d.key) && opts.length < n) { seen.add(d.key); opts.push(d); } };
+  (wrong || []).forEach(add);
+  for (let g = 0; g < 80 && opts.length < n && filler; g++) { try { add(filler()); } catch (e) { /* nächster Versuch */ } }
+  const sh = shuffle(opts);
+  return { choices: sh.map(o => o.html), answer: sh.indexOf(correct) };
+}
+function Q(o) {
+  const m = makeChoices(o.correct, o.wrong, o.filler, o.n || 4);
+  return { topic: o.topic, pos: o.pos || "", prompt: o.prompt, fig: o.fig || "", choices: m.choices, answer: m.answer, explain: o.explain || "", pics: !!o.pics, ok: o.correct.ok !== false };
+}
+function table(h1, h2, xs, ys) {
+  return `<table class="dvt"><tr><th>${h1}</th>${xs.map(x => `<td>${x}</td>`).join("")}</tr><tr><th>${h2}</th>${ys.map(y => `<td>${y}</td>`).join("")}</tr></table>`;
+}
+
+/* ---------- SVG-Skizzen ---------- */
+const P = (cx, cy, r, a) => [cx + r * Math.cos(a * Math.PI / 180), cy - r * Math.sin(a * Math.PI / 180)];
+const n2 = v => Math.round(v * 10) / 10;
+function arcPath(cx, cy, r, a0, a1, cls) {
+  const [sx, sy] = P(cx, cy, r, a0), [ex, ey] = P(cx, cy, r, a1);
+  return `<path d="M${n2(cx)} ${n2(cy)} L${n2(sx)} ${n2(sy)} A${r} ${r} 0 0 0 ${n2(ex)} ${n2(ey)} Z" class="${cls}"/>`;
+}
+function svgOpen(w, h, label) { return `<svg viewBox="0 0 ${w} ${h}" class="dfig" role="img" aria-label="${label}">`; }
+
+function figParallel(theta, marks) {
+  const W = 290, H = 180, y1 = 55, y2 = 125, mid = 140;
+  const t = theta * Math.PI / 180, dx = (y2 - y1) / Math.tan(t);
+  const I = { 1: [mid + dx / 2, y1], 2: [mid - dx / 2, y2] };
+  const ux = Math.cos(t), uy = -Math.sin(t);
+  const e1 = [I[1][0] + 55 * ux, I[1][1] + 55 * uy], e2 = [I[2][0] - 55 * ux, I[2][1] - 55 * uy];
+  let s = svgOpen(W, H, "Zwei parallele Geraden g und h werden von einer Geraden geschnitten");
+  s += `<line x1="8" y1="${y1}" x2="${W - 26}" y2="${y1}" class="dln"/><line x1="8" y1="${y2}" x2="${W - 26}" y2="${y2}" class="dln"/>`;
+  s += `<text x="${W - 18}" y="${y1 + 5}" class="dlb">g</text><text x="${W - 18}" y="${y2 + 5}" class="dlb">h</text>`;
+  s += `<line x1="${n2(e2[0])}" y1="${n2(e2[1])}" x2="${n2(e1[0])}" y2="${n2(e1[1])}" class="dln"/>`;
+  const range = { TR: [0, theta], TL: [theta, 180], BL: [180, 180 + theta], BR: [180 + theta, 360] };
+  for (const m of marks) {
+    const [cx, cy] = I[m.inter], [a0, a1] = range[m.pos];
+    s += arcPath(cx, cy, m.ask ? 20 : 16, a0, a1, m.ask ? "darc-ask" : "darc");
+    const span = a1 - a0, am = (a0 + a1) / 2, lr = span < 70 ? 44 : 32;
+    const [lx, ly] = P(cx, cy, lr, am);
+    s += `<text x="${n2(lx)}" y="${n2(ly + 5)}" text-anchor="middle" class="${m.ask ? "dlb-ask" : "dlb"}">${m.label}</text>`;
+  }
+  return s + "</svg>";
+}
+function figIso(topLabel, baseLabel) {
+  const A = [40, 150], B = [220, 150], Cc = [130, 32];
+  let s = svgOpen(260, 172, "Gleichschenkliges Dreieck ABC mit der Basis AB");
+  s += `<polygon points="${A} ${B} ${Cc}" class="dtri"/>`;
+  const tick = (p, q) => { const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy), nx = -dy / L * 7, ny = dx / L * 7; return `<line x1="${n2(mx - nx)}" y1="${n2(my - ny)}" x2="${n2(mx + nx)}" y2="${n2(my + ny)}" class="dln"/>`; };
+  s += tick(A, Cc) + tick(B, Cc);
+  s += arcPath(Cc[0], Cc[1], 22, 233.13, 306.87, topLabel === "?" ? "darc-ask" : "darc");
+  s += arcPath(A[0], A[1], 22, 0, 53.13, baseLabel === "?" ? "darc-ask" : "darc");
+  s += arcPath(B[0], B[1], 22, 126.87, 180, "arc");
+  s += `<text x="130" y="94" text-anchor="middle" class="${topLabel === "?" ? "dlb-ask" : "dlb"}">${topLabel === "?" ? "γ" : "γ = " + topLabel}</text>`;
+  s += `<text x="84" y="134" text-anchor="start" class="${baseLabel === "?" ? "dlb-ask" : "dlb"}">${baseLabel === "?" ? "α" : "α = " + baseLabel}</text>`;
+  s += `<text x="28" y="166" class="dlb">A</text><text x="222" y="166" class="dlb">B</text><text x="125" y="22" class="dlb">C</text>`;
+  return s + "</svg>";
+}
+function figTri(g, h) {
+  let s = svgOpen(250, 172, "Dreieck mit Grundseite g und Höhe h");
+  s += `<polygon points="20,140 220,140 110,28" class="dtri"/><line x1="110" y1="28" x2="110" y2="140" class="ddash"/>`;
+  s += `<polyline points="110,130 120,130 120,140" class="dthin"/>`;
+  s += `<text x="120" y="162" text-anchor="middle" class="dlb">g = ${fmt(g)} cm</text><text x="117" y="110" class="dlb">h = ${fmt(h)} cm</text>`;
+  return s + "</svg>";
+}
+function figTrap(a, c, h) {
+  let s = svgOpen(270, 175, "Trapez mit den parallelen Seiten a und c und der Höhe h");
+  s += `<polygon points="20,140 250,140 190,45 80,45" class="dtri"/><line x1="80" y1="45" x2="80" y2="140" class="ddash"/>`;
+  s += `<polyline points="80,130 90,130 90,140" class="dthin"/>`;
+  s += `<text x="135" y="162" text-anchor="middle" class="dlb">a = ${fmt(a)} cm</text><text x="135" y="36" text-anchor="middle" class="dlb">c = ${fmt(c)} cm</text><text x="87" y="98" class="dlb">h = ${fmt(h)} cm</text>`;
+  return s + "</svg>";
+}
+function figL(W, H, w, h) {
+  const sc = Math.min(190 / W, 120 / H), ox = 40, oy = 18, X = v => n2(ox + v * sc), Y = v => n2(oy + v * sc);
+  const pts = [[0, 0], [W - w, 0], [W - w, h], [W, h], [W, H], [0, H]].map(([x, y]) => X(x) + "," + Y(y)).join(" ");
+  let s = svgOpen(270, Math.ceil(oy + H * sc + 30), "L-förmige Figur mit Maßen in cm");
+  s += `<polygon points="${pts}" class="dtri"/>`;
+  s += `<text x="${X(W / 2)}" y="${n2(Y(H) + 20)}" text-anchor="middle" class="dlb">${W}</text>`;
+  s += `<text x="${n2(X(0) - 8)}" y="${n2(Y(H / 2) + 5)}" text-anchor="end" class="dlb">${H}</text>`;
+  s += `<text x="${X(W - w / 2)}" y="${n2(Y(h) - 8)}" text-anchor="middle" class="dlb">${w}</text>`;
+  s += `<text x="${n2(X(W - w) + 7)}" y="${n2(Y(h / 2) + 5)}" class="dlb">${h}</text>`;
+  return s + "</svg>";
+}
+function figFrame(k, outerLabel, innerLabel) {
+  const o = 120, x0 = 30, y0 = 10, i = o / k, ix = x0 + (o - i) / 2, iy = y0 + (o - i) / 2;
+  let s = svgOpen(180, 160, "Graues Quadrat mit weißem Quadrat in der Mitte");
+  s += `<rect x="${x0}" y="${y0}" width="${o}" height="${o}" class="dgrey"/><rect x="${n2(ix)}" y="${n2(iy)}" width="${n2(i)}" height="${n2(i)}" class="dwhite"/>`;
+  s += `<text x="${x0 + o / 2}" y="${y0 + o + 22}" text-anchor="middle" class="dlb">${outerLabel}</text>`;
+  s += `<text x="${x0 + o / 2}" y="${n2(iy + i / 2 + 5)}" text-anchor="middle" class="dlb dsm">${innerLabel}</text>`;
+  return s + "</svg>";
+}
+function figBox(a, b, c) {
+  let s = svgOpen(300, 165, "Quader mit den Kantenlängen a, b und c");
+  s += `<polygon points="70,55 190,55 190,140 70,140" class="dtri"/><polygon points="70,55 110,22 230,22 190,55" class="dtri2"/><polygon points="190,55 230,22 230,107 190,140" class="dtri3"/>`;
+  s += `<text x="130" y="158" text-anchor="middle" class="dlb">a = ${a} cm</text><text x="63" y="102" text-anchor="end" class="dlb">c = ${c} cm</text><text x="216" y="137" class="dlb">b = ${b} cm</text>`;
+  return s + "</svg>";
+}
+
+/* ---------- Symmetrie-Figuren ---------- */
+const SHAPES = (() => {
+  const poly = pts => `<polygon points="${pts.map(p => p.join(",")).join(" ")}" class="dsf"/>`;
+  const pl = (...ls) => ls.map(l => `<polyline points="${l.map(p => p.join(",")).join(" ")}" class="dsl"/>`).join("");
+  const r2 = v => Math.round(v * 100) / 100;
+  const rot = (pts, deg) => { const a = deg * Math.PI / 180; return pts.map(([x, y]) => { const dx = x - 30, dy = y - 30; return [r2(30 + dx * Math.cos(a) - dy * Math.sin(a)), r2(30 + dx * Math.sin(a) + dy * Math.cos(a))]; }); };
+  const reg = (n, r, off) => Array.from({ length: n }, (_, i) => { const a = (off + 360 * i / n) * Math.PI / 180; return [r2(30 + r * Math.cos(a)), r2(30 + r * Math.sin(a))]; });
+  const star = () => Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 11 : 27, a = (-90 + 36 * i) * Math.PI / 180; return [r2(30 + r * Math.cos(a)), r2(30 + r * Math.sin(a))]; });
+  const blade = [[30, 30], [55, 30], [55, 15]];
+  return [
+    { n: "Buchstabe H", svg: pl([[14, 6], [14, 54]], [[46, 6], [46, 54]], [[14, 30], [46, 30]]), ax: 2, pt: true },
+    { n: "Buchstabe N", svg: pl([[14, 54], [14, 6], [46, 54], [46, 6]]), ax: 0, pt: true },
+    { n: "Buchstabe Z", svg: pl([[12, 8], [48, 8], [12, 52], [48, 52]]), ax: 0, pt: true },
+    { n: "Buchstabe X", svg: pl([[12, 6], [48, 54]], [[48, 6], [12, 54]]), ax: 2, pt: true },
+    { n: "Buchstabe A", svg: pl([[10, 54], [30, 6], [50, 54]], [[17.5, 36], [42.5, 36]]), ax: 1, pt: false },
+    { n: "Buchstabe T", svg: pl([[10, 8], [50, 8]], [[30, 8], [30, 54]]), ax: 1, pt: false },
+    { n: "Buchstabe E", svg: pl([[46, 6], [14, 6], [14, 54], [46, 54]], [[14, 30], [40, 30]]), ax: 1, pt: false },
+    { n: "Buchstabe F", svg: pl([[46, 6], [14, 6], [14, 54]], [[14, 30], [40, 30]]), ax: 0, pt: false },
+    { n: "Buchstabe L", svg: pl([[16, 6], [16, 54], [46, 54]]), ax: 0, pt: false },
+    { n: "Buchstabe K", svg: pl([[14, 6], [14, 54]], [[46, 6], [14, 30], [46, 54]]), ax: 1, pt: false },
+    { n: "Buchstabe M", svg: pl([[10, 54], [10, 6], [30, 36], [50, 6], [50, 54]]), ax: 1, pt: false },
+    { n: "Quadrat", svg: poly([[12, 12], [48, 12], [48, 48], [12, 48]]), ax: 4, pt: true },
+    { n: "Rechteck", svg: poly([[6, 18], [54, 18], [54, 42], [6, 42]]), ax: 2, pt: true },
+    { n: "Parallelogramm", svg: poly([[16, 18], [56, 18], [44, 42], [4, 42]]), ax: 0, pt: true },
+    { n: "Raute", svg: poly([[30, 4], [48, 30], [30, 56], [12, 30]]), ax: 2, pt: true },
+    { n: "gleichseitiges Dreieck", svg: poly(reg(3, 27, -90)), ax: 3, pt: false },
+    { n: "Trapez", svg: poly([[20, 14], [40, 14], [54, 46], [6, 46]]), ax: 1, pt: false },
+    { n: "Drachenviereck", svg: poly([[30, 4], [46, 22], [30, 56], [14, 22]]), ax: 1, pt: false },
+    { n: "Pfeil", svg: poly([[4, 24], [32, 24], [32, 12], [56, 30], [32, 48], [32, 36], [4, 36]]), ax: 1, pt: false },
+    { n: "Herz", svg: `<path d="M30 52 C 6 36, 4 14, 18 12 C 24 11, 28 15, 30 20 C 32 15, 36 11, 42 12 C 56 14, 54 36, 30 52 Z" class="dsf"/>`, ax: 1, pt: false },
+    { n: "Kreuz", svg: poly([[24, 6], [36, 6], [36, 24], [54, 24], [54, 36], [36, 36], [36, 54], [24, 54], [24, 36], [6, 36], [6, 24], [24, 24]]), ax: 4, pt: true },
+    { n: "Stern", svg: poly(star()), ax: 5, pt: false },
+    { n: "Sechseck", svg: poly(reg(6, 27, 0)), ax: 6, pt: true },
+    { n: "Windrad", svg: [0, 90, 180, 270].map(d => poly(rot(blade, d))).join(""), ax: 0, pt: true },
+    { n: "Propeller", svg: [0, 180].map(d => poly(rot(blade, d))).join(""), ax: 0, pt: true },
+    { n: "Dreiflügler", svg: [0, 120, 240].map(d => poly(rot(blade, d))).join(""), ax: 0, pt: false }
+  ];
+})();
+const shapeSVG = (s, cls = "dsym") => `<svg viewBox="0 0 60 60" class="${cls}" role="img" aria-label="${s.n}">${s.svg}</svg>`;
+const symProp = s => (s.ax > 0 && s.pt ? "achsen- und punktsymmetrisch" : s.ax > 0 ? "nur achsensymmetrisch" : s.pt ? "nur punktsymmetrisch" : "keine Symmetrie");
+const symText = s => `${s.n}: ${s.ax === 0 ? "keine Symmetrieachse" : s.ax === 1 ? "1 Symmetrieachse" : s.ax + " Symmetrieachsen"}, ${s.pt ? "punktsymmetrisch" : "nicht punktsymmetrisch"}.`;
+
+/* ================= Themen ================= */
+const GEN = {};
+
+/* ---- Brüche & rationale Zahlen (P1) ---- */
+GEN.bruch = () => {
+  if (Math.random() < 0.25) {
+    const a = R(-9, 9) || 5, b = R(2, 6) * pick([1, -1]), c = R(1, 6) * pick([1, -1]);
+    const corr = a + b * c;
+    return Q({ topic: "bruch", pos: "P1",
+      prompt: `Berechne ohne Taschenrechner:<div class="dterm">${fmt(a)} + ${negP(b)} · ${negP(c)}</div>`,
+      correct: C.num(corr), wrong: [C.num((a + b) * c), C.num(a - b * c), C.num(-corr)],
+      filler: () => C.num(corr + pick([1, -1]) * R(1, 7)),
+      explain: `Punkt vor Strich: ${negP(b)} · ${negP(c)} = ${fmt(b * c)}. Dann ${fmt(a)} + ${negP(b * c)} = ${fmt(corr)}.` });
+  }
+  const mk = () => { const d = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 12]); let n = R(1, d - 1); while (gcd(n, d) !== 1) n = R(1, d - 1); return new Fr(Math.random() < 0.3 ? -n : n, d); };
+  const a = mk(); let b = mk(); while (b.key() === a.key()) b = mk();
+  const op = pick(["+", "−", "·", ":"]);
+  let res, wrong, how;
+  if (op === "+") { res = a.add(b); wrong = [sfr(a.n + b.n, a.d + b.d), sfr(a.n + b.n, a.d * b.d), a.sub(b)]; how = `Auf den Hauptnenner ${lcm(a.d, b.d)} erweitern, dann die Zähler addieren.`; }
+  else if (op === "−") { res = a.sub(b); wrong = [sfr(a.n - b.n, a.d - b.d), sfr(a.n - b.n, a.d * b.d), a.add(b)]; how = `Auf den Hauptnenner ${lcm(a.d, b.d)} erweitern, dann die Zähler subtrahieren.`; }
+  else if (op === "·") { res = a.mul(b); wrong = [a.div(b), new Fr(-res.n, res.d), new Fr(a.n * b.n, lcm(a.d, b.d))]; how = "Zähler mal Zähler, Nenner mal Nenner, dann kürzen."; }
+  else { res = a.div(b); wrong = [a.mul(b), b.div(a), new Fr(-res.n, res.d)]; how = `Mit dem Kehrwert multiplizieren: ${a.html()} · ${pfr(new Fr(b.d, b.n))}.`; }
+  return Q({ topic: "bruch", pos: "P1",
+    prompt: `Berechne und kürze vollständig:<div class="dterm">${a.html()} ${op} ${pfr(b)}</div>`,
+    correct: C.fr(res), wrong: wrong.map(C.fr),
+    filler: () => C.fr(res.add(new Fr(pick([1, -1]) * R(1, 3), res.d === 1 ? pick([2, 3, 4]) : res.d))),
+    explain: `${how} Ergebnis: ${res.html()}` });
+};
+
+/* ---- Prozent & Anteile (P2) ---- */
+GEN.prozent = () => {
+  const t = R(0, 4);
+  const pct = p => { const g = gcd(p, 100); return frHTML(p / g, 100 / g); };
+  if (t === 0) {
+    const p = pick([5, 10, 15, 20, 25, 30, 40, 60, 75, 80]), G = 20 * R(2, 30), W = G * p / 100;
+    const [txt, q, u] = pick([
+      [`Von ${G} Schülerinnen und Schülern kommen ${p} % mit dem Bus.`, "Wie viele sind das?", ""],
+      [`Ein Fahrrad kostet ${G} €. Im Sale gibt es ${p} % Rabatt.`, "Wie viele Euro spart man?", "€"],
+      [`Bauer Schmidt erntet ${G} kg Äpfel. ${p} % muss er aussortieren.`, "Wie viele kg sind das?", "kg"]]);
+    return Q({ topic: "prozent", pos: "P2", prompt: `${txt} ${q}`,
+      correct: C.pos(W, u), wrong: [C.pos(G - W, u), C.pos(W * 10, u), C.pos(G / p, u)],
+      filler: () => C.pos(W + pick([1, -1]) * R(1, 9) * (W > 40 ? 5 : 1), u),
+      explain: `${p} % = ${pct(p)}, also ${fmt(G)} · ${pct(p)} = ${fmt(W)}${u ? " " + u : ""}.` });
+  }
+  if (t === 1) {
+    const p = pick([5, 10, 15, 20, 25, 30, 40, 60, 75, 80]), G = 20 * R(2, 30), W = G * p / 100;
+    const txt = pick([
+      `An einer Schule mit ${G} Schülerinnen und Schülern nehmen ${W} am Mathe-Wettbewerb teil. Wie viel Prozent sind das?`,
+      `Von ${G} Losen sind ${W} Gewinne. Wie viel Prozent der Lose gewinnen?`,
+      `Ein Pullover kostete ${G} €. Er wird um ${W} € billiger. Um wie viel Prozent wurde er reduziert?`]);
+    return Q({ topic: "prozent", pos: "P2", prompt: txt,
+      correct: C.pos(p, "%"), wrong: [C.pos(W, "%"), C.pos(100 - p, "%"), C.pos(G / W, "%")],
+      filler: () => C.pos(p + pick([5, -5, 10, -10]), "%"),
+      explain: `Prozentsatz = Anteil : Ganzes = ${W} : ${G} = ${fmt(W / G)} = ${p} %.` });
+  }
+  if (t === 2) {
+    const up = Math.random() < 0.5, p = pick([10, 20, 25, 50]), O = 20 * R(2, 15), f = 1 + (up ? 1 : -1) * p / 100, N = O * f;
+    const prompt = up ? `Nach einer Preiserhöhung um ${p} % kostet ein Skateboard ${fmt(N)} €. Wie teuer war es vorher?`
+                      : `Nach einem Rabatt von ${p} % kostet eine Jacke ${fmt(N)} €. Wie teuer war sie vorher?`;
+    const wrong = up ? [C.pos(N * (1 - p / 100), "€"), C.pos(N - p, "€"), C.pos(N * (1 + p / 100), "€")]
+                     : [C.pos(N * (1 + p / 100), "€"), C.pos(N + p, "€"), C.pos(N * (1 - p / 100), "€")];
+    return Q({ topic: "prozent", pos: "P2", prompt, correct: C.pos(O, "€"), wrong,
+      filler: () => C.pos(O + pick([1, -1]) * R(1, 6) * 2, "€"),
+      explain: `${fmt(N)} € sind ${up ? 100 + p : 100 - p} % des alten Preises: ${fmt(N)} € : ${fmt(f)} = ${fmt(O)} €. Nicht ${p} % vom neuen Preis ${up ? "abziehen" : "dazurechnen"}!` });
+  }
+  if (t === 3) {
+    const [r1, r2, upP, downP] = pick([[4, 5, 25, 20], [1, 2, 100, 50], [2, 5, 150, 60], [1, 4, 300, 75], [1, 5, 400, 80]]);
+    const k = pick([2, 3, 4, 5, 6, 8, 10]), a = r1 * k, b = r2 * k, askUp = Math.random() < 0.5;
+    const [s1, s2] = pick([["Im Vorverkauf kostet ein Ticket", "an der Abendkasse"], ["Online kostet ein Spiel", "im Laden"], ["Mit Mitgliedskarte kostet der Eintritt", "ohne Karte"]]);
+    return Q({ topic: "prozent", pos: "P2",
+      prompt: `${s1} ${a} €, ${s2} ${b} €. ` + (askUp ? "Um wie viel Prozent ist der höhere Preis <b>teurer</b> als der niedrigere?" : "Um wie viel Prozent ist der niedrigere Preis <b>billiger</b> als der höhere?"),
+      correct: C.pos(askUp ? upP : downP, "%"), wrong: [C.pos(askUp ? downP : upP, "%"), C.pos(b - a, "%"), C.pos(100 - (askUp ? upP : downP), "%")],
+      filler: () => C.pos((askUp ? upP : downP) + pick([5, -5, 10, -10]), "%"),
+      explain: `Unterschied ${b - a} €. Bezugsgröße ist der Preis, mit dem verglichen wird: ${askUp ? `${b - a} : ${a} = ${upP} %` : `${b - a} : ${b} = ${downP} %`}.` });
+  }
+  const Pr = pick([40, 60, 80, 100, 120, 200]), p = pick([10, 20, 25, 50]), s = pick([10, 20, 25, 50]);
+  const mid = Pr * (1 - p / 100), F = mid * (1 - s / 100);
+  return Q({ topic: "prozent", pos: "P3",
+    prompt: `Eine Hose kostet ${Pr} €. Sie wird um ${p} % reduziert. Später wird der neue Preis noch einmal um ${s} % gesenkt. Wie hoch ist der Endpreis?`,
+    correct: C.pos(F, "€"), wrong: [C.pos(Pr * (1 - (p + s) / 100), "€"), C.pos(mid - s, "€"), C.pos(Pr * (1 - p / 100) * s / 100, "€")],
+    filler: () => C.pos(F + pick([1, -1]) * R(1, 8), "€"),
+    explain: `${Pr} € · ${fmt(1 - p / 100)} = ${fmt(mid)} €, dann ${fmt(mid)} € · ${fmt(1 - s / 100)} = ${fmt(F)} €. Prozentsätze nicht einfach addieren!` });
+};
+
+/* ---- Zuordnungen & Verhältnisse (P7) ---- */
+GEN.zuord = () => {
+  const t = R(0, 4);
+  if (t === 0) {
+    const u = pick([0.4, 0.5, 0.8, 1.2, 1.25, 1.5, 2.5, 3.5]); const x1 = R(2, 8); let x2 = R(3, 15); while (x2 === x1) x2 = R(3, 15);
+    const item = pick(["Futterknödel", "Kuchenstücke", "Lose", "Bleistifte", "Brötchen"]), y1 = x1 * u, y2 = x2 * u;
+    return Q({ topic: "zuord", pos: "P7", prompt: `${x1} ${item} kosten ${fmt(y1)} €. Wie viel kosten ${x2} ${item} zum gleichen Stückpreis?`,
+      correct: C.pos(y2, "€"), wrong: [C.pos(x1 * y1 / x2, "€"), C.pos(y1 + (x2 - x1), "€"), C.pos(y2 + u, "€")],
+      filler: () => C.pos(y2 + pick([1, -1]) * u * R(2, 4), "€"),
+      explain: `Proportional: 1 Stück kostet ${fmt(y1)} € : ${x1} = ${fmt(u)} €. ${x2} · ${fmt(u)} € = ${fmt(y2)} €.` });
+  }
+  if (t === 1) {
+    const ctx = pick([
+      { as: [40, 50, 60, 80, 100, 120, 150], ds: [10, 12, 15, 20, 24, 30], bs: [20, 25, 30, 40, 48, 50, 60, 75, 80, 90, 100, 120, 150, 200, 240, 300],
+        s: (a, d, b) => `Ein Futtervorrat reicht ${d} Tage, wenn täglich ${a} g gefüttert werden. Wie viele Tage reicht er bei ${b} g pro Tag?`, u: "Tage", f: "Tagesmenge · Tage" },
+      { as: [15, 16, 18, 20], ds: [12, 15, 16, 18, 20, 24], bs: [12, 15, 16, 18, 20, 24],
+        s: (a, d, b) => `Eine Treppe hat ${d} Stufen mit je ${a} cm Höhe. Wie viele Stufen bräuchte sie bei ${b} cm Stufenhöhe?`, u: "Stufen", f: "Stufenhöhe · Stufenzahl" },
+      { as: [4, 5, 6, 8, 10, 12], ds: [15, 20, 30, 40, 45, 60, 90], bs: [3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20],
+        s: (a, d, b) => `Bei einem Zufluss von ${a} Litern pro Minute ist eine Regentonne nach ${d} Minuten voll. Wie viele Minuten dauert es bei ${b} Litern pro Minute?`, u: "min", f: "Zufluss · Zeit" },
+      { as: [3, 4, 5, 6, 8], ds: [6, 8, 10, 12, 15, 20], bs: [2, 3, 4, 5, 6, 8, 10, 12],
+        s: (a, d, b) => `${a} gleich starke Pumpen leeren ein Becken in ${d} Stunden. Wie viele Stunden brauchen ${b} solche Pumpen?`, u: "h", f: "Pumpen · Stunden" }]);
+    let a, d, b;
+    for (let g = 0; g < 200; g++) { a = pick(ctx.as); d = pick(ctx.ds); const P = a * d; const c = ctx.bs.filter(x => x !== a && P % x === 0 && P / x !== d); if (c.length) { b = pick(c); break; } }
+    const Pd = a * d, ans = Pd / b;
+    return Q({ topic: "zuord", pos: "P7", prompt: ctx.s(a, d, b),
+      correct: C.pos(ans, ctx.u), wrong: [C.pos(d * b / a, ctx.u), C.pos(d + (a - b), ctx.u), C.pos(a * b / d, ctx.u)],
+      filler: () => C.pos(ans + pick([1, -1]) * R(1, 5), ctx.u),
+      explain: `Antiproportional: ${ctx.f} bleibt gleich, ${a} · ${d} = ${Pd}. Also ${Pd} : ${b} = ${ans} ${ctx.u}.` });
+  }
+  if (t === 2) {
+    const [m, n] = pick([[4, 3], [3, 2], [2, 1], [5, 3], [3, 1], [5, 4], [2, 3], [3, 5]]), k = R(2, 8);
+    const c = pick([
+      { s: T => `In einer Klasse ist das Verhältnis Mädchen : Jungen = ${m} : ${n}. Die Klasse hat ${T} Kinder. Wie viele Mädchen sind es?`, f: 1, u: "" },
+      { s: T => `In einer Urne liegen rote und blaue Kugeln im Verhältnis ${m} : ${n}. Es sind ${T} Kugeln. Wie viele rote Kugeln sind es?`, f: 1, u: "" },
+      { s: T => `Apfelschorle wird aus Saft und Wasser im Verhältnis ${m} : ${n} gemischt. Wie viel ml Saft braucht man für ${T} ml Schorle?`, f: 50, u: "ml" }]);
+    const unit = k * c.f, T = (m + n) * unit, ans = m * unit;
+    return Q({ topic: "zuord", pos: "P7", prompt: c.s(T),
+      correct: C.pos(ans, c.u), wrong: [C.pos(n * unit, c.u), C.pos(T / m, c.u), C.pos(T - m, c.u)],
+      filler: () => C.pos(ans + pick([1, -1]) * unit, c.u),
+      explain: `${m} + ${n} = ${m + n} Teile. 1 Teil = ${T} : ${m + n} = ${unit}. ${m} Teile = ${ans}${c.u ? " " + c.u : ""}.` });
+  }
+  if (t === 3) {
+    const rs = [[16, 9], [4, 3], [3, 2], [5, 4], [7, 3]], [w, h] = pick(rs), k = pick([10, 20, 30, 40, 60, 80, 120]);
+    return Q({ topic: "zuord", pos: "P7", prompt: `Ein Bildschirm ist ${w * k} Pixel breit und ${h * k} Pixel hoch. Wie lautet das vollständig gekürzte Seitenverhältnis Breite : Höhe?`,
+      correct: C.txt(`${w} : ${h}`), wrong: [C.txt(`${h} : ${w}`), ...shuffle(rs.filter(r => r[0] !== w)).map(r => C.txt(`${r[0]} : ${r[1]}`))],
+      explain: `Beide Zahlen durch den größten gemeinsamen Teiler ${k} teilen: ${w * k} : ${h * k} = ${w} : ${h}.` });
+  }
+  const type = R(0, 2); let xs, ys, why;
+  if (type === 0) { const u = R(2, 6); xs = shuffle([1, 2, 3, 4, 5, 6, 8, 10]).slice(0, 3).sort((p, q) => p - q); ys = xs.map(x => x * u); why = `Der Quotient y : x ist immer ${u}. Verdoppelt man x, verdoppelt sich y.`; }
+  else if (type === 1) { const Pd = pick([24, 36, 48, 60, 72, 120]); const dv = []; for (let i = 1; i <= Pd; i++) if (Pd % i === 0) dv.push(i); xs = shuffle(dv.filter(v => v <= 20)).slice(0, 3).sort((p, q) => p - q); ys = xs.map(x => Pd / x); why = `Das Produkt x · y ist immer ${Pd}. Verdoppelt man x, halbiert sich y.`; }
+  else { const c = R(2, 9); xs = shuffle([1, 2, 3, 4, 5, 6, 8]).slice(0, 3).sort((p, q) => p - q); ys = xs.map(x => x + c); why = `Weder der Quotient y : x noch das Produkt x · y ist konstant (hier gilt y = x + ${c}).`; }
+  const names = ["proportional", "antiproportional", "weder noch"];
+  return Q({ topic: "zuord", pos: "P7", prompt: `Welche Zuordnung zeigt die Tabelle?${table("<i>x</i>", "<i>y</i>", xs, ys)}`,
+    correct: C.txt(names[type]), wrong: names.filter((_, i) => i !== type).map(C.txt), n: 3, explain: why });
+};
+
+/* ---- Terme & Formeln (P1/P6/P8) ---- */
+const sup2 = "<sup>2</sup>";
+function termAB(ca, cb) {
+  const co = (c, v) => (c === 1 ? v : c === -1 ? "−" + v : fmt(c) + v);
+  if (ca === 0) return iv(co(cb, "b"));
+  if (cb === 0) return iv(co(ca, "a"));
+  return iv(`${co(ca, "a")} ${cb < 0 ? "−" : "+"} ${co(Math.abs(cb), "b")}`);
+}
+GEN.terme = () => {
+  const t = R(0, 4);
+  if (t === 0) {
+    const TT = [
+      { d: "x + x·y − y", s: "X + X·Y − Y", f: (x, y) => x + x * y - y, w: (x, y) => [(x + x) * y - y, x + x * y + y] },
+      { d: "(x − y)·y", s: "(X − Y)·Y", f: (x, y) => (x - y) * y, w: (x, y) => [x - y * y, (x + y) * y] },
+      { d: "2x − y", s: "2·X − Y", f: (x, y) => 2 * x - y, w: (x, y) => [2 * x + y, 2 + x - y] },
+      { d: "x·y − y", s: "X·Y − Y", f: (x, y) => x * y - y, w: (x, y) => [x * y + y, -x * y - y] },
+      { d: "x² − y", s: "X² − Y", f: (x, y) => x * x - y, w: (x, y) => [-x * x - y, 2 * x - y] },
+      { d: "3x − 2y", s: "3·X − 2·Y", f: (x, y) => 3 * x - 2 * y, w: (x, y) => [3 * x + 2 * y, 3 * x - 2 + y] }];
+    const T = pick(TT); let x = R(-5, 5) || -2, y = R(-5, 5) || 3; if (x > 0 && y > 0) x = -x;
+    const v = T.f(x, y), sub = T.s.replace(/X/g, negP(x)).replace(/Y/g, negP(y));
+    return Q({ topic: "terme", pos: "P1", prompt: `Berechne den Wert des Terms für <i>x</i> = ${fmt(x)} und <i>y</i> = ${fmt(y)}:<div class="dterm">${iv(T.d)}</div>`,
+      correct: C.num(v), wrong: T.w(x, y).map(z => C.num(z)).concat([C.num(-v)]), filler: () => C.num(v + pick([1, -1]) * R(1, 6)),
+      explain: `Einsetzen mit Klammern: ${sub} = ${fmt(v)}.` });
+  }
+  if (t === 1) {
+    const ty = R(0, 2); const x = (R(1, 6)) * pick([1, -1]); const y = R(-9, 9) || 4;
+    let term, V, wrong, ex;
+    if (ty === 0) { term = "2x − y"; V = 2 * x - y; wrong = [-y, 2 * x + V, (V + 2 * x)]; ex = `2 · ${negP(x)} − y = ${fmt(V)}, also y = ${fmt(2 * x)} − ${negP(V)} = ${fmt(y)}.`; }
+    else if (ty === 1) { term = "3x + y"; V = 3 * x + y; wrong = [V + 3 * x, -y, 3 * x - V]; ex = `3 · ${negP(x)} + y = ${fmt(V)}, also y = ${fmt(V)} − ${negP(3 * x)} = ${fmt(y)}.`; }
+    else { term = "x · y"; V = x * y; wrong = [V * x, V - x, -y]; ex = `${negP(x)} · y = ${fmt(V)}, also y = ${fmt(V)} : ${negP(x)} = ${fmt(y)}.`; }
+    return Q({ topic: "terme", pos: "P1", prompt: `Der Term ${iv(term)} hat für <i>x</i> = ${fmt(x)} den Wert ${fmt(V)}. Welchen Wert hat <i>y</i>?`,
+      correct: C.num(y), wrong: wrong.map(z => C.num(z)), filler: () => C.num(y + pick([1, -1]) * R(1, 5)), explain: ex });
+  }
+  if (t === 2) {
+    let a1, b1, a2, b2;
+    do { a1 = R(1, 6); b1 = R(1, 6); a2 = R(-5, 5) || -2; b2 = R(-5, 5) || 3; } while (a1 + a2 === 0 || b1 + b2 === 0 || a2 === 1 || b2 === 1);
+    const sg = (c, v) => (c < 0 ? "− " : "+ ") + (Math.abs(c) === 1 ? "" : Math.abs(c)) + v;
+    return Q({ topic: "terme", pos: "P8", prompt: `Fasse so weit wie möglich zusammen:<div class="dterm">${iv(`${a1 === 1 ? "" : a1}a + ${b1 === 1 ? "" : b1}b ${sg(a2, "a")} ${sg(b2, "b")}`)}</div>`,
+      correct: C.txt(termAB(a1 + a2, b1 + b2)),
+      wrong: [C.txt(termAB(a1 - a2, b1 + b2)), C.txt(termAB(a1 + a2, b1 - b2)), C.txt(iv(`${a1 + a2 + b1 + b2}ab`))],
+      filler: () => C.txt(termAB(a1 + a2 + pick([1, -1]), b1 + b2)),
+      explain: `Nur gleichartige Glieder zusammenfassen: ${a1} ${a2 < 0 ? "−" : "+"} ${Math.abs(a2)} = ${fmt(a1 + a2)} (für ${iv("a")}), ${b1} ${b2 < 0 ? "−" : "+"} ${Math.abs(b2)} = ${fmt(b1 + b2)} (für ${iv("b")}).` });
+  }
+  if (t === 3) {
+    if (Math.random() < 0.5) {
+      const k = R(2, 5), x2 = v => `${v}${iv("x")}${sup2}`;
+      return Q({ topic: "terme", pos: "P8", prompt: `Aus einem Quadrat mit der Seitenlänge ${k}${iv("x")} wird in der Mitte ein Quadrat mit der Seitenlänge ${iv("x")} ausgeschnitten. Welcher Term beschreibt den grauen Flächeninhalt?`,
+        fig: figFrame(k, `${k}x`, "x"),
+        correct: C.txt(x2(k * k - 1)), wrong: [C.txt(x2(k - 1)), C.txt(x2(k * k)), C.txt(`${4 * (k - 1)}${iv("x")}`)],
+        explain: `(${k}${iv("x")})${sup2} − ${iv("x")}${sup2} = ${k * k}${iv("x")}${sup2} − ${iv("x")}${sup2} = ${k * k - 1}${iv("x")}${sup2}.` });
+    }
+    const p = R(2, 5); let q = R(1, 4); while (q === p) q = R(1, 4);
+    const askA = Math.random() < 0.5, A = p * q, U = 2 * (p + q), a2 = v => `${v === 1 ? "" : v}${iv("a")}${sup2}`, a1 = v => `${v === 1 ? "" : v}${iv("a")}`;
+    return Q({ topic: "terme", pos: "P8", prompt: `Ein Rechteck ist ${a1(p)} lang und ${a1(q)} breit. Welcher Term beschreibt ${askA ? "den Flächeninhalt" : "den Umfang"}?`,
+      correct: C.txt(askA ? a2(A) : a1(U)), wrong: askA ? [C.txt(a1(A)), C.txt(a2(p + q)), C.txt(a1(U))] : [C.txt(a1(p + q)), C.txt(a2(A)), C.txt(a2(U))],
+      explain: askA ? `${a1(p)} · ${a1(q)} = ${A}·${iv("a")}·${iv("a")} = ${a2(A)}.` : `2 · (${a1(p)} + ${a1(q)}) = 2 · ${a1(p + q)} = ${a1(U)}.` });
+  }
+  if (Math.random() < 0.5) {
+    const Cs = [-10, 0, 5, 10, 15, 20, 25, 30, 35, 40, 100], Cv = pick(Cs), Fv = Cv * 9 / 5 + 32, fwd = Math.random() < 0.5;
+    const formula = `<div class="dterm"><i>T</i><sub>F</sub> = ${frHTML(9, 5)} · <i>T</i><sub>C</sub> + 32</div>`;
+    if (fwd) return Q({ topic: "terme", pos: "P6", prompt: `Umrechnung Celsius in Fahrenheit:${formula}Wie viel °F entsprechen ${fmt(Cv)} °C?`,
+      correct: C.num(Fv, "°F"), wrong: [C.num((Cv + 32) * 9 / 5, "°F"), C.num(Cv * 9 / 5, "°F"), C.num(Cv * 5 / 9 + 32, "°F")],
+      filler: () => C.num(Fv + pick([1, -1]) * R(2, 9), "°F"), explain: `${frHTML(9, 5)} · ${negP(Cv)} + 32 = ${fmt(Cv * 9 / 5)} + 32 = ${fmt(Fv)} °F.` });
+    return Q({ topic: "terme", pos: "P6", prompt: `Umrechnung Celsius in Fahrenheit:${formula}Wie viel °C entsprechen ${fmt(Fv)} °F?`,
+      correct: C.num(Cv, "°C"), wrong: [C.num(Fv * 5 / 9 - 32, "°C"), C.num((Fv + 32) * 5 / 9, "°C"), C.num((Fv - 32) * 9 / 5, "°C")],
+      filler: () => C.num(Cv + pick([1, -1]) * R(2, 9), "°C"), explain: `Rückwärts: erst 32 abziehen, dann durch ${frHTML(9, 5)} teilen: (${fmt(Fv)} − 32) · ${frHTML(5, 9)} = ${fmt(Cv)} °C.` });
+  }
+  const base = pick([3, 3.5, 4]), per = pick([1.5, 2, 2.5]), km = R(2, 16), Pp = base + per * km;
+  return Q({ topic: "terme", pos: "P6", prompt: `Ein Taxi kostet ${fmt(base)} € Grundgebühr plus ${fmt(per)} € pro km:<div class="dterm">Preis = ${fmt(base)} + ${fmt(per)} · km</div>Eine Fahrt kostet ${fmt(Pp)} €. Wie viele km war sie lang?`,
+    correct: C.pos(km, "km"), wrong: [C.pos(Pp / per, "km"), C.pos((Pp + base) / per, "km"), C.pos(Pp - base, "km")],
+    filler: () => C.pos(km + pick([1, -1]) * R(1, 3), "km"), explain: `(${fmt(Pp)} − ${fmt(base)}) : ${fmt(per)} = ${fmt(Pp - base)} : ${fmt(per)} = ${km} km.` });
+};
+
+/* ---- Winkel & Dreiecke (P3–P5) ---- */
+GEN.winkel = () => {
+  const t = R(0, 4);
+  if (t <= 1) {
+    const opts = []; for (let a = 35; a <= 145; a += 5) if (a < 80 || a > 100) opts.push(a);
+    const th = pick(opts), POS = ["TR", "TL", "BL", "BR"], val = p => (p === "TR" || p === "BL" ? th : 180 - th);
+    const g = { inter: R(1, 2), pos: pick(POS) }; let a;
+    do { a = { inter: R(1, 2), pos: pick(POS) }; } while (a.inter === g.inter && a.pos === g.pos);
+    const gv = val(g.pos), av = val(a.pos), opp = { TR: "BL", BL: "TR", TL: "BR", BR: "TL" };
+    let why;
+    if (a.inter === g.inter) why = gv === av ? "Scheitelwinkel sind gleich groß." : "Nebenwinkel ergänzen sich zu 180°.";
+    else if (a.pos === g.pos) why = "Stufenwinkel an Parallelen sind gleich groß.";
+    else if (a.pos === opp[g.pos]) why = "Wechselwinkel an Parallelen sind gleich groß.";
+    else why = "Über den Stufenwinkel und dann den Nebenwinkel: zusammen 180°.";
+    return Q({ topic: "winkel", pos: "P3", prompt: `Es gilt g ∥ h. Bestimme den Winkel α. (Rechnen, nicht messen!)`,
+      fig: figParallel(th, [{ ...g, label: gv + "°" }, { ...a, label: "α", ask: true }]),
+      correct: C.deg(av), wrong: [C.deg(180 - av), C.deg(Math.abs(90 - av)), C.deg(360 - 2 * av)],
+      filler: () => C.deg(av + pick([1, -1]) * R(1, 4) * 5),
+      explain: `${why} α = ${gv === av ? gv + "°" : "180° − " + gv + "° = " + av + "°"}.` });
+  }
+  if (t === 2) {
+    if (Math.random() < 0.5) {
+      const al = R(4, 22) * 5 - (Math.random() < 0.5 ? 3 : 0); let be = R(4, 22) * 5 + (Math.random() < 0.5 ? 2 : 0);
+      while (al + be > 165) be -= 10;
+      const ga = 180 - al - be;
+      return Q({ topic: "winkel", pos: "P4", prompt: `In einem Dreieck ist α = ${al}° und β = ${be}°. Wie groß ist γ?`,
+        correct: C.deg(ga), wrong: [C.deg(360 - al - be), C.deg(180 - al), C.deg(al + be)], filler: () => C.deg(ga + pick([1, -1]) * R(1, 4) * 5),
+        explain: `Winkelsumme im Dreieck: γ = 180° − ${al}° − ${be}° = ${ga}°.` });
+    }
+    const top = Math.random() < 0.5;
+    if (top) {
+      const g = R(2, 16) * 10; const b = (180 - g) / 2;
+      return Q({ topic: "winkel", pos: "P5", prompt: `Das Dreieck ABC ist gleichschenklig mit der Basis AB. Bestimme den Basiswinkel α.`, fig: figIso(g + "°", "?"),
+        correct: C.deg(b), wrong: [C.deg(180 - g), C.deg(g), C.deg(90 - g / 2 + 10)], filler: () => C.deg(b + pick([1, -1]) * R(1, 4) * 5),
+        explain: `Die Basiswinkel sind gleich groß: α = (180° − ${g}°) : 2 = ${b}°.` });
+    }
+    const b = R(4, 17) * 5, g = 180 - 2 * b;
+    return Q({ topic: "winkel", pos: "P5", prompt: `Das Dreieck ABC ist gleichschenklig mit der Basis AB. Bestimme den Winkel γ an der Spitze.`, fig: figIso("?", b + "°"),
+      correct: C.deg(g), wrong: [C.deg(180 - b), C.deg(b), C.deg(90 - b)], filler: () => C.deg(g + pick([1, -1]) * R(1, 4) * 5),
+      explain: `Beide Basiswinkel sind ${b}°: γ = 180° − 2 · ${b}° = ${g}°.` });
+  }
+  if (t === 3) {
+    const tri = s => { const a = R(3, 12) * 5, b = R(3, 12) * 5; return [a, b, s - a - b]; };
+    let c; do { c = tri(180); } while (c[2] < 15);
+    const bad = [170, 190, 200].map(s => { let w; do { w = tri(s); } while (w[2] < 15); return w; });
+    const f = w => w.map(v => v + "°").join(", ");
+    return Q({ topic: "winkel", pos: "P8", prompt: "Welche drei Winkel können zu <b>einem</b> Dreieck gehören?",
+      correct: C.txt(f(c)), wrong: bad.map(w => C.txt(f(w))), explain: `Die Winkelsumme im Dreieck ist 180°: ${c.join("° + ")}° = 180°.` });
+  }
+  const a = R(2, 7), b = R(a + 1, a + 6), c = R(b, a + b - 1);
+  const w1 = [a, b, a + b], w2 = [a, b, a + b + R(1, 4)], aa = R(2, 4), w3 = [aa, aa + 1, 2 * aa + R(3, 6)];
+  const f = w => w.map(v => v + " cm").join(", ");
+  return Q({ topic: "winkel", pos: "P8", prompt: "Aus welchen drei Strecken kann man ein Dreieck bauen?",
+    correct: C.txt(f([a, b, c])), wrong: [w1, w2, w3].map(w => C.txt(f(w))),
+    filler: () => { const x = R(2, 6), y = R(x, x + 5); return C.txt(f([x, y, x + y + R(0, 5)])); },
+    explain: `Die zwei kürzeren Seiten müssen zusammen länger sein als die längste: ${a} + ${b} = ${a + b} > ${c}.` });
+};
+
+/* ---- Symmetrie (P5) ---- */
+GEN.sym = () => {
+  const t = R(0, 3);
+  if (t === 0) {
+    const s = pick(SHAPES), all = ["nur achsensymmetrisch", "nur punktsymmetrisch", "achsen- und punktsymmetrisch", "keine Symmetrie"];
+    return Q({ topic: "dsym", pos: "P5", prompt: "Welche Symmetrie hat die Figur?", fig: shapeSVG(s, "dsym dbig"),
+      correct: C.txt(symProp(s)), wrong: all.map(C.txt), explain: symText(s) + " Punktsymmetrisch heißt: Nach einer halben Drehung (180°) sieht die Figur gleich aus." });
+  }
+  if (t === 1) {
+    const s = pick(SHAPES.filter(x => !x.n.startsWith("Buchstabe") || x.ax > 0));
+    return Q({ topic: "dsym", pos: "P5", prompt: "Wie viele Symmetrieachsen hat die Figur?", fig: shapeSVG(s, "dsym dbig"),
+      correct: C.txt(String(s.ax)), wrong: shuffle([0, 1, 2, 3, 4, 5, 6].filter(v => v !== s.ax)).map(v => C.txt(String(v))), explain: symText(s) });
+  }
+  const preds = [
+    { q: "Welche Figur ist <b>punktsymmetrisch, aber nicht achsensymmetrisch</b>?", f: s => s.pt && s.ax === 0 },
+    { q: "Welche Figur hat <b>genau eine</b> Symmetrieachse?", f: s => s.ax === 1 },
+    { q: "Welche Figur hat <b>mehr als zwei</b> Symmetrieachsen?", f: s => s.ax > 2 },
+    { q: "Welche Figur ist <b>punktsymmetrisch</b>?", f: s => s.pt },
+    { q: "Welche Figur ist <b>achsensymmetrisch, aber nicht punktsymmetrisch</b>?", f: s => s.ax > 0 && !s.pt }];
+  const pr = pick(preds), yes = pick(SHAPES.filter(pr.f)), no = shuffle(SHAPES.filter(s => !pr.f(s))).slice(0, 3);
+  const opt = s => ({ html: shapeSVG(s), key: "s" + s.n, ok: true });
+  return Q({ topic: "dsym", pos: "P5", prompt: pr.q, pics: true, correct: opt(yes), wrong: no.map(opt), explain: symText(yes) });
+};
+
+/* ---- Wahrscheinlichkeit (P6) ---- */
+const COLORS = [["rote", "rot"], ["gelbe", "gelb"], ["grüne", "grün"], ["blaue", "blau"], ["weiße", "weiß"]];
+function bag() {
+  const k = pick([2, 3, 3]), cols = shuffle(COLORS).slice(0, k), cnt = cols.map(() => R(2, 7));
+  const item = pick(["Kugeln", "Murmeln", "Perlen"]), box = pick(["In einem Beutel", "In einer Dose", "In einer Schale"]);
+  const list = cols.map((c, i) => `${cnt[i]} ${c[0]}`), desc = list.length === 2 ? list.join(" und ") : list.slice(0, -1).join(", ") + " und " + list[list.length - 1];
+  const one = { Kugeln: "Eine Kugel", Murmeln: "Eine Murmel", Perlen: "Eine Perle" }[item];
+  return { cols, cnt, n: cnt.reduce((a, b) => a + b, 0), text: `${box} liegen ${desc} ${item}.`, item, one };
+}
+const F = (n, d) => new Fr(n, d);
+GEN.wkt = () => {
+  const t = R(0, 5);
+  if (t === 0) {
+    if (Math.random() < 0.5) {
+      const b = bag(), i = R(0, b.cols.length - 1), c = b.cnt[i], p = F(c, b.n);
+      return Q({ topic: "wkt", pos: "P6", prompt: `${b.text} ${b.one} wird zufällig gezogen. Wie groß ist die Wahrscheinlichkeit für <b>${b.cols[i][1]}</b>?`,
+        correct: C.prob(p), wrong: [C.prob(sfr(c, b.n - c)), C.prob(F(1, b.cols.length)), C.prob(F(c, b.n + 1))], filler: () => C.prob(F(R(1, b.n - 1), b.n)),
+        explain: `Laplace: günstige : mögliche = ${frHTML(c, b.n)}${p.d !== b.n ? " = " + p.html() : ""}.` });
+    }
+    const w = pick(["BANANE", "ANANAS", "KAKADU", "SIEBEN", "PAPAYA", "TOMATE"]), letters = [...w], uniq = [...new Set(letters)];
+    const L = pick(uniq), c = letters.filter(x => x === L).length, p = F(c, 6);
+    return Q({ topic: "wkt", pos: "P6", prompt: `Die sechs Seiten eines Würfels tragen die Buchstaben ${letters.join(" – ")}. Wie groß ist die Wahrscheinlichkeit, bei einem Wurf <b>${L}</b> zu werfen?`,
+      correct: C.prob(p), wrong: [C.prob(F(1, 6)), C.prob(F(1, uniq.length)), C.prob(F(c, uniq.length))], filler: () => C.prob(F(R(1, 5), 6)),
+      explain: `${L} steht auf ${c} von 6 Seiten: ${frHTML(c, 6)}${p.d !== 6 ? " = " + p.html() : ""}.` });
+  }
+  if (t === 1) {
+    const b = bag(); let i = R(0, b.cols.length - 1); while (b.cnt[i] < 2) i = R(0, b.cols.length - 1);
+    const c = b.cnt[i], n = b.n, p = F(c * (c - 1), n * (n - 1));
+    return Q({ topic: "wkt", pos: "P6", prompt: `${b.text} Zwei werden nacheinander <b>ohne Zurücklegen</b> gezogen. Wie groß ist die Wahrscheinlichkeit, dass <b>beide ${b.cols[i][0].replace(/e$/, "")}</b> sind?`,
+      correct: C.prob(p), wrong: [C.prob(F(c * c, n * n)), C.prob(F(c * (c - 1), n * n)), C.prob(F(2 * c * (c - 1), n * (n - 1)))], filler: () => C.prob(F(R(1, 12), n * (n - 1))),
+      explain: `Ein Pfad: ${frHTML(c, n)} · ${frHTML(c - 1, n - 1)} = ${p.html()}. Beim zweiten Zug fehlt eine Kugel, deshalb werden Zähler und Nenner kleiner.` });
+  }
+  if (t === 2) {
+    const b = bag(); const [i, j] = shuffle([...b.cols.keys()]).slice(0, 2);
+    const x = b.cnt[i], y = b.cnt[j], n = b.n, p = F(2 * x * y, n * (n - 1));
+    const art = c => "eine " + c[0];
+    return Q({ topic: "wkt", pos: "P6", prompt: `${b.text} Zwei werden nacheinander <b>ohne Zurücklegen</b> gezogen. Wie groß ist die Wahrscheinlichkeit für <b>${art(b.cols[i])} und ${art(b.cols[j])}</b> Kugel (Reihenfolge egal)?`.replace("Kugel (", b.item === "Kugeln" ? "Kugel (" : b.item.slice(0, -1) + " ("),
+      correct: C.prob(p), wrong: [C.prob(F(x * y, n * (n - 1))), C.prob(F(2 * x * y, n * n)), C.prob(F(x * y, n * n))], filler: () => C.prob(F(R(1, 20), n * (n - 1))),
+      explain: `Zwei Pfade (${b.cols[i][1]}–${b.cols[j][1]} und ${b.cols[j][1]}–${b.cols[i][1]}): 2 · ${frHTML(x, n)} · ${frHTML(y, n - 1)} = ${p.html()}.` });
+  }
+  if (t === 3) {
+    const v = R(0, 2);
+    if (v === 0) {
+      const s = R(3, 11), cnt = 6 - Math.abs(s - 7), pairs = [];
+      for (let a = 1; a <= 6; a++) { const b2 = s - a; if (b2 >= 1 && b2 <= 6) pairs.push(`(${a}|${b2})`); }
+      return Q({ topic: "wkt", pos: "P6", prompt: `Ein Würfel wird zweimal geworfen. Wie groß ist die Wahrscheinlichkeit für die <b>Augensumme ${s}</b>?`,
+        correct: C.prob(F(cnt, 36)), wrong: [C.prob(F(1, 11)), C.prob(F(cnt, 12)), C.prob(F(cnt + 1, 36))], filler: () => C.prob(F(R(1, 6), 36)),
+        explain: `36 gleich wahrscheinliche Paare. Günstig: ${pairs.join(", ")}, also ${frHTML(cnt, 36)}${F(cnt, 36).d !== 36 ? " = " + F(cnt, 36).html() : ""}.` });
+    }
+    if (v === 1) {
+      const ev = pick([["eine gerade Zahl", 3], ["eine Zahl größer als 4", 2], ["eine 1 oder 2", 2], ["keine 6", 5]]);
+      const p = F(ev[1], 36);
+      return Q({ topic: "wkt", pos: "P6", prompt: `Ein Würfel wird zweimal geworfen. Wie groß ist die Wahrscheinlichkeit, <b>erst eine 6 und dann ${ev[0]}</b> zu werfen?`,
+        correct: C.prob(F(ev[1], 36)), wrong: [C.prob(F(1, 6).add(F(ev[1], 6))), C.prob(F(2 * ev[1], 36)), C.prob(F(ev[1], 6))], filler: () => C.prob(F(R(1, 8), 36)),
+        explain: `Pfadregel: ${frHTML(1, 6)} · ${frHTML(ev[1], 6)} = ${frHTML(ev[1], 36)}${p.d !== 36 ? " = " + p.html() : ""}. Die Reihenfolge ist vorgegeben, also nur ein Pfad.` });
+    }
+    return Q({ topic: "wkt", pos: "P6", prompt: "Zwei Würfel werden geworfen. Wie groß ist die Wahrscheinlichkeit für einen <b>Pasch</b> (zwei gleiche Augenzahlen)?",
+      correct: C.prob(F(1, 6)), wrong: [C.prob(F(1, 36)), C.prob(F(1, 12)), C.prob(F(1, 3))],
+      explain: `6 günstige Paare (1|1) … (6|6) von 36: ${frHTML(6, 36)} = ${frHTML(1, 6)}.` });
+  }
+  if (t === 4) {
+    const p = pick([F(1, 2), F(1, 3), F(1, 4), F(1, 5), F(1, 6), F(2, 5)]), q = F(1, 1).sub(p), ans = F(1, 1).sub(q.mul(q));
+    const ctx = p.key() === "1/6" ? "Ein Würfel wird zweimal geworfen. Wie groß ist die Wahrscheinlichkeit für <b>mindestens eine 6</b>?"
+      : `Ein Glücksrad bleibt mit der Wahrscheinlichkeit ${p.html()} auf Rot stehen. Es wird zweimal gedreht. Wie groß ist die Wahrscheinlichkeit für <b>mindestens einmal Rot</b>?`;
+    return Q({ topic: "wkt", pos: "P6", prompt: ctx,
+      correct: C.prob(ans), wrong: [C.prob(p.mul(F(2, 1))), C.prob(q.mul(q)), C.prob(p.mul(q).mul(F(2, 1))), C.prob(p.mul(p))],
+      explain: `Gegenereignis „kein einziges Mal“: ${q.html()} · ${q.html()} = ${q.mul(q).html()}. Also 1 − ${q.mul(q).html()} = ${ans.html()}.` });
+  }
+  const a = F(R(3, 8), 10), b = F(R(1, 4), 5), nb = F(1, 1).sub(b), ans = a.mul(nb);
+  return Q({ topic: "wkt", pos: "P4", prompt: `Max sieht morgens am Futterhaus mit der Wahrscheinlichkeit ${a.html()} Spatzen und – unabhängig davon – mit ${b.html()} Meisen. Wie groß ist die Wahrscheinlichkeit für <b>Spatzen, aber keine Meisen</b>?`,
+    correct: C.prob(ans), wrong: [C.prob(a.sub(b)), C.prob(a.mul(b)), C.prob(F(1, 1).sub(a).mul(b)), C.prob(nb), C.prob(a)],
+    filler: () => C.prob(F(R(1, 49), 50)),
+    explain: `Keine Meisen: 1 − ${b.html()} = ${nb.html()}. Unabhängig, also multiplizieren: ${a.html()} · ${nb.html()} = ${ans.html()}.` });
+};
+
+/* ---- Flächen & Körper (P8) ---- */
+GEN.flaeche = () => {
+  const t = R(0, 5);
+  if (t === 0) {
+    const g = R(4, 14), h = R(3, 12), A = g * h / 2;
+    return Q({ topic: "flaeche", pos: "P8", prompt: "Berechne den Flächeninhalt des Dreiecks.", fig: figTri(g, h),
+      correct: C.pos(A, "cm²"), wrong: [C.pos(g * h, "cm²"), C.pos(g + h, "cm²"), C.pos(A / 2, "cm²")], filler: () => C.pos(A + pick([1, -1]) * R(1, 6), "cm²"),
+      explain: `A = g · h : 2 = ${g} · ${h} : 2 = ${fmt(A)} cm².` });
+  }
+  if (t === 1) {
+    const a = R(6, 14), c = R(2, a - 2), h = R(2, 8), A = (a + c) / 2 * h;
+    return Q({ topic: "flaeche", pos: "P8", prompt: "Berechne den Flächeninhalt des Trapezes.", fig: figTrap(a, c, h),
+      correct: C.pos(A, "cm²"), wrong: [C.pos((a + c) * h, "cm²"), C.pos(a * h, "cm²"), C.pos((a - c) * h / 2, "cm²")], filler: () => C.pos(A + pick([1, -1]) * R(1, 6), "cm²"),
+      explain: `A = (a + c) : 2 · h = (${a} + ${c}) : 2 · ${h} = ${fmt(A)} cm².` });
+  }
+  if (t === 2) {
+    if (Math.random() < 0.6) {
+      const s = R(4, 15), A = s * s, askU = Math.random() < 0.4;
+      return Q({ topic: "flaeche", pos: "P8", prompt: `Ein Quadrat hat den Flächeninhalt ${A} cm². Wie ${askU ? "groß ist sein <b>Umfang</b>" : "lang ist eine <b>Seite</b>"}?`,
+        correct: C.pos(askU ? 4 * s : s, "cm"), wrong: askU ? [C.pos(A / 4, "cm"), C.pos(2 * s, "cm"), C.pos(A, "cm")] : [C.pos(A / 4, "cm"), C.pos(A / 2, "cm"), C.pos(s + 2, "cm")],
+        filler: () => C.pos((askU ? 4 * s : s) + pick([1, -1]) * R(1, 4), "cm"),
+        explain: `Gesucht ist die Zahl, die mit sich selbst multipliziert ${A} ergibt: ${s} · ${s} = ${A}, also Seite ${s} cm${askU ? `, Umfang 4 · ${s} cm = ${4 * s} cm` : ""}.` });
+    }
+    const l = R(4, 15), b = R(2, 12), A = l * b;
+    return Q({ topic: "flaeche", pos: "P8", prompt: `Ein Rechteck hat den Flächeninhalt ${A} cm² und ist ${l} cm lang. Wie breit ist es?`,
+      correct: C.pos(b, "cm"), wrong: [C.pos(A - l, "cm"), C.pos(A / 2 - l, "cm"), C.pos(2 * b, "cm")], filler: () => C.pos(b + pick([1, -1]) * R(1, 4), "cm"),
+      explain: `Breite = Flächeninhalt : Länge = ${A} : ${l} = ${b} cm.` });
+  }
+  if (t === 3) {
+    const W = R(7, 12), H = R(6, 10), w = R(3, W - 3), h = R(2, H - 3), askU = Math.random() < 0.35;
+    if (askU) return Q({ topic: "flaeche", pos: "P8", prompt: "Wie groß ist der <b>Umfang</b> der Figur? (Maße in cm)", fig: figL(W, H, w, h),
+      correct: C.pos(2 * (W + H), "cm"), wrong: [C.pos(2 * (W + H) - w - h, "cm"), C.pos(W * H - w * h, "cm"), C.pos(2 * (W + H) + 2 * (w + h), "cm")],
+      filler: () => C.pos(2 * (W + H) + pick([1, -1]) * R(1, 5) * 2, "cm"),
+      explain: `Die Stufe verschiebt nur Kanten: Waagerecht zusammen 2 · ${W}, senkrecht zusammen 2 · ${H}. U = 2 · (${W} + ${H}) = ${2 * (W + H)} cm.` });
+    return Q({ topic: "flaeche", pos: "P8", prompt: "Wie groß ist der <b>Flächeninhalt</b> der Figur? (Maße in cm)", fig: figL(W, H, w, h),
+      correct: C.pos(W * H - w * h, "cm²"), wrong: [C.pos(W * H, "cm²"), C.pos((W - w) * (H - h), "cm²"), C.pos(2 * (W + H), "cm²")],
+      filler: () => C.pos(W * H - w * h + pick([1, -1]) * R(1, 6), "cm²"),
+      explain: `Großes Rechteck minus ausgeschnittene Ecke: ${W} · ${H} − ${w} · ${h} = ${W * H} − ${w * h} = ${W * H - w * h} cm².` });
+  }
+  if (t === 4) {
+    const a = R(2, 9), b = R(2, 8), c = R(2, 7), V = a * b * c, O = 2 * (a * b + b * c + a * c), askV = Math.random() < 0.65;
+    return Q({ topic: "flaeche", pos: "P7", prompt: `Berechne ${askV ? "das <b>Volumen</b>" : "den <b>Oberflächeninhalt</b>"} des Quaders.`, fig: figBox(a, b, c),
+      correct: askV ? C.pos(V, "cm³") : C.pos(O, "cm²"),
+      wrong: askV ? [C.pos(O, "cm³"), C.pos(a + b + c, "cm³"), C.pos(a * b + b * c + a * c, "cm³")] : [C.pos(V, "cm²"), C.pos(a * b + b * c + a * c, "cm²"), C.pos(6 * a * b, "cm²")],
+      filler: () => askV ? C.pos(V + pick([1, -1]) * R(2, 10), "cm³") : C.pos(O + pick([1, -1]) * R(2, 10), "cm²"),
+      explain: askV ? `V = a · b · c = ${a} · ${b} · ${c} = ${V} cm³.` : `O = 2 · (a·b + b·c + a·c) = 2 · (${a * b} + ${b * c} + ${a * c}) = ${O} cm².` });
+  }
+  const k = R(2, 5), askWhite = Math.random() < 0.5;
+  return Q({ topic: "flaeche", pos: "P8", prompt: `Die Seite des großen Quadrats ist ${k}-mal so lang wie die des weißen Quadrats. Welcher Anteil der großen Fläche ist <b>${askWhite ? "weiß" : "grau"}</b>?`,
+    fig: figFrame(k, `${k}x`, "x"),
+    correct: C.prob(askWhite ? F(1, k * k) : F(k * k - 1, k * k)),
+    wrong: askWhite ? [C.prob(F(1, k)), C.prob(F(1, k * k - 1)), C.prob(F(1, 2 * k))] : [C.prob(F(k - 1, k)), C.prob(F(1, k * k)), C.prob(F(k * k - 2, k * k))],
+    filler: () => C.prob(F(R(1, 7), 8)),
+    explain: `Flächen: weiß ${iv("x")}${sup2}, groß (${k}${iv("x")})${sup2} = ${k * k}${iv("x")}${sup2}. Weiß ist ${frHTML(1, k * k)}, grau ${frHTML(k * k - 1, k * k)}. Doppelte Seite heißt vierfache Fläche!` });
+};
+
+/* ---- Sachrechnen & Größen ---- */
+GEN.sach = () => {
+  const t = R(0, 3);
+  if (t === 0) {
+    let v, tm, s;
+    for (let g = 0; g < 100; g++) { v = pick([3, 4, 4.5, 5, 6, 12, 15, 18, 20, 24]); tm = pick([10, 12, 15, 20, 30, 40, 45]); s = v * tm / 60; if (Math.abs(s * 100 - Math.round(s * 100)) < 1e-9 && s >= 0.5) break; }
+    if (Math.random() < 0.6) return Q({ topic: "sach", pos: "P4", prompt: `Paul legt seinen Schulweg von ${fmt(s)} km in ${tm} Minuten zurück. Wie groß ist seine Durchschnittsgeschwindigkeit?`,
+      correct: C.pos(v, "km/h"), wrong: [C.pos(s / tm, "km/h"), C.pos(s * tm / 60, "km/h"), C.pos(s * 60, "km/h")], filler: () => C.pos(v + pick([1, -1]) * R(1, 4), "km/h"),
+      explain: `${tm} min = ${frHTML(tm / gcd(tm, 60), 60 / gcd(tm, 60))} h. ${fmt(s)} km : ${frHTML(tm / gcd(tm, 60), 60 / gcd(tm, 60))} h = ${fmt(s)} · ${fmt(60 / tm)} = ${fmt(v)} km/h.` });
+    return Q({ topic: "sach", pos: "P4", prompt: `Lea fährt mit ${fmt(v)} km/h. Wie viele Minuten braucht sie für ${fmt(s)} km?`,
+      correct: C.pos(tm, "min"), wrong: [C.pos(s / v * 100, "min"), C.pos(v / s, "min"), C.pos(s * v, "min")], filler: () => C.pos(tm + pick([1, -1]) * R(2, 8), "min"),
+      explain: `In 60 min schafft sie ${fmt(v)} km. ${fmt(s)} km sind ${fmt(s / v)} davon: ${fmt(s / v)} · 60 min = ${tm} min.` });
+  }
+  if (t === 1) {
+    const T = pick([
+      () => { const h = pick([0.25, 0.5, 0.75, 1.5, 1.25, 2.5, 0.2, 0.1]); return { p: `${fmt(h)} h = ? min`, a: h * 60, u: "min", w: [h * 100, h * 10, h * 60 / 100], e: `1 h = 60 min, also ${fmt(h)} · 60 = ${fmt(h * 60)} min.` }; },
+      () => { const m = pick([6, 12, 15, 30, 36, 45, 90]); return { p: `${m} min = ? h`, a: m / 60, u: "h", w: [m / 100, m * 60, m / 10], e: `${m} : 60 = ${fmt(m / 60)} h.` }; },
+      () => { const x = pick([0.5, 1.2, 2.5, 3, 0.08, 4.5]); return { p: `${fmt(x)} dm² = ? cm²`, a: x * 100, u: "cm²", w: [x * 10, x * 1000, x / 100], e: `1 dm² = 10 cm · 10 cm = 100 cm², also ${fmt(x * 100)} cm².` }; },
+      () => { const x = pick([0.5, 1.2, 2, 0.25, 0.04, 3.5]); return { p: `${fmt(x)} m³ = ? Liter`, a: x * 1000, u: "l", w: [x * 100, x * 10, x * 10000], e: `1 m³ = 1000 dm³ = 1000 l, also ${fmt(x * 1000)} l.` }; },
+      () => { const x = pick([350, 1250, 75, 2400, 40]); return { p: `${x} g = ? kg`, a: x / 1000, u: "kg", w: [x / 100, x / 10, x * 1000], e: `1000 g = 1 kg, also ${x} : 1000 = ${fmt(x / 1000)} kg.` }; }])();
+    return Q({ topic: "sach", pos: "", prompt: `Rechne um:<div class="dterm">${T.p}</div>`, correct: C.pos(T.a, T.u), wrong: T.w.map(z => C.pos(z, T.u)), explain: T.e });
+  }
+  if (t === 2) {
+    let n, w, w2, L;
+    do { n = R(20, 40); w = R(15, 24); w2 = w + R(1, 3); L = n * w; } while (L % w2 === 0);
+    const cnt = Math.floor(L / w2), rest = L % w2, askGap = Math.random() < 0.6;
+    const pr = `Ein Boden ist mit ${n} Dielen von je ${w} cm Breite genau ausgelegt. Man nimmt stattdessen Dielen mit ${w2} cm Breite. ` + (askGap ? "Wie breit ist die Lücke, die übrig bleibt?" : "Wie viele ganze Dielen passen nebeneinander?");
+    return Q({ topic: "sach", pos: "P6", prompt: pr,
+      correct: C.pos(askGap ? rest : cnt, askGap ? "cm" : ""), wrong: askGap ? [C.pos(w2 - rest, "cm"), C.pos(cnt, "cm"), C.pos(n * (w2 - w), "cm")] : [C.pos(cnt + 1, ""), C.pos(n, ""), C.pos(n - (w2 - w), "")],
+      filler: () => C.pos((askGap ? rest : cnt) + pick([1, -1]) * R(1, 4), askGap ? "cm" : ""),
+      explain: `Bodenbreite ${n} · ${w} cm = ${L} cm. ${L} : ${w2} = ${cnt} Rest ${rest}. Es passen ${cnt} Dielen, die Lücke ist ${rest} cm.` });
+  }
+  const n1 = R(12, 24), d = R(2, 6), m = R(8, 25), T = R(6, 20) * 10, t1 = T + n1 * m, t2 = T + (n1 + d) * m, askM = Math.random() < 0.5;
+  const pr = `Eine Keksdose mit ${n1} Keksen wiegt ${t1} g. Mit ${d} Keksen mehr wiegt sie ${t2} g. ` + (askM ? "Wie schwer ist ein Keks?" : "Wie schwer ist die leere Dose?");
+  return Q({ topic: "sach", pos: "P1", prompt: pr,
+    correct: C.pos(askM ? m : T, "g"), wrong: askM ? [C.pos(t2 - t1, "g"), C.pos(t1 / n1, "g"), C.pos(m + d, "g")] : [C.pos(t1 - (t2 - t1), "g"), C.pos(t1 - m, "g"), C.pos(T + m, "g")],
+    filler: () => C.pos((askM ? m : T) + pick([1, -1]) * R(1, 5) * (askM ? 1 : 10), "g"),
+    explain: `${d} Kekse wiegen ${t2} − ${t1} = ${t2 - t1} g, ein Keks also ${t2 - t1} : ${d} = ${m} g.` + (askM ? "" : ` Leere Dose: ${t1} − ${n1} · ${m} = ${T} g.`) });
+};
+
+/* ---------- Prüfung einer erzeugten Aufgabe ---------- */
+function validQ(q) {
+  if (!q || !q.ok || !Array.isArray(q.choices) || q.choices.length < 2) return false;
+  if (q.answer < 0 || q.answer >= q.choices.length) return false;
+  if (new Set(q.choices).size !== q.choices.length) return false;
+  const all = q.prompt + q.explain + q.choices.join("");
+  if (/undefined|NaN|Infinity|\[object/.test(all)) return false;
+  return !q.choices.some(c => /^−?\?/.test(c));
+}
+/* ---------- Duell-Engine (läuft im Vollbild-Bereich #duel) ---------- */
+const PLAT2GEN = { bruch: ["bruch"], prozent: ["prozent"], zuordnung: ["zuord", "zuord", "sach"], terme: ["terme"], winkel: ["winkel"], symmetrie: ["sym"], flaeche: ["flaeche"], wkeit: ["wkt"] };
+const GEN2PLAT = { bruch: "bruch", prozent: "prozent", zuord: "zuordnung", sach: "zuordnung", terme: "terme", winkel: "winkel", sym: "symmetrie", flaeche: "flaeche", wkt: "wkeit" };
+const LEVELS = {
+  leicht: { name: "Leicht", acc: 0.55, min: 14, max: 25 },
+  mittel: { name: "Mittel", acc: 0.72, min: 9, max: 17 },
+  profi: { name: "Profi", acc: 0.88, min: 5, max: 11 }
+};
+const SPEED = { wkt: 1.15, flaeche: 1.1, sach: 1.1, sym: 0.85 };
+const MODES = {
+  tug: { name: "Tauziehen", limit: 45, desc: "Beide sehen dieselbe Aufgabe. Wer zuerst richtig antwortet, zieht das Seil zu sich. 4 Züge Vorsprung gewinnen. Wer falsch antwortet, ist für diese Aufgabe gesperrt." },
+  blitz: { name: "Blitzrunde", limit: 30, rounds: 10, desc: "10 Aufgaben, beide antworten jedes Mal. Richtig gibt 100 Punkte plus bis zu 50 Tempo-Punkte." },
+  field: { name: "Drei in einer Reihe", limit: 60, desc: "Abwechselnd ein Themenfeld wählen und die Aufgabe lösen. Richtig gelöst gehört dir das Feld. Drei in einer Reihe gewinnt." }
+};
+const TUG_WIN = 4, TUG_MAX = 15;
+const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+const MARK = ["✕", "○"];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const strip = h => String(h).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
+const box = () => document.getElementById("duel");
+const $d = s => box().querySelector(s);
+
+const Sound = {
+  ctx: null, on: true,
+  unlock() { try { if (!this.ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) this.ctx = new A(); } if (this.ctx && this.ctx.state === "suspended") this.ctx.resume(); } catch (e) { this.ctx = null; } },
+  play(notes, dur = 0.11) {
+    if (!this.on || !this.ctx) return;
+    try {
+      const c = this.ctx; let t = c.currentTime + 0.01;
+      for (const f of notes) {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "triangle"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.03); t += dur * 0.85;
+      }
+    } catch (e) { /* kein Ton */ }
+  },
+  ok() { this.play([660, 880]); }, no() { this.play([233, 185], 0.17); },
+  win() { this.play([523, 659, 784, 1047], 0.15); }, lose() { this.play([392, 330, 262], 0.2); }
+};
+
+let S = null, CFG = null, HOOKS = null, TNAME = {};
+
+function open(cfg, hooks) {
+  CFG = cfg; HOOKS = hooks || {};
+  TNAME = {}; (cfg.topicInfo || []).forEach(t => { TNAME[t.id] = t; });
+  Sound.on = cfg.sound !== false; Sound.unlock();
+  start();
+}
+function start() {
+  clearTimers();
+  const topics = CFG.topics.filter(t => PLAT2GEN[t]);
+  if (!topics.length) return;
+  S = { mode: CFG.mode, opp: CFG.opp, level: CFG.level, topics, names: CFG.names, pos: 0, scores: [0, 0], round: 0, q: null, answered: [null, null], pts: [0, 0],
+        resolved: false, over: false, winner: null, timers: [], recent: [], lastTopic: null, miss: [{}, {}], board: null, turn: 0, busy: false, cell: -1, resolvedAt: 0, t0: 0, winLine: null };
+  const b = box(); b.hidden = false; document.body.classList.add("duel-open");
+  hideOverlay();
+  buildGame();
+  if (S.mode === "field") fieldInit(); else nextRound();
+}
+function close() {
+  clearTimers(); S = null;
+  const b = box(); if (b) { b.hidden = true; b.innerHTML = ""; b.className = ""; }
+  document.body.classList.remove("duel-open");
+  if (HOOKS && HOOKS.onClose) HOOKS.onClose();
+}
+const isOpen = () => !!S;
+function clearTimers() { if (S && S.timers) { S.timers.forEach(clearTimeout); S.timers = []; } }
+const isHuman = p => p === 0 || (S && S.opp === "human");
+const tname = id => (TNAME[id] ? TNAME[id].name : id);
+
+function nextQuestion(plat) {
+  let id = plat;
+  if (!id) { const pool = S.topics.length > 1 ? S.topics.filter(t => t !== S.lastTopic) : S.topics; id = pick(pool); }
+  S.lastTopic = id;
+  for (let i = 0; i < 15; i++) {
+    try {
+      const q = GEN[pick(PLAT2GEN[id])]();
+      if (validQ(q) && !S.recent.includes(q.prompt)) { q.plat = id; S.recent.push(q.prompt); if (S.recent.length > 40) S.recent.shift(); return q; }
+    } catch (e) { /* neuer Versuch */ }
+  }
+  const q = GEN.bruch(); q.plat = "bruch"; return q;
+}
+
+function buildGame() {
+  const b = box();
+  b.className = S.mode === "field" ? "fieldmode" : S.opp === "cpu" ? "solo" : "two";
+  b.innerHTML = `<header class="dtop"><button class="dghost dsm" data-dact="quit">Beenden</button><div class="dttl">${MODES[S.mode].name}</div><button class="dghost dsm" data-dact="sound" aria-pressed="${Sound.on}">${Sound.on ? "Ton an" : "Ton aus"}</button></header>
+    <div class="dmid" id="dmid"></div>` +
+    (S.mode === "field" ? "" : `<section class="dhalf dp1" id="dh0" aria-label="Bereich ${esc(S.names[0])}"></section>` + (S.opp === "human" ? `<section class="dhalf dp2" id="dh1" aria-label="Bereich ${esc(S.names[1])}"></section>` : "")) +
+    `<div id="dov" class="dmodal" hidden></div>`;
+  if (S.mode !== "field") buildMid();
+}
+const ropeStep = (50 - 100 / 18) / TUG_WIN;
+const cpuRow = () => `<div class="dcpu"><span class="dcn">Computer · ${LEVELS[S.level].name}</span><div class="dcbar"><div class="dcfill" id="dcfill"></div></div><span class="dcst" id="dcst">rechnet …</span></div>`;
+function buildMid() {
+  let h = "";
+  if (S.mode === "tug") h += `<div class="drope"><span class="dend de1">${esc(S.names[0])}</span><div class="dtrack" aria-hidden="true"><div class="dseg-l"></div><div class="dseg-r"></div><div class="dline"></div><div class="dcenter"></div><div class="dknot" id="dknot" style="left:50%"></div></div><span class="dend de2">${esc(S.names[1])}</span></div><div class="dropeinfo"><span id="drinfo1"></span><span id="drinfo2"></span></div>`;
+  else h += `<div class="dscore"><div class="ds ds1"><span id="dsc0">0</span><small>${esc(S.names[0])}</small></div><div class="dround" id="drnd"></div><div class="ds ds2"><span id="dsc1">0</span><small>${esc(S.names[1])}</small></div></div>`;
+  if (S.opp === "cpu") h += cpuRow();
+  h += `<div class="dtbar" aria-hidden="true"><div class="dtfill" id="dtfill"></div></div>`;
+  $d("#dmid").innerHTML = h;
+}
+function updateStatus() {
+  if (S.mode === "tug") {
+    const k = $d("#dknot"); if (k) k.style.left = (50 + S.pos * ropeStep) + "%";
+    $d("#drinfo1").textContent = `Aufgabe ${S.round} · Ziel: ${TUG_WIN} Züge Vorsprung`;
+    $d("#drinfo2").textContent = S.pos === 0 ? "Gleichstand" : `${S.names[S.pos < 0 ? 0 : 1]} führt mit ${Math.abs(S.pos)}`;
+  } else if (S.mode === "blitz") {
+    $d("#dsc0").textContent = S.scores[0]; $d("#dsc1").textContent = S.scores[1];
+    $d("#drnd").textContent = `Aufgabe ${S.round} / ${MODES.blitz.rounds}`;
+  }
+}
+function setCpu(text, cls) { const c = $d("#dcst"); if (c) { c.textContent = text; c.className = "dcst" + (cls ? " " + cls : ""); } }
+function runBar(el, secs, fromFull) {
+  if (!el) return;
+  el.style.transition = "none"; el.style.width = fromFull ? "100%" : "0%"; void el.offsetWidth;
+  el.style.transition = `width ${secs}s linear`; el.style.width = fromFull ? "0%" : "100%";
+}
+function freezeBar(el) { if (!el) return; const w = getComputedStyle(el).width; el.style.transition = "none"; el.style.width = w; }
+
+function qHTML(q, p) {
+  const long = !q.pics && q.choices.some(c => strip(c).length > 16);
+  return `<div class="dqhead"><span class="dtag">${esc(tname(q.plat))}</span>${q.pos ? `<span class="dpos">ähnlich ${q.pos}</span>` : ""}</div>
+    <div class="dprompt">${q.prompt}</div>${q.fig ? `<div class="dfigwrap">${q.fig}</div>` : ""}
+    <div class="dchoices${q.pics ? " pics" : ""}${q.choices.length === 3 ? " three" : ""}${long ? " small" : ""}" role="group" aria-label="Antwortmöglichkeiten">${q.choices.map((c, i) => `<button class="dch" data-p="${p}" data-i="${i}"><span class="dkey">${"ABCD"[i]}</span><span class="dcv">${c}</span></button>`).join("")}</div>
+    <div class="dfb" aria-live="polite"></div>`;
+}
+function renderHalf(p) {
+  const h = $d("#dh" + p); if (!h) return;
+  h.classList.remove("locked");
+  h.innerHTML = `<div class="dwho"><span class="dnm">${esc(S.names[p])}</span><span class="dpst" id="dpst${p}"></span></div>` + qHTML(S.q, p);
+  h.scrollTop = 0;
+}
+const setPst = (p, t) => { const e = $d("#dpst" + p); if (e) e.textContent = t; };
+const players = () => (S.opp === "cpu" ? [0] : [0, 1]);
+function markChoices(root, q, chosen, cpuIdx) {
+  root.querySelectorAll(".dch").forEach(b => {
+    const i = +b.dataset.i; b.disabled = true;
+    if (i === q.answer) b.classList.add("ok"); else if (i === chosen) b.classList.add("no");
+    if (cpuIdx !== null && cpuIdx !== undefined && i === cpuIdx) b.classList.add("cpu");
+  });
+}
+function flash(el, cls) { if (!el) return; el.classList.remove("flash-ok", "flash-no"); void el.offsetWidth; el.classList.add(cls); }
+
+/* Tauziehen & Blitzrunde */
+function nextRound() {
+  S.round++; S.q = nextQuestion(); S.answered = [null, null]; S.pts = [0, 0]; S.resolved = false; S.t0 = performance.now();
+  players().forEach(renderHalf);
+  updateStatus();
+  const lim = MODES[S.mode].limit;
+  runBar($d("#dtfill"), lim, true);
+  S.timers.push(setTimeout(() => resolve(null, "time"), lim * 1000));
+  if (S.opp === "cpu") { setCpu("rechnet …", ""); scheduleCpu(lim, idx => answer(1, idx, true)); }
+}
+function scheduleCpu(limit, done) {
+  const L = LEVELS[S.level], f = SPEED[S.q.topic] || 1;
+  const t = Math.min((L.min + Math.random() * (L.max - L.min)) * f, limit - 1.5);
+  const wrong = [...S.q.choices.keys()].filter(i => i !== S.q.answer);
+  const idx = Math.random() < L.acc ? S.q.answer : pick(wrong);
+  runBar($d("#dcfill"), t, false);
+  S.timers.push(setTimeout(() => { if (S && !S.resolved) done(idx); }, t * 1000));
+}
+function answer(p, i, fromCpu) {
+  if (!S || S.resolved || S.over || S.mode === "field") return;
+  if (!fromCpu && !isHuman(p)) return;
+  if (S.answered[p] !== null || i < 0 || i >= S.q.choices.length) return;
+  S.answered[p] = i;
+  const ok = i === S.q.answer, other = 1 - p, half = $d("#dh" + p), lim = MODES[S.mode].limit;
+  const t = (performance.now() - S.t0) / 1000;
+  if (S.mode === "tug") {
+    if (ok) { resolve(p, "win"); return; }
+    if (half) { half.querySelector(`.dch[data-i="${i}"]`).classList.add("no"); half.querySelectorAll(".dch").forEach(b => (b.disabled = true)); half.classList.add("locked"); flash(half.querySelector(".dchoices"), "flash-no"); setPst(p, "Falsch – für diese Aufgabe gesperrt"); }
+    if (!isHuman(p)) { freezeBar($d("#dcfill")); setCpu("falsch – gesperrt", "no"); }
+    if (isHuman(p)) Sound.no();
+    if (S.answered[other] !== null) resolve(null, "both");
+    else setPst(other, `${S.names[p]} ist gesperrt – nimm dir Zeit!`);
+  } else {
+    S.pts[p] = ok ? 100 + Math.round(50 * Math.max(0, 1 - t / lim)) : 0;
+    if (half) { half.querySelector(`.dch[data-i="${i}"]`).classList.add("sel"); half.querySelectorAll(".dch").forEach(b => (b.disabled = true)); setPst(p, "Antwort gespeichert"); }
+    if (!isHuman(p)) { freezeBar($d("#dcfill")); setCpu("hat geantwortet", ""); }
+    if (S.answered[other] !== null) resolve(null, "all");
+    else setPst(other, `${S.names[p]} hat schon geantwortet!`);
+  }
+}
+function rec(p, ok) {
+  if (!ok) S.miss[p][S.q.plat] = (S.miss[p][S.q.plat] || 0) + 1;
+  if (p === 0 && HOOKS.onAnswer) { try { HOOKS.onAnswer(S.q.plat, ok); } catch (e) { /* Plattform-Fehler nicht ins Spiel tragen */ } }
+}
+function resolve(winner, reason) {
+  if (!S || S.resolved) return;
+  S.resolved = true; clearTimers(); freezeBar($d("#dtfill")); freezeBar($d("#dcfill"));
+  const q = S.q;
+  if (S.mode === "tug") { if (winner === 0) S.pos--; if (winner === 1) S.pos++; }
+  else { S.scores[0] += S.pts[0]; S.scores[1] += S.pts[1]; }
+  for (const p of [0, 1]) {
+    if (!isHuman(p)) continue;
+    const a = S.answered[p];
+    if (a === q.answer) rec(p, true);
+    else if (a !== null || S.mode === "blitz" || reason === "time") rec(p, false);
+  }
+  if (S.mode === "tug") {
+    if (Math.abs(S.pos) >= TUG_WIN) { S.over = true; S.winner = S.pos < 0 ? 0 : 1; }
+    else if (S.round >= TUG_MAX) { S.over = true; S.winner = S.pos === 0 ? null : S.pos < 0 ? 0 : 1; }
+  } else if (S.round >= MODES.blitz.rounds) { S.over = true; S.winner = S.scores[0] === S.scores[1] ? null : S.scores[0] > S.scores[1] ? 0 : 1; }
+  if (S.opp === "cpu") {
+    const a = S.answered[1];
+    if (a === null) setCpu(S.mode === "tug" && winner === 0 ? "zu langsam" : "keine Antwort", "");
+    else setCpu(a === q.answer ? "richtig" : "falsch", a === q.answer ? "ok" : "no");
+  }
+  let anyOk = false;
+  for (const p of players()) {
+    const half = $d("#dh" + p), a = S.answered[p];
+    markChoices(half, q, a, S.opp === "cpu" ? S.answered[1] : null);
+    let v;
+    if (S.mode === "tug") {
+      if (winner === p) v = ["ok", "Richtig! Du ziehst."];
+      else if (winner === 1 - p) v = ["no", a === null ? `${S.names[1 - p]} war schneller.` : "Falsch."];
+      else v = reason === "time" ? ["neu", "Zeit abgelaufen – niemand zieht."] : ["no", "Beide falsch – niemand zieht."];
+    } else v = a === q.answer ? ["ok", `Richtig! +${S.pts[p]} Punkte`] : a === null ? ["neu", "Keine Antwort – 0 Punkte"] : ["no", "Falsch – 0 Punkte"];
+    if (a === q.answer) anyOk = true;
+    setPst(p, "");
+    half.querySelector(".dfb").innerHTML = `<div class="dverdict ${v[0]}">${esc(v[1])}</div><div class="dexplain"><b>Lösungsweg:</b> ${q.explain}</div><button class="dnext" data-dact="next">${S.over ? "Ergebnis ansehen" : "Weiter"}</button>`;
+    flash(half.querySelector(".dchoices"), v[0] === "ok" ? "flash-ok" : "flash-no");
+  }
+  updateStatus();
+  if (anyOk) Sound.ok(); else if (!(S.mode === "tug" && reason === "both")) Sound.no();
+  S.resolvedAt = performance.now();
+  for (const p of players()) { const fb = $d("#dh" + p + " .dfb"); if (fb && fb.scrollIntoView) try { fb.scrollIntoView({ block: "nearest" }); } catch (e) { /* ältere Browser */ } }
+}
+
+/* Drei in einer Reihe */
+function fieldInit() {
+  S.board = []; let pool = [];
+  while (S.board.length < 9) { if (!pool.length) pool = shuffle(S.topics); S.board.push({ topic: pool.pop(), owner: null }); }
+  S.turn = 0; renderField();
+}
+function renderField() {
+  const cnt = [0, 1].map(p => S.board.filter(c => c.owner === p).length);
+  const humanTurn = isHuman(S.turn), win = S.winLine || [];
+  const who = S.over ? (S.winner === null ? 0 : S.winner) : S.turn;
+  const turnTxt = S.over ? (S.winner === null ? "Unentschieden" : `${S.names[S.winner]} gewinnt`) : humanTurn ? `${S.names[S.turn]} ist dran – wähle ein Feld` : "Der Computer wählt ein Feld …";
+  $d("#dmid").innerHTML = `<div class="dturn t${who}">${MARK[who]} ${esc(turnTxt)}</div>
+    <div class="dboard">${S.board.map((c, i) => { const ti = TNAME[c.topic] || { icon: "?", short: c.topic };
+      return `<button class="dcell${c.owner !== null ? " o" + c.owner : ""}${win.includes(i) ? " winl" : ""}" data-cell="${i}" ${c.owner !== null || !humanTurn || S.over || S.busy ? "disabled" : ""} aria-label="${esc(tname(c.topic))}${c.owner !== null ? ", gehört " + esc(S.names[c.owner]) : ""}"><span class="dic">${c.owner !== null ? MARK[c.owner] : esc(ti.icon)}</span><span class="dtn">${esc(ti.short)}</span></button>`; }).join("")}</div>
+    <div class="dfscore"><span class="a">${MARK[0]} ${esc(S.names[0])}: ${cnt[0]}</span><span class="b">${MARK[1]} ${esc(S.names[1])}: ${cnt[1]}</span></div>
+    <p class="dhint">Richtig gelöst: Das Feld gehört dir. Falsch: Das Feld bleibt frei. Drei in einer Reihe gewinnt, sonst zählen am Ende die Felder.</p>`;
+}
+function showOverlay(html, flip) { const o = $d("#dov"); o.className = "dmodal" + (flip ? " flip" : ""); o.innerHTML = html; o.hidden = false; }
+function hideOverlay() { const o = box().querySelector("#dov"); if (o) { o.hidden = true; o.innerHTML = ""; } }
+function askCell(i) {
+  if (!S || S.over || S.busy) return;
+  const c = S.board[i]; if (!c || c.owner !== null) return;
+  S.busy = true; S.cell = i; S.q = nextQuestion(c.topic); S.answered = [null, null]; S.resolved = false; S.t0 = performance.now();
+  const cpuTurn = !isHuman(S.turn), lim = MODES.field.limit;
+  showOverlay(`<div class="ddialog" role="dialog" aria-modal="true" aria-label="Aufgabe für ${esc(S.names[S.turn])}">
+    <div class="dhead"><span class="dnm t${S.turn}">${MARK[S.turn]} ${esc(S.names[S.turn])}${cpuTurn ? " ist dran" : ", du bist dran"}</span></div>
+    ${cpuTurn ? cpuRow() : ""}<div class="dtbar" aria-hidden="true"><div class="dtfill" id="dtfill"></div></div><div id="dfq">${qHTML(S.q, S.turn)}</div></div>`, S.opp === "human" && S.turn === 1);
+  if (cpuTurn) $d("#dov").querySelectorAll(".dch").forEach(b => (b.disabled = true));
+  runBar($d("#dtfill"), lim, true);
+  S.timers.push(setTimeout(() => fieldResolve(null), lim * 1000));
+  if (cpuTurn) scheduleCpu(lim, idx => fieldAnswer(1, idx, true));
+  renderField();
+}
+function fieldAnswer(p, i, fromCpu) {
+  if (!S || S.mode !== "field" || S.resolved || !S.busy || p !== S.turn) return;
+  if (!fromCpu && !isHuman(p)) return;
+  if (i < 0 || i >= S.q.choices.length) return;
+  S.answered[p] = i; fieldResolve(i);
+}
+function fieldResolve(i) {
+  if (!S || S.resolved) return;
+  S.resolved = true; clearTimers(); freezeBar($d("#dtfill")); freezeBar($d("#dcfill"));
+  const q = S.q, ok = i === q.answer, p = S.turn, cpuTurn = !isHuman(p);
+  if (ok) S.board[S.cell].owner = p;
+  if (!cpuTurn) rec(p, ok);
+  if (cpuTurn) setCpu(i === null ? "keine Antwort" : ok ? "richtig" : "falsch", ok ? "ok" : "no");
+  markChoices($d("#dfq"), q, i, cpuTurn ? i : null);
+  for (const ln of LINES) if (ln.every(k => S.board[k].owner === p)) { S.over = true; S.winner = p; S.winLine = ln; break; }
+  if (!S.over && S.board.every(c => c.owner !== null)) {
+    const a = S.board.filter(c => c.owner === 0).length, b = 9 - a;
+    S.over = true; S.winner = a === b ? null : a > b ? 0 : 1;
+  }
+  const v = ok ? ["ok", cpuTurn ? "Der Computer löst richtig und bekommt das Feld." : "Richtig! Das Feld gehört dir."]
+    : i === null ? ["neu", "Zeit abgelaufen – das Feld bleibt frei."]
+    : ["no", cpuTurn ? "Der Computer liegt falsch – das Feld bleibt frei." : "Falsch – das Feld bleibt frei."];
+  $d("#dfq .dfb").innerHTML = `<div class="dverdict ${v[0]}">${esc(v[1])}</div><div class="dexplain"><b>Lösungsweg:</b> ${q.explain}</div><button class="dnext" data-dact="fnext">${S.over ? "Ergebnis ansehen" : "Weiter"}</button>`;
+  if (ok === !cpuTurn) Sound.ok(); else Sound.no();
+  S.resolvedAt = performance.now();
+  const btn = $d("#dfq .dnext"); if (btn) try { btn.scrollIntoView({ block: "nearest" }); } catch (e) { /* ältere Browser */ }
+}
+function fieldNext() {
+  hideOverlay(); S.busy = false;
+  if (S.over) { renderField(); showEnd(); return; }
+  S.turn = 1 - S.turn; renderField();
+  if (!isHuman(S.turn)) S.timers.push(setTimeout(cpuPick, 800));
+}
+function cpuPick() {
+  if (!S || S.over || S.mode !== "field" || S.busy) return;
+  const free = S.board.map((c, i) => (c.owner === null ? i : -1)).filter(i => i >= 0);
+  if (!free.length) return;
+  const find = pl => { for (const ln of LINES) { const own = ln.filter(k => S.board[k].owner === pl).length, fr = ln.filter(k => S.board[k].owner === null); if (own === 2 && fr.length === 1) return fr[0]; } return null; };
+  let c = null;
+  if (S.level !== "leicht" || Math.random() < 0.5) { c = find(1); if (c === null) c = find(0); }
+  if (c === null && S.level !== "leicht" && free.includes(4)) c = 4;
+  if (c === null) c = pick(free);
+  const el = box().querySelector(`[data-cell="${c}"]`); if (el) el.classList.add("pick");
+  S.timers.push(setTimeout(() => askCell(c), 700));
+}
+
+/* Ende */
+function showEnd() {
+  clearTimers();
+  const w = S.winner;
+  let extra = "";
+  if (HOOKS.onEnd) { try { extra = HOOKS.onEnd({ mode: S.mode, opp: S.opp, level: S.level, winner: w, miss: S.miss[0] }) || ""; } catch (e) { extra = ""; } }
+  const title = w === null ? "Unentschieden!" : S.opp === "cpu" ? (w === 0 ? `Gewonnen, ${S.names[0]}!` : "Der Computer gewinnt.") : `${S.names[w]} gewinnt!`;
+  let score;
+  if (S.mode === "tug") score = `Nach ${S.round} Aufgaben · Vorsprung ${Math.abs(S.pos)}`;
+  else if (S.mode === "blitz") score = `${S.scores[0]} : ${S.scores[1]} Punkte`;
+  else score = `Felder ${S.board.filter(c => c.owner === 0).length} : ${S.board.filter(c => c.owner === 1).length}`;
+  const prac = players().map(p => {
+    const list = Object.entries(S.miss[p]).sort((x, y) => y[1] - x[1]);
+    return `<div class="dpractice"><h3>${esc(S.names[p])}: ${list.length ? "Das solltest du noch üben" : "Keine Fehler – stark!"}</h3>${list.length ? `<ul>${list.map(([t, n]) => `<li>${esc(tname(t))} (${n} Fehler)</li>`).join("")}</ul>` : ""}</div>`;
+  }).join("");
+  showOverlay(`<div class="ddialog end" role="dialog" aria-modal="true" aria-label="Ergebnis"><div class="dtrophy t${w === null ? 0 : w}">${esc(title)}</div><div class="dendscore">${score}</div>${extra ? `<div class="dreward">${extra}</div>` : ""}${prac}
+    <div class="drow"><button class="dnext" data-dact="again">Revanche</button><button class="dghost" data-dact="close">Zurück zum Trainingsheft</button></div></div>`, false);
+  if (w === null || isHuman(w)) Sound.win(); else Sound.lose();
+}
+
+/* Eingaben (nur innerhalb von #duel) */
+function choose(btn) {
+  if (!S || btn.disabled) return;
+  const p = +btn.dataset.p, i = +btn.dataset.i;
+  if (S.mode === "field") fieldAnswer(p, i, false); else answer(p, i, false);
+}
+function act(a, el) {
+  if (a === "next") { if (S && S.resolved && performance.now() - S.resolvedAt > 400) { if (S.over) showEnd(); else nextRound(); } }
+  else if (a === "fnext") { if (S && S.resolved && performance.now() - S.resolvedAt > 400) fieldNext(); }
+  else if (a === "again") start();
+  else if (a === "close") close();
+  else if (a === "sound") { Sound.on = !Sound.on; Sound.unlock(); if (HOOKS.onSound) HOOKS.onSound(Sound.on); box().querySelectorAll('[data-dact="sound"]').forEach(b => { b.setAttribute("aria-pressed", String(Sound.on)); b.textContent = Sound.on ? "Ton an" : "Ton aus"; }); }
+  else if (a === "quit") {
+    if (el.dataset.armed !== "1") { el.dataset.armed = "1"; el.textContent = "Wirklich beenden?"; setTimeout(() => { if (el.isConnected) { el.dataset.armed = ""; el.textContent = "Beenden"; } }, 3000); return; }
+    close();
+  }
+}
+function wire() {
+  const b = box(); if (!b || b.dataset.wired) return; b.dataset.wired = "1";
+  // pointerdown erlaubt gleichzeitiges Tippen beider Spieler auf dem iPad
+  b.addEventListener("pointerdown", e => {
+    if (e.button > 0) return;
+    const ch = e.target.closest(".dch"); if (!ch || ch.disabled) return;
+    e.preventDefault(); choose(ch);
+  });
+  b.addEventListener("click", e => {
+    const ch = e.target.closest(".dch");
+    if (ch) { if (e.detail === 0) choose(ch); return; }
+    const a = e.target.closest("[data-dact]"); if (a) { act(a.dataset.dact, a); return; }
+    const c = e.target.closest("[data-cell]"); if (c && !c.disabled && S && isHuman(S.turn)) askCell(+c.dataset.cell);
+  });
+  document.addEventListener("keydown", e => {
+    if (!S || b.hidden || e.target.tagName === "INPUT") return;
+    const m1 = { 1: 0, 2: 1, 3: 2, 4: 3 }, m2 = { 7: 0, 8: 1, 9: 2, 0: 3 };
+    if (e.key in m1 || e.key in m2) {
+      const p = e.key in m1 ? 0 : 1, i = e.key in m1 ? m1[e.key] : m2[e.key];
+      if (S.mode === "field") { if (S.busy && isHuman(S.turn)) fieldAnswer(S.turn, i, false); }
+      else answer(p, i, false);
+      e.preventDefault();
+    } else if ((e.key === "Enter" || e.key === " ") && !(document.activeElement && document.activeElement.tagName === "BUTTON")) {
+      const n = b.querySelector('#dov:not([hidden]) [data-dact="fnext"], #dov:not([hidden]) [data-dact="again"]') || b.querySelector('[data-dact="next"]');
+      if (n) { e.preventDefault(); n.click(); }
+    }
+  });
+}
+function selfTest(n) {
+  const err = [];
+  for (const g of Object.keys(GEN)) for (let i = 0; i < n; i++) {
+    let q; try { q = GEN[g](); } catch (e) { err.push(`Duell ${g}: Fehler beim Erzeugen (${e.message})`); break; }
+    if (!validQ(q)) { err.push(`Duell ${g}: ungültige Aufgabe „${strip(q && q.prompt).slice(0, 60)}“`); break; }
+    if (q.choices.length < 3) { err.push(`Duell ${g}: zu wenige Antwortmöglichkeiten`); break; }
+  }
+  return err;
+}
+document.addEventListener("DOMContentLoaded", wire);
+if (document.readyState !== "loading") wire();
+return { open, close, isOpen, selfTest, MODES, LEVELS, TOPICS: Object.keys(PLAT2GEN) };
+
+})();
+</script>
+<script>
+/* ====================================================================
    APP  –  Leitner-System, Lernpfade, Speicherung im Browser
    ==================================================================== */
 (() => {
@@ -993,8 +2222,11 @@ const KEY = 'mwh8.progress.v1';
 const IV = [0, 0, 1, 2, 4, 7];            // Wiederholung nach so vielen Tagen, Index = Fach
 const IVTXT = ['', 'heute', 'nach 1 Tag', 'nach 2 Tagen', 'nach 4 Tagen', 'nach 7 Tagen'];
 const DEFAULT_EXAM = '2026-12-03';
+const DUEL_TOPICS = ['bruch', 'prozent', 'zuordnung', 'terme', 'winkel', 'symmetrie', 'flaeche', 'wkeit'];
+const freshDuel = () => ({ games: 0, wins: { leicht: 0, mittel: 0, profi: 0 }, ans: 0, ok: 0, top: {}, mode: 'tug', opp: 'cpu', level: 'mittel',
+  topics: DUEL_TOPICS.slice(), n1: '', n2: '', sound: true });
 const fresh = () => ({ v: 1, cards: {}, xp: 0, streak: { n: 0, last: '' }, day: { d: '', n: 0, goal: false }, goal: 10, paths: {}, exam: DEFAULT_EXAM,
-  stats: { ans: 0, ok: 0, sessions: 0, perfect: 0 }, timer: null });
+  stats: { ans: 0, ok: 0, sessions: 0, perfect: 0 }, timer: null, duel: freshDuel() });
 const int = (v, lo, hi, def) => (Number.isInteger(v) && v >= lo && v <= hi) ? v : def;
 function sanitize(o) {
   const s = fresh();
@@ -1018,6 +2250,18 @@ function sanitize(o) {
   if (isDate(o.exam)) s.exam = o.exam;
   if (o.stats && typeof o.stats === 'object') ['ans', 'ok', 'sessions', 'perfect'].forEach(k => { s.stats[k] = int(o.stats[k], 0, 1e7, 0); });
   if (o.timer && typeof o.timer === 'object' && typeof o.timer.end === 'number' && typeof o.timer.y === 'string') s.timer = { y: o.timer.y, end: o.timer.end };
+  if (o.duel && typeof o.duel === 'object') {
+    const d = o.duel, t = s.duel;
+    t.games = int(d.games, 0, 1e6, 0); t.ans = int(d.ans, 0, 1e7, 0); t.ok = int(d.ok, 0, t.ans, 0);
+    if (d.wins && typeof d.wins === 'object') ['leicht', 'mittel', 'profi'].forEach(k => { t.wins[k] = int(d.wins[k], 0, 1e6, 0); });
+    if (d.top && typeof d.top === 'object') DUEL_TOPICS.forEach(id => { const x = d.top[id]; if (x && typeof x === 'object') { const n = int(x.n, 0, 1e7, 0); t.top[id] = { n, r: int(x.r, 0, n, 0) }; } });
+    if (['tug', 'blitz', 'field'].includes(d.mode)) t.mode = d.mode;
+    if (d.opp === 'cpu' || d.opp === 'human') t.opp = d.opp;
+    if (['leicht', 'mittel', 'profi'].includes(d.level)) t.level = d.level;
+    if (Array.isArray(d.topics)) { const x = DUEL_TOPICS.filter(id => d.topics.includes(id)); if (x.length) t.topics = x; }
+    ['n1', 'n2'].forEach(k => { if (typeof d[k] === 'string') t[k] = d[k].slice(0, 14); });
+    if (typeof d.sound === 'boolean') t.sound = d.sound;
+  }
   return s;
 }
 let storageOk = true;
@@ -1058,7 +2302,9 @@ const BADGES = [
   { id: 'all', em: '🧩', nm: 'Allrounder', ds: 'In jedem Thema 5 Karten geübt', test: () => TOPICS.every(t => TASKS.filter(k => k.t === t.id && S.cards[k.id]).length >= 5) },
   { id: 'm25', em: '🗂️', nm: 'Fach 5', ds: '25 Karten im letzten Fach', test: () => inBox(5) >= 25 },
   { id: 'm75', em: '🏅', nm: 'Karteimeister', ds: '75 Karten im letzten Fach', test: () => inBox(5) >= 75 },
-  { id: 'orig', em: '📜', nm: 'Probelauf', ds: 'Ein Original-Jahrgang komplett abgehakt', test: () => ORIG.some(o => Object.keys(o.tasks).every(nr => S.cards['o' + o.y.slice(0, 4) + nr])) }
+  { id: 'orig', em: '📜', nm: 'Probelauf', ds: 'Ein Original-Jahrgang komplett abgehakt', test: () => ORIG.some(o => Object.keys(o.tasks).every(nr => S.cards['o' + o.y.slice(0, 4) + nr])) },
+  { id: 'duel1', em: '⚔️', nm: 'Duellant', ds: 'Ein Duell gegen den Computer gewonnen', test: () => S.duel.wins.leicht + S.duel.wins.mittel + S.duel.wins.profi >= 1 },
+  { id: 'duelpro', em: '🤖', nm: 'Profi geschlagen', ds: 'Den Computer auf Profi besiegt', test: () => S.duel.wins.profi >= 1 }
 ];
 const gotBadges = () => BADGES.filter(b => b.test()).map(b => b.id);
 function flash(msg) {
@@ -1250,6 +2496,7 @@ function viewHome() {
     <div class="sheet flat stat"><div class="big">${streakNow() ? '🔥 ' : ''}${streakNow()}</div><div class="lbl">${streakNow() === 1 ? 'Tag' : 'Tage'} in Folge</div></div>
     <div class="sheet flat stat"><div class="big">Stufe ${lv.nr}</div><div class="lbl">${lv.name}</div><div class="bar" style="margin-top:6px"><i class="lv" style="width:${lv.pct}%"></i></div></div>
   </section>
+  <section class="sheet flat"><h2>Duell-Arena</h2><p class="sub" style="margin:6px 0 12px">Tritt gegen den Computer an oder gegen jemanden aus deiner Klasse – mit Aufgaben wie im Pflichtteil.</p><a class="btn wide" href="#/duell">Zum Duell</a></section>
   ${nl ? `<section class="sheet flat"><h2>Weiter im Lernpfad</h2><p style="margin:6px 0 12px">${nl.t.name}: ${nl.t.lessons[nl.i].t}</p><a class="btn wide" href="#/lektion/${nl.t.id}/${nl.i}">Erklärung öffnen</a></section>` : ''}
   <section><h2 style="margin-bottom:10px">Alle Themen</h2><div class="topics">${TOPICS.map(topicCard).join('')}</div></section>
   </div>`;
@@ -1433,6 +2680,75 @@ function viewProgress() {
   </section></div>`;
 }
 
+/* ---------- Duell-Arena: Einstellungen, Bilanz, Anbindung an Punkte und Karteikasten ---------- */
+function touchStreak() {
+  const t = today();
+  if (S.streak.last !== t) { S.streak.n = S.streak.last === addDays(t, -1) ? S.streak.n + 1 : 1; S.streak.last = t; }
+}
+function duelCard(topic) {
+  // Fehler im Duell: eine passende Karte des Themas für heute in den Karteikasten legen.
+  // Zuerst eine neue Karte (leichteste zuerst), sonst eine begonnene Karte vorziehen, ohne sie zurückzustufen.
+  const t = today(), pool = TASKS.filter(k => k.t === topic && !k.self);
+  const neu = pool.filter(k => !S.cards[k.id]).sort((a, b) => a.l - b.l)[0];
+  if (neu) { S.cards[neu.id] = { b: 1, d: t, n: 0, ok: 0 }; return neu.id; }
+  const seen = pool.filter(k => S.cards[k.id] && S.cards[k.id].d > t).sort((a, b) => S.cards[a.id].b - S.cards[b.id].b)[0];
+  if (seen) { S.cards[seen.id].d = t; return seen.id; }
+  return null;
+}
+function duelReward(res) {
+  const d = S.duel, won = res.winner === 0, parts = [];
+  d.games++;
+  const bonus = won ? (res.opp === 'cpu' ? { leicht: 20, mittel: 35, profi: 50 }[res.level] : 20) : 10;
+  if (won && res.opp === 'cpu') d.wins[res.level]++;
+  addXp(bonus); touchStreak();
+  parts.push(`+${bonus} Punkte ${won ? 'für den Sieg' : 'fürs Durchziehen'}`);
+  const moved = []; let total = 0;
+  Object.entries(res.miss || {}).filter(([tp]) => TOPIC[tp]).sort((a, b) => b[1] - a[1]).forEach(([tp, n]) => {
+    for (let k = 0; k < Math.min(n, 3) && total < 6; k++) { if (!duelCard(tp)) break; if (!moved.includes(tp)) moved.push(tp); total++; }
+  });
+  if (total) parts.push(`${plural(total, 'passende Karte', 'passende Karten')} zu ${moved.map(tp => TOPIC[tp].short).join(', ')} ${total === 1 ? 'liegt' : 'liegen'} jetzt für heute in deinem Karteikasten.`);
+  return parts.map(esc).join('<br>');
+}
+const duelHooks = {
+  onAnswer: (topic, ok) => { if (!TOPIC[topic]) return; const d = S.duel, x = d.top[topic] || (d.top[topic] = { r: 0, n: 0 }); x.n++; d.ans++; if (ok) { x.r++; d.ok++; addXp(5); } save(); },
+  onEnd: res => { let html = ''; withBadges(() => { html = duelReward(res); }); save(); return html; },
+  onSound: on => { S.duel.sound = on; save(); },
+  onClose: () => { render(true); }
+};
+function duelStart() {
+  const d = S.duel;
+  [['dn1', 'n1'], ['dn2', 'n2']].forEach(([el, k]) => { const i = $('#' + el); if (i) d[k] = i.value.trim().slice(0, 14); });
+  if (!d.topics.length || !window.MWDuel) return;
+  save();
+  const names = [d.n1 || (d.opp === 'cpu' ? 'Du' : 'Spieler 1'), d.opp === 'cpu' ? 'Computer' : (d.n2 || 'Spieler 2')];
+  MWDuel.open({ mode: d.mode, opp: d.opp, level: d.level, topics: d.topics.slice(), names, sound: d.sound,
+    topicInfo: TOPICS.map(t => ({ id: t.id, name: t.name, short: t.short, icon: t.icon })) }, duelHooks);
+}
+function viewDuel() {
+  if (!window.MWDuel) return `${topbar()}<p class="warn">Die Duell-Arena konnte nicht geladen werden.</p>`;
+  const d = S.duel, M = MWDuel.MODES, L = MWDuel.LEVELS, sel = new Set(d.topics), cpu = d.opp === 'cpu';
+  const avail = TOPICS.filter(t => DUEL_TOPICS.includes(t.id)), wins = d.wins.leicht + d.wins.mittel + d.wins.profi;
+  const acc = d.ans ? Math.round(d.ok / d.ans * 100) : 0;
+  return `${topbar()}<div class="stack"><div><h1>Duell-Arena</h1><p class="sub" style="margin:6px 0 0">Kurze Duelle mit Aufgaben wie im Pflichtteil, ohne Taschenrechner. Nach jeder Aufgabe siehst du den Lösungsweg. Jede richtige Antwort bringt 5 Punkte, Fehler legen passende Karten in deinen Karteikasten.</p></div>
+  <section class="sheet flat"><h2>1 · Spielart</h2><div class="modes" style="margin-top:10px">${Object.entries(M).map(([k, m]) => `<button class="mode" data-act="dmode" data-v="${k}" aria-pressed="${d.mode === k}"><b>${m.name}</b><span>${m.desc}</span></button>`).join('')}</div></section>
+  <section class="sheet flat"><h2>2 · Gegner</h2><div class="choice-row" style="margin-top:10px">${[['cpu', 'Gegen den Computer'], ['human', 'Zu zweit an einem Gerät']].map(([k, l]) => `<button class="btn small" data-act="dopp" data-v="${k}" aria-pressed="${d.opp === k}">${l}</button>`).join('')}</div>
+    ${cpu ? `<div class="choice-row" style="margin-top:10px" role="group" aria-label="Stärke des Computers">${Object.entries(L).map(([k, l]) => `<button class="btn small" data-act="dlevel" data-v="${k}" aria-pressed="${d.level === k}">${l.name}</button>`).join('')}</div>` : ''}
+    <div class="namefields"><label for="dn1">${cpu ? 'Dein Name' : 'Name Spieler 1 (du)'}<input id="dn1" data-change="dname" maxlength="14" autocomplete="off" placeholder="${cpu ? 'Du' : 'Spieler 1'}" value="${esc(d.n1)}"></label>${cpu ? '' : `<label for="dn2">Name Spieler 2<input id="dn2" data-change="dname" maxlength="14" autocomplete="off" placeholder="Spieler 2" value="${esc(d.n2)}"></label>`}</div>
+    ${cpu ? '' : '<p class="note" style="margin:10px 0 0">iPad hochkant: Ihr sitzt euch gegenüber, die obere Hälfte steht für Spieler 2 auf dem Kopf. Querformat: Ihr sitzt nebeneinander. Punkte und Karteikasten zählen nur für Spieler 1, also für den Fortschritt auf diesem Gerät.</p>'}</section>
+  <section class="sheet flat"><h2>3 · Themen</h2><p class="sub" style="margin:6px 0 10px">Alle Themen des Pflichtteils. Gleichungen und Konstruktionen (Wahlaufgaben) übst du weiter im Karteikasten.</p>
+    <div class="dtopics">${avail.map(t => `<button class="topic" data-act="dtopic" data-v="${t.id}" aria-pressed="${sel.has(t.id)}"><span class="ico" aria-hidden="true">${t.icon}</span><span class="name">${t.short}</span></button>`).join('')}</div>
+    <div class="row" style="margin-top:10px"><button class="btn small" data-act="dall">Alle Themen wählen</button></div></section>
+  <button class="btn primary wide" data-act="dstart">Duell starten</button>
+  <section class="sheet flat"><h2>Deine Duell-Bilanz</h2><div class="stats" style="margin-top:10px">
+    <div class="stat"><div class="big">${wins}</div><div class="lbl">Siege gegen den Computer</div></div>
+    <div class="stat"><div class="big">${d.games}</div><div class="lbl">Duelle gespielt</div></div>
+    <div class="stat"><div class="big">${d.ans ? acc + ' %' : '–'}</div><div class="lbl">deiner Antworten richtig</div></div></div>
+    <p class="note" style="margin:6px 0 4px">Siege: Leicht ${d.wins.leicht} · Mittel ${d.wins.mittel} · Profi ${d.wins.profi}</p>
+    ${avail.map(t => { const x = d.top[t.id], q = x && x.n ? x.r / x.n : 0;
+      return `<div class="trow"><span class="tl"><b>${t.name}</b><span>${x && x.n ? Math.round(q * 100) + ' % von ' + x.n : 'noch nicht gespielt'}</span></span><div class="bar"><i class="${q < 0.5 ? 'b1' : q < 0.75 ? 'b3' : 'b5'}" style="width:${x && x.n ? Math.round(q * 100) : 0}%"></i></div></div>`; }).join('')}</section>
+  </div>`;
+}
+
 /* ---------- Selbsttest der Inhalte:  ?check=1  ---------- */
 function runCheck() {
   const err = [], ids = new Set();
@@ -1462,6 +2778,8 @@ function runCheck() {
     });
   });
   ORIG.forEach(o => { if (Object.keys(o.tasks).length !== 12) err.push(`${o.y}: nicht 12 Aufgaben`); Object.values(o.tasks).forEach(x => { if (!TOPIC[x[0]]) err.push(`${o.y}: unbekanntes Thema ${x[0]}`); }); });
+  if (!window.MWDuel) err.push('Duell-Arena fehlt');
+  else { DUEL_TOPICS.forEach(id => { if (!TOPIC[id]) err.push(`Duell: unbekanntes Thema ${id}`); }); MWDuel.selfTest(150).forEach(e => err.push(e)); }
   return err;
 }
 function viewCheck() {
@@ -1485,6 +2803,7 @@ function render(top) {
   else if (r[0] === 'ueben') html = viewPractice();
   else if (r[0] === 'originale') html = viewOrig();
   else if (r[0] === 'fortschritt') html = viewProgress();
+  else if (r[0] === 'duell') html = viewDuel();
   else html = viewHome();
   app.innerHTML = html;
   const tab = r[0] === 'thema' || r[0] === 'lektion' ? 'pfade' : r[0] === 'runde' ? 'ueben' : (r[0] || '');
@@ -1492,7 +2811,7 @@ function render(top) {
   if (top || key !== lastRoute) window.scrollTo(0, 0);
   lastRoute = key;
 }
-window.addEventListener('hashchange', () => { resetArmed = false; ioMsg = ''; render(); });
+window.addEventListener('hashchange', () => { resetArmed = false; ioMsg = ''; if (window.MWDuel && MWDuel.isOpen()) MWDuel.close(); render(); });
 
 let lastInput = null;
 document.addEventListener('focusin', e => { if (e.target.matches('input.gap, .answer input')) lastInput = e.target; });
@@ -1505,6 +2824,7 @@ document.addEventListener('change', e => {
   const k = e.target.dataset.change;
   if (k === 'goal') { S.goal = +e.target.value; save(); render(); }
   if (k === 'exam' && isDate(e.target.value)) { S.exam = e.target.value; save(); }
+  if (k === 'dname') { S.duel[e.target.id === 'dn2' ? 'n2' : 'n1'] = e.target.value.trim().slice(0, 14); save(); }
 });
 
 const ACT = {
@@ -1546,6 +2866,14 @@ const ACT = {
     else { let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } done(ok); } },
   import: () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))); if (!o || o.v !== 1) throw new Error('v');
       S = sanitize(o); save(); ioMsg = 'Fortschritt eingelesen.'; } catch (e) { ioMsg = 'Dieser Code ist nicht lesbar. Füge den vollständigen Code in das Feld ein.'; } render(); },
+  dmode: el => { if (MWDuel.MODES[el.dataset.v]) { S.duel.mode = el.dataset.v; save(); render(); } },
+  dopp: el => { if (el.dataset.v === 'cpu' || el.dataset.v === 'human') { S.duel.opp = el.dataset.v; save(); render(); } },
+  dlevel: el => { if (MWDuel.LEVELS[el.dataset.v]) { S.duel.level = el.dataset.v; save(); render(); } },
+  dtopic: el => { const d = S.duel, v = el.dataset.v; if (!DUEL_TOPICS.includes(v)) return;
+    if (d.topics.includes(v)) { if (d.topics.length > 1) d.topics = d.topics.filter(x => x !== v); } else d.topics = DUEL_TOPICS.filter(x => x === v || d.topics.includes(x));
+    save(); render(); },
+  dall: () => { S.duel.topics = DUEL_TOPICS.slice(); save(); render(); },
+  dstart: () => duelStart(),
   reset: () => { if (!resetArmed) { resetArmed = true; render(); return; } resetArmed = false; S = fresh(); ses = null; les = null; save(); ioMsg = 'Fortschritt gelöscht.'; render(true); }
 };
 document.addEventListener('click', e => {

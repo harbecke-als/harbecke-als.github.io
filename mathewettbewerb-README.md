@@ -11,6 +11,7 @@ Eine einzige Datei: `mathewettbewerb.html`. Kein Build-Schritt, keine Bibliothek
 - Originalaufgaben 2021/22 bis 2025/26: verlinkt auf das offizielle Archiv, nach Themen zugeordnet, mit Abhaken und 90-Minuten-Probelauf
 - Karteikasten nach Leitner mit 5 Fächern (Wiederholung heute, nach 1, 2, 4 und 7 Tagen)
 - Punkte, Stufen, Tagesziel, Serie, Abzeichen, Countdown zum Wettbewerb
+- Duell-Arena (Tab „Duell“): Tauziehen, Blitzrunde und Drei in einer Reihe, gegen den Computer (Leicht, Mittel, Profi) oder zu zweit an einem Gerät, mit zufällig erzeugten Aufgaben zu allen Themen des Pflichtteils
 
 ## Online stellen (GitHub Pages)
 
@@ -28,10 +29,20 @@ Hinweis für iPads: Safari löscht Website-Daten, wenn eine Seite längere Zeit 
 
 Die Übungsaufgaben und Erklärungen sind selbst erstellt. Die Originalaufgaben des Wettbewerbs sind nicht in der Datei enthalten, sondern nur verlinkt (`mathematik-wettbewerb.de`). Die Themenzuordnung der Originalaufgaben ist eine eigene Einordnung.
 
+## Duell-Arena
+
+- Die Duell-Aufgaben werden bei jedem Spiel neu erzeugt (eigene Aufgaben im Stil der Pflichtaufgaben, mit typischen Fehlern als falschen Antworten und Lösungsweg). Sie sind keine Karteikarten und haben keine festen IDs.
+- Anbindung an das Trainingsheft: +5 Punkte pro richtiger Antwort, Sieg gegen den Computer +20/+35/+50 (Leicht/Mittel/Profi), Sieg zu zweit +20, sonst +10 fürs Durchziehen. Ein Duell zählt für die Serie, nicht für das Tagesziel.
+- Fehler im Duell legen bis zu 6 passende Karteikarten der betroffenen Themen für heute in den Karteikasten: zuerst neue Karten (leichteste zuerst), sonst werden begonnene Karten vorgezogen, ohne sie zurückzustufen.
+- Zu zweit zählen Punkte, Bilanz und Karteikasten nur für Spieler 1, also für den Fortschritt auf diesem Gerät. iPad hochkant: Die obere Hälfte ist für Spieler 2 gedreht.
+- Die Duell-Daten liegen im selben Speicher (`duel` in `mwh8.progress.v1`) und wandern mit dem Sicherungscode mit. Alte Spielstände werden ohne Verlust übernommen.
+- Gleichungen und Dreieckskonstruktionen (Wahlaufgaben W1, W2) sind nicht Teil der Duelle.
+- Code: zweiter `<script>`-Block (`window.MWDuel`), Seite und Anbindung im dritten Block (App) unter „Duell-Arena“. Der Selbsttest `?check=1` erzeugt zusätzlich Duell-Aufgaben aller Themen und prüft sie.
+
 ## Inhalte pflegen
 
 Alle Inhalte stehen im ersten `<script>`-Block der Datei: `TOPICS` (Lernpfade), `TASKS` (Aufgaben), `ORIG` (Verweise auf Originale). Die Schreibweisen sind dort im Kopfkommentar erklärt.
 
 - Aufgaben-IDs nie ändern, daran hängt der gespeicherte Fortschritt.
 - Selbsttest nach jeder Änderung: Seite mit `?check=1` aufrufen (`mathewettbewerb.html?check=1`). Geprüft werden doppelte IDs, lesbare Antworten, gekürzte Brüche, Tipps, Minichecks und Lücken.
-- Neuer Jahrgang: in `ORIG` einen Eintrag mit Dateiname des Archivs und Themenzuordnung ergänzen, im zweiten `<script>`-Block die Konstante `DEFAULT_EXAM` auf den neuen Termin setzen.
+- Neuer Jahrgang: in `ORIG` einen Eintrag mit Dateiname des Archivs und Themenzuordnung ergänzen, im dritten `<script>`-Block (App) die Konstante `DEFAULT_EXAM` auf den neuen Termin setzen.
