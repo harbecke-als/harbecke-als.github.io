@@ -138,6 +138,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fig .pointer { fill: var(--red); stroke: none; }
 .fig text { fill: var(--text); font-family: var(--body); font-size: 12.5px; stroke: none; }
 .fig text.name { font-weight: 700; font-size: 13.5px; } .fig text.tick { font-size: 10px; fill: var(--muted); }
+.fig text.pdl { font-size: 19px; font-weight: 800; } .fig text.pdv { font-size: 12px; } .fig text.onfa { fill: var(--on-mark); } .fig text.dimtxt { fill: var(--muted); }
+.merke .fig { margin-top: 12px; }
 .answer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; }
 .field { display: inline-flex; align-items: center; gap: 6px; font-size: 1.08rem; }
 .field input, input.gap { font: inherit; font-size: 1.1rem; width: 6.2em; min-height: 48px; padding: 0 10px; text-align: center; border: 2px solid var(--edge); border-radius: 10px; background: var(--sheet); color: var(--text); }
@@ -493,7 +495,29 @@ const F = (() => {
     return svg(170, 166, o);
   };
 
-  return { svg, line, text, poly, rect, ang, dimH, dimV, par, tri, net, wheel };
+  /* Prozentdreieck: v = Einträge { W, G, p } (optional), hi = gesuchte Größe 'W' | 'G' | 'p' (wird gelb markiert) */
+  const pd = (v = {}, hi = '') => {
+    const A = [95, 12], L = [10, 152], Rt = [180, 152], yh = 90;
+    const xl = A[0] - (yh - A[1]) / (L[1] - A[1]) * (A[0] - L[0]), xr = 2 * A[0] - xl;
+    const reg = { W: [A, [xr, yh], [xl, yh]], G: [[xl, yh], [A[0], yh], [A[0], L[1]], L], p: [[A[0], yh], [xr, yh], Rt, [A[0], L[1]]] };
+    const ctr = { W: [A[0], 63], G: [60, 122], p: [130, 122] }, lab = { W: 'W', G: 'G', p: 'p %' };
+    let o = '';
+    ['W', 'G', 'p'].forEach(k => { o += poly(reg[k], 'shape ' + (k === hi ? 'fa' : 'tint')); });
+    o += poly([A, L, Rt], 'shape bold');
+    ['W', 'G', 'p'].forEach(k => {
+      const [x, y] = ctr[k], val = v[k], on = k === hi ? ' onfa' : '';
+      o += text(x, val ? y - 9 : y, lab[k], 'pdl' + on);
+      if (val) o += text(x, y + 12, val, 'pdv' + on);
+    });
+    [['W', 'W = G · p %'], ['G', 'G = W : p %'], ['p', 'p % = W : G']].forEach(([k, f], i) => {
+      const y = 40 + i * 42;
+      if (k === hi) o += rect(198, y - 15, 98, 30, 'shape fa');
+      o += text(247, y, f, k === hi ? 'name onfa' : hi ? 'lab dimtxt' : 'name');
+    });
+    return svg(300, 164, o);
+  };
+
+  return { svg, line, text, poly, rect, ang, dimH, dimV, par, tri, net, wheel, pd };
 })();
 
 /* ---------- Einzelne Abbildungen ---------- */
@@ -580,32 +604,36 @@ const TOPICS = [
   lessons: [
   { t: 'Grundwert, Prozentwert, Prozentsatz',
     merke: ['Der Grundwert G ist das Ganze (100 %), der Prozentwert W ist der Anteil, der Prozentsatz p % gibt den Anteil in Prozent an.',
-      'Mit dem Dreisatz kommst du immer ans Ziel: erst auf 1 % (oder 5 %, 10 %) rechnen, dann auf den gesuchten Wert.',
-      'Prozentsatz gesucht: Anteil durch Ganzes. 18 von 72 sind {18/72} = {1/4} = 25 %.',
-      'Bequeme Prozentsätze: 50 % = {1/2}, 25 % = {1/4}, 20 % = {1/5}, 10 % = {1/10}, 75 % = {3/4}.'],
-    ex: { q: '45 % der Kinder einer Schule kommen zu Fuß. Das sind 270 Kinder. Wie viele Kinder hat die Schule?', steps: [
-      ['45 % ≙ 270 Kinder', 'Gegeben ist der Anteil, gesucht ist das Ganze (100 %).'],
-      ['5 % ≙ 30 Kinder', 'Durch 9 teilen. 5 % ist hier bequemer als 1 %.'],
-      ['100 % ≙ 600 Kinder', 'Mal 20. Die Schule hat 600 Kinder.']] },
-    gap: { q: 'Ein Fahrrad kostet 480 €. Im Angebot wird es 15 % billiger. Wie viel Euro spart man?', steps: [
-      '10 % von 480 € sind [[48]] €.',
-      '5 % sind die Hälfte davon: [[24]] €.',
-      '15 % sind zusammen [[72]] €.'] },
-    traps: ['Prozentsatz gesucht? Immer durch den Grundwert teilen, nicht durch den Prozentwert.',
+      'Das Prozentdreieck verbindet die drei Größen: W steht oben, G und p % stehen unten. Halte die gesuchte Größe zu – die beiden anderen zeigen dir die Rechnung.',
+      'Stehen die beiden übrigen nebeneinander, wird multipliziert: W = G · p %. Stehen sie übereinander, wird geteilt: G = W : p % und p % = W : G.',
+      'Setze p % als Bruch oder Dezimalzahl ein: 15 % = {15/100} = 0,15. Bequem sind 50 % = {1/2}, 25 % = {1/4}, 20 % = {1/5}, 10 % = {1/10}, 75 % = {3/4}.'],
+    fig: F.pd(),
+    ex: { q: '45 % der Kinder einer Schule kommen zu Fuß. Das sind 270 Kinder. Wie viele Kinder hat die Schule?', fig: F.pd({ W: '270', G: '?', p: '45 %' }, 'G'), steps: [
+      ['W = 270, p % = 45 %, G gesucht', 'Erst sortieren: Die 270 Kinder sind der Anteil (W), 45 % ist der Prozentsatz. Gesucht ist das Ganze, also der Grundwert G.'],
+      ['G = W : p %', 'Im Dreieck G zuhalten: W steht über p %, also wird geteilt.'],
+      ['G = 270 : {45/100} = 270 · {100/45}', 'Durch einen Bruch teilen heißt: mit dem Kehrwert multiplizieren.'],
+      ['G = 6 · 100 = 600', 'Kürzen: 270 : 45 = 6. Die Schule hat 600 Kinder.']] },
+    gap: { q: 'Ein Fahrrad kostet 480 €. Im Angebot wird es 15 % billiger. Wie viel Euro spart man?', fig: F.pd({ W: '?', G: '480 €', p: '15 %' }, 'W'), steps: [
+      'Gesucht ist der Prozentwert W, der Grundwert ist G = [[480]] €.',
+      'Als Dezimalzahl ist p % = 15 % = [[0,15]].',
+      'W = G · p % = 480 € · 0,15 = [[72]] €'] },
+    traps: ['Ins Dreieck gehört p % als Bruch oder Dezimalzahl: 15 % = 0,15, nicht 15.',
+      'Prozentsatz gesucht? p % = W : G – immer durch den Grundwert teilen, nicht durch den Prozentwert.',
       'Genau lesen: „um 20 % gesenkt“ ist etwas anderes als „auf 20 % gesenkt“.'] },
   { t: 'Veränderter Grundwert und Rückwärtsrechnen',
     merke: ['Wird ein Preis um 20 % erhöht, entspricht der neue Preis 120 % des alten. Wird er um 20 % gesenkt, entspricht der neue Preis 80 %.',
-      'Rückwärts rechnen: Der neue Preis ist nicht 100 %. Schreibe zuerst auf, wie viel Prozent der neue Preis ist, dann mit dem Dreisatz zurück auf 100 %.',
-      'Prozentuale Veränderung = Unterschied geteilt durch den Ausgangswert. Bei „Wie viel Prozent teurer als …?“ steht der Ausgangswert hinter dem „als“.'],
-    ex: { q: 'Nach einer Preissenkung um 30 % kostet ein Rucksack 56 €. Wie teuer war er vorher?', steps: [
-      ['56 € ≙ 70 %', '100 % − 30 % = 70 %. Der neue Preis ist 70 % des alten.'],
-      ['8 € ≙ 10 %', 'Durch 7 teilen.'],
-      ['80 € ≙ 100 %', 'Mal 10. Vorher kostete der Rucksack 80 €.'],
-      ['Probe: 30 % von 80 € sind 24 €, 80 € − 24 € = 56 € ✓', 'Die Probe zeigt: Du darfst nicht einfach 30 % von 56 € aufschlagen.']] },
-    gap: { q: 'Eine Einzelfahrt kostet 2,50 €, eine Viererkarte 8 €. Wie viel Prozent spart man mit der Viererkarte gegenüber vier Einzelfahrten?', steps: [
-      'Vier Einzelfahrten kosten [[10]] €.',
-      'Die Ersparnis beträgt [[2]] €.',
-      'Bezugsgröße sind die vier Einzelfahrten: 2 € von 10 € sind [[20]] %.'] },
+      'Rückwärts rechnen mit dem Prozentdreieck: Der neue Preis ist der Prozentwert W, der veränderte Prozentsatz (z. B. 80 % oder 120 %) ist p %. Gesucht ist der alte Preis: G = W : p %.',
+      'Prozentuale Veränderung: p % = W : G. Der Unterschied ist W, der Ausgangswert ist G. Bei „Wie viel Prozent teurer als …?“ steht der Ausgangswert hinter dem „als“.'],
+    fig: F.pd(),
+    ex: { q: 'Nach einer Preissenkung um 30 % kostet ein Rucksack 56 €. Wie teuer war er vorher?', fig: F.pd({ W: '56 €', G: '?', p: '70 %' }, 'G'), steps: [
+      ['W = 56 €, p % = 70 %, G gesucht', '100 % − 30 % = 70 %. Der neue Preis ist der Anteil W, der alte Preis ist das Ganze G.'],
+      ['G = W : p % = 56 € : {70/100}', 'Im Dreieck G zuhalten: W steht über p %, also wird geteilt.'],
+      ['G = 56 € · {100/70} = 80 €', 'Mit dem Kehrwert multiplizieren: 56 : 70 = 0,8 und 0,8 · 100 = 80. Vorher kostete der Rucksack 80 €.'],
+      ['Probe: W = G · p % = 80 € · 0,7 = 56 € ✓', 'Die Probe zeigt: Du darfst nicht einfach 30 % von 56 € aufschlagen.']] },
+    gap: { q: 'Eine Einzelfahrt kostet 2,50 €, eine Viererkarte 8 €. Wie viel Prozent spart man mit der Viererkarte gegenüber vier Einzelfahrten?', fig: F.pd({ W: '2 €', G: '10 €', p: '?' }, 'p'), steps: [
+      'Vier Einzelfahrten kosten G = [[10]] €.',
+      'Die Ersparnis ist der Prozentwert: W = [[2]] €.',
+      'p % = W : G = 2 € : 10 € = [[20]] %'] },
     traps: ['Erst um 10 % erhöhen und dann um 10 % senken ergibt nicht den alten Preis – der Grundwert hat sich geändert.',
       'Beim Rückwärtsrechnen nie die Prozente vom neuen Preis berechnen.',
       'Bei Vergleichen ist der Wert hinter „als“ oder „gegenüber“ der Grundwert.'] }] },
@@ -912,21 +940,21 @@ const TASKS = [
 { id: 'bru15', t: 'bruch', l: 2, q: 'Berechne: 2{1/2} · 1{1/5}', a: '3', h: 'Gemischte Zahlen zuerst in Brüche umwandeln: {5/2} und {6/5}.', s: ['{5/2} · {6/5} = {30/10}', '= 3'] },
 
 /* Prozent */
-{ id: 'pro01', t: 'prozent', l: 1, mini: 1, q: 'Wie viel sind 35 % von 240 €?', a: '84', u: '€', h: '10 % sind 24 €, 5 % sind 12 €.', s: ['10 % ≙ 24 €, 30 % ≙ 72 €, 5 % ≙ 12 €', '72 € + 12 € = 84 €'] },
-{ id: 'pro02', t: 'prozent', l: 1, mini: 1, q: 'Ein Fahrrad kostete 400 €. Der Preis wurde auf 340 € gesenkt. Um wie viel Prozent wurde der Preis reduziert?', a: '15', u: '%', h: 'Unterschied durch den alten Preis teilen.', s: ['400 € − 340 € = 60 €', '{60/400} = {15/100} = 15 %'] },
-{ id: 'pro03', t: 'prozent', l: 1, mini: 1, q: 'Nach einer Erhöhung um 25 % kostet ein Ticket 50 €. Wie teuer war es vorher?', a: '40', u: '€', h: 'Die 50 € entsprechen 125 %.', s: ['50 € ≙ 125 %', '10 € ≙ 25 %', '40 € ≙ 100 %'] },
-{ id: 'pro04', t: 'prozent', l: 1, q: '18 von 72 Kindern kommen mit dem Bus. Wie viel Prozent sind das?', a: '25', u: '%', h: 'Kürze den Bruch {18/72}.', s: ['{18/72} = {1/4}', '= 25 %'] },
-{ id: 'pro05', t: 'prozent', l: 1, q: '12 % einer Wanderstrecke sind 30 km. Wie lang ist die ganze Strecke?', a: '250', u: 'km', h: 'Rechne erst auf 1 % (oder auf 4 %).', s: ['12 % ≙ 30 km', '4 % ≙ 10 km', '100 % ≙ 250 km'] },
-{ id: 'pro06', t: 'prozent', l: 1, q: 'Eine Jacke kostet 80 €. Der Preis wird um 15 % gesenkt. Berechne den neuen Preis.', a: '68', u: '€', h: '15 % von 80 € sind 12 €.', s: ['10 % ≙ 8 €, 5 % ≙ 4 €, also 15 % ≙ 12 €', '80 € − 12 € = 68 €'] },
-{ id: 'pro07', t: 'prozent', l: 2, q: 'Der Preis einer Hose wurde um 20 % gesenkt und beträgt jetzt 64 €. Wie teuer war die Hose vorher?', a: '80', u: '€', h: 'Die 64 € entsprechen 80 %.', s: ['64 € ≙ 80 %', '8 € ≙ 10 %', '80 € ≙ 100 %'] },
-{ id: 'pro08', t: 'prozent', l: 2, q: 'Eine Tageskarte für das Schwimmbad kostet 24 €, eine Halbtageskarte 15 €. a) Wie viel Prozent teurer sind zwei Halbtageskarten gegenüber einer Tageskarte? b) Wie viel Prozent spart man mit der Tageskarte gegenüber zwei Halbtageskarten?', f: [{ l: 'a)', a: '25', u: '%' }, { l: 'b)', a: '20', u: '%' }], h: 'Der Unterschied beträgt beide Male 6 €. Die Bezugsgröße wechselt: erst 24 €, dann 30 €.', s: ['Zwei Halbtageskarten: 30 €, Unterschied 6 €', 'a) {6/24} = {1/4} = 25 %', 'b) {6/30} = {1/5} = 20 %'] },
+{ id: 'pro01', t: 'prozent', l: 1, mini: 1, q: 'Wie viel sind 35 % von 240 €?', a: '84', u: '€', h: 'W ist gesucht: W = G · p % mit p % = 35 % = 0,35.', s: ['W = G · p % = 240 € · {35/100}', '= 2,4 € · 35 = 84 €'] },
+{ id: 'pro02', t: 'prozent', l: 1, mini: 1, q: 'Ein Fahrrad kostete 400 €. Der Preis wurde auf 340 € gesenkt. Um wie viel Prozent wurde der Preis reduziert?', a: '15', u: '%', h: 'p % = W : G. Der Unterschied ist W, der alte Preis ist G.', s: ['W = 400 € − 340 € = 60 €, G = 400 €', 'p % = W : G = {60/400} = {15/100} = 15 %'] },
+{ id: 'pro03', t: 'prozent', l: 1, mini: 1, q: 'Nach einer Erhöhung um 25 % kostet ein Ticket 50 €. Wie teuer war es vorher?', a: '40', u: '€', h: 'Die 50 € sind W mit p % = 125 %. Gesucht ist G = W : p %.', s: ['W = 50 €, p % = 125 % = {5/4}', 'G = W : p % = 50 € : {5/4} = 50 € · {4/5} = 40 €'] },
+{ id: 'pro04', t: 'prozent', l: 1, q: '18 von 72 Kindern kommen mit dem Bus. Wie viel Prozent sind das?', a: '25', u: '%', h: 'p % = W : G. Kürze den Bruch {18/72}.', s: ['p % = W : G = {18/72} = {1/4}', '= 25 %'] },
+{ id: 'pro05', t: 'prozent', l: 1, q: '12 % einer Wanderstrecke sind 30 km. Wie lang ist die ganze Strecke?', a: '250', u: 'km', h: 'Die 30 km sind W, gesucht ist das Ganze: G = W : p %.', s: ['G = W : p % = 30 km : {12/100}', '= 30 km · {100/12} = 250 km'] },
+{ id: 'pro06', t: 'prozent', l: 1, q: 'Eine Jacke kostet 80 €. Der Preis wird um 15 % gesenkt. Berechne den neuen Preis.', a: '68', u: '€', h: 'Erst die Ersparnis berechnen: W = G · p %.', s: ['W = G · p % = 80 € · 0,15 = 12 €', '80 € − 12 € = 68 €', 'Oder direkt mit 85 %: 80 € · 0,85 = 68 €'] },
+{ id: 'pro07', t: 'prozent', l: 2, q: 'Der Preis einer Hose wurde um 20 % gesenkt und beträgt jetzt 64 €. Wie teuer war die Hose vorher?', a: '80', u: '€', h: 'Die 64 € sind W mit p % = 80 %. Gesucht ist G = W : p %.', s: ['W = 64 €, p % = 80 % = {4/5}', 'G = W : p % = 64 € : {4/5} = 64 € · {5/4} = 80 €'] },
+{ id: 'pro08', t: 'prozent', l: 2, q: 'Eine Tageskarte für das Schwimmbad kostet 24 €, eine Halbtageskarte 15 €. a) Wie viel Prozent teurer sind zwei Halbtageskarten gegenüber einer Tageskarte? b) Wie viel Prozent spart man mit der Tageskarte gegenüber zwei Halbtageskarten?', f: [{ l: 'a)', a: '25', u: '%' }, { l: 'b)', a: '20', u: '%' }], h: 'p % = W : G. Der Unterschied W beträgt beide Male 6 €, der Grundwert G wechselt: erst 24 €, dann 30 €.', s: ['Zwei Halbtageskarten: 30 €, Unterschied W = 6 €', 'a) p % = W : G = {6/24} = {1/4} = 25 %', 'b) p % = W : G = {6/30} = {1/5} = 20 %'] },
 { id: 'pro09', t: 'prozent', l: 2, q: 'Ein Preis von 200 € wird erst um 10 % erhöht und danach um 10 % gesenkt. Wie hoch ist der Endpreis?', a: '198', u: '€', h: 'Die Senkung bezieht sich auf den erhöhten Preis.', s: ['200 € + 20 € = 220 €', '10 % von 220 € sind 22 €', '220 € − 22 € = 198 €'] },
-{ id: 'pro10', t: 'prozent', l: 2, q: 'In einer Klasse mit 25 Kindern sind 40 % Mädchen. Wie viele Jungen sind in der Klasse?', a: '15', h: 'Die Jungen sind 60 % der Klasse.', s: ['Jungen: 100 % − 40 % = 60 %', '10 % ≙ 2,5 Kinder, 60 % ≙ 15 Kinder'] },
+{ id: 'pro10', t: 'prozent', l: 2, q: 'In einer Klasse mit 25 Kindern sind 40 % Mädchen. Wie viele Jungen sind in der Klasse?', a: '15', h: 'Die Jungen sind 60 % der Klasse: W = G · p %.', s: ['Jungen: 100 % − 40 % = 60 %', 'W = G · p % = 25 · {60/100} = 25 · {3/5} = 15'] },
 { id: 'pro11', t: 'prozent', l: 3, q: 'Ein Sportverein hat 150 Mitglieder. 60 % davon sind Jugendliche, und 30 % der Jugendlichen spielen Handball. Wie viele Jugendliche spielen Handball?', a: '27', h: 'Zwei Schritte mit zwei verschiedenen Grundwerten: erst 150, dann die Anzahl der Jugendlichen.', s: ['60 % von 150 sind 90 Jugendliche', '30 % von 90 sind 27'] },
-{ id: 'pro12', t: 'prozent', l: 3, q: 'An einem Zeltlager nehmen 45 % Mädchen teil. Es sind 66 Jungen dabei. Wie viele Kinder nehmen insgesamt teil?', a: '120', h: 'Die 66 Jungen entsprechen 55 %.', s: ['66 Jungen ≙ 55 %', '6 ≙ 5 %', '120 ≙ 100 %'] },
+{ id: 'pro12', t: 'prozent', l: 3, q: 'An einem Zeltlager nehmen 45 % Mädchen teil. Es sind 66 Jungen dabei. Wie viele Kinder nehmen insgesamt teil?', a: '120', h: 'Die 66 Jungen sind W mit p % = 55 %. Gesucht ist G = W : p %.', s: ['Jungen: 100 % − 45 % = 55 %', 'G = W : p % = 66 : {55/100} = 66 · {100/55}', '= 6 · 20 = 120'] },
 { id: 'pro13', t: 'prozent', l: 3, q: '5 Liter Saftschorle mit 40 % Saftanteil werden mit 3 Litern Wasser verdünnt. Wie groß ist der Saftanteil der neuen Mischung?', a: '25', u: '%', h: 'Die Saftmenge bleibt gleich, nur die Gesamtmenge ändert sich.', s: ['Saft: 40 % von 5 l sind 2 l', 'Neue Gesamtmenge: 8 l', '{2/8} = {1/4} = 25 %'] },
 { id: 'pro14', t: 'prozent', l: 3, q: 'Ein Preis steigt um 25 %. Um wie viel Prozent muss der neue Preis gesenkt werden, damit wieder der alte Preis gilt?', a: '20', u: '%', h: 'Rechne mit einem Beispiel: alter Preis 100 €.', s: ['Aus 100 € werden 125 €', 'Es müssen 25 € von 125 € abgezogen werden', '{25/125} = {1/5} = 20 %'] },
-{ id: 'pro15', t: 'prozent', l: 2, q: 'Nach 30 % Rabatt kostet ein Pullover 49 €. Wie hoch war der ursprüngliche Preis?', a: '70', u: '€', h: 'Die 49 € entsprechen 70 %.', s: ['49 € ≙ 70 %', '7 € ≙ 10 %', '70 € ≙ 100 %'] },
+{ id: 'pro15', t: 'prozent', l: 2, q: 'Nach 30 % Rabatt kostet ein Pullover 49 €. Wie hoch war der ursprüngliche Preis?', a: '70', u: '€', h: 'Die 49 € sind W mit p % = 70 %. Gesucht ist G = W : p %.', s: ['W = 49 €, p % = 70 % = {7/10}', 'G = W : p % = 49 € : {7/10} = 49 € · {10/7} = 70 €'] },
 
 /* Zuordnungen */
 { id: 'zuo01', t: 'zuordnung', l: 1, mini: 1, q: '6 Hefte kosten 4,50 €. Wie viel kosten 10 Hefte?', a: '7,5', u: '€', h: 'Rechne erst den Preis für 2 Hefte aus.', s: ['2 Hefte ≙ 1,50 €', '10 Hefte ≙ 7,50 €'] },
@@ -2539,7 +2567,7 @@ function viewLesson(id, idx) {
   const gapSteps = l.gap.steps.map(s => { const h = gapHtml(s, les.vals, les.marks, base); base += (s.match(/\[\[/g) || []).length; return `<li><div class="math">${h}</div></li>`; }).join('');
   return `${topbar()}<a class="back" href="#/thema/${id}">‹ ${t.name}</a><div class="stack">
   <div><p class="sub" style="margin:0">Erklärung ${idx + 1} von ${t.lessons.length}</p><h1>${l.t}</h1></div>
-  <section class="merke"><h3>Merke</h3><ul>${l.merke.map(m => `<li>${fmt(m)}</li>`).join('')}</ul></section>
+  <section class="merke"><h3>Merke</h3><ul>${l.merke.map(m => `<li>${fmt(m)}</li>`).join('')}</ul>${l.fig || ''}</section>
   <section class="sheet"><h2>Beispiel mit Lösung</h2><p style="margin:8px 0 0">${fmt(l.ex.q)}</p>${l.ex.fig || ''}
     <ol class="steps">${l.ex.steps.slice(0, les.shown).map(s => `<li><div><div class="math">${fmt(s[0])}</div><div class="why">${fmt(s[1])}</div></div></li>`).join('')}</ol>
     ${exOpen ? '' : '<button class="btn wide" data-act="step">Nächsten Schritt zeigen</button><p class="note" style="margin:8px 0 0">Überlege erst selbst, wie es weitergeht.</p>'}</section>
