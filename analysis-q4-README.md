@@ -7,10 +7,11 @@ Eine einzige Datei: `analysis-q4.html`. Kein Build-Schritt, keine Bibliotheken, 
 ## Inhalt
 
 - **Kompetenzcheck** (Tab „Check“) mit 15 Aufgaben, je 3 aus jedem Bereich. Jede Aufgabe hat einen Versuch, es gibt keinen Tipp, und der Lösungsweg erscheint direkt danach.
-  - Es gibt **vier gleich schwere Versionen (A–D)**. Sie wechseln bei jedem Durchgang (A → B → C → D → A), damit Wiederholungen aussagekräftig bleiben. Gleiche Position heißt gleiche Kompetenz und gleiches Niveau, nur mit anderen Zahlen und Funktionen.
+  - Intern gibt es **vier gleich schwere Versionen (A–D)**. Welche ein Gerät zuerst bekommt, entscheidet der Zufall, danach folgen sie der Reihe nach (z. B. C → D → A → B). Den Schülern wird das nicht angezeigt. Gleiche Position heißt gleiche Kompetenz und gleiches Niveau, nur mit anderen Zahlen und Funktionen.
   - Auswertung als Ampel je Bereich: 3 von 3 richtig ist grün, 2 ist gelb, 0–1 ist rot.
-  - Dazu gibt es eine empfohlene Reihenfolge, den Vergleich mit dem vorherigen Check und eine Tabelle mit Datum und Version. Gespeichert werden die letzten 10 Checks.
+  - Dazu gibt es eine empfohlene Reihenfolge, den Vergleich mit dem vorherigen Check und eine Verlaufstabelle. Gespeichert werden die letzten 10 Checks, die Version intern mit.
   - Check-Aufgaben erscheinen erst im Karteikasten, wenn sie im Check vorkamen. Falsch gelöste kommen dann in Fach 1.
+  - **Parallelaufgaben sind eine Karte:** Die vier Varianten einer Check-Position (gleiche Aufgabe, andere Zahlen) bilden im Karteikasten genau eine Karte (Schlüssel `F_<bereich>_<position>`). Beim Üben erscheint eine schon im Check gesehene Variante, möglichst nicht dieselbe wie zuletzt.
 - **5 Bereiche** mit je 2 Erklärungen (Merkkasten, vorgerechnetes Beispiel, Beispiel mit Lücken, typische Fehler) und einem Minicheck:
   1. Ableitungsregeln (Produkt- und Kettenregel)
   2. Funktionsuntersuchung ganzrationaler Funktionen

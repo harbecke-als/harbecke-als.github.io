@@ -705,8 +705,25 @@ const val = p => p.n / p.d;
 const near = (p, f) => f.tol ? Math.abs(val(p) - val(parseNum(f.a))) <= f.tol + 1e-9 : eqNum(p, parseNum(f.a));
 const VERS = ['A', 'B', 'C', 'D'];
 const chkSet = v => TASKS.filter(t => t.chk === v).map(t => t.id), CHK_N = chkSet(1).length;
-const nextVer = () => (S.checks.length % VERS.length) + 1;
-const inPool = t => !t.chk || !!S.cards[t.id];   // Check-Aufgaben erst nach dem Check im Karteikasten
+const nextVer = () => ((S.vstart - 1 + S.checks.length) % VERS.length) + 1;   // zufälliger Start, danach der Reihe nach
+/* Parallelaufgaben der vier Check-Versionen bilden eine Familie (gleiche Position im Bereich).
+   Im Karteikasten zählt eine Familie als EINE Karte, Schlüssel z. B. 'F_kurve_2'. */
+const FAM = {};
+TOPICS.forEach(tp => [1, 2, 3, 4].forEach(v => TASKS.filter(t => t.t === tp.id && t.chk === v).forEach((t, i) => {
+  t.fam = `F_${tp.id}_${i + 1}`; (FAM[t.fam] = FAM[t.fam] || []).push(t.id); })));
+const keyOf = id => (CARD[id] && CARD[id].fam) || id;
+const UNITS = TASKS.filter(t => !t.chk).map(t => t.id).concat(Object.keys(FAM));   // alle Karteikarten
+const unitTopic = k => FAM[k] ? CARD[FAM[k][0]].t : CARD[k] ? CARD[k].t : null;
+const unitIn = (k, topic) => !!unitTopic(k) && (!topic || unitTopic(k) === topic);
+const inPoolU = k => !FAM[k] || !!S.cards[k];   // Check-Karten erst nach dem Check im Karteikasten
+const poolUnits = topic => UNITS.filter(k => inPoolU(k) && unitIn(k, topic));
+/* Beim Üben: eine bereits im Check gesehene Variante zeigen, möglichst nicht dieselbe wie zuletzt */
+function pickVariant(k) {
+  const c = S.cards[k], seen = (c && c.s && c.s.length ? c.s : FAM[k].slice(0, 1)).filter(id => CARD[id]);
+  const other = seen.filter(id => id !== (c && c.l));
+  return (other.length ? other : seen)[Math.floor(Math.random() * (other.length ? other.length : seen.length))];
+}
+const resolve = k => FAM[k] ? pickVariant(k) : k;
 
 /* ---------- Speicher (nur im Browser, mit Ersatz im Arbeitsspeicher) ---------- */
 const KEY = 'q4ana.progress.v1';
@@ -714,7 +731,7 @@ const IV = [0, 0, 1, 2, 4, 7];            // Wiederholung nach so vielen Tagen, 
 const IVTXT = ['', 'heute', 'nach 1 Tag', 'nach 2 Tagen', 'nach 4 Tagen', 'nach 7 Tagen'];
 const DEFAULT_EXAM = '2027-05-05';   // schriftliches Landesabitur Mathematik (GK/LK), Hessen 2027
 const fresh = () => ({ v: 1, cards: {}, xp: 0, streak: { n: 0, last: '' }, day: { d: '', n: 0, goal: false }, goal: 10, paths: {}, exam: DEFAULT_EXAM,
-  stats: { ans: 0, ok: 0, sessions: 0, perfect: 0 }, checks: [] });
+  stats: { ans: 0, ok: 0, sessions: 0, perfect: 0 }, checks: [], vstart: 1 + Math.floor(Math.random() * 4) });
 const int = (v, lo, hi, def) => (Number.isInteger(v) && v >= lo && v <= hi) ? v : def;
 function sanitize(o) {
   const s = fresh();
@@ -722,7 +739,12 @@ function sanitize(o) {
   if (o.cards && typeof o.cards === 'object') {
     for (const id of Object.keys(o.cards)) {
       const c = o.cards[id];
-      if (c && typeof c === 'object' && isDate(c.d)) s.cards[id] = { b: int(c.b, 1, 5, 1), d: c.d, n: int(c.n, 0, 1e6, 1), ok: int(c.ok, 0, 1e6, 0) };
+      if (c && typeof c === 'object' && isDate(c.d)) {
+        const key = keyOf(id); if (!UNITS.includes(key)) continue;
+        s.cards[key] = { b: int(c.b, 1, 5, 1), d: c.d, n: int(c.n, 0, 1e6, 1), ok: int(c.ok, 0, 1e6, 0) };
+        if (FAM[key]) { const seen = (Array.isArray(c.s) ? c.s : []).concat(key === id ? [] : [id]).filter(x => FAM[key].includes(x));
+          s.cards[key].s = [...new Set(seen)]; if (FAM[key].includes(c.l)) s.cards[key].l = c.l; }
+      }
     }
   }
   s.xp = int(o.xp, 0, 1e7, 0);
@@ -739,6 +761,7 @@ function sanitize(o) {
   if (o.stats && typeof o.stats === 'object') ['ans', 'ok', 'sessions', 'perfect'].forEach(k => { s.stats[k] = int(o.stats[k], 0, 1e7, 0); });
   if (Array.isArray(o.checks)) s.checks = o.checks.filter(c => c && isDate(c.d) && c.r && typeof c.r === 'object').slice(-10)
     .map(c => { const r = {}; TOPICS.forEach(t => { r[t.id] = int(c.r[t.id], 0, 3, 0); }); return { d: c.d, r, v: int(c.v, 1, 4, 1) }; });
+  s.vstart = int(o.vstart, 1, 4, s.vstart);
   return s;
 }
 let storageOk = true;
@@ -768,7 +791,7 @@ const dayCount = () => S.day.d === today() ? S.day.n : 0;
 const path = id => S.paths[id] || (S.paths[id] = { les: TOPIC[id].lessons.map(() => false), mini: false, smiley: 0 });
 const lessonsDone = () => TOPICS.reduce((n, t) => n + (S.paths[t.id] ? S.paths[t.id].les.filter(Boolean).length : 0), 0);
 const pathDone = t => !!S.paths[t.id] && S.paths[t.id].les.every(Boolean);
-const inBox = b => TASKS.filter(t => S.cards[t.id] && S.cards[t.id].b === b).length;
+const inBox = b => UNITS.filter(k => S.cards[k] && S.cards[k].b === b).length;
 const BADGES = [
   { id: 'first', em: '🚀', nm: 'Losgelegt', ds: 'Erste Runde beendet', test: () => S.stats.sessions >= 1 },
   { id: 'perfect', em: '🎯', nm: 'Volltreffer', ds: 'Runde ohne Fehler', test: () => S.stats.perfect >= 1 },
@@ -776,7 +799,7 @@ const BADGES = [
   { id: 'streak7', em: '🌋', nm: 'Wochenserie', ds: '7 Tage in Folge geübt', test: () => S.streak.n >= 7 },
   { id: 'path3', em: '🧭', nm: 'Pfadfinder', ds: '3 Lernpfade abgeschlossen', test: () => TOPICS.filter(pathDone).length >= 3 },
   { id: 'pathall', em: '🗺️', nm: 'Alles gelesen', ds: 'Alle Lernpfade abgeschlossen', test: () => TOPICS.every(pathDone) },
-  { id: 'all', em: '🧩', nm: 'Allrounder', ds: 'In jedem Bereich 5 Karten geübt', test: () => TOPICS.every(t => TASKS.filter(k => k.t === t.id && S.cards[k.id]).length >= 5) },
+  { id: 'all', em: '🧩', nm: 'Allrounder', ds: 'In jedem Bereich 5 Karten geübt', test: () => TOPICS.every(t => UNITS.filter(k => unitIn(k, t.id) && S.cards[k]).length >= 5) },
   { id: 'm20', em: '🗂️', nm: 'Fach 5', ds: '20 Karten im letzten Fach', test: () => inBox(5) >= 20 },
   { id: 'm50', em: '🏅', nm: 'Karteimeister', ds: '50 Karten im letzten Fach', test: () => inBox(5) >= 50 },
   { id: 'check1', em: '🩺', nm: 'Standort bestimmt', ds: 'Kompetenzcheck gemacht', test: () => S.checks.length >= 1 },
@@ -818,15 +841,16 @@ function touchDay() {
   if (!S.day.goal && S.day.n >= S.goal) { S.day.goal = true; addXp(25); flash('Tagesziel geschafft: 25 Punkte extra'); }
 }
 function grade(id, res) {               // res: 'first' | 'second' | 'fail'
-  const t = today(), c = S.cards[id] || (S.cards[id] = { b: 0, d: t, n: 0, ok: 0 });
+  const t = today(), key = keyOf(id), c = S.cards[key] || (S.cards[key] = { b: 0, d: t, n: 0, ok: 0 });
   c.n++;
+  if (FAM[key]) { c.s = [...new Set((c.s || []).concat(id))]; c.l = id; }
   if (res === 'first') { c.b = Math.min(5, Math.max(c.b, 1) + 1); c.ok++; c.d = addDays(t, IV[c.b]); }
   else if (res === 'second') { c.b = Math.max(c.b, 1); c.d = addDays(t, 1); }
   else { c.b = 1; c.d = t; }
   S.stats.ans++; if (res === 'first') S.stats.ok++;
   touchDay();
 }
-const dueCards = (topic) => Object.keys(S.cards).filter(id => CARD[id] && S.cards[id].d <= today() && (!topic || CARD[id].t === topic))
+const dueCards = (topic) => Object.keys(S.cards).filter(k => unitIn(k, topic) && S.cards[k].d <= today())
   .sort((a, b) => S.cards[a].b - S.cards[b].b || (S.cards[a].d < S.cards[b].d ? -1 : 1));
 const newCards = (topic) => TASKS.filter(t => !S.cards[t.id] && !t.chk && (!topic || t.t === topic));
 function freshOrder(n) {
@@ -839,22 +863,22 @@ function freshOrder(n) {
 }
 function dailyQueue() {
   const size = S.goal, due = dueCards().slice(0, size);
-  return due.concat(freshOrder(size - due.length));
+  return due.concat(freshOrder(size - due.length)).map(resolve);
 }
 function topicQueue(topic) {
   const size = 8, due = dueCards(topic).slice(0, size);
   let q = due.concat(newCards(topic).sort((a, b) => a.l - b.l).slice(0, size - due.length).map(t => t.id));
-  if (!q.length) q = TASKS.filter(t => t.t === topic && S.cards[t.id]).sort((a, b) => (S.cards[a.id].d < S.cards[b.id].d ? -1 : 1)).slice(0, size).map(t => t.id);
-  return q;
+  if (!q.length) q = poolUnits(topic).filter(k => S.cards[k]).sort((a, b) => (S.cards[a].d < S.cards[b].d ? -1 : 1)).slice(0, size);
+  return q.map(resolve);
 }
 function boxCounts() {
   const box = [0, 0, 0, 0, 0, 0], due = [0, 0, 0, 0, 0, 0], t = today();
-  Object.keys(S.cards).forEach(id => { if (!CARD[id]) return; const c = S.cards[id]; box[c.b]++; if (c.d <= t) due[c.b]++; });
+  Object.keys(S.cards).forEach(k => { if (!unitTopic(k)) return; const c = S.cards[k]; box[c.b]++; if (c.d <= t) due[c.b]++; });
   return { box, due, fresh: newCards().length, dueAll: due.reduce((a, b) => a + b, 0) };
 }
 const fitness = (topic) => {
-  const ts = TASKS.filter(t => inPool(t) && (!topic || t.t === topic));
-  return Math.round(ts.reduce((s, t) => s + (S.cards[t.id] ? S.cards[t.id].b : 0), 0) / (ts.length * 5) * 100);
+  const ts = poolUnits(topic);
+  return Math.round(ts.reduce((s, k) => s + (S.cards[k] ? S.cards[k].b : 0), 0) / (ts.length * 5) * 100);
 };
 
 /* ---------- Übungsrunde ---------- */
@@ -934,8 +958,8 @@ function closeSession() {
 /* ---------- Bausteine ---------- */
 const ring = (pct, label) => `<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26"/>${pct > 0 ? `<circle class="fg" cx="32" cy="32" r="26" stroke-dasharray="${(Math.min(100, pct) / 100 * 163.4).toFixed(1)} 163.4"/>` : ''}<text x="32" y="33" text-anchor="middle" dominant-baseline="central">${label}</text></svg>`;
 function boxBar(topic) {
-  const ts = TASKS.filter(t => inPool(t) && (!topic || t.t === topic)), cnt = [0, 0, 0, 0, 0, 0];
-  ts.forEach(t => { cnt[S.cards[t.id] ? S.cards[t.id].b : 0]++; });
+  const ts = poolUnits(topic), cnt = [0, 0, 0, 0, 0, 0];
+  ts.forEach(k => { cnt[S.cards[k] ? S.cards[k].b : 0]++; });
   return `<div class="bar" role="img" aria-label="Verteilung auf die Fächer">${[1, 2, 3, 4, 5].map(b => `<i class="b${b}" style="width:${cnt[b] / ts.length * 100}%"></i>`).join('')}</div>`;
 }
 function kasten() {
@@ -951,7 +975,7 @@ function topbar() {
 const topicCard = t => {
   const p = S.paths[t.id], done = p ? p.les.filter(Boolean).length : 0;
   return `<a class="topic" href="#/thema/${t.id}"><span class="ico" aria-hidden="true">${t.icon}</span><span><span class="name">${t.name}</span>
-    <span class="meta" style="display:block">Lernpfad ${done} von ${t.lessons.length}${pathDone(t) ? ' <span class="done-mark">✓</span>' : ''}, ${TASKS.filter(k => k.t === t.id && inPool(k)).length} Aufgaben</span>${boxBar(t.id)}</span></a>`;
+    <span class="meta" style="display:block">Lernpfad ${done} von ${t.lessons.length}${pathDone(t) ? ' <span class="done-mark">✓</span>' : ''}, ${poolUnits(t.id).length} Aufgaben</span>${boxBar(t.id)}</span></a>`;
 };
 function nextLesson() {
   for (const t of TOPICS) for (let i = 0; i < t.lessons.length; i++) if (!(S.paths[t.id] && S.paths[t.id].les[i])) return { t, i };
@@ -1004,7 +1028,7 @@ function viewPaths() {
 
 function viewTopic(id) {
   const t = TOPIC[id]; if (!t) return viewHome();
-  const p = S.paths[id], due = dueCards(id).filter(x => !CARD[x].orig).length, fr = newCards(id).length, all = TASKS.filter(k => k.t === id && inPool(k)).length;
+  const p = S.paths[id], due = dueCards(id).length, fr = newCards(id).length, all = poolUnits(id).length;
   const last = S.checks[S.checks.length - 1];
   const smile = p && p.mini ? `<p style="margin:14px 0 6px">Wie sicher fühlst du dich in diesem Thema?</p><div class="smileys">${['☹', '😐', '☺'].map((s, i) => `<button data-act="smiley" data-topic="${id}" data-v="${i + 1}" class="${p.smiley === i + 1 ? 'on' : ''}" aria-label="Einschätzung ${i + 1} von 3">${s}</button>`).join('')}</div>` : '';
   return `${topbar()}<a class="back" href="#/pfade">‹ Alle Lernpfade</a><div class="stack">
@@ -1079,7 +1103,7 @@ function solutionHtml(c) {
 function viewSession() {
   if (!ses) { location.hash = '#/ueben'; return viewPractice(); }
   if (ses.i >= ses.q.length) return viewSummary();
-  const id = ses.q[ses.i], c = CARD[id], st = ses.st, k = kind(c), t = TOPIC[c.t], cs = S.cards[id];
+  const id = ses.q[ses.i], c = CARD[id], st = ses.st, k = kind(c), t = TOPIC[c.t], cs = S.cards[keyOf(id)];
   const dots = ses.q.map((qid, i) => { const r = ses.res[i]; return `<i class="${r ? (r.res === 'first' ? 'ok' : r.res === 'second' ? 'half' : 'no') : i === ses.i ? 'cur' : ''}"></i>`; }).join('');
   let body, actions;
   {
@@ -1089,7 +1113,7 @@ function viewSession() {
   if (st.msg && !st.done) body += `<div class="fb ${st.msg[0]}" role="status">${st.msg[1]}</div>`;
   if (st.done) {
     const head = st.res === 'first' ? `Richtig! +${st.gain} Punkte` : st.res === 'second' ? `Im zweiten Anlauf geschafft. +${st.gain} Punkte` : 'Das üben wir noch einmal.';
-    const move = ses.mode === 'check' ? (st.res === 'first' ? 'Die Karte liegt jetzt in deinem Karteikasten.' : 'Die Aufgabe liegt jetzt in Fach 1 deines Karteikastens und kommt beim Üben wieder.') : st.res === 'first' ? `Die Karte wandert in Fach ${S.cards[id].b} und kommt ${IVTXT[S.cards[id].b]} wieder.` : st.res === 'second' ? 'Die Karte bleibt in ihrem Fach und kommt morgen wieder.' : 'Die Karte geht zurück in Fach 1 und kommt am Ende dieser Runde noch einmal.';
+    const move = ses.mode === 'check' ? (st.res === 'first' ? 'Die Karte liegt jetzt in deinem Karteikasten.' : 'Die Aufgabe liegt jetzt in Fach 1 deines Karteikastens und kommt beim Üben wieder.') : st.res === 'first' ? `Die Karte wandert in Fach ${S.cards[keyOf(id)].b} und kommt ${IVTXT[S.cards[keyOf(id)].b]} wieder.` : st.res === 'second' ? 'Die Karte bleibt in ihrem Fach und kommt morgen wieder.' : 'Die Karte geht zurück in Fach 1 und kommt am Ende dieser Runde noch einmal.';
     body += `<div class="fb ${st.res === 'fail' ? 'no' : 'ok'}" role="status"><b>${head}</b><p style="margin:4px 0 0">${move}</p>${solutionHtml(c)}</div>`;
     actions = `<button class="btn primary wide" data-act="next">${ses.i + 1 < ses.q.length ? 'Weiter' : 'Runde auswerten'}</button>`;
   } else if (k === 'self' && st.shown) {
@@ -1101,7 +1125,7 @@ function viewSession() {
   }
   return `${topbar()}<a class="back" href="#/" data-act="quit">‹ Runde beenden</a>
   <div class="dots" aria-label="Fortschritt in dieser Runde: Karte ${ses.i + 1} von ${ses.q.length}">${dots}</div>
-  <article class="card" data-id="${id}"><div class="card-head"><span><b>${ses.mode === 'check' ? `Kompetenzcheck ${VERS[ses.v - 1]} · ` : ''}${t.short}</b> &nbsp;<span aria-label="Niveau ${c.l} von 3">${stars(c.l)}</span> ${c.l === 3 ? 'Wahl-Niveau' : 'Pflicht-Niveau'}</span><span>${cs && !st.done ? 'Fach ' + cs.b : st.done ? '' : 'neu'}</span></div>
+  <article class="card" data-id="${id}"><div class="card-head"><span><b>${ses.mode === 'check' ? 'Kompetenzcheck · ' : ''}${t.short}</b> &nbsp;<span aria-label="Niveau ${c.l} von 3">${stars(c.l)}</span> ${c.l === 3 ? 'Wahl-Niveau' : 'Pflicht-Niveau'}</span><span>${cs && !st.done ? 'Fach ' + cs.b : st.done ? '' : 'neu'}</span></div>
   <div class="card-body">${body}</div></article>
   <div style="margin-top:18px">${actions}</div>`;
 }
@@ -1129,19 +1153,19 @@ function viewPractice() {
 
 function viewCheckPage() {
   const last = S.checks[S.checks.length - 1], prev = S.checks.length > 1 ? S.checks[S.checks.length - 2] : null;
-  return `${topbar()}<div class="stack"><div><h1>Kompetenzcheck</h1><p class="sub" style="margin:6px 0 0">${CHK_N} Aufgaben, je 3 aus jedem Bereich. Es gibt vier gleich schwere Versionen (A–D), die sich bei jedem Durchgang abwechseln – so kannst du den Check wiederholen, ohne die Aufgaben schon zu kennen. Du hast bei jeder Aufgabe einen Versuch und bekommst keinen Tipp – so zeigt der Check ehrlich, was schon sitzt. Den Lösungsweg siehst du direkt nach jeder Aufgabe. Taschenrechner ist erlaubt, Dauer etwa 25 Minuten.</p></div>
+  return `${topbar()}<div class="stack"><div><h1>Kompetenzcheck</h1><p class="sub" style="margin:6px 0 0">${CHK_N} Aufgaben, je 3 aus jedem Bereich. Du hast bei jeder Aufgabe einen Versuch und bekommst keinen Tipp – so zeigt der Check ehrlich, was schon sitzt. Den Lösungsweg siehst du direkt nach jeder Aufgabe. Taschenrechner ist erlaubt, Dauer etwa 25 Minuten.</p></div>
   <section class="sheet"><h2>So geht es weiter</h2><ol class="sol" style="margin-top:8px"><li>Check machen: Danach siehst du für jeden Bereich eine Ampel.</li><li>Rote und gelbe Bereiche zuerst: Lernpfad lesen, dann im Karteikasten üben.</li><li>Check später wiederholen und vergleichen.</li></ol>
-    <button class="btn primary wide" style="margin-top:14px" data-act="checkstart">${last ? 'Kompetenzcheck wiederholen' : 'Kompetenzcheck starten'} (Version ${VERS[nextVer() - 1]})</button></section>
-  ${last ? `<section class="sheet flat"><h2>Ergebnis vom ${deDate(last.d)} (Version ${VERS[last.v - 1]}): ${checkSum(last)} von ${CHK_N}</h2><div style="margin-top:6px">${ampelRows(last, prev)}</div></section>` : ''}
-  ${S.checks.length > 1 ? `<section class="sheet flat"><h2>Alle Checks</h2><table class="hist"><thead><tr><th>Datum</th><th>Vers.</th>${TOPICS.map(t => `<th>${t.icon}</th>`).join('')}<th>Σ</th></tr></thead><tbody>
-    ${S.checks.slice().reverse().map(c => `<tr><td>${parseD(c.d).toLocaleDateString('de-DE')}</td><td>${VERS[c.v - 1]}</td>${TOPICS.map(t => `<td>${c.r[t.id]}</td>`).join('')}<td><b>${checkSum(c)}</b></td></tr>`).join('')}</tbody></table>
+    <button class="btn primary wide" style="margin-top:14px" data-act="checkstart">${last ? 'Kompetenzcheck wiederholen' : 'Kompetenzcheck starten'}</button></section>
+  ${last ? `<section class="sheet flat"><h2>Ergebnis vom ${deDate(last.d)}: ${checkSum(last)} von ${CHK_N}</h2><div style="margin-top:6px">${ampelRows(last, prev)}</div></section>` : ''}
+  ${S.checks.length > 1 ? `<section class="sheet flat"><h2>Alle Checks</h2><table class="hist"><thead><tr><th>Datum</th>${TOPICS.map(t => `<th>${t.icon}</th>`).join('')}<th>Σ</th></tr></thead><tbody>
+    ${S.checks.slice().reverse().map(c => `<tr><td>${parseD(c.d).toLocaleDateString('de-DE')}</td>${TOPICS.map(t => `<td>${c.r[t.id]}</td>`).join('')}<td><b>${checkSum(c)}</b></td></tr>`).join('')}</tbody></table>
     <p class="note" style="margin:8px 0 0">${TOPICS.map(t => `${t.icon} ${t.short}`).join(' · ')}</p></section>` : ''}
   </div>`;
 }
 function viewCheckDone() {
   const c = S.checks[S.checks.length - 1], prev = S.checks.length > 1 ? S.checks[S.checks.length - 2] : null, sum = checkSum(c);
   const todo = TOPICS.filter(t => c.r[t.id] < 3).sort((a, b) => c.r[a.id] - c.r[b.id]);
-  return `${topbar()}<div class="stack"><section class="sheet"><h1>Dein Ergebnis: ${sum} von ${CHK_N}</h1><p class="sub" style="margin:4px 0 0">Kompetenzcheck Version ${VERS[c.v - 1]}</p>
+  return `${topbar()}<div class="stack"><section class="sheet"><h1>Dein Ergebnis: ${sum} von ${CHK_N}</h1>
     <p style="margin:8px 0 0">${sum === CHK_N ? 'Alle Grundlagen sitzen. Du bist bereit für die Funktionenscharen.' : 'Die Ampel zeigt dir, wo du ansetzen solltest. Falsch gelöste Aufgaben liegen jetzt in Fach 1 deines Karteikastens.'}${prev ? ` Beim letzten Check waren es ${checkSum(prev)}.` : ''}</p>
     <div style="margin-top:10px">${ampelRows(c, prev)}</div></section>
   ${todo.length ? `<section class="sheet flat"><h2>Empfohlene Reihenfolge</h2><ol class="sol" style="margin-top:8px">${todo.map(t => `<li><a href="#/thema/${t.id}">${t.name}</a> (${c.r[t.id]} von 3)</li>`).join('')}</ol>
@@ -1209,6 +1233,8 @@ function runCheck() {
       gaps.forEach(g => { if (!parseNum(g.slice(2, -2))) err.push(`${t.id}/${i}: Lücke ${g} nicht lesbar`); });
     });
   });
+  Object.entries(FAM).forEach(([k, ids]) => { if (ids.length !== 4) err.push(`${k}: nicht in allen vier Versionen`);
+    if (new Set(ids.map(id => CARD[id].l)).size !== 1) err.push(`${k}: Versionen mit unterschiedlichem Niveau`); });
   return err;
 }
 function viewCheck() {
