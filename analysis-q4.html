@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analysis-Grundlagen für Q4 – Kompetenzcheck und Training</title>
+<meta name="description" content="Kompetenzcheck und Training der Analysis-Grundlagen für Q4 (Funktionenscharen): Ableitungsregeln, Kurvenuntersuchung, e-Funktion, Integralrechnung, Transformationen. Ohne Anmeldung, Fortschritt bleibt auf dem Gerät.">
+<meta name="theme-color" content="#2447D6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232447D6'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --paper: #F6F8FC; --grid: #DDE6F4; --sheet: #FFFFFF; --text: #1C2333; --muted: #586176;
+  --ink: #2447D6; --ink-soft: #E6ECFD; --on-ink: #FFFFFF; --line: #C7D2E6; --edge: #1C2333;
+  --red: #D2332B; --red-soft: #FDE9E7; --green: #17824A; --green-soft: #E2F5EA; --mark: #FFE566; --on-mark: #1C2333;
+  --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15302A; --grid: #1D3B34; --sheet: #1F3F37; --text: #F2F5EE; --muted: #B4C5BC;
+    --ink: #A9C1FF; --ink-soft: #2A4B52; --on-ink: #10231F; --line: #44635A; --edge: #0B1A16;
+    --red: #FF9A8F; --red-soft: #4A2F2C; --green: #86E3A8; --green-soft: #1F4A36; --mark: #F0D54A; --on-mark: #1C2333;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--body); font-size: 17px; line-height: 1.5; color: var(--text);
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px; min-height: 100vh;
+}
+h1, h2, h3 { font-family: var(--round); line-height: 1.2; margin: 0; }
+h1 { font-size: 1.65rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.08rem; }
+p { margin: 0 0 .7em; }
+a { color: var(--ink); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.hidden { display: none !important; }
+
+/* Seitenrahmen */
+#app { max-width: 780px; margin: 0 auto; padding: 18px 16px 110px; }
+.topbar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.topbar .brand { font-family: var(--round); font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none; }
+.topbar .xp { font-family: var(--round); font-weight: 700; font-size: .95rem; white-space: nowrap; }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; color: var(--ink); text-decoration: none; font-weight: 600; }
+.sub { color: var(--muted); font-size: .95rem; }
+.stack > * + * { margin-top: 16px; }
+
+/* Blätter und Karteikarten */
+.sheet { background: var(--sheet); border: 2px solid var(--edge); border-radius: 14px; padding: 18px; box-shadow: 4px 4px 0 var(--edge); }
+.sheet.flat { box-shadow: none; border-color: var(--line); }
+.card { background: var(--sheet); border: 2px solid var(--edge); border-radius: 10px; box-shadow: 4px 4px 0 var(--edge); overflow: hidden; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 2px solid var(--red); font-size: .9rem; color: var(--muted); }
+.card-head b { color: var(--text); font-family: var(--round); }
+.card-body { padding: 18px 16px; background-image: linear-gradient(transparent 31px, var(--ink-soft) 31px); background-size: 100% 32px; }
+.card-body .q { font-size: 1.12rem; line-height: 32px; margin: 0; }
+
+/* Knöpfe */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px; border-radius: 12px;
+  border: 2px solid var(--edge); background: var(--sheet); font-family: var(--round); font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--text); }
+.btn.primary { background: var(--ink); color: var(--on-ink); box-shadow: 3px 3px 0 var(--edge); }
+.btn.primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--edge); }
+.btn.small { min-height: 44px; padding: 0 14px; font-size: .95rem; }
+.btn.wide { width: 100%; }
+.btn.good { background: var(--green-soft); border-color: var(--green); }
+.btn.bad { background: var(--red-soft); border-color: var(--red); }
+.btn[disabled] { opacity: .45; cursor: default; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > .btn { flex: 1 1 140px; }
+
+/* Start: Abreißkalender, Karteikasten */
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.cal { width: 104px; border: 2px solid var(--edge); border-radius: 10px; background: var(--sheet); text-align: center; box-shadow: 4px 4px 0 var(--edge); overflow: hidden; }
+.cal .cal-top { background: var(--red); color: #fff; font-family: var(--round); font-weight: 700; font-size: .8rem; padding: 3px 0; }
+@media (prefers-color-scheme: dark) { .cal .cal-top { color: #2A1210; } }
+.cal .cal-num { font-family: var(--round); font-weight: 800; font-size: 2.7rem; line-height: 1.1; padding-top: 4px; }
+.cal .cal-unit { font-size: .8rem; color: var(--muted); padding-bottom: 6px; }
+.kasten { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: start; margin-top: 12px; }
+.fach { text-align: center; }
+.fach .stapel { height: 74px; display: flex; align-items: flex-end; border: 2px solid var(--edge); border-top: none; border-radius: 0 0 8px 8px; background: var(--paper); padding: 0 3px; }
+.fach .stapel i { display: block; width: 100%; border: 2px solid var(--edge); border-bottom: none; border-radius: 4px 4px 0 0;
+  background: repeating-linear-gradient(var(--sheet) 0 3px, var(--line) 3px 4px); min-height: 0; }
+.fach.due .stapel i { background: repeating-linear-gradient(var(--mark) 0 3px, #C9A800 3px 4px); }
+.fach .n { font-family: var(--round); font-weight: 800; font-size: 1.15rem; }
+.fach .lbl { font-size: .72rem; color: var(--muted); line-height: 1.25; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { text-align: center; padding: 12px 6px; }
+.stat .big { font-family: var(--round); font-weight: 800; font-size: 1.5rem; line-height: 1.1; }
+.stat .lbl { font-size: .8rem; color: var(--muted); }
+.ring { width: 64px; height: 64px; display: block; margin: 0 auto 4px; }
+.ring circle { fill: none; stroke-width: 7; }
+.ring .bg { stroke: var(--line); } .ring .fg { stroke: var(--green); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.ring text { font-family: var(--round); font-weight: 800; font-size: 15px; fill: var(--text); }
+.bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; }
+.bar .b1 { background: var(--red); } .bar .b2 { background: #E59A2F; } .bar .b3 { background: var(--mark); } .bar .b4 { background: #8CCB6B; } .bar .b5 { background: var(--green); }
+.bar .lv { background: var(--ink); }
+
+/* Themenliste */
+.topics { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 640px) { .topics { grid-template-columns: 1fr 1fr; } }
+.topic { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; padding: 12px 14px; text-decoration: none; color: var(--text);
+  background: var(--sheet); border: 2px solid var(--line); border-radius: 12px; min-height: 72px; }
+.topic:hover { border-color: var(--edge); }
+.topic .ico { width: 46px; height: 46px; border-radius: 10px; background: var(--ink-soft); color: var(--ink); display: grid; place-items: center; font-family: var(--round); font-weight: 800; font-size: 1.35rem; }
+.topic .name { font-family: var(--round); font-weight: 700; }
+.topic .meta { font-size: .82rem; color: var(--muted); margin: 1px 0 6px; }
+.done-mark { color: var(--green); font-weight: 800; }
+
+/* Lernpfad */
+.merke { background: var(--mark); color: var(--on-mark); border-radius: 10px; padding: 14px 16px 14px 18px; border: 2px solid var(--edge); }
+.merke h3 { margin-bottom: 6px; }
+.merke ul, .traps ul { margin: 0; padding-left: 1.15em; }
+.merke li + li, .traps li + li { margin-top: 6px; }
+.traps { border-left: 5px solid var(--red); padding: 4px 0 4px 14px; }
+.steps { list-style: none; margin: 12px 0 0; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 10px 0; border-top: 1px dashed var(--line); }
+.steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); color: var(--ink); display: grid; place-items: center; font-family: var(--round); font-weight: 700; font-size: .9rem; }
+.steps .math { font-size: 1.08rem; font-weight: 600; }
+.steps .why { color: var(--muted); font-size: .95rem; margin-top: 2px; }
+.lesson-list { list-style: none; padding: 0; margin: 0; }
+.lesson-list li + li { margin-top: 8px; }
+.lesson-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--text); background: var(--sheet); font-weight: 600; }
+.lesson-link:hover { border-color: var(--edge); }
+.smileys { display: flex; gap: 10px; }
+.smileys button { flex: 1; min-height: 56px; font-size: 1.7rem; border: 2px solid var(--line); border-radius: 10px; background: var(--sheet); }
+.smileys button.on { border-color: var(--edge); background: var(--mark); }
+
+/* Aufgaben */
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 2px; font-size: .92em; }
+.fr > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px 1px; }
+.fr > span:last-child { padding: 1px 3px 0; }
+.fig { display: block; width: 100%; height: auto; margin: 10px auto; background: var(--sheet); border-radius: 8px; }
+.fig line, .fig .shape, .fig .arc { stroke: var(--text); stroke-width: 1.6; fill: none; }
+.fig .bold { stroke-width: 2.4; } .fig .dash { stroke-dasharray: 5 4; } .fig .dim { stroke: var(--muted); stroke-width: 1.1; } .fig .grid { stroke: var(--line); stroke-width: 1; }
+.fig .tint { fill: var(--ink-soft); } .fig .blank { fill: var(--sheet); } .fig .fa { fill: var(--mark); } .fig .arc { stroke: var(--ink); }
+.fig .pointer { fill: var(--red); stroke: none; }
+.fig text { fill: var(--text); font-family: var(--body); font-size: 12.5px; stroke: none; }
+.fig text.name { font-weight: 700; font-size: 13.5px; } .fig text.tick { font-size: 10px; fill: var(--muted); }
+.fig text.pdl { font-size: 19px; font-weight: 800; } .fig text.pdv { font-size: 12px; } .fig text.onfa { fill: var(--on-mark); } .fig text.dimtxt { fill: var(--muted); }
+.merke .fig { margin-top: 12px; }
+.answer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; }
+.field { display: inline-flex; align-items: center; gap: 6px; font-size: 1.08rem; }
+.field input, input.gap { font: inherit; font-size: 1.1rem; width: 6.2em; min-height: 48px; padding: 0 10px; text-align: center; border: 2px solid var(--edge); border-radius: 10px; background: var(--sheet); color: var(--text); }
+input.gap { width: 4.4em; min-height: 40px; margin: 2px 3px; }
+input.set { width: 100%; max-width: 15em; }
+input.ok { border-color: var(--green); background: var(--green-soft); }
+input.no { border-color: var(--red); background: var(--red-soft); }
+.keys { display: flex; gap: 8px; margin-top: 12px; }
+.keys button { min-width: 48px; min-height: 44px; border: 2px solid var(--line); border-radius: 10px; background: var(--sheet); font-size: 1.15rem; font-weight: 700; }
+.opts { display: grid; gap: 8px; margin-top: 16px; }
+.opts.chips { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.opt { text-align: left; min-height: 52px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--sheet); font-size: 1.02rem; }
+.opts.chips .opt { text-align: center; font-weight: 700; }
+.opt.sel { border-color: var(--ink); background: var(--ink-soft); }
+.opt.ok { border-color: var(--green); background: var(--green-soft); }
+.opt.no { border-color: var(--red); background: var(--red-soft); }
+.fb { border-radius: 10px; padding: 12px 14px; margin-top: 14px; border: 2px solid; }
+.fb.ok { border-color: var(--green); background: var(--green-soft); }
+.fb.no { border-color: var(--red); background: var(--red-soft); }
+.fb.tip { border-color: var(--edge); background: var(--mark); color: var(--on-mark); }
+.fb b { font-family: var(--round); }
+.sol { margin: 8px 0 0; padding-left: 1.2em; } .sol li + li { margin-top: 4px; }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 4px 0 14px; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--edge); background: var(--sheet); }
+.dots i.ok { background: var(--green); } .dots i.no { background: var(--red); } .dots i.half { background: var(--mark); } .dots i.cur { box-shadow: 0 0 0 3px var(--ink-soft); border-color: var(--ink); }
+.tag { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--ink-soft); color: var(--ink); font-size: .8rem; font-weight: 700; }
+.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* Originale, Fortschritt */
+.orig-task { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px dashed var(--line); }
+.orig-task .nr { font-family: var(--round); font-weight: 800; }
+.orig-task .what { font-size: .93rem; } .orig-task .what small { color: var(--muted); display: block; }
+.tick { display: flex; gap: 6px; }
+.tick button { width: 46px; height: 44px; border: 2px solid var(--line); border-radius: 10px; background: var(--sheet); font-size: 1.1rem; font-weight: 800; }
+.tick button.on-ok { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.tick button.on-no { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+details.year { background: var(--sheet); border: 2px solid var(--line); border-radius: 12px; padding: 0 16px; }
+details.year[open] { border-color: var(--edge); padding-bottom: 14px; }
+details.year summary { min-height: 56px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-family: var(--round); font-weight: 700; font-size: 1.1rem; list-style: none; }
+details.year summary::-webkit-details-marker { display: none; }
+.timer { font-family: var(--round); font-weight: 800; font-size: 2rem; font-variant-numeric: tabular-nums; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { border: 2px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; background: var(--sheet); opacity: .5; }
+.badge.got { opacity: 1; border-color: var(--edge); background: var(--mark); color: var(--on-mark); }
+.badge .em { font-size: 1.7rem; line-height: 1.2; } .badge .nm { font-family: var(--round); font-weight: 700; font-size: .92rem; } .badge .ds { font-size: .78rem; }
+.trow { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 8px 0; }
+.trow .tl { display: flex; justify-content: space-between; font-size: .93rem; }
+select, input[type=date], textarea { font: inherit; min-height: 48px; padding: 6px 10px; border: 2px solid var(--edge); border-radius: 10px; background: var(--sheet); color: var(--text); max-width: 100%; }
+textarea { width: 100%; min-height: 90px; font-size: .8rem; font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px dashed var(--line); flex-wrap: wrap; }
+.warn { background: var(--red-soft); border: 2px solid var(--red); border-radius: 10px; padding: 10px 14px; font-size: .93rem; }
+.note { font-size: .88rem; color: var(--muted); }
+
+/* Navigation */
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; background: var(--sheet); border-top: 2px solid var(--edge); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs a { flex: 1; max-width: 160px; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-decoration: none; color: var(--muted); font-size: .74rem; font-weight: 600; }
+nav.tabs a .ti { font-size: 1.3rem; line-height: 1.1; font-family: var(--round); font-weight: 800; }
+nav.tabs a.on { color: var(--ink); box-shadow: inset 0 4px 0 var(--ink); }
+@media (min-width: 768px) {
+  body { font-size: 18px; }
+  #app { padding: 26px 24px 120px; border-left: 2px solid rgba(210, 51, 43, .45); min-height: 100vh; }
+  .hero { gap: 22px; }
+  .cal { width: 124px; }
+}
+
+/* Konfetti am Ende einer Runde */
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9; }
+.confetti i { position: absolute; top: -12px; width: 9px; height: 14px; animation: fall 1.8s ease-in forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(540deg); opacity: .8; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } .shake { animation: none; } }
+
+.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 10; max-width: 92vw; padding: 10px 16px; border-radius: 999px;
+  background: var(--edge); color: var(--sheet); font-family: var(--round); font-weight: 700; font-size: .95rem; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.toast + .toast { bottom: 132px; }
+@media (prefers-color-scheme: dark) { .toast { background: var(--mark); color: var(--on-mark); } }
+noscript p { max-width: 600px; margin: 40px auto; padding: 0 16px; }
+
+.expr { white-space: nowrap; font-size: 1.18em; font-weight: 600; display: inline-block; padding: 6px 0 2px; line-height: 1.3; }
+
+/* Funktionsgraphen, Integrale, Ampel */
+.fig path.fn { stroke: var(--ink); stroke-width: 2.6; fill: none; }
+.fig path.fn2 { stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.fig path.asy { stroke: var(--red); stroke-width: 1.4; stroke-dasharray: 3 4; }
+.fig circle.pt { fill: var(--red); stroke: none; }
+.intg { display: inline-flex; align-items: center; margin-right: 2px; }
+.intg > .lim { display: inline-flex; flex-direction: column; font-size: .68em; line-height: 1.05; margin-left: 1px; }
+.amp { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px dashed var(--line); text-decoration: none; color: inherit; }
+.amp:first-child { border-top: none; }
+.amp .light { font-family: var(--round); font-weight: 800; font-size: .9rem; padding: 3px 10px; border-radius: 999px; border: 2px solid; white-space: nowrap; }
+.amp .g { background: var(--green-soft); border-color: var(--green); }
+.amp .y { background: var(--mark); border-color: var(--edge); color: var(--on-mark); }
+.amp .r { background: var(--red-soft); border-color: var(--red); }
+.amp small { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
+.hist { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+.hist th, .hist td { text-align: center; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.hist th:first-child, .hist td:first-child { text-align: left; }
+@media (max-width: 360px) { nav.tabs a { font-size: .64rem; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" aria-label="Hauptnavigation">
+  <a href="#/" data-tab=""><span class="ti" aria-hidden="true">🏠</span>Start</a>
+  <a href="#/check" data-tab="check"><span class="ti" aria-hidden="true">🩺</span>Check</a>
+  <a href="#/pfade" data-tab="pfade"><span class="ti" aria-hidden="true">📘</span>Lernpfade</a>
+  <a href="#/ueben" data-tab="ueben"><span class="ti" aria-hidden="true">🗂️</span>Üben</a>
+  <a href="#/fortschritt" data-tab="fortschritt"><span class="ti" aria-hidden="true">📈</span>Fortschritt</a>
+</nav>
+<noscript><p>Diese Seite braucht JavaScript. Bitte aktiviere JavaScript in deinem Browser.</p></noscript>
+<script>
+/* ====================================================================
+   INHALTE  –  Lernpfade und Aufgaben (eigene Aufgaben)
+   Buchbezug: Math.SII Hessen 2.1 GK (Cornelsen), Seitenangaben „S.“
+   Schreibweisen in Texten:  {3/4} = Bruch,  x^2 = Hochzahl,  e^(2x) = Hochzahl mit Klammer,
+   ∫[0|3] = Integral von 0 bis 3,  [[12]] = Lücke im Lückenbeispiel (nur dort).
+   Aufgabenfelder:  a = eine Zahl/ein Bruch (tol = erlaubte Abweichung beim Runden),
+   f = mehrere Felder, set = Lösungsmenge, mc = eine Antwort, pick = mehrere Antworten,
+   self = Selbstkontrolle.  l = Niveau (1/2 Pflicht, 3 Wahl).
+   mini = Minicheck des Lernpfads (genau 3 je Thema),
+   chk  = Aufgabe im Kompetenzcheck (genau 3 je Thema).
+   IDs nie ändern – daran hängt der gespeicherte Fortschritt.
+   ==================================================================== */
+
+/* ---------- Abbildungen: Funktionsgraphen (SVG, ohne externe Dateien) ---------- */
+const F = (() => {
+  const n = v => Math.round(v * 10) / 10;
+  let uid = 0;
+  /* plot({ x: [xmin, xmax], y: [ymin, ymax], fns: [{ f, cls, label, lx }], pts: [[x, y, 'Name']] }) */
+  const plot = ({ x, y, fns, pts = [], w = 300, h = 220 }) => {
+    const id = 'clip' + (++uid), pad = 16;
+    const X = v => pad + (v - x[0]) / (x[1] - x[0]) * (w - 2 * pad);
+    const Y = v => h - pad - (v - y[0]) / (y[1] - y[0]) * (h - 2 * pad);
+    let o = `<defs><clipPath id="${id}"><rect x="${pad}" y="${pad}" width="${w - 2 * pad}" height="${h - 2 * pad}"/></clipPath></defs>`;
+    for (let i = Math.ceil(x[0]); i <= x[1]; i++) o += `<line class="grid" x1="${n(X(i))}" y1="${pad}" x2="${n(X(i))}" y2="${h - pad}"/>`;
+    for (let j = Math.ceil(y[0]); j <= y[1]; j++) o += `<line class="grid" x1="${pad}" y1="${n(Y(j))}" x2="${w - pad}" y2="${n(Y(j))}"/>`;
+    o += `<line class="bold" x1="${pad}" y1="${n(Y(0))}" x2="${w - pad + 6}" y2="${n(Y(0))}"/><line class="bold" x1="${n(X(0))}" y1="${h - pad}" x2="${n(X(0))}" y2="${pad - 6}"/>`;
+    o += `<text class="tick" x="${n(X(1))}" y="${n(Y(0) + 11)}" text-anchor="middle">1</text><text class="tick" x="${n(X(0) - 8)}" y="${n(Y(1))}" text-anchor="middle" dominant-baseline="central">1</text>`;
+    o += `<text class="name" x="${w - pad}" y="${n(Y(0) - 9)}" text-anchor="middle">x</text><text class="name" x="${n(X(0) + 10)}" y="${pad}" text-anchor="middle">y</text>`;
+    fns.forEach(g => {
+      let d = '', pen = false;
+      for (let k = 0; k <= 240; k++) {
+        const xv = x[0] + (x[1] - x[0]) * k / 240, yv = g.f(xv);
+        if (!isFinite(yv) || yv > y[1] + 50 || yv < y[0] - 50) { pen = false; continue; }
+        d += (pen ? 'L' : 'M') + n(X(xv)) + ' ' + n(Y(yv)); pen = true;
+      }
+      o += `<path class="fn ${g.cls || ''}" clip-path="url(#${id})" d="${d}"/>`;
+      if (g.label) { const lx = g.lx; o += `<text class="name" x="${n(X(lx))}" y="${n(Y(g.f(lx)) - 10)}" text-anchor="middle">${g.label}</text>`; }
+    });
+    pts.forEach(([px, py, nm]) => { o += `<circle class="pt" cx="${n(X(px))}" cy="${n(Y(py))}" r="3.5"/>` + (nm ? `<text class="lab" x="${n(X(px) + 14)}" y="${n(Y(py) - 10)}" text-anchor="middle">${nm}</text>` : ''); });
+    return `<svg class="fig" viewBox="0 0 ${w} ${h}" style="max-width:${w * 1.3}px" role="img" aria-label="Funktionsgraph">${o}</svg>`;
+  };
+  return { plot };
+})();
+
+const FIG = {
+  expShift: F.plot({ x: [-6, 3], y: [-3, 5], fns: [{ f: x => Math.exp(x), cls: 'fn2', label: 'f', lx: 1.3 }, { f: x => Math.exp(x + 3) - 2, label: 'g', lx: -2.2 }, { f: () => -2, cls: 'asy' }] }),
+  parA: F.plot({ x: [-5, 3], y: [-4, 4], fns: [{ f: x => (x + 1) ** 2 - 3 }], pts: [[-1, -3, 'S']] }),
+  parB: F.plot({ x: [-1, 5], y: [-2, 5], fns: [{ f: x => -((x - 2) ** 2) + 4 }], pts: [[2, 4, 'S'], [0, 0, ''], [4, 0, '']] }),
+  parStretch: F.plot({ x: [-3, 4], y: [-3, 5], fns: [{ f: x => x * x, cls: 'fn2', label: 'f', lx: -1.6 }, { f: x => -2 * (x - 1) ** 2 + 3, label: 'g', lx: 2.3 }], pts: [[1, 3, 'S']] }),
+  areaPar: F.plot({ x: [-3, 3], y: [-5, 2], fns: [{ f: x => x * x - 4, label: 'f', lx: 2.6 }] })
+};
+
+/* ---------- Lernpfade ---------- */
+const TOPICS = [
+{ id: 'ableitung', name: 'Ableitungsregeln', short: 'Ableiten', icon: 'f′', book: 'S. 84 (Regelübersicht), S. 109',
+  idea: 'In Q4 untersuchst du Funktionenscharen wie f_k(x) = x·e^(−kx). Dafür musst du Produkte und verkettete Funktionen sicher ableiten – und genau damit weist du auch nach, dass eine Funktion eine Stammfunktion ist. Der Parameter k wird beim Ableiten wie eine feste Zahl behandelt.',
+  lessons: [
+  { t: 'Grundregeln und Produktregel',
+    merke: ['Potenzregel: (x^n)′ = n·x^(n−1). Sie gilt auch für negative und gebrochene Hochzahlen: ({1/x})′ = −{1/x^2} und (√x)′ = {1/2√x}.',
+      'Faktor- und Summenregel: Konstante Faktoren bleiben stehen, Summen werden gliedweise abgeleitet, konstante Summanden fallen weg.',
+      'Produktregel: (u·v)′ = u′·v + u·v′. Lege zuerst u und v fest und leite beide einzeln ab.',
+      'Die e-Funktion ist ihre eigene Ableitung: (e^x)′ = e^x.'],
+    ex: { q: 'Leite f(x) = (x^2 + 1)·e^x ab.', steps: [
+      ['u = x^2 + 1 und v = e^x', 'Ein Produkt aus Polynom und e-Funktion: Produktregel.'],
+      ['u′ = 2x und v′ = e^x', 'Beide Faktoren einzeln ableiten.'],
+      ['f′(x) = 2x·e^x + (x^2 + 1)·e^x', 'In u′·v + u·v′ einsetzen.'],
+      ['f′(x) = (x^2 + 2x + 1)·e^x = (x + 1)^2·e^x', 'e^x ausklammern und zusammenfassen.']] },
+    gap: { q: 'Leite f(x) = x^3·e^x ab und berechne f′(1).', steps: [
+      'u = x^3, also u′ = [[3]]x^2',
+      'v = e^x, also v′ = e^x',
+      'f′(x) = (x^3 + [[3]]x^2)·e^x',
+      'f′(1) = (1 + 3)·e = [[4]]e'] },
+    traps: ['(u·v)′ ist nicht u′·v′: (x^2·e^x)′ ist nicht 2x·e^x.',
+      'Brüche mit x im Nenner erst als Potenz schreiben: {2/x^2} = 2x^(−2), dann ableiten.',
+      'Konstante Summanden fallen weg, konstante Faktoren bleiben stehen.'] },
+  { t: 'Kettenregel',
+    merke: ['Kettenregel: f(x) = u(v(x)) hat die Ableitung f′(x) = u′(v(x))·v′(x) – äußere Ableitung mal innere Ableitung.',
+      'Lineare Kettenregel: (e^(ax+b))′ = a·e^(ax+b), zum Beispiel (e^(−0,5x))′ = −0,5·e^(−0,5x).',
+      'Typische Verkettungen in Q4: e^(−x^2), (2x + 1)^4, e^(−kx).',
+      'Bei Produkten mit verketteten Faktoren: außen die Produktregel, für den verketteten Faktor die Kettenregel.'],
+    ex: { q: 'Leite f(x) = x·e^(−2x) ab.', steps: [
+      ['u = x und v = e^(−2x)', 'Ein Produkt: Produktregel.'],
+      ['u′ = 1 und v′ = −2·e^(−2x)', 'v mit der Kettenregel ableiten: Die innere Ableitung von −2x ist −2.'],
+      ['f′(x) = 1·e^(−2x) + x·(−2)·e^(−2x)', 'In u′·v + u·v′ einsetzen.'],
+      ['f′(x) = (1 − 2x)·e^(−2x)', 'e^(−2x) ausklammern.']] },
+    gap: { q: 'Leite f(x) = (3x − 1)^4 ab.', steps: [
+      'Äußere Ableitung: [[4]]·(3x − 1)^3',
+      'Innere Ableitung: [[3]]',
+      'f′(x) = [[12]]·(3x − 1)^3'] },
+    traps: ['Die innere Ableitung nicht vergessen: (e^(3x))′ = 3·e^(3x), nicht e^(3x).',
+      '(e^(x^2))′ = 2x·e^(x^2) – der Exponent bleibt unverändert stehen.',
+      'Erst die Struktur erkennen: Produkt, Verkettung oder beides?'] }] },
+
+{ id: 'kurve', name: 'Funktionsuntersuchung ganzrationaler Funktionen', short: 'Kurven', icon: '∩', book: 'S. 84–91, 94–95',
+  idea: 'Bei Funktionenscharen untersuchst du Nullstellen, Extrem- und Wendepunkte „in Abhängigkeit vom Parameter“. Die Schritte sind dieselben wie ohne Parameter. Wer sie ohne Parameter sicher beherrscht, muss in Q4 nur noch lernen, mit dem k zu rechnen.',
+  lessons: [
+  { t: 'Nullstellen, Symmetrie, Verhalten im Unendlichen',
+    merke: ['Nullstellen: f(x) = 0 setzen. Ohne Absolutglied zuerst x (oder x^2) ausklammern, dann den Satz vom Nullprodukt anwenden. Quadratische Faktoren mit der pq-Formel lösen.',
+      'Kommen nur die Hochzahlen 4, 2 und 0 vor: Substitution z = x^2.',
+      'Symmetrie: Nur gerade Hochzahlen bedeutet achsensymmetrisch zur y-Achse, nur ungerade Hochzahlen bedeutet punktsymmetrisch zum Ursprung. Ein Absolutglied zählt als gerade Hochzahl.',
+      'Das Verhalten für x → ±∞ bestimmt der Summand mit der höchsten Hochzahl.'],
+    ex: { q: 'Bestimme die Nullstellen von f(x) = x^3 − 2x^2 − 3x und das Verhalten für x → ±∞.', steps: [
+      ['x^3 − 2x^2 − 3x = 0', 'Nullstellen: f(x) = 0 setzen.'],
+      ['x·(x^2 − 2x − 3) = 0', 'Kein Absolutglied: x ausklammern.'],
+      ['x = 0 oder x^2 − 2x − 3 = 0', 'Satz vom Nullprodukt.'],
+      ['x = 1 ± √(1 + 3) = 1 ± 2', 'pq-Formel mit p = −2 und q = −3.'],
+      ['Nullstellen: x = −1, x = 0, x = 3', 'Wegen x^3 gilt: f(x) → ∞ für x → ∞ und f(x) → −∞ für x → −∞.']] },
+    gap: { q: 'Bestimme die Nullstellen von f(x) = x^4 − 5x^2 + 4.', steps: [
+      'Substitution z = x^2: z^2 − 5z + 4 = 0',
+      'pq-Formel: z = [[1]] oder z = [[4]]',
+      'Rücksubstitution: x = ±1 oder x = ±[[2]]',
+      'Der Graph ist achsensymmetrisch und hat [[4]] Nullstellen.'] },
+    traps: ['Nicht durch x teilen – dabei geht die Nullstelle x = 0 verloren.',
+      'Bei der Rücksubstitution liefert ein negatives z keine Nullstelle.',
+      'Nullstellen sind x-Werte. Der Punkt heißt N(x|0).'] },
+  { t: 'Extrem- und Wendepunkte',
+    merke: ['Extremstelle: notwendig ist f′(x) = 0, hinreichend zusätzlich f″(x) ≠ 0. f″(x) < 0 bedeutet Hochpunkt, f″(x) > 0 Tiefpunkt.',
+      'Wendestelle: notwendig ist f″(x) = 0, hinreichend zusätzlich f‴(x) ≠ 0.',
+      'Den y-Wert immer mit f berechnen, nicht mit f′.',
+      'Monotonie: f′ > 0 heißt steigend, f′ < 0 fallend. Krümmung: f″ > 0 heißt Linkskurve, f″ < 0 Rechtskurve.'],
+    ex: { q: 'Untersuche g(x) = {1/2}x^3 − 3x^2 + {9/2}x auf Extrem- und Wendepunkte (Buch S. 86).', steps: [
+      ['g′(x) = {3/2}x^2 − 6x + {9/2}, g″(x) = 3x − 6, g‴(x) = 3', 'Zuerst alle benötigten Ableitungen.'],
+      ['g′(x) = 0 ⇔ x^2 − 4x + 3 = 0 ⇔ x = 1 oder x = 3', 'Mit {2/3} multiplizieren, dann pq-Formel.'],
+      ['g″(1) = −3 < 0: Hochpunkt H(1|2). g″(3) = 3 > 0: Tiefpunkt T(3|0)', 'y-Werte mit g: g(1) = {1/2} − 3 + {9/2} = 2 und g(3) = 0.'],
+      ['g″(x) = 0 ⇔ x = 2 und g‴(2) = 3 ≠ 0: Wendepunkt W(2|1)', 'g(2) = 4 − 12 + 9 = 1.']] },
+    gap: { q: 'Bestimme die Extrempunkte von f(x) = x^3 − 3x.', steps: [
+      'f′(x) = 3x^2 − [[3]]',
+      'f′(x) = 0 ⇔ x = −1 oder x = [[1]]',
+      'f″(x) = 6x und f″(1) = 6 > 0: Tiefpunkt T(1|[[-2]])',
+      'f″(−1) = −6 < 0: Hochpunkt H(−1|[[2]])'] },
+    traps: ['f′(x) = 0 allein reicht nicht: f(x) = x^3 hat bei x = 0 keinen Extrempunkt.',
+      'Den y-Wert in f einsetzen, nicht in f′.',
+      'Ist f″ an der Stelle null, entscheidet ein Vorzeichenwechsel von f′.'] }] },
+
+{ id: 'expo', name: 'Exponentialfunktion', short: 'e-Funktion', icon: 'eˣ', book: 'S. 100–115',
+  idea: 'Fast alle Scharen in Q4 enthalten die e-Funktion, zum Beispiel f_k(x) = (x − k)·e^x. Entscheidend sind drei Dinge: Exponentialgleichungen mit ln lösen, das Argument „e^(…) ist nie null“ und das Verhalten für große und kleine x.',
+  lessons: [
+  { t: 'Eigenschaften und Exponentialgleichungen',
+    merke: ['e^x ist für alle x positiv. Der Graph von e^x liegt immer oberhalb der x-Achse und hat keine Nullstelle.',
+      'Für x → −∞ gilt e^x → 0, für x → ∞ gilt e^x → ∞. Bei e^(−x) ist es umgekehrt.',
+      'Exponentialgleichungen löst du mit dem natürlichen Logarithmus: e^x = c ⇔ x = ln(c), aber nur für c > 0.',
+      'Rechenregeln: ln(e^x) = x, e^(ln c) = c und ln(1) = 0.'],
+    ex: { q: 'Für f(x) = 2·e^(−0,5x) + 1 (Buch S. 100): Löse f(x) = 2 und beschreibe das Verhalten für x → ∞.', steps: [
+      ['2·e^(−0,5x) + 1 = 2', 'Ansatz aufstellen.'],
+      ['e^(−0,5x) = 0,5', 'Zuerst die e-Potenz allein auf eine Seite bringen.'],
+      ['−0,5x = ln(0,5)', 'Auf beiden Seiten ln anwenden.'],
+      ['x = ln(0,5) : (−0,5) ≈ 1,39', 'Durch −0,5 teilen. Exakt ist x = 2·ln(2).'],
+      ['Für x → ∞ gilt f(x) → 1', 'e^(−0,5x) geht gegen 0. Der Graph nähert sich der Asymptote y = 1.']] },
+    gap: { q: 'Löse 3·e^(2x) = 12.', steps: [
+      'e^(2x) = [[4]]',
+      '2x = ln(4)',
+      'x = ln(4) : 2 ≈ [[0,69]]'] },
+    traps: ['e^x = −2 hat keine Lösung, denn e^x ist immer positiv.',
+      'Erst die e-Potenz isolieren, dann logarithmieren: Bei 2e^x + 1 = 5 nicht sofort ln anwenden.',
+      'ln(a + b) ist nicht ln(a) + ln(b).'] },
+  { t: 'Satz vom Nullprodukt und Kurvenuntersuchung',
+    merke: ['Funktionen der Form f(x) = p(x)·e^(…): Beim Ableiten Produkt- und Kettenregel verwenden, dann den e-Term ausklammern.',
+      'Nullstellen, Extrem- und Wendestellen: p(x)·e^(…) = 0 ⇔ p(x) = 0, weil e^(…) > 0 ist. Diese Begründung gehört in jede Lösung.',
+      'Verhalten im Unendlichen: Die e-Funktion „gewinnt“ gegen jede Potenz von x. Zum Beispiel gilt x^2·e^(−x) → 0 für x → ∞.'],
+    ex: { q: 'Untersuche f(x) = x·e^(1−x) (Buch S. 109).', steps: [
+      ['f′(x) = 1·e^(1−x) + x·(−1)·e^(1−x) = (1 − x)·e^(1−x)', 'Produktregel, die innere Ableitung von 1 − x ist −1. Dann ausklammern.'],
+      ['f(x) = 0 ⇔ x = 0', 'e^(1−x) > 0, also kann nur der Faktor x null werden.'],
+      ['f′(x) = 0 ⇔ 1 − x = 0 ⇔ x = 1', 'Wieder der Satz vom Nullprodukt.'],
+      ['f″(x) = (x − 2)·e^(1−x) und f″(1) = −1 < 0: Hochpunkt H(1|1)', 'f(1) = 1·e^0 = 1.'],
+      ['f(x) → 0 für x → ∞ und f(x) → −∞ für x → −∞', 'Für x → ∞ geht e^(1−x) schneller gegen 0, als x wächst.']] },
+    gap: { q: 'Untersuche f(x) = (x − 2)·e^x.', steps: [
+      'f′(x) = e^x + (x − 2)·e^x = (x − [[1]])·e^x',
+      'Nullstelle: x = [[2]]',
+      'Extremstelle: x = [[1]]',
+      'y-Wert: f(1) = −e ≈ [[-2,72]]'] },
+    traps: ['Nicht einfach durch e^x teilen, ohne es zu begründen: Der Satz vom Nullprodukt braucht das Argument e^(…) ≠ 0.',
+      'Die innere Ableitung bei e^(1−x) ist −1.',
+      'Das Grenzverhalten nicht nur am Polynom ablesen: Die e-Funktion bestimmt, wohin es geht.'] }] },
+
+{ id: 'integral', name: 'Integralrechnung', short: 'Integrale', icon: '∫', book: 'S. 26–37, 41, 44–51, 57–61, 106–108',
+  idea: 'In Q4 integrierst du Scharkurven und bestimmst zum Beispiel, für welchen Parameter eine Fläche einen bestimmten Inhalt hat – solche Parameteraufgaben findest du schon im Buch auf S. 51. Dafür brauchst du Stammfunktionen, den Hauptsatz und die Flächenberechnung. Bei komplizierten Funktionen wird die Stammfunktion vorgegeben und durch Ableiten nachgewiesen.',
+  lessons: [
+  { t: 'Stammfunktionen und Hauptsatz',
+    merke: ['F heißt Stammfunktion von f, wenn F′(x) = f(x) gilt. Es gibt unendlich viele, sie unterscheiden sich nur um eine Konstante C.',
+      'Regeln: x^n hat die Stammfunktion {1/n+1}·x^(n+1) (für n ≠ −1). Summen gliedweise, konstante Faktoren bleiben. e^(ax+b) hat die Stammfunktion {1/a}·e^(ax+b).',
+      'Hauptsatz: ∫[a|b] f(x) dx = F(b) − F(a).',
+      'Stammfunktionsnachweis: Ob F eine Stammfunktion von f ist, prüfst du durch Ableiten von F.'],
+    ex: { q: 'Berechne ∫[1|3] (x^2 − 2x) dx und deute das Ergebnis (Buch S. 35, Beispiel 3).', steps: [
+      ['F(x) = {1/3}x^3 − x^2', 'Potenzregel rückwärts: Hochzahl um 1 erhöhen und durch die neue Hochzahl teilen.'],
+      ['∫[1|3] (x^2 − 2x) dx = F(3) − F(1) = 0 − (−{2/3}) = {2/3}', 'Hauptsatz anwenden.'],
+      ['∫[1|2] (x^2 − 2x) dx = −{2/3} und ∫[2|3] (x^2 − 2x) dx = {4/3}', 'Bei x = 2 liegt eine Nullstelle: Links davon liegt die Fläche unterhalb, rechts oberhalb der x-Achse.'],
+      ['{2/3} = {4/3} − {2/3}', 'Das Integral ist eine Flächenbilanz: Fläche oberhalb minus Fläche unterhalb.']] },
+    gap: { q: 'Berechne ∫[0|1] 4e^(2x) dx.', steps: [
+      'F(x) = [[2]]·e^(2x)',
+      'F(1) − F(0) = 2e^2 − [[2]]',
+      '≈ [[12,78]]'] },
+    traps: ['Die Konstante C fällt beim bestimmten Integral weg.',
+      'e^(2x) hat die Stammfunktion {1/2}e^(2x), nicht 2e^(2x).',
+      'F(a) vollständig abziehen: Klammern setzen, wenn F(a) mehrere Summanden hat.'] },
+  { t: 'Flächen berechnen',
+    merke: ['Das Integral ist eine Flächenbilanz: Flächen unterhalb der x-Achse zählen negativ.',
+      'Fläche zwischen Graph und x-Achse: zuerst die Nullstellen bestimmen, dann stückweise integrieren und die Beträge addieren.',
+      'Fläche zwischen zwei Graphen: Schnittstellen bestimmen, die Differenzfunktion d(x) = f(x) − g(x) integrieren und den Betrag nehmen.'],
+    ex: { q: 'Berechne die Fläche, die f(x) = −2x^2 + 6x und g(x) = {1/2}x^3 − 3x^2 + {9/2}x im 1. Quadranten einschließen (Buch S. 86).', steps: [
+      ['f(x) = g(x) ⇔ x·(x^2 − 2x − 3) = 0 ⇔ x = −1, x = 0 oder x = 3', 'Schnittstellen bestimmen. Im 1. Quadranten liegen die Grenzen 0 und 3.'],
+      ['d(x) = f(x) − g(x) = −{1/2}x^3 + x^2 + {3/2}x', 'Differenzfunktion bilden.'],
+      ['D(x) = −{1/8}x^4 + {1/3}x^3 + {3/4}x^2', 'Stammfunktion der Differenzfunktion.'],
+      ['A = D(3) − D(0) = −{81/8} + 9 + {27/4} = {45/8} = 5,625 FE', 'Zwischen 0 und 3 liegt f über g, das Ergebnis ist positiv.']] },
+    gap: { q: 'Berechne die Fläche zwischen dem Graphen von f(x) = x^2 − 4 und der x-Achse.', fig: FIG.areaPar, steps: [
+      'Nullstellen: x = −2 und x = [[2]]',
+      'Mit F(x) = {1/3}x^3 − 4x: F(2) − F(−2) = [[-32/3]]',
+      'Die Fläche liegt unterhalb der x-Achse: A = {[[32]]/3} FE'] },
+    traps: ['Bei Vorzeichenwechsel nicht in einem Stück integrieren: Die Teilflächen heben sich sonst teilweise auf.',
+      'Ein negativer Integralwert ist kein negativer Flächeninhalt: Betrag nehmen.',
+      'Für die Fläche zwischen zwei Graphen sind die Schnittstellen die Grenzen, nicht die Nullstellen.'] }] },
+
+{ id: 'trafo', name: 'Verschieben, Strecken, Spiegeln', short: 'Transformationen', icon: '↕', book: 'S. 96–97, S. 100 (im Buch kein eigenes Kapitel)',
+  idea: 'Laut Kerncurriculum untersuchst du in Q4 Funktionenscharen aller Funktionsklassen, bei denen der Parameter nur eine Streckung oder Verschiebung bewirkt. Dafür musst du sicher erkennen, was a, b, c und d in g(x) = a·f(b·(x − c)) + d mit dem Graphen machen.',
+  lessons: [
+  { t: 'Verschieben',
+    merke: ['g(x) = f(x) + d: Verschiebung um d in y-Richtung (d > 0 nach oben).',
+      'g(x) = f(x − c): Verschiebung um c in x-Richtung (c > 0 nach rechts).',
+      'Beispiel: g(x) = (x − 2)^2 + 1 ist die Normalparabel, um 2 nach rechts und um 1 nach oben verschoben. Scheitel S(2|1).',
+      'Bei e-Funktionen verschiebt d die Asymptote: e^x + d hat die Asymptote y = d.'],
+    ex: { q: 'Wie entsteht g(x) = e^(x+3) − 2 aus f(x) = e^x?', fig: FIG.expShift, steps: [
+      ['e^(x+3) = e^(x − (−3))', 'Das ist die Form f(x − c) mit c = −3.'],
+      ['Verschiebung um 3 nach links', 'Ein Plus in der Klammer bedeutet: nach links.'],
+      ['− 2 am Ende: Verschiebung um 2 nach unten', 'Das ist d = −2.'],
+      ['Asymptote y = −2 und g(0) = e^3 − 2 ≈ 18,1', 'Die Asymptote wandert mit der Verschiebung in y-Richtung mit.']] },
+    gap: { q: 'Die Normalparabel wird um 3 nach links und um 4 nach unten verschoben.', steps: [
+      'g(x) = (x + [[3]])^2 − 4',
+      'Scheitel S([[-3]]|[[-4]])'] },
+    traps: ['f(x − 2) ist nach rechts verschoben, nicht nach links.',
+      'Bei f(x) + d wirkt d auf den ganzen Funktionswert, bei f(x − c) nur auf das x.',
+      'Eine Verschiebung in x-Richtung ändert die waagerechte Asymptote nicht.'] },
+  { t: 'Strecken und Spiegeln',
+    merke: ['g(x) = a·f(x): Streckung in y-Richtung mit Faktor a (|a| > 1 steiler, |a| < 1 flacher). Bei a < 0 zusätzlich Spiegelung an der x-Achse.',
+      'g(x) = f(b·x): Streckung in x-Richtung mit Faktor {1/b}. Bei b = −1 Spiegelung an der y-Achse.',
+      'Allgemein: g(x) = a·f(b·(x − c)) + d.',
+      'Parameter in Scharen wirken oft genau so: f_k(x) = k·x^2 ist eine Schar gestreckter Normalparabeln.'],
+    ex: { q: 'Wie entsteht g(x) = −2·(x − 1)^2 + 3 aus f(x) = x^2?', fig: FIG.parStretch, steps: [
+      ['a = −2: Streckung mit Faktor 2 und Spiegelung an der x-Achse', 'Die Parabel ist nach unten geöffnet und schmaler.'],
+      ['c = 1: Verschiebung um 1 nach rechts', 'Form f(x − c).'],
+      ['d = 3: Verschiebung um 3 nach oben', 'Form + d.'],
+      ['Scheitel S(1|3), ein Hochpunkt', 'Reihenfolge: erst strecken und spiegeln, dann verschieben.']] },
+    gap: { q: 'Wie entsteht g(x) = 3·e^(−x) aus f(x) = e^x?', steps: [
+      'Spiegelung an der y-Achse: b = [[-1]]',
+      'Streckung in y-Richtung mit Faktor a = [[3]]',
+      'Schnittpunkt mit der y-Achse: g(0) = [[3]]'] },
+    traps: ['f(2x) staucht in x-Richtung (Faktor {1/2}), es streckt nicht.',
+      'a < 0 spiegelt an der x-Achse, b < 0 an der y-Achse.',
+      'Erst strecken, dann verschieben – sonst stimmt der Scheitel nicht.'] }] }
+];
+
+/* ---------- Aufgaben (eigene Aufgaben, Buchbezug in den Lösungen) ---------- */
+const TASKS = [
+/* Ableitungsregeln */
+{ id: 'abl01', t: 'ableitung', l: 1, mini: 1, q: 'Gegeben ist f(x) = 2x^3 − 5x^2 + 4. Berechne f′(2).', a: '4', h: 'Bilde zuerst f′(x) = 6x^2 − 10x und setze dann x = 2 ein.', s: ['f′(x) = 6x^2 − 10x', 'f′(2) = 24 − 20 = 4'] },
+{ id: 'abl02', t: 'ableitung', l: 1, chk: 1, q: 'Welche Ableitung gehört zu f(x) = {4/x^2}?', mc: ['f′(x) = −{8/x^3}', 'f′(x) = {8/x}', 'f′(x) = −{4/x^3}', 'f′(x) = {8/x^3}'], c: 0, h: 'Schreibe f als Potenz: f(x) = 4x^(−2).', s: ['f(x) = 4x^(−2)', 'f′(x) = 4·(−2)·x^(−3) = −8x^(−3) = −{8/x^3}'] },
+{ id: 'abl03', t: 'ableitung', l: 1, mini: 1, q: 'Welche Ableitung gehört zu f(x) = x^2·e^x?', mc: ['(x^2 + 2x)·e^x', '2x·e^x', '(2x + 1)·e^x', 'x^2·e^x + 2x'], c: 0, h: 'Produktregel mit u = x^2 und v = e^x.', s: ['u′ = 2x, v′ = e^x', 'f′(x) = 2x·e^x + x^2·e^x = (x^2 + 2x)·e^x'] },
+{ id: 'abl04', t: 'ableitung', l: 1, q: 'Gegeben ist f(x) = √x. Berechne f′(4).', a: '1/4', red: 1, h: '(√x)′ = {1/2√x}.', s: ['f′(x) = {1/2√x}', 'f′(4) = {1/2 · 2} = {1/4}'] },
+{ id: 'abl05', t: 'ableitung', l: 2, chk: 1, q: 'Welche Ableitung gehört zu f(x) = e^(−0,5x^2)?', mc: ['−x·e^(−0,5x^2)', 'e^(−0,5x^2)', '−0,5·e^(−0,5x^2)', '−0,5x^2·e^(−0,5x^2)'], c: 0, h: 'Kettenregel: Die innere Funktion ist −0,5x^2.', s: ['Innere Ableitung: (−0,5x^2)′ = −x', 'f′(x) = e^(−0,5x^2)·(−x) = −x·e^(−0,5x^2)'] },
+{ id: 'abl06', t: 'ableitung', l: 2, mini: 1, q: 'Gegeben ist f(x) = (2x + 1)^3. Berechne f′(0).', a: '6', h: 'Kettenregel: äußere Ableitung 3·(2x + 1)^2, innere Ableitung 2.', s: ['f′(x) = 3·(2x + 1)^2·2 = 6·(2x + 1)^2', 'f′(0) = 6·1 = 6'] },
+{ id: 'abl07', t: 'ableitung', l: 2, q: 'Gegeben ist f(x) = x·e^(2x). Berechne f′(0).', a: '1', h: 'Produktregel, dabei v = e^(2x) mit der Kettenregel ableiten.', s: ['f′(x) = e^(2x) + x·2e^(2x) = (1 + 2x)·e^(2x)', 'f′(0) = 1·e^0 = 1'] },
+{ id: 'abl08', t: 'ableitung', l: 2, chk: 1, q: 'Die Funktion f(x) = (x − 2)·e^x hat die Ableitung f′(x) = (x + a)·e^x. Bestimme a.', a: '-1', h: 'Produktregel mit u = x − 2 und v = e^x, dann e^x ausklammern.', s: ['f′(x) = 1·e^x + (x − 2)·e^x', '= (x − 1)·e^x, also a = −1'] },
+{ id: 'abl09', t: 'ableitung', l: 2, q: 'Wie groß ist die Steigung von f(x) = 3e^(−x) + x an der Stelle x = 0?', a: '-2', h: '(e^(−x))′ = −e^(−x).', s: ['f′(x) = −3e^(−x) + 1', 'f′(0) = −3 + 1 = −2'] },
+{ id: 'abl10', t: 'ableitung', l: 3, q: 'Gegeben ist f(x) = x^2·e^(−x). An welchen Stellen gilt f′(x) = 0?', set: '0;2', h: 'Produktregel, dann e^(−x) ausklammern. Der Faktor e^(−x) wird nie null.', s: ['f′(x) = 2x·e^(−x) − x^2·e^(−x) = x·(2 − x)·e^(−x)', 'e^(−x) > 0, also x = 0 oder x = 2'] },
+{ id: 'abl11', t: 'ableitung', l: 3, q: 'Die Tangente an f(x) = e^(2x) im Punkt P(0|1) hat die Gleichung y = m·x + n. Bestimme m und n.', f: [{ l: 'm =', a: '2' }, { l: 'n =', a: '1' }], h: 'm = f′(0). Die Tangente geht durch P(0|1).', s: ['f′(x) = 2e^(2x), also m = f′(0) = 2', 'P(0|1) liegt auf der y-Achse, also n = 1', 'Tangente: y = 2x + 1'] },
+{ id: 'abl12', t: 'ableitung', l: 3, q: 'Welche Funktion hat die Ableitung (1 − x)·e^(−x)? Prüfe die Möglichkeiten durch Ableiten.', mc: ['x·e^(−x)', '(x − 1)·e^(−x)', '−x·e^(−x)', '(2 − x)·e^(−x)'], c: 0, h: 'Leite jede Möglichkeit mit Produkt- und Kettenregel ab.', s: ['(x·e^(−x))′ = e^(−x) − x·e^(−x) = (1 − x)·e^(−x)', 'Zum Vergleich: ((x − 1)·e^(−x))′ = (2 − x)·e^(−x)'] },
+{ id: 'abl13', t: 'ableitung', l: 2, q: 'Berechne den Steigungswinkel von f(x) = x^2 + 2x an der Stelle x = 1 auf eine Nachkommastelle (Buch S. 84, Ü 4).', a: '76', tol: 0.06, u: '°', h: 'tan(α) = f′(1).', s: ['f′(x) = 2x + 2, also f′(1) = 4', 'α = arctan(4) ≈ 76,0°'] },
+
+/* Funktionsuntersuchung ganzrationaler Funktionen */
+{ id: 'kur01', t: 'kurve', l: 1, mini: 1, q: 'Bestimme alle Nullstellen von f(x) = x^3 − 4x.', set: '-2;0;2', h: 'x ausklammern, dann den Satz vom Nullprodukt anwenden.', s: ['x·(x^2 − 4) = 0', 'x = 0 oder x^2 = 4, also x = −2, 0, 2'] },
+{ id: 'kur02', t: 'kurve', l: 1, chk: 1, q: 'Bestimme alle Nullstellen von f(x) = x^3 − x^2 − 6x.', set: '-2;0;3', h: 'x ausklammern, dann die pq-Formel.', s: ['x·(x^2 − x − 6) = 0', 'x^2 − x − 6 = 0: x = {1/2} ± √({1/4} + 6) = {1/2} ± {5/2}', 'x = −2, x = 0, x = 3'] },
+{ id: 'kur03', t: 'kurve', l: 1, q: 'Welche Symmetrie hat der Graph von f(x) = 2x^4 − x^2 + 3?', mc: ['achsensymmetrisch zur y-Achse', 'punktsymmetrisch zum Ursprung', 'achsen- und punktsymmetrisch', 'keine dieser Symmetrien'], c: 0, h: 'Schau auf die Hochzahlen. Das Absolutglied zählt als x^0.', s: ['Hochzahlen 4, 2 und 0 sind alle gerade.', 'Also achsensymmetrisch zur y-Achse.'] },
+{ id: 'kur04', t: 'kurve', l: 1, q: 'Gegeben ist f(x) = −2x^3 + x^2. Wie verhält sich f für x → +∞?', mc: ['f(x) → −∞', 'f(x) → +∞', 'f(x) → 0', 'f(x) → −2'], c: 0, h: 'Entscheidend ist der Summand mit der höchsten Hochzahl.', s: ['−2x^3 bestimmt das Verhalten.', 'Für große x ist x^3 groß und positiv, mit −2 multipliziert also stark negativ.'] },
+{ id: 'kur05', t: 'kurve', l: 2, mini: 1, q: 'Bestimme alle Nullstellen von f(x) = x^4 − 10x^2 + 9.', set: '-3;-1;1;3', h: 'Substitution z = x^2.', s: ['z^2 − 10z + 9 = 0, also z = 1 oder z = 9', 'x^2 = 1 oder x^2 = 9', 'x = −3, −1, 1, 3'] },
+{ id: 'kur06', t: 'kurve', l: 2, chk: 1, q: 'Gegeben ist f(x) = x^3 − 6x^2 + 9x. Bestimme den Hochpunkt H(x|y).', f: [{ l: 'x =', a: '1' }, { l: 'y =', a: '4' }], h: 'f′(x) = 3x^2 − 12x + 9 = 0 lösen, dann mit f″ prüfen.', s: ['f′(x) = 0 ⇔ x^2 − 4x + 3 = 0 ⇔ x = 1 oder x = 3', 'f″(x) = 6x − 12, f″(1) = −6 < 0: Hochpunkt', 'f(1) = 1 − 6 + 9 = 4, also H(1|4)'] },
+{ id: 'kur07', t: 'kurve', l: 2, mini: 1, q: 'Bestimme den Wendepunkt W(x|y) von f(x) = x^3 − 6x^2 + 9x.', f: [{ l: 'x =', a: '2' }, { l: 'y =', a: '2' }], h: 'f″(x) = 6x − 12 = 0 setzen.', s: ['f″(x) = 0 ⇔ x = 2 und f‴(2) = 6 ≠ 0', 'f(2) = 8 − 24 + 18 = 2, also W(2|2)'] },
+{ id: 'kur08', t: 'kurve', l: 2, q: 'Gegeben ist f(x) = −x^2 + 4x + 1. Für welche x ist f streng monoton steigend?', mc: ['für x < 2', 'für x > 2', 'für −1 < x < 5', 'für alle x'], c: 0, h: 'f steigt, wo f′(x) > 0 gilt.', s: ['f′(x) = −2x + 4', '−2x + 4 > 0 ⇔ x < 2'] },
+{ id: 'kur09', t: 'kurve', l: 2, chk: 1, q: 'Gegeben ist f(x) = {1/4}x^4 − 2x^2. Bestimme alle Extremstellen.', set: '-2;0;2', h: 'f′(x) = x^3 − 4x. x ausklammern.', s: ['f′(x) = x·(x^2 − 4) = 0 ⇔ x = −2, 0, 2', 'f″(x) = 3x^2 − 4: f″(0) = −4 ≠ 0 und f″(±2) = 8 ≠ 0', 'Alle drei sind Extremstellen.'] },
+{ id: 'kur10', t: 'kurve', l: 3, q: 'Bestimme die Tangente an f(x) = x^3 − 3x im Punkt P(2|2) in der Form y = m·x + n.', f: [{ l: 'm =', a: '9' }, { l: 'n =', a: '-16' }], h: 'm = f′(2). n aus 2 = m·2 + n.', s: ['f′(x) = 3x^2 − 3, also m = f′(2) = 9', '2 = 9·2 + n, also n = −16', 'Tangente: y = 9x − 16'] },
+{ id: 'kur11', t: 'kurve', l: 3, q: 'Die Funktion f(x) = x^3 + a·x^2 hat bei x = 2 eine Extremstelle. Bestimme a.', a: '-3', h: 'Notwendige Bedingung f′(2) = 0. Rechne mit a wie mit einer Zahl.', s: ['f′(x) = 3x^2 + 2a·x', 'f′(2) = 12 + 4a = 0, also a = −3', 'Kontrolle: f″(x) = 6x − 6, f″(2) = 6 ≠ 0'] },
+{ id: 'kur12', t: 'kurve', l: 3, q: 'An welcher Stelle hat f(x) = −{1/3}x^3 + 2x^2 die größte Steigung?', a: '2', h: 'Die Steigung ist f′. Ihr Maximum liegt an der Wendestelle von f.', s: ['f′(x) = −x^2 + 4x, f″(x) = −2x + 4', 'f″(x) = 0 ⇔ x = 2, und f‴(2) = −2 < 0: Maximum von f′', 'Die größte Steigung ist f′(2) = 4.'] },
+
+/* Exponentialfunktion */
+{ id: 'exp01', t: 'expo', l: 1, mini: 1, q: 'Löse e^x = 5 und runde auf zwei Nachkommastellen.', a: '1,61', tol: 0.006, h: 'Auf beiden Seiten ln anwenden.', s: ['x = ln(5) ≈ 1,61'] },
+{ id: 'exp02', t: 'expo', l: 1, chk: 1, q: 'Wie viele Lösungen hat die Gleichung e^x + 3 = 1?', mc: ['keine', 'genau eine', 'zwei', 'unendlich viele'], c: 0, h: 'Bringe e^x allein auf eine Seite.', s: ['e^x = −2', 'e^x ist immer positiv, also gibt es keine Lösung.'] },
+{ id: 'exp03', t: 'expo', l: 1, q: 'Gegeben ist f(x) = 2 − e^(−x). Gegen welchen Wert geht f(x) für x → ∞?', a: '2', h: 'Was passiert mit e^(−x) für große x?', s: ['e^(−x) → 0 für x → ∞', 'f(x) → 2 − 0 = 2'] },
+{ id: 'exp04', t: 'expo', l: 1, mini: 1, q: 'Löse 2·e^(3x) = 8 und runde auf zwei Nachkommastellen.', a: '0,46', tol: 0.006, h: 'Erst durch 2 teilen, dann logarithmieren.', s: ['e^(3x) = 4', '3x = ln(4)', 'x = ln(4) : 3 ≈ 0,46'] },
+{ id: 'exp05', t: 'expo', l: 2, chk: 1, q: 'Bestimme die Nullstelle von f(x) = (2x − 6)·e^(−x).', a: '3', h: 'Satz vom Nullprodukt. e^(−x) wird nie null.', s: ['e^(−x) > 0, also 2x − 6 = 0', 'x = 3'] },
+{ id: 'exp06', t: 'expo', l: 2, q: 'Welche Asymptote hat der Graph von f(x) = 3·e^(0,5x) − 2 für x → −∞?', mc: ['y = −2', 'y = 3', 'y = 0', 'x = −2'], c: 0, h: 'Was passiert mit e^(0,5x) für x → −∞?', s: ['e^(0,5x) → 0 für x → −∞', 'f(x) → −2, also Asymptote y = −2'] },
+{ id: 'exp07', t: 'expo', l: 2, mini: 1, q: 'Gegeben ist f(x) = x·e^(−x). Bestimme den Hochpunkt H(x|y), y auf zwei Nachkommastellen.', f: [{ l: 'x =', a: '1' }, { l: 'y =', a: '0,37', tol: 0.006 }], h: 'f′(x) = (1 − x)·e^(−x).', s: ['f′(x) = 0 ⇔ 1 − x = 0 ⇔ x = 1, weil e^(−x) > 0', 'f(1) = e^(−1) ≈ 0,37'] },
+{ id: 'exp08', t: 'expo', l: 2, q: 'Wie verhält sich f(x) = x^3·e^(−x) für x → ∞?', mc: ['f(x) → 0', 'f(x) → ∞', 'f(x) → 1', 'f(x) → −∞'], c: 0, h: 'Die e-Funktion „gewinnt“ gegen jede Potenz von x.', s: ['x^3 wächst, aber e^(−x) geht schneller gegen 0.', 'Also f(x) → 0.'] },
+{ id: 'exp09', t: 'expo', l: 2, chk: 1, q: 'Bestimme alle Nullstellen von f(x) = (x^2 − 4)·e^x.', set: '-2;2', h: 'e^x wird nie null, also nur x^2 − 4 = 0 lösen.', s: ['e^x > 0, also x^2 − 4 = 0', 'x = −2 oder x = 2'] },
+{ id: 'exp10', t: 'expo', l: 3, q: 'Bestimme die x-Koordinate des Tiefpunkts von f(x) = e^x − 2x auf zwei Nachkommastellen (Buch S. 103).', a: '0,69', tol: 0.006, h: 'f′(x) = e^x − 2 = 0 lösen.', s: ['e^x = 2', 'x = ln(2) ≈ 0,69', 'f″(x) = e^x > 0: Tiefpunkt'] },
+{ id: 'exp11', t: 'expo', l: 3, q: 'An welcher Stelle schneiden sich die Graphen von f(x) = e^x und g(x) = 3·e^(−x)? Runde auf zwei Nachkommastellen (Buch S. 101).', a: '0,55', tol: 0.006, h: 'Mit e^x multiplizieren: e^(2x) = 3.', s: ['e^x = 3·e^(−x) ⇔ e^(2x) = 3', '2x = ln(3)', 'x = ln(3) : 2 ≈ 0,55'] },
+{ id: 'exp12', t: 'expo', l: 3, q: 'f(x) = x·e^(1−x) hat einen Wendepunkt. Bestimme seine x-Koordinate.', a: '2', h: 'f″(x) = (x − 2)·e^(1−x).', s: ['f″(x) = 0 ⇔ x − 2 = 0, weil e^(1−x) > 0', 'x = 2'] },
+
+/* Integralrechnung */
+{ id: 'int01', t: 'integral', l: 1, mini: 1, q: 'Welche Funktion ist eine Stammfunktion von f(x) = 6x^2 − 4x + 1?', mc: ['F(x) = 2x^3 − 2x^2 + x', 'F(x) = 12x − 4', 'F(x) = 6x^3 − 4x^2 + x', 'F(x) = 2x^3 − 4x^2 + x'], c: 0, h: 'Hochzahl um 1 erhöhen und durch die neue Hochzahl teilen. Probe: F ableiten.', s: ['6x^2 → 2x^3, −4x → −2x^2, 1 → x', 'Probe: F′(x) = 6x^2 − 4x + 1'] },
+{ id: 'int02', t: 'integral', l: 1, chk: 1, q: 'Berechne ∫[1|3] 2x dx.', a: '8', h: 'Eine Stammfunktion ist F(x) = x^2.', s: ['F(x) = x^2', 'F(3) − F(1) = 9 − 1 = 8'] },
+{ id: 'int03', t: 'integral', l: 1, q: 'Welche Funktion ist eine Stammfunktion von f(x) = e^(−2x)?', mc: ['F(x) = −{1/2}e^(−2x)', 'F(x) = −2e^(−2x)', 'F(x) = e^(−2x)', 'F(x) = {1/2}e^(−2x)'], c: 0, h: 'e^(ax+b) hat die Stammfunktion {1/a}·e^(ax+b).', s: ['a = −2, also F(x) = −{1/2}e^(−2x)', 'Probe: F′(x) = −{1/2}·(−2)·e^(−2x) = e^(−2x)'] },
+{ id: 'int04', t: 'integral', l: 1, mini: 1, q: 'Berechne ∫[0|2] (x^3 − x) dx.', a: '2', h: 'F(x) = {1/4}x^4 − {1/2}x^2.', s: ['F(2) = 4 − 2 = 2 und F(0) = 0', 'Ergebnis: 2'] },
+{ id: 'int05', t: 'integral', l: 2, chk: 1, q: 'Welche Funktion ist eine Stammfunktion von f(x) = (x + 1)·e^x? Prüfe durch Ableiten.', mc: ['F(x) = x·e^x', 'F(x) = (x + 2)·e^x', 'F(x) = ({1/2}x^2 + x)·e^x', 'F(x) = (x + 1)·e^x'], c: 0, h: 'Leite die Möglichkeiten mit der Produktregel ab und vergleiche mit f.', s: ['(x·e^x)′ = e^x + x·e^x = (x + 1)·e^x', 'Das ist f(x). Zum Vergleich: ((x + 2)·e^x)′ = (x + 3)·e^x'] },
+{ id: 'int06', t: 'integral', l: 2, mini: 1, q: 'Berechne den Inhalt der Fläche, die der Graph von f(x) = −x^2 + 4x mit der x-Achse einschließt.', a: '32/3', red: 1, u: 'FE', h: 'Nullstellen bei x = 0 und x = 4. Dazwischen liegt der Graph oberhalb der x-Achse.', s: ['F(x) = −{1/3}x^3 + 2x^2', 'F(4) − F(0) = −{64/3} + 32 = {32/3}', 'A = {32/3} FE ≈ 10,67 FE'] },
+{ id: 'int07', t: 'integral', l: 2, q: 'Gib ohne Rechnung an: ∫[−1|1] x^3 dx = ?', a: '0', h: 'Der Graph von x^3 ist punktsymmetrisch zum Ursprung (Buch S. 35, Ü 1 e).', s: ['Die Flächen links und rechts der y-Achse sind gleich groß.', 'Eine liegt unterhalb, eine oberhalb der x-Achse: Die Bilanz ist 0.'] },
+{ id: 'int08', t: 'integral', l: 2, chk: 1, q: 'Berechne den Inhalt der Fläche zwischen den Graphen von f(x) = x^2 und g(x) = 2x.', a: '4/3', red: 1, u: 'FE', h: 'Schnittstellen aus x^2 = 2x. Dazwischen liegt g oberhalb von f.', s: ['x^2 = 2x ⇔ x·(x − 2) = 0 ⇔ x = 0 oder x = 2', '∫[0|2] (2x − x^2) dx = [x^2 − {1/3}x^3] von 0 bis 2', '= 4 − {8/3} = {4/3}'] },
+{ id: 'int09', t: 'integral', l: 2, q: 'Berechne ∫[0|1] 3e^x dx und runde auf zwei Nachkommastellen.', a: '5,15', tol: 0.006, h: 'Eine Stammfunktion ist F(x) = 3e^x.', s: ['F(1) − F(0) = 3e − 3', '≈ 5,15'] },
+{ id: 'int10', t: 'integral', l: 3, q: 'Berechne die Gesamtfläche zwischen dem Graphen von f(x) = x^3 − x und der x-Achse über [−1; 1].', a: '1/2', red: 1, u: 'FE', h: 'Nullstelle bei x = 0: Integriere über [−1; 0] und [0; 1] einzeln und addiere die Beträge.', s: ['F(x) = {1/4}x^4 − {1/2}x^2', '∫[−1|0] f(x) dx = 0 − (−{1/4}) = {1/4}', '∫[0|1] f(x) dx = −{1/4}, Betrag {1/4}', 'A = {1/4} + {1/4} = {1/2}'] },
+{ id: 'int11', t: 'integral', l: 3, q: 'F ist die Stammfunktion von f(x) = 2x mit F(1) = 5. Berechne F(0).', a: '4', h: 'F(x) = x^2 + C. Bestimme C aus F(1) = 5 (Buch S. 31).', s: ['F(x) = x^2 + C', 'F(1) = 1 + C = 5, also C = 4', 'F(0) = 4'] },
+{ id: 'int12', t: 'integral', l: 3, q: 'Für welches b > 0 gilt ∫[0|b] 2x dx = 9?', a: '3', h: 'Berechne das Integral mit b als Grenze und löse die Gleichung.', s: ['∫[0|b] 2x dx = b^2 − 0 = b^2', 'b^2 = 9 und b > 0, also b = 3'] },
+{ id: 'int13', t: 'integral', l: 3, q: 'Gegeben ist die Schar f_a(x) = a·x^2 + 2 mit a > 0. Für welches a hat die Fläche zwischen dem Graphen von f_a und der x-Achse über [0; 3] den Inhalt 15 (Buch S. 51)?', a: '1', h: 'Integriere mit a wie mit einer Zahl und setze das Ergebnis gleich 15.', s: ['∫[0|3] (a·x^2 + 2) dx = [{a/3}x^3 + 2x] von 0 bis 3', '= 9a + 6', '9a + 6 = 15, also a = 1'] },
+
+/* Verschieben, Strecken, Spiegeln */
+{ id: 'tra01', t: 'trafo', l: 1, mini: 1, q: 'Die Normalparabel wird um 2 nach rechts und um 1 nach unten verschoben. Welcher Term gehört dazu?', mc: ['(x − 2)^2 − 1', '(x + 2)^2 − 1', '(x − 2)^2 + 1', '(x − 1)^2 − 2'], c: 0, h: 'Nach rechts: x − c mit c > 0. Nach unten: − d am Ende.', s: ['Rechts um 2: (x − 2)^2', 'Unten um 1: (x − 2)^2 − 1'] },
+{ id: 'tra02', t: 'trafo', l: 1, chk: 1, fig: FIG.parA, q: 'Der Graph zeigt eine verschobene Normalparabel. Welcher Funktionsterm gehört dazu?', mc: ['(x + 1)^2 − 3', '(x − 1)^2 − 3', '(x + 3)^2 − 1', '(x − 1)^2 + 3'], c: 0, h: 'Lies den Scheitel ab.', s: ['Scheitel S(−1|−3)', 'Um 1 nach links und 3 nach unten: (x + 1)^2 − 3'] },
+{ id: 'tra03', t: 'trafo', l: 1, q: 'Welche waagerechte Asymptote hat der Graph von g(x) = e^(x−2) + 4?', f: [{ l: 'y =', a: '4' }], h: 'Die Verschiebung in x-Richtung ändert die Asymptote nicht.', s: ['e^(x−2) → 0 für x → −∞', 'g(x) → 4, also Asymptote y = 4'] },
+{ id: 'tra04', t: 'trafo', l: 1, mini: 1, q: 'Bestimme den Scheitel S(x|y) von g(x) = (x + 4)^2 − 5.', f: [{ l: 'x =', a: '-4' }, { l: 'y =', a: '-5' }], h: '(x + 4) = (x − (−4)): Verschiebung um 4 nach links.', s: ['Um 4 nach links und 5 nach unten', 'S(−4|−5)'] },
+{ id: 'tra05', t: 'trafo', l: 2, chk: 1, q: 'Wie sieht der Graph von g(x) = −{1/2}x^2 im Vergleich zur Normalparabel aus?', mc: ['nach unten geöffnet und breiter', 'nach unten geöffnet und schmaler', 'nach oben geöffnet und breiter', 'um {1/2} nach unten verschoben'], c: 0, h: 'a = −{1/2}: Das Vorzeichen spiegelt, der Betrag streckt oder staucht.', s: ['a < 0: Spiegelung an der x-Achse, also nach unten geöffnet', '|a| = {1/2} < 1: gestaucht, also breiter'] },
+{ id: 'tra06', t: 'trafo', l: 2, mini: 1, q: 'Gegeben ist g(x) = 2·e^x − 1. In welchem Punkt schneidet der Graph die y-Achse? Gib g(0) an.', a: '1', h: 'e^0 = 1.', s: ['g(0) = 2·1 − 1 = 1'] },
+{ id: 'tra07', t: 'trafo', l: 2, fig: FIG.parB, q: 'Welcher Funktionsterm gehört zum abgebildeten Graphen?', mc: ['−(x − 2)^2 + 4', '(x − 2)^2 + 4', '−(x + 2)^2 + 4', '−2·(x − 2)^2 + 4'], c: 0, h: 'Lies den Scheitel ab und prüfe mit dem Punkt (0|0).', s: ['Scheitel S(2|4), nach unten geöffnet', 'Probe mit (0|0): −(0 − 2)^2 + 4 = 0 ✓', 'Bei Faktor −2 wäre g(0) = −4.'] },
+{ id: 'tra08', t: 'trafo', l: 2, chk: 1, q: 'Wie entsteht g(x) = e^(−x) + 2 aus f(x) = e^x?', mc: ['Spiegelung an der y-Achse, dann um 2 nach oben', 'Spiegelung an der x-Achse, dann um 2 nach oben', 'Spiegelung an der y-Achse, dann um 2 nach rechts', 'Verschiebung um 2 nach links'], c: 0, h: 'Das Minus steht beim x, nicht vor dem e.', s: ['e^(−x) = f(−x): Spiegelung an der y-Achse', '+ 2: Verschiebung um 2 nach oben'] },
+{ id: 'tra09', t: 'trafo', l: 2, q: 'Der Graph von f(x) = x^3 wird in y-Richtung mit Faktor 2 gestreckt und um 1 nach rechts verschoben. Berechne für die neue Funktion g den Wert g(3).', a: '16', h: 'g(x) = 2·(x − 1)^3.', s: ['g(x) = 2·(x − 1)^3', 'g(3) = 2·2^3 = 16'] },
+{ id: 'tra10', t: 'trafo', l: 3, q: 'Für welches k geht der Graph von f_k(x) = k·x^2 − 2 durch den Punkt P(2|10)?', a: '3', h: 'Setze die Koordinaten von P ein und löse nach k.', s: ['k·4 − 2 = 10', '4k = 12, also k = 3'] },
+{ id: 'tra11', t: 'trafo', l: 3, q: 'Für welches a schneidet der Graph von f_a(x) = a·e^x die y-Achse bei y = −2?', a: '-2', h: 'f_a(0) = a·e^0.', s: ['f_a(0) = a·1 = a', 'a = −2: Streckung mit Faktor 2 und Spiegelung an der x-Achse'] },
+{ id: 'tra12', t: 'trafo', l: 3, q: 'Die Scharkurven f_c(x) = (x − c)^2 sind verschobene Normalparabeln. Welche gehen durch P(5|4)? Gib alle c an.', set: '3;7', h: 'Setze P ein: (5 − c)^2 = 4.', s: ['5 − c = 2 oder 5 − c = −2', 'c = 3 oder c = 7'] }
+];
+</script>
+<script>
+/* ====================================================================
+   APP  –  Leitner-System, Lernpfade, Speicherung im Browser
+   ==================================================================== */
+(() => {
+'use strict';
+
+/* ---------- Hilfen ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = s => String(s).replace(/ < /g, ' &lt; ')
+  .replace(/∫\[([^|\]]+)\|([^\]]+)\]/g, '<span class="intg">∫<span class="lim"><span>$2</span><span>$1</span></span></span>')
+  .replace(/\{([^{}]+?)\/([^{}]+?)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>')
+  .replace(/\^\(((?:[^()]|\([^()]*\))*)\)/g, '<sup>$1</sup>').replace(/\^([a-zA-Z0-9]+)/g, '<sup>$1</sup>').replace(/([a-zA-Z])_([a-zA-Z0-9]+)/g, '$1<sub>$2</sub>');
+const fmtQ = q => {
+  const m = String(q).match(/^([^:]{3,60}[^\d\s:]): (.{1,48})$/);
+  const html = m ? `${fmt(m[1])}:<br><span class="expr">${fmt(m[2])}</span>` : fmt(q);
+  return html.replace(/ ([ab]\)) /g, '<br>$1 ');
+};
+const pad = n => String(n).padStart(2, '0');
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => dstr(new Date());
+const parseD = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return dstr(d); };
+const dayDiff = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(parseD(s));
+const deDate = s => parseD(s).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+const stars = l => '★'.repeat(l);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/* ---------- Zahlen und Lösungsmengen lesen ---------- */
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+function parseNum(raw) {
+  let s = String(raw).replace(/[−–—]/g, '-').replace(/^[^=]*=/, '').replace(/[a-zA-ZäöüÄÖÜ€%°²³′']+\.?/g, ' ').replace(/\s*\/\s*/g, '/').trim().replace(/^\+\s*/, '').replace(/^-\s+/, '-');
+  let m;
+  if ((m = s.match(/^(-?)(\d+)\s+(\d+)\/(\d+)$/))) {
+    const d = +m[4]; if (!d) return null;
+    const n = (+m[2]) * d + (+m[3]);
+    return { n: m[1] ? -n : n, d, frac: true, red: gcd(+m[3], d) === 1 };
+  }
+  if ((m = s.match(/^(-?\d+)\/(\d+)$/))) {
+    const n = +m[1], d = +m[2]; if (!d) return null;
+    return { n, d, frac: true, red: gcd(n, d) === 1 };
+  }
+  s = s.replace(/\s/g, '');
+  if ((m = s.match(/^(-?)(\d+)(?:[.,](\d+))?$/))) {
+    const dec = m[3] || '', n = parseInt(m[2] + dec, 10);
+    return { n: m[1] ? -n : n, d: Math.pow(10, dec.length), frac: false, red: true };
+  }
+  return null;
+}
+const eqNum = (a, b) => !!a && !!b && a.n * b.d === b.n * a.d;
+function parseSet(raw) {
+  const s = String(raw).replace(/[−–—]/g, '-').replace(/L\s*=/i, '').replace(/[{}]/g, ' ').trim();
+  if (!s) return null;
+  const out = [];
+  for (const p of s.split(/[;,\s]+/).filter(Boolean)) { if (!/^-?\d+$/.test(p)) return null; out.push(+p); }
+  return [...new Set(out)].sort((a, b) => a - b);
+}
+
+/* ---------- Inhalte verknüpfen ---------- */
+const TOPIC = {}; TOPICS.forEach(t => { TOPIC[t.id] = t; });
+const CARD = {};
+TASKS.forEach(t => { CARD[t.id] = t; });
+const kind = c => c.orig ? 'orig' : c.self ? 'self' : c.mc ? 'mc' : c.pick ? 'pick' : c.set ? 'set' : 'num';
+const fieldsOf = c => c.f || [{ l: c.pre || '', a: c.a, u: c.u || '', red: c.red, tol: c.tol }];
+const val = p => p.n / p.d;
+const near = (p, f) => f.tol ? Math.abs(val(p) - val(parseNum(f.a))) <= f.tol + 1e-9 : eqNum(p, parseNum(f.a));
+const CHK = TASKS.filter(t => t.chk), CHK_N = CHK.length;
+
+/* ---------- Speicher (nur im Browser, mit Ersatz im Arbeitsspeicher) ---------- */
+const KEY = 'q4ana.progress.v1';
+const IV = [0, 0, 1, 2, 4, 7];            // Wiederholung nach so vielen Tagen, Index = Fach
+const IVTXT = ['', 'heute', 'nach 1 Tag', 'nach 2 Tagen', 'nach 4 Tagen', 'nach 7 Tagen'];
+const DEFAULT_EXAM = '2027-05-05';   // schriftliches Landesabitur Mathematik (GK/LK), Hessen 2027
+const fresh = () => ({ v: 1, cards: {}, xp: 0, streak: { n: 0, last: '' }, day: { d: '', n: 0, goal: false }, goal: 10, paths: {}, exam: DEFAULT_EXAM,
+  stats: { ans: 0, ok: 0, sessions: 0, perfect: 0 }, checks: [] });
+const int = (v, lo, hi, def) => (Number.isInteger(v) && v >= lo && v <= hi) ? v : def;
+function sanitize(o) {
+  const s = fresh();
+  if (!o || typeof o !== 'object') return s;
+  if (o.cards && typeof o.cards === 'object') {
+    for (const id of Object.keys(o.cards)) {
+      const c = o.cards[id];
+      if (c && typeof c === 'object' && isDate(c.d)) s.cards[id] = { b: int(c.b, 1, 5, 1), d: c.d, n: int(c.n, 0, 1e6, 1), ok: int(c.ok, 0, 1e6, 0) };
+    }
+  }
+  s.xp = int(o.xp, 0, 1e7, 0);
+  if (o.streak && isDate(o.streak.last)) s.streak = { n: int(o.streak.n, 0, 1e5, 0), last: o.streak.last };
+  if (o.day && isDate(o.day.d)) s.day = { d: o.day.d, n: int(o.day.n, 0, 1e5, 0), goal: !!o.day.goal };
+  s.goal = [5, 10, 15, 20].includes(o.goal) ? o.goal : 10;
+  if (o.paths && typeof o.paths === 'object') {
+    TOPICS.forEach(t => {
+      const p = o.paths[t.id];
+      if (p && typeof p === 'object') s.paths[t.id] = { les: t.lessons.map((_, i) => !!(Array.isArray(p.les) && p.les[i])), mini: !!p.mini, smiley: int(p.smiley, 0, 3, 0) };
+    });
+  }
+  if (isDate(o.exam)) s.exam = o.exam;
+  if (o.stats && typeof o.stats === 'object') ['ans', 'ok', 'sessions', 'perfect'].forEach(k => { s.stats[k] = int(o.stats[k], 0, 1e7, 0); });
+  if (Array.isArray(o.checks)) s.checks = o.checks.filter(c => c && isDate(c.d) && c.r && typeof c.r === 'object').slice(-10)
+    .map(c => { const r = {}; TOPICS.forEach(t => { r[t.id] = int(c.r[t.id], 0, 3, 0); }); return { d: c.d, r }; });
+  return s;
+}
+let storageOk = true;
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return sanitize(JSON.parse(raw));
+    localStorage.setItem(KEY + '.test', '1'); localStorage.removeItem(KEY + '.test');
+  } catch (e) { storageOk = false; }
+  return fresh();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch (e) { storageOk = false; }
+}
+let S = load();
+
+/* ---------- Motivation: Punkte, Stufen, Serie, Abzeichen ---------- */
+const LEVELS = [[0, 'Startklar'], [100, 'Ableiter'], [300, 'Kettenregler'], [600, 'Kurvenkenner'], [1000, 'e-Experte'], [1600, 'Flächenfinder'],
+  [2400, 'Stammfunktionsprofi'], [3500, 'Parameterbändiger'], [5000, 'Scharen-Ass'], [7000, 'Analysis-Champion']];
+function levelInfo(xp) {
+  let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][0]) i++;
+  const cur = LEVELS[i][0], next = i + 1 < LEVELS.length ? LEVELS[i + 1][0] : null;
+  return { nr: i + 1, name: LEVELS[i][1], next, pct: next ? Math.round((xp - cur) / (next - cur) * 100) : 100 };
+}
+const streakNow = () => (S.streak.last === today() || S.streak.last === addDays(today(), -1)) ? S.streak.n : 0;
+const dayCount = () => S.day.d === today() ? S.day.n : 0;
+const path = id => S.paths[id] || (S.paths[id] = { les: TOPIC[id].lessons.map(() => false), mini: false, smiley: 0 });
+const lessonsDone = () => TOPICS.reduce((n, t) => n + (S.paths[t.id] ? S.paths[t.id].les.filter(Boolean).length : 0), 0);
+const pathDone = t => !!S.paths[t.id] && S.paths[t.id].les.every(Boolean);
+const inBox = b => TASKS.filter(t => S.cards[t.id] && S.cards[t.id].b === b).length;
+const BADGES = [
+  { id: 'first', em: '🚀', nm: 'Losgelegt', ds: 'Erste Runde beendet', test: () => S.stats.sessions >= 1 },
+  { id: 'perfect', em: '🎯', nm: 'Volltreffer', ds: 'Runde ohne Fehler', test: () => S.stats.perfect >= 1 },
+  { id: 'streak3', em: '🔥', nm: 'Dranbleiber', ds: '3 Tage in Folge geübt', test: () => S.streak.n >= 3 },
+  { id: 'streak7', em: '🌋', nm: 'Wochenserie', ds: '7 Tage in Folge geübt', test: () => S.streak.n >= 7 },
+  { id: 'path3', em: '🧭', nm: 'Pfadfinder', ds: '3 Lernpfade abgeschlossen', test: () => TOPICS.filter(pathDone).length >= 3 },
+  { id: 'pathall', em: '🗺️', nm: 'Alles gelesen', ds: 'Alle Lernpfade abgeschlossen', test: () => TOPICS.every(pathDone) },
+  { id: 'all', em: '🧩', nm: 'Allrounder', ds: 'In jedem Bereich 5 Karten geübt', test: () => TOPICS.every(t => TASKS.filter(k => k.t === t.id && S.cards[k.id]).length >= 5) },
+  { id: 'm20', em: '🗂️', nm: 'Fach 5', ds: '20 Karten im letzten Fach', test: () => inBox(5) >= 20 },
+  { id: 'm50', em: '🏅', nm: 'Karteimeister', ds: '50 Karten im letzten Fach', test: () => inBox(5) >= 50 },
+  { id: 'check1', em: '🩺', nm: 'Standort bestimmt', ds: 'Kompetenzcheck gemacht', test: () => S.checks.length >= 1 },
+  { id: 'checkup', em: '📈', nm: 'Verbessert', ds: 'Kompetenzcheck wiederholt und mehr Punkte als beim ersten Mal', test: () => S.checks.length >= 2 && checkSum(S.checks[S.checks.length - 1]) > checkSum(S.checks[0]) },
+  { id: 'checkgreen', em: '🟢', nm: 'Alles grün', ds: 'Kompetenzcheck in allen Bereichen grün', test: () => S.checks.some(c => TOPICS.every(t => c.r[t.id] === 3)) }
+];
+const checkSum = c => TOPICS.reduce((n, t) => n + (c.r[t.id] || 0), 0);
+const gotBadges = () => BADGES.filter(b => b.test()).map(b => b.id);
+function flash(msg) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 2600);
+}
+function withBadges(fn) {
+  const before = gotBadges(); fn();
+  BADGES.filter(b => b.test() && !before.includes(b.id)).forEach(b => flash(`${b.em} Neues Abzeichen: ${b.nm}`));
+}
+function addXp(n) {
+  const before = levelInfo(S.xp).nr; S.xp += n;
+  const after = levelInfo(S.xp);
+  if (after.nr > before) flash(`Stufe ${after.nr} erreicht: ${after.name}`);
+}
+function confetti() {
+  const box = document.createElement('div'); box.className = 'confetti';
+  const colors = ['#2447D6', '#D2332B', '#17824A', '#FFE566', '#E59A2F'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('i');
+    p.style.left = Math.random() * 100 + '%'; p.style.background = colors[i % colors.length]; p.style.animationDelay = Math.random() * 0.6 + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 2800);
+}
+
+/* ---------- Leitner-System ---------- */
+function touchDay() {
+  const t = today();
+  if (S.day.d !== t) S.day = { d: t, n: 0, goal: false };
+  S.day.n++;
+  if (S.streak.last !== t) { S.streak.n = S.streak.last === addDays(t, -1) ? S.streak.n + 1 : 1; S.streak.last = t; }
+  if (!S.day.goal && S.day.n >= S.goal) { S.day.goal = true; addXp(25); flash('Tagesziel geschafft: 25 Punkte extra'); }
+}
+function grade(id, res) {               // res: 'first' | 'second' | 'fail'
+  const t = today(), c = S.cards[id] || (S.cards[id] = { b: 0, d: t, n: 0, ok: 0 });
+  c.n++;
+  if (res === 'first') { c.b = Math.min(5, Math.max(c.b, 1) + 1); c.ok++; c.d = addDays(t, IV[c.b]); }
+  else if (res === 'second') { c.b = Math.max(c.b, 1); c.d = addDays(t, 1); }
+  else { c.b = 1; c.d = t; }
+  S.stats.ans++; if (res === 'first') S.stats.ok++;
+  touchDay();
+}
+const dueCards = (topic) => Object.keys(S.cards).filter(id => CARD[id] && S.cards[id].d <= today() && (!topic || CARD[id].t === topic))
+  .sort((a, b) => S.cards[a].b - S.cards[b].b || (S.cards[a].d < S.cards[b].d ? -1 : 1));
+const newCards = (topic) => TASKS.filter(t => !S.cards[t.id] && (!topic || t.t === topic));
+function freshOrder(n) {
+  // neue Karten reihum aus den Themen, begonnene Lernpfade zuerst, leichte Aufgaben zuerst
+  const order = TOPICS.slice().sort((a, b) => (S.paths[b.id] ? 1 : 0) - (S.paths[a.id] ? 1 : 0));
+  const lists = order.map(t => newCards(t.id).sort((a, b) => a.l - b.l));
+  const out = [];
+  for (let r = 0; out.length < n && lists.some(l => l.length > r); r++) lists.forEach(l => { if (l[r] && out.length < n) out.push(l[r].id); });
+  return out;
+}
+function dailyQueue() {
+  const size = S.goal, due = dueCards().slice(0, size);
+  return due.concat(freshOrder(size - due.length));
+}
+function topicQueue(topic) {
+  const size = 8, due = dueCards(topic).slice(0, size);
+  let q = due.concat(newCards(topic).sort((a, b) => a.l - b.l).slice(0, size - due.length).map(t => t.id));
+  if (!q.length) q = TASKS.filter(t => t.t === topic).sort((a, b) => (S.cards[a.id].d < S.cards[b.id].d ? -1 : 1)).slice(0, size).map(t => t.id);
+  return q;
+}
+function boxCounts() {
+  const box = [0, 0, 0, 0, 0, 0], due = [0, 0, 0, 0, 0, 0], t = today();
+  Object.keys(S.cards).forEach(id => { if (!CARD[id]) return; const c = S.cards[id]; box[c.b]++; if (c.d <= t) due[c.b]++; });
+  return { box, due, fresh: newCards().length, dueAll: due.reduce((a, b) => a + b, 0) };
+}
+const fitness = (topic) => {
+  const ts = TASKS.filter(t => !topic || t.t === topic);
+  return Math.round(ts.reduce((s, t) => s + (S.cards[t.id] ? S.cards[t.id].b : 0), 0) / (ts.length * 5) * 100);
+};
+
+/* ---------- Übungsrunde ---------- */
+let ses = null;
+const newState = () => ({ tries: 0, done: false, res: null, vals: [], marks: [], sel: [], shown: false, msg: null });
+function startSession(q, meta) {
+  if (!q.length) return;
+  ses = Object.assign({ q: q.slice(), i: 0, res: [], xp: 0, rq: {}, closed: false, st: newState() }, meta);
+  if (location.hash === '#/runde') render(true); else location.hash = '#/runde';   // sonst zeichnet das hashchange-Ereignis
+}
+function finishCard(res) {
+  const id = ses.q[ses.i], c = CARD[id], st = ses.st;
+  withBadges(() => {
+    grade(id, res);
+    const gain = res === 'first' ? (c.orig ? (c.nr[0] === 'W' ? 30 : 15) : c.self ? 8 * c.l : 10 * c.l) : res === 'second' ? 5 : 0;
+    if (gain) { addXp(gain); ses.xp += gain; }
+    st.gain = gain;
+  });
+  st.done = true; st.res = res;
+  ses.res.push({ id, res });
+  if (res === 'fail' && !ses.rq[id] && ses.mode !== 'check') { ses.rq[id] = 1; ses.q.push(id); }
+  save();
+}
+function checkCard() {
+  const id = ses.q[ses.i], c = CARD[id], st = ses.st, k = kind(c);
+  let ok = false;
+  st.msg = null;
+  if (k === 'num') {
+    const fs = fieldsOf(c);
+    st.vals = $$('.answer input').map(i => i.value);
+    if (st.vals.some(v => !v.trim())) { st.msg = ['tip', 'Trag zuerst eine Antwort ein.']; return; }
+    st.marks = fs.map((f, i) => {
+      const p = parseNum(st.vals[i]);
+      if (!p) return 'bad';
+      if (!near(p, f)) return 'no';
+      return (f.red && p.frac && !p.red) ? 'unred' : 'ok';
+    });
+    if (st.marks.includes('bad')) { st.msg = ['tip', 'Das kann ich nicht lesen. Schreib eine Zahl wie 2,5 oder einen Bruch wie 3/4.']; return; }
+    if (!st.marks.includes('no') && st.marks.includes('unred')) { st.msg = ['tip', 'Richtig gerechnet, aber noch nicht vollständig gekürzt.']; return; }
+    ok = st.marks.every(m => m === 'ok');
+  } else if (k === 'set') {
+    st.vals = [$('.answer input').value];
+    const p = parseSet(st.vals[0]);
+    if (!st.vals[0].trim()) { st.msg = ['tip', 'Trag zuerst eine Antwort ein.']; return; }
+    if (!p) { st.msg = ['tip', 'Schreib die Zahlen mit Strichpunkt getrennt, zum Beispiel: -2; 5']; return; }
+    ok = p.join(';') === parseSet(c.set).join(';');
+    st.marks = [ok ? 'ok' : 'no'];
+  } else if (k === 'mc' || k === 'pick') {
+    if (!st.sel.length) { st.msg = ['tip', 'Wähle zuerst eine Antwort aus.']; return; }
+    const want = (k === 'mc' ? [c.c] : c.c).slice().sort().join(',');
+    ok = st.sel.slice().sort().join(',') === want;
+  }
+  if (ok) finishCard(st.tries === 0 ? 'first' : 'second');
+  else if (st.tries === 0 && ses.mode !== 'check') { st.tries = 1; st.msg = ['tip', 'Noch nicht richtig. Tipp: ' + fmt(c.h || 'Rechne noch einmal in Ruhe nach.')]; if (k !== 'num' && k !== 'set') st.sel = []; }
+  else finishCard('fail');
+}
+function closeSession() {
+  if (ses.closed) return;
+  ses.closed = true;
+  withBadges(() => {
+    S.stats.sessions++;
+    const firsts = {}; ses.res.forEach(r => { if (!(r.id in firsts)) firsts[r.id] = r.res; });
+    const vals = Object.values(firsts);
+    ses.sum = { n: vals.length, first: vals.filter(v => v === 'first').length, second: vals.filter(v => v === 'second').length, fail: vals.filter(v => v === 'fail').length };
+    if (vals.length >= 5 && ses.sum.first === vals.length) S.stats.perfect++;
+    addXp(15); ses.xp += 15;
+    if (ses.mode === 'mini') path(ses.topic).mini = true;
+    if (ses.mode === 'check') {
+      const r = {}; TOPICS.forEach(t => { r[t.id] = ses.res.filter(x => CARD[x.id].t === t.id && x.res === 'first').length; });
+      S.checks.push({ d: today(), r }); S.checks = S.checks.slice(-10);
+    }
+  });
+  save();
+  if (ses.sum.fail === 0) confetti();
+}
+
+/* ---------- Bausteine ---------- */
+const ring = (pct, label) => `<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26"/>${pct > 0 ? `<circle class="fg" cx="32" cy="32" r="26" stroke-dasharray="${(Math.min(100, pct) / 100 * 163.4).toFixed(1)} 163.4"/>` : ''}<text x="32" y="33" text-anchor="middle" dominant-baseline="central">${label}</text></svg>`;
+function boxBar(topic) {
+  const ts = TASKS.filter(t => !topic || t.t === topic), cnt = [0, 0, 0, 0, 0, 0];
+  ts.forEach(t => { cnt[S.cards[t.id] ? S.cards[t.id].b : 0]++; });
+  return `<div class="bar" role="img" aria-label="Verteilung auf die Fächer">${[1, 2, 3, 4, 5].map(b => `<i class="b${b}" style="width:${cnt[b] / ts.length * 100}%"></i>`).join('')}</div>`;
+}
+function kasten() {
+  const { box, due } = boxCounts(), max = Math.max(8, ...box.slice(1));
+  return `<div class="kasten" role="img" aria-label="Karteikasten mit fünf Fächern">${[1, 2, 3, 4, 5].map(b =>
+    `<div class="fach${due[b] ? ' due' : ''}"><div class="stapel"><i style="height:${Math.round(box[b] / max * 66)}px${box[b] ? '' : ';border:none'}"></i></div><div class="n">${box[b]}</div><div class="lbl">Fach ${b}<br>${IVTXT[b]}</div></div>`).join('')}</div>`;
+}
+function topbar() {
+  const lv = levelInfo(S.xp);
+  return `<div class="topbar"><a class="brand" href="#/">Analysis-Grundlagen Q4</a><span class="xp" title="Stufe ${lv.nr}: ${lv.name}">${S.xp} Punkte</span></div>` +
+    (storageOk ? '' : '<p class="warn">Dieser Browser speichert gerade nichts (zum Beispiel im privaten Modus). Dein Fortschritt geht verloren, wenn du die Seite schließt.</p>');
+}
+const topicCard = t => {
+  const p = S.paths[t.id], done = p ? p.les.filter(Boolean).length : 0;
+  return `<a class="topic" href="#/thema/${t.id}"><span class="ico" aria-hidden="true">${t.icon}</span><span><span class="name">${t.name}</span>
+    <span class="meta" style="display:block">Lernpfad ${done} von ${t.lessons.length}${pathDone(t) ? ' <span class="done-mark">✓</span>' : ''}, ${TASKS.filter(k => k.t === t.id).length} Aufgaben</span>${boxBar(t.id)}</span></a>`;
+};
+function nextLesson() {
+  for (const t of TOPICS) for (let i = 0; i < t.lessons.length; i++) if (!(S.paths[t.id] && S.paths[t.id].les[i])) return { t, i };
+  return null;
+}
+
+/* ---------- Ampel für den Kompetenzcheck ---------- */
+const light = n => n >= 3 ? ['g', '🟢 sicher'] : n === 2 ? ['y', '🟡 fast sicher'] : ['r', '🔴 wiederholen'];
+function ampelRows(c, prev) {
+  return TOPICS.map(t => { const n = c.r[t.id], [cls, txt] = light(n), p = prev ? prev.r[t.id] : null;
+    return `<a class="amp" href="#/thema/${t.id}"><b>${t.name}</b><span class="light ${cls}">${txt}</span><small>${n} von 3 richtig${p === null ? '' : p < n ? `, vorher ${p} ▲` : p > n ? `, vorher ${p} ▼` : ', unverändert'} · Im Buch: ${t.book}</small></a>`; }).join('');
+}
+
+/* ---------- Seiten ---------- */
+function viewHome() {
+  const days = isDate(S.exam) ? dayDiff(today(), S.exam) : null, bc = boxCounts(), q = dailyQueue(), lv = levelInfo(S.xp), nl = nextLesson();
+  const last = S.checks[S.checks.length - 1], dueN = Math.min(bc.dueAll, S.goal), newN = q.length - dueN;
+  const cal = days !== null && days > 0 ? `<div class="cal"><div class="cal-top">noch</div><div class="cal-num">${days}</div><div class="cal-unit">${days === 1 ? 'Tag' : 'Tage'}</div></div>`
+    : days === 0 ? '<div class="cal"><div class="cal-top">heute</div><div class="cal-num">★</div><div class="cal-unit">Viel Erfolg</div></div>'
+    : last ? `<div class="cal"><div class="cal-top">Check</div><div class="cal-num">${checkSum(last)}</div><div class="cal-unit">von ${CHK_N}</div></div>`
+    : '<div class="cal"><div class="cal-top">Start</div><div class="cal-num">?</div><div class="cal-unit">Check</div></div>';
+  const dateTxt = days !== null && days > 0 ? ` ${S.exam === DEFAULT_EXAM ? 'Das schriftliche Mathe-Abitur' : 'Dein Termin'} ist am ${deDate(S.exam)}.` : '';
+  const lead = (!last ? `Starte mit dem Kompetenzcheck: ${CHK_N} Aufgaben zeigen dir, welche Grundlagen für die Funktionenscharen sitzen und was du wiederholen solltest.`
+    : `Letzter Kompetenzcheck am ${deDate(last.d)}: ${checkSum(last)} von ${CHK_N} Aufgaben richtig.`) + dateTxt;
+  const cta = !last ? '<button class="btn primary wide" data-act="checkstart">Kompetenzcheck starten</button>'
+    : q.length ? `<button class="btn primary wide" data-act="daily">Heute üben</button><p class="sub" style="margin:8px 0 0">${dueN ? plural(dueN, 'Karte', 'Karten') + ' zur Wiederholung' : ''}${dueN && newN ? ', ' : ''}${newN ? plural(newN, 'neue Karte', 'neue Karten') : ''}</p>`
+    : '<p><b>Für heute ist alles wiederholt.</b> Morgen warten wieder Karten auf dich – oder du übst unten einen einzelnen Bereich.</p>';
+  const reds = last ? TOPICS.filter(t => last.r[t.id] <= 1) : [];
+  return `${topbar()}<div class="stack">
+  <section class="sheet"><div class="hero">${cal}<div><h1>Analysis-Grundlagen für Q4</h1><p class="sub" style="margin:6px 0 0">${lead}</p></div></div>
+    <div style="margin-top:16px">${cta}</div></section>
+  ${last ? `<section class="sheet flat"><h2>Dein Stand laut Kompetenzcheck</h2><div style="margin-top:6px">${ampelRows(last)}</div>
+    ${reds.length ? `<p style="margin:10px 0 0"><b>Starte mit:</b> ${reds.map(t => t.name).join(', ')}.</p>` : ''}</section>` : ''}
+  <section class="sheet flat"><h2>Dein Karteikasten</h2><p class="sub" style="margin:4px 0 0">Richtig gelöst wandert eine Karte ein Fach weiter und kommt später wieder. Bei einem Fehler geht sie zurück in Fach 1.</p>${kasten()}
+    <p class="note" style="margin:10px 0 0">${plural(bc.fresh, 'Aufgabe wartet', 'Aufgaben warten')} noch auf den ersten Versuch.</p></section>
+  <section class="stats">
+    <div class="sheet flat stat">${ring(dayCount() / S.goal * 100, `${Math.min(dayCount(), 99)}/${S.goal}`)}<div class="lbl">Tagesziel</div></div>
+    <div class="sheet flat stat"><div class="big">${streakNow() ? '🔥 ' : ''}${streakNow()}</div><div class="lbl">${streakNow() === 1 ? 'Tag' : 'Tage'} in Folge</div></div>
+    <div class="sheet flat stat"><div class="big">Stufe ${lv.nr}</div><div class="lbl">${lv.name}</div><div class="bar" style="margin-top:6px"><i class="lv" style="width:${lv.pct}%"></i></div></div>
+  </section>
+  ${nl ? `<section class="sheet flat"><h2>Weiter im Lernpfad</h2><p style="margin:6px 0 12px">${nl.t.name}: ${nl.t.lessons[nl.i].t}</p><a class="btn wide" href="#/lektion/${nl.t.id}/${nl.i}">Erklärung öffnen</a></section>` : ''}
+  <section><h2 style="margin-bottom:10px">Alle Bereiche</h2><div class="topics">${TOPICS.map(topicCard).join('')}</div></section>
+  </div>`;
+}
+
+function viewPaths() {
+  return `${topbar()}<div class="stack"><div><h1>Lernpfade</h1><p class="sub" style="margin:6px 0 0">Zu jedem Bereich gibt es zwei kurze Erklärungen mit einem vorgerechneten Beispiel, einem Beispiel mit Lücken und einem Minicheck. Die Seitenangaben beziehen sich auf euer Buch Math.SII 2.1 (Grundkurs).</p></div>
+  <div class="topics">${TOPICS.map(topicCard).join('')}</div></div>`;
+}
+
+function viewTopic(id) {
+  const t = TOPIC[id]; if (!t) return viewHome();
+  const p = S.paths[id], due = dueCards(id).filter(x => !CARD[x].orig).length, fr = newCards(id).length, all = TASKS.filter(k => k.t === id).length;
+  const last = S.checks[S.checks.length - 1];
+  const smile = p && p.mini ? `<p style="margin:14px 0 6px">Wie sicher fühlst du dich in diesem Thema?</p><div class="smileys">${['☹', '😐', '☺'].map((s, i) => `<button data-act="smiley" data-topic="${id}" data-v="${i + 1}" class="${p.smiley === i + 1 ? 'on' : ''}" aria-label="Einschätzung ${i + 1} von 3">${s}</button>`).join('')}</div>` : '';
+  return `${topbar()}<a class="back" href="#/pfade">‹ Alle Lernpfade</a><div class="stack">
+  <div><h1>${t.name}</h1><p style="margin:8px 0 0"><span class="tag">Im Buch: ${t.book}</span>${last ? ` <span class="tag">Kompetenzcheck: ${last.r[id]} von 3</span>` : ''}</p></div>
+  <section class="sheet"><h2>Darum geht es</h2><p style="margin:8px 0 0">${fmt(t.idea)}</p></section>
+  <section class="sheet flat"><h2 style="margin-bottom:10px">Lernpfad</h2><ol class="lesson-list">${t.lessons.map((l, i) =>
+    `<li><a class="lesson-link" href="#/lektion/${id}/${i}"><span>${i + 1}. ${l.t}</span><span class="done-mark">${p && p.les[i] ? '✓' : ''}</span></a></li>`).join('')}
+    <li><button class="lesson-link" style="width:100%;font:inherit;font-weight:600;cursor:pointer" data-act="mini" data-topic="${id}"><span>Minicheck: 3 Aufgaben</span><span class="done-mark">${p && p.mini ? '✓' : ''}</span></button></li></ol>${smile}</section>
+  <section class="sheet flat"><h2>Üben</h2><p class="sub" style="margin:6px 0 10px">${all} Aufgaben, davon ${due} zur Wiederholung fällig und ${fr} neu. Q4-Fitness in diesem Bereich: ${fitness(id)} %.</p>${boxBar(id)}
+    <button class="btn primary wide" style="margin-top:14px" data-act="topic" data-topic="${id}">Thema üben</button></section>
+  </div>`;
+}
+
+let les = null;
+function gapHtml(step, vals, marks, base) {
+  let k = base;
+  return fmt(step).replace(/\[\[(.+?)\]\]/g, (_, ans) => { const i = k++; return `<input class="gap ${marks[i] || ''}" data-ans="${esc(ans)}" value="${esc(vals[i] || '')}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Lücke">`; });
+}
+function viewLesson(id, idx) {
+  const t = TOPIC[id], l = t && t.lessons[idx]; if (!l) return viewHome();
+  const done = !!(S.paths[id] && S.paths[id].les[idx]);
+  if (!les || les.key !== id + '/' + idx) les = { key: id + '/' + idx, shown: done ? l.ex.steps.length : 1, vals: [], marks: [], tries: 0, gapDone: false };
+  const exOpen = les.shown >= l.ex.steps.length;
+  let base = 0;
+  const gapSteps = l.gap.steps.map(s => { const h = gapHtml(s, les.vals, les.marks, base); base += (s.match(/\[\[/g) || []).length; return `<li><div class="math">${h}</div></li>`; }).join('');
+  return `${topbar()}<a class="back" href="#/thema/${id}">‹ ${t.name}</a><div class="stack">
+  <div><p class="sub" style="margin:0">Erklärung ${idx + 1} von ${t.lessons.length}</p><h1>${l.t}</h1></div>
+  <section class="merke"><h3>Merke</h3><ul>${l.merke.map(m => `<li>${fmt(m)}</li>`).join('')}</ul>${l.fig || ''}</section>
+  <section class="sheet"><h2>Beispiel mit Lösung</h2><p style="margin:8px 0 0">${fmt(l.ex.q)}</p>${l.ex.fig || ''}
+    <ol class="steps">${l.ex.steps.slice(0, les.shown).map(s => `<li><div><div class="math">${fmt(s[0])}</div><div class="why">${fmt(s[1])}</div></div></li>`).join('')}</ol>
+    ${exOpen ? '' : '<button class="btn wide" data-act="step">Nächsten Schritt zeigen</button><p class="note" style="margin:8px 0 0">Überlege erst selbst, wie es weitergeht.</p>'}</section>
+  ${exOpen ? `<section class="sheet"><h2>Jetzt du: Beispiel mit Lücken</h2><p style="margin:8px 0 0">${fmt(l.gap.q)}</p>${l.gap.fig || ''}
+    <ol class="steps" id="gaps">${gapSteps}</ol>
+    ${les.gapDone ? '<div class="fb ok"><b>Alle Lücken stimmen.</b></div>' : `${les.msg ? `<div class="fb tip">${les.msg}</div>` : ''}<div class="keys" aria-label="Sonderzeichen">${keyRow()}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="gapcheck">Lücken prüfen</button>${les.tries >= 2 ? '<button class="btn" data-act="gapfill">Lösung eintragen</button>' : ''}</div>`}</section>` : ''}
+  ${exOpen && (les.gapDone || done) ? `<section class="sheet flat"><h2>Achtung, Falle</h2><div class="traps" style="margin-top:10px"><ul>${l.traps.map(m => `<li>${fmt(m)}</li>`).join('')}</ul></div>
+    <button class="btn primary wide" style="margin-top:16px" data-act="lessondone" data-topic="${id}" data-idx="${idx}">${done ? 'Zurück zum Thema' : 'Erklärung abschließen'}</button></section>` : ''}
+  </div>`;
+}
+
+const keyRow = () => ['−', '/', ',', ';'].map(k => `<button type="button" data-act="key" data-key="${k === '−' ? '-' : k}" aria-label="Zeichen ${k} einfügen">${k}</button>`).join('');
+function answerHtml(c, st) {
+  const k = kind(c), lock = st.done ? ' disabled' : '';
+  if (k === 'num') {
+    return `<div class="answer">${fieldsOf(c).map((f, i) => {
+      const m = st.marks[i], cls = st.done && st.res !== 'fail' ? 'ok' : m === 'ok' ? 'ok' : (m === 'no' || m === 'bad' || m === 'unred') ? 'no' : '';
+      return `<label class="field"><span>${f.l || ''}</span><input class="${cls}" value="${esc(st.vals[i] || '')}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Antwort ${i + 1}"${lock}><span>${f.u || ''}</span></label>`;
+    }).join('')}</div>${st.done ? '' : `<div class="keys">${keyRow()}</div>`}`;
+  }
+  if (k === 'set') {
+    const cls = st.done && st.res !== 'fail' ? 'ok' : st.marks[0] === 'no' ? 'no' : '';
+    return `<div class="answer"><label class="field" style="flex:1"><span>L = {</span><input class="set ${cls}" value="${esc(st.vals[0] || '')}" placeholder="z. B. -2; 5" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Lösungsmenge"${lock}><span>}</span></label></div>${st.done ? '' : `<div class="keys">${keyRow()}</div>`}`;
+  }
+  if (k === 'mc' || k === 'pick') {
+    const opts = c.mc || c.pick, good = k === 'mc' ? [c.c] : c.c;
+    return `${k === 'pick' ? '<p class="note" style="margin:10px 0 0">Mehrere Antworten sind richtig. Tippe alle passenden an.</p>' : ''}<div class="opts${k === 'pick' && opts.every(o => o.length <= 6) ? ' chips' : ''}">${opts.map((o, i) => {
+      let cls = st.sel.includes(i) ? ' sel' : '';
+      if (st.done) cls = good.includes(i) ? ' ok' : st.sel.includes(i) ? ' no' : '';
+      return `<button class="opt${cls}" data-act="opt" data-i="${i}" aria-pressed="${st.sel.includes(i)}"${lock}>${fmt(o)}</button>`;
+    }).join('')}</div>`;
+  }
+  return '';
+}
+function solutionHtml(c) {
+  if (c.orig) return '';
+  let want = '';
+  const k = kind(c);
+  if (k === 'num') want = fieldsOf(c).map(f => `${f.l || ''} ${fmt(/^-?\d+\/\d+$/.test(f.a) ? (f.a[0] === '-' ? '−' : '') + '{' + f.a.replace('-', '') + '}' : f.a.replace('-', '−'))} ${f.u || ''}`).join(' &nbsp; ');
+  if (k === 'set') want = 'L = {' + c.set.replace(/-/g, '−').replace(/;/g, '; ') + '}';
+  return `${want ? `<p style="margin:8px 0 0">Richtige Antwort: <b>${want}</b></p>` : ''}<ol class="sol">${c.s.map(s => `<li>${fmt(s)}</li>`).join('')}</ol>${c.k ? `<p style="margin:8px 0 0"><b>${c.k}</b></p>` : ''}`;
+}
+function viewSession() {
+  if (!ses) { location.hash = '#/ueben'; return viewPractice(); }
+  if (ses.i >= ses.q.length) return viewSummary();
+  const id = ses.q[ses.i], c = CARD[id], st = ses.st, k = kind(c), t = TOPIC[c.t], cs = S.cards[id];
+  const dots = ses.q.map((qid, i) => { const r = ses.res[i]; return `<i class="${r ? (r.res === 'first' ? 'ok' : r.res === 'second' ? 'half' : 'no') : i === ses.i ? 'cur' : ''}"></i>`; }).join('');
+  let body, actions;
+  {
+    body = `<p class="q">${fmtQ(c.q)}</p>${c.fig || ''}${answerHtml(c, st)}`;
+    if (k === 'self' && st.shown && !st.done) body += `<div class="fb tip"><b>So geht es</b>${solutionHtml(c)}</div>`;
+  }
+  if (st.msg && !st.done) body += `<div class="fb ${st.msg[0]}" role="status">${st.msg[1]}</div>`;
+  if (st.done) {
+    const head = st.res === 'first' ? `Richtig! +${st.gain} Punkte` : st.res === 'second' ? `Im zweiten Anlauf geschafft. +${st.gain} Punkte` : 'Das üben wir noch einmal.';
+    const move = ses.mode === 'check' ? (st.res === 'first' ? 'Die Karte liegt jetzt in deinem Karteikasten.' : 'Die Aufgabe liegt jetzt in Fach 1 deines Karteikastens und kommt beim Üben wieder.') : st.res === 'first' ? `Die Karte wandert in Fach ${S.cards[id].b} und kommt ${IVTXT[S.cards[id].b]} wieder.` : st.res === 'second' ? 'Die Karte bleibt in ihrem Fach und kommt morgen wieder.' : 'Die Karte geht zurück in Fach 1 und kommt am Ende dieser Runde noch einmal.';
+    body += `<div class="fb ${st.res === 'fail' ? 'no' : 'ok'}" role="status"><b>${head}</b><p style="margin:4px 0 0">${move}</p>${solutionHtml(c)}</div>`;
+    actions = `<button class="btn primary wide" data-act="next">${ses.i + 1 < ses.q.length ? 'Weiter' : 'Runde auswerten'}</button>`;
+  } else if (k === 'self' && st.shown) {
+    actions = `<div class="row"><button class="btn good" data-act="selfok">Richtig gelöst</button><button class="btn bad" data-act="selfno">Noch nicht</button></div>`;
+  } else if (k === 'self') {
+    actions = '<button class="btn primary wide" data-act="reveal">Lösungsweg und Kontrollmaße zeigen</button>';
+  } else {
+    actions = '<button class="btn primary wide" data-act="check">Prüfen</button>';
+  }
+  return `${topbar()}<a class="back" href="#/" data-act="quit">‹ Runde beenden</a>
+  <div class="dots" aria-label="Fortschritt in dieser Runde: Karte ${ses.i + 1} von ${ses.q.length}">${dots}</div>
+  <article class="card" data-id="${id}"><div class="card-head"><span><b>${ses.mode === 'check' ? 'Kompetenzcheck · ' : ''}${t.short}</b> &nbsp;<span aria-label="Niveau ${c.l} von 3">${stars(c.l)}</span> ${c.l === 3 ? 'Wahl-Niveau' : 'Pflicht-Niveau'}</span><span>${cs && !st.done ? 'Fach ' + cs.b : st.done ? '' : 'neu'}</span></div>
+  <div class="card-body">${body}</div></article>
+  <div style="margin-top:18px">${actions}</div>`;
+}
+function viewSummary() {
+  closeSession();
+  if (ses.mode === 'check') return viewCheckDone();
+  const s = ses.sum, mini = ses.mode === 'mini', p = mini ? path(ses.topic) : null, more = dailyQueue().length;
+  const smile = mini ? `<p style="margin:14px 0 6px">Wie sicher fühlst du dich in diesem Thema?</p><div class="smileys">${['☹', '😐', '☺'].map((x, i) => `<button data-act="smiley" data-topic="${ses.topic}" data-v="${i + 1}" class="${p.smiley === i + 1 ? 'on' : ''}" aria-label="Einschätzung ${i + 1} von 3">${x}</button>`).join('')}</div>` : '';
+  return `${topbar()}<div class="stack"><section class="sheet"><h1>${s.fail === 0 ? 'Runde ohne Fehler!' : 'Runde geschafft'}</h1>
+    <p style="margin:10px 0 0">${plural(s.first, 'Karte', 'Karten')} sofort richtig${s.second ? `, ${s.second} im zweiten Anlauf` : ''}${s.fail ? `, ${plural(s.fail, 'Karte liegt', 'Karten liegen')} wieder in Fach 1` : ''}.</p>
+    <p style="margin:6px 0 0"><b>+${ses.xp} Punkte</b> in dieser Runde, ${streakNow() === 1 ? '1 Tag' : streakNow() + ' Tage'} in Folge geübt.</p>${smile}</section>
+  <section class="sheet flat"><h2>Dein Karteikasten</h2>${kasten()}</section>
+  <div class="row">${ses.mode === 'topic' ? `<button class="btn primary" data-act="topic" data-topic="${ses.topic}">Noch eine Runde im Thema</button>` : more && !mini ? '<button class="btn primary" data-act="daily">Noch eine Runde</button>' : ''}
+    <a class="btn" href="${mini ? '#/thema/' + ses.topic : '#/'}">${mini ? 'Zurück zum Thema' : 'Zur Startseite'}</a></div></div>`;
+}
+
+function viewPractice() {
+  const bc = boxCounts(), q = dailyQueue();
+  return `${topbar()}<div class="stack"><div><h1>Üben mit dem Karteikasten</h1><p class="sub" style="margin:6px 0 0">Jede Aufgabe ist eine Karteikarte. Neue Karten beginnen vorn. Was du sicher kannst, kommt seltener – was noch wackelt, kommt täglich.</p></div>
+  <section class="sheet">${kasten()}<p class="sub" style="margin:12px 0 14px">${plural(bc.dueAll, 'Karte ist', 'Karten sind')} heute fällig, ${plural(bc.fresh, 'Aufgabe ist', 'Aufgaben sind')} noch neu.</p>
+    ${q.length ? '<button class="btn primary wide" data-act="daily">Heute üben</button>' : '<p><b>Für heute ist alles wiederholt.</b></p>'}</section>
+  <section><h2 style="margin-bottom:10px">Ein einzelnes Thema üben</h2><div class="topics">${TOPICS.map(t =>
+    `<button class="topic" style="font:inherit;text-align:left;cursor:pointer" data-act="topic" data-topic="${t.id}"><span class="ico" aria-hidden="true">${t.icon}</span><span><span class="name">${t.name}</span><span class="meta" style="display:block">${dueCards(t.id).length} fällig, ${newCards(t.id).length} neu</span>${boxBar(t.id)}</span></button>`).join('')}</div></section></div>`;
+}
+
+function viewCheckPage() {
+  const last = S.checks[S.checks.length - 1], prev = S.checks.length > 1 ? S.checks[S.checks.length - 2] : null;
+  return `${topbar()}<div class="stack"><div><h1>Kompetenzcheck</h1><p class="sub" style="margin:6px 0 0">${CHK_N} Aufgaben, je 3 aus jedem Bereich. Du hast bei jeder Aufgabe einen Versuch und bekommst keinen Tipp – so zeigt der Check ehrlich, was schon sitzt. Den Lösungsweg siehst du direkt nach jeder Aufgabe. Taschenrechner ist erlaubt, Dauer etwa 25 Minuten.</p></div>
+  <section class="sheet"><h2>So geht es weiter</h2><ol class="sol" style="margin-top:8px"><li>Check machen: Danach siehst du für jeden Bereich eine Ampel.</li><li>Rote und gelbe Bereiche zuerst: Lernpfad lesen, dann im Karteikasten üben.</li><li>Check später wiederholen und vergleichen.</li></ol>
+    <button class="btn primary wide" style="margin-top:14px" data-act="checkstart">${last ? 'Kompetenzcheck wiederholen' : 'Kompetenzcheck starten'}</button></section>
+  ${last ? `<section class="sheet flat"><h2>Ergebnis vom ${deDate(last.d)}: ${checkSum(last)} von ${CHK_N}</h2><div style="margin-top:6px">${ampelRows(last, prev)}</div></section>` : ''}
+  ${S.checks.length > 1 ? `<section class="sheet flat"><h2>Alle Checks</h2><table class="hist"><thead><tr><th>Datum</th>${TOPICS.map(t => `<th>${t.icon}</th>`).join('')}<th>Σ</th></tr></thead><tbody>
+    ${S.checks.slice().reverse().map(c => `<tr><td>${parseD(c.d).toLocaleDateString('de-DE')}</td>${TOPICS.map(t => `<td>${c.r[t.id]}</td>`).join('')}<td><b>${checkSum(c)}</b></td></tr>`).join('')}</tbody></table>
+    <p class="note" style="margin:8px 0 0">${TOPICS.map(t => `${t.icon} ${t.short}`).join(' · ')}</p></section>` : ''}
+  </div>`;
+}
+function viewCheckDone() {
+  const c = S.checks[S.checks.length - 1], prev = S.checks.length > 1 ? S.checks[S.checks.length - 2] : null, sum = checkSum(c);
+  const todo = TOPICS.filter(t => c.r[t.id] < 3).sort((a, b) => c.r[a.id] - c.r[b.id]);
+  return `${topbar()}<div class="stack"><section class="sheet"><h1>Dein Ergebnis: ${sum} von ${CHK_N}</h1>
+    <p style="margin:8px 0 0">${sum === CHK_N ? 'Alle Grundlagen sitzen. Du bist bereit für die Funktionenscharen.' : 'Die Ampel zeigt dir, wo du ansetzen solltest. Falsch gelöste Aufgaben liegen jetzt in Fach 1 deines Karteikastens.'}${prev ? ` Beim letzten Check waren es ${checkSum(prev)}.` : ''}</p>
+    <div style="margin-top:10px">${ampelRows(c, prev)}</div></section>
+  ${todo.length ? `<section class="sheet flat"><h2>Empfohlene Reihenfolge</h2><ol class="sol" style="margin-top:8px">${todo.map(t => `<li><a href="#/thema/${t.id}">${t.name}</a> (${c.r[t.id]} von 3)</li>`).join('')}</ol>
+    <button class="btn primary wide" style="margin-top:14px" data-act="topic" data-topic="${todo[0].id}">${esc(todo[0].short)} jetzt üben</button></section>` : ''}
+  <div class="row"><a class="btn" href="#/check">Zur Übersicht</a><a class="btn" href="#/">Zur Startseite</a></div></div>`;
+}
+
+let resetArmed = false, ioMsg = '';
+function viewProgress() {
+  const lv = levelInfo(S.xp), acc = S.stats.ans ? Math.round(S.stats.ok / S.stats.ans * 100) : 0, got = gotBadges();
+  const code = (() => { try { return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); } catch (e) { return ''; } })();
+  return `${topbar()}<div class="stack"><h1>Dein Fortschritt</h1>
+  <section class="sheet"><div class="stats" style="margin-bottom:14px">
+    <div class="stat">${ring(fitness(), fitness() + '%')}<div class="lbl">Q4-Fitness</div></div>
+    <div class="stat"><div class="big">${S.stats.ans}</div><div class="lbl">Antworten, ${acc} % sofort richtig</div></div>
+    <div class="stat"><div class="big">Stufe ${lv.nr}</div><div class="lbl">${lv.name}${lv.next ? `, noch ${lv.next - S.xp} Punkte` : ''}</div></div></div>
+    ${TOPICS.map(t => `<a class="trow" href="#/thema/${t.id}" style="text-decoration:none;color:inherit"><span class="tl"><b>${t.name}</b><span>${fitness(t.id)} %</span></span>${boxBar(t.id)}</a>`).join('')}
+    <p class="note" style="margin:10px 0 0">Farben von links nach rechts: Fach 1 bis Fach 5. Grau sind Aufgaben, die du noch nicht versucht hast.</p></section>
+  <section><h2 style="margin-bottom:10px">Abzeichen</h2><div class="badges">${BADGES.map(b => `<div class="badge${got.includes(b.id) ? ' got' : ''}"><div class="em" aria-hidden="true">${b.em}</div><div class="nm">${b.nm}</div><div class="ds">${b.ds}</div></div>`).join('')}</div></section>
+  <section class="sheet flat"><h2>Einstellungen</h2>
+    <div class="setting"><label for="goal">Tagesziel</label><select id="goal" data-change="goal">${[5, 10, 15, 20].map(g => `<option value="${g}"${S.goal === g ? ' selected' : ''}>${g} Karten pro Tag</option>`).join('')}</select></div>
+    <div class="setting"><label for="exam">Termin für den Countdown (voreingestellt: schriftliches Mathe-Abitur, 5. Mai 2027)</label><input type="date" id="exam" data-change="exam" value="${S.exam}"></div>
+    <div class="setting" style="display:block"><p style="margin:0 0 6px"><b>Fortschritt sichern oder auf ein anderes Gerät mitnehmen</b></p>
+      <p class="note">Dein Fortschritt liegt nur in diesem Browser auf diesem Gerät. Es gibt kein Konto und es werden keine Daten übertragen. Mit dem Code kannst du ihn sichern und woanders wieder einlesen.</p>
+      <textarea id="code" aria-label="Sicherungscode" spellcheck="false">${code}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn small" data-act="copy">Code kopieren</button><button class="btn small" data-act="import">Code aus dem Feld einlesen</button></div>
+      ${ioMsg ? `<p class="note" role="status" style="margin:8px 0 0"><b>${ioMsg}</b></p>` : ''}</div>
+    <div class="setting"><span>Alles löschen und neu anfangen</span><button class="btn small ${resetArmed ? 'bad' : ''}" data-act="reset">${resetArmed ? 'Wirklich alles löschen' : 'Fortschritt löschen'}</button></div>
+  </section></div>`;
+}
+
+/* ---------- Selbsttest der Inhalte:  ?check=1  ---------- */
+function runCheck() {
+  const err = [], ids = new Set();
+  TASKS.forEach(t => {
+    if (ids.has(t.id)) err.push(`${t.id}: doppelte ID`); ids.add(t.id);
+    if (!TOPIC[t.t]) err.push(`${t.id}: unbekanntes Thema`);
+    if (![1, 2, 3].includes(t.l)) err.push(`${t.id}: Niveau fehlt`);
+    if (!t.q || !Array.isArray(t.s) || !t.s.length) err.push(`${t.id}: Frage oder Lösungsweg fehlt`);
+    const k = kind(t);
+    if (k === 'num') fieldsOf(t).forEach(f => { const p = parseNum(f.a); if (!p) err.push(`${t.id}: Antwort „${f.a}“ nicht lesbar`); else if (f.red && p.frac && !p.red) err.push(`${t.id}: Antwort nicht gekürzt`);
+      if (f.tol !== undefined && !(f.tol > 0 && f.tol < 1)) err.push(`${t.id}: Toleranz unplausibel`); });
+    if (t.mini && t.chk) err.push(`${t.id}: Minicheck und Kompetenzcheck zugleich`);
+    if (k === 'set' && !parseSet(t.set)) err.push(`${t.id}: Lösungsmenge nicht lesbar`);
+    if (k === 'mc' && !(t.c >= 0 && t.c < t.mc.length)) err.push(`${t.id}: richtige Antwort fehlt`);
+    if (k === 'pick' && !(Array.isArray(t.c) && t.c.length && t.c.every(i => i >= 0 && i < t.pick.length))) err.push(`${t.id}: richtige Antworten fehlen`);
+    if (k === 'self' && !t.k) err.push(`${t.id}: Kontrollmaß fehlt`);
+    if (k !== 'self' && !t.h) err.push(`${t.id}: Tipp fehlt`);
+    if (/\{[^{}]*$/.test(t.q)) err.push(`${t.id}: Bruchklammer nicht geschlossen`);
+  });
+  TOPICS.forEach(t => {
+    const mine = TASKS.filter(k => k.t === t.id);
+    if (mine.filter(k => k.mini).length !== 3) err.push(`${t.id}: Minicheck braucht genau 3 Aufgaben`);
+    if (mine.filter(k => k.chk).length !== 3) err.push(`${t.id}: Kompetenzcheck braucht genau 3 Aufgaben`);
+    if (!t.book) err.push(`${t.id}: Buchverweis fehlt`);
+    if (mine.length < 10) err.push(`${t.id}: weniger als 10 Aufgaben`);
+    t.lessons.forEach((l, i) => {
+      if (!l.merke.length || !l.ex.steps.length || !l.traps.length) err.push(`${t.id}/${i}: Erklärung unvollständig`);
+      const gaps = l.gap.steps.join(' ').match(/\[\[(.+?)\]\]/g) || [];
+      if (!gaps.length) err.push(`${t.id}/${i}: keine Lücken`);
+      gaps.forEach(g => { if (!parseNum(g.slice(2, -2))) err.push(`${t.id}/${i}: Lücke ${g} nicht lesbar`); });
+    });
+  });
+  return err;
+}
+function viewCheck() {
+  const err = runCheck();
+  return `${topbar()}<section class="sheet" id="checkreport" data-errors="${err.length}"><h1>Selbsttest der Inhalte</h1><p>${TOPICS.length} Themen, ${TOPICS.reduce((n, t) => n + t.lessons.length, 0)} Erklärungen, ${TASKS.length} Aufgaben, davon ${CHK_N} im Kompetenzcheck.</p>
+  ${err.length ? `<div class="fb no"><b>${err.length} Fehler</b><ul>${err.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>` : '<div class="fb ok"><b>Alles in Ordnung.</b></div>'}</section>`;
+}
+
+/* ---------- Routing und Darstellung ---------- */
+const app = $('#app');
+let lastRoute = '';
+const route = () => location.hash.replace(/^#\/?/, '').split('/');
+function render(top) {
+  const r = route(), key = r.join('/');
+  let html;
+  if (/[?&]check=1/.test(location.search)) html = viewCheck();
+  else if (r[0] === 'pfade') html = viewPaths();
+  else if (r[0] === 'thema') html = viewTopic(r[1]);
+  else if (r[0] === 'lektion') html = viewLesson(r[1], +r[2]);
+  else if (r[0] === 'runde') html = viewSession();
+  else if (r[0] === 'ueben') html = viewPractice();
+  else if (r[0] === 'check') html = viewCheckPage();
+  else if (r[0] === 'fortschritt') html = viewProgress();
+  else html = viewHome();
+  app.innerHTML = html;
+  const tab = r[0] === 'thema' || r[0] === 'lektion' ? 'pfade' : r[0] === 'runde' ? (ses && ses.mode === 'check' ? 'check' : 'ueben') : (r[0] || '');
+  $$('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+  if (top || key !== lastRoute) window.scrollTo(0, 0);
+  lastRoute = key;
+}
+window.addEventListener('hashchange', () => { resetArmed = false; ioMsg = ''; render(); });
+
+let lastInput = null;
+document.addEventListener('focusin', e => { if (e.target.matches('input.gap, .answer input')) lastInput = e.target; });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.matches('input')) return;
+  const b = e.target.matches('input.gap') ? $('[data-act="gapcheck"]') : e.target.closest('.card-body') ? $('[data-act="check"]') : null;
+  if (b) { e.preventDefault(); b.click(); }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.change;
+  if (k === 'goal') { S.goal = +e.target.value; save(); render(); }
+  if (k === 'exam') { S.exam = isDate(e.target.value) ? e.target.value : ''; save(); }
+});
+
+const ACT = {
+  daily: () => startSession(dailyQueue(), { mode: 'daily' }),
+  topic: el => startSession(topicQueue(el.dataset.topic), { mode: 'topic', topic: el.dataset.topic }),
+  checkstart: () => startSession(CHK.map(t => t.id), { mode: 'check' }),
+  mini: el => startSession(TASKS.filter(t => t.t === el.dataset.topic && t.mini).map(t => t.id), { mode: 'mini', topic: el.dataset.topic }),
+  quit: () => { ses = null; },
+  check: () => { checkCard(); render(); if (ses.st.msg && !ses.st.done) { const c = $('.card'); if (c) c.classList.add('shake'); } },
+  opt: el => { const st = ses.st, i = +el.dataset.i, c = CARD[ses.q[ses.i]]; if (st.done) return;
+    if (c.mc) st.sel = [i]; else st.sel = st.sel.includes(i) ? st.sel.filter(x => x !== i) : st.sel.concat(i);
+    st.msg = null; render(); },
+  reveal: () => { ses.st.shown = true; render(); },
+  selfok: () => { finishCard('first'); render(); },
+  selfno: () => { finishCard('fail'); render(); },
+  next: () => { ses.i++; ses.st = newState(); render(true); },
+  key: el => { const inp = lastInput && document.contains(lastInput) ? lastInput : $('.answer input, input.gap'); if (!inp || inp.disabled) return;
+    const a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, b = inp.selectionEnd == null ? a : inp.selectionEnd;
+    inp.value = inp.value.slice(0, a) + el.dataset.key + inp.value.slice(b); inp.focus(); try { inp.setSelectionRange(a + 1, a + 1); } catch (e) { /* ohne Auswahl */ } },
+  step: () => { les.shown++; render(); },
+  gapcheck: () => { const ins = $$('#gaps input.gap'); les.vals = ins.map(i => i.value);
+    les.marks = ins.map(i => eqNum(parseNum(i.value), parseNum(i.dataset.ans)) ? 'ok' : 'no');
+    if (les.marks.every(m => m === 'ok')) { les.gapDone = true; les.msg = null; } else { les.tries++; les.msg = 'Die rot markierten Lücken stimmen noch nicht. Schau dir das Beispiel oben noch einmal an.'; }
+    render(); },
+  gapfill: () => { const ins = $$('#gaps input.gap'); les.vals = ins.map(i => i.dataset.ans.replace('.', ',')); les.marks = ins.map(() => 'ok'); les.gapDone = true; les.msg = null; render(); },
+  lessondone: el => { const p = path(el.dataset.topic), i = +el.dataset.idx;
+    if (!p.les[i]) withBadges(() => { p.les[i] = true; addXp(20); flash('Erklärung abgeschlossen: 20 Punkte'); });
+    save(); les = null; location.hash = '#/thema/' + el.dataset.topic; },
+  smiley: el => { path(el.dataset.topic).smiley = +el.dataset.v; save(); render(); },
+  copy: () => { const ta = $('#code'); ta.select();
+    const done = ok => { ioMsg = ok ? 'Code kopiert.' : 'Kopieren hat nicht geklappt. Markiere den Code und kopiere ihn von Hand.'; render(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => done(true), () => done(false));
+    else { let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } done(ok); } },
+  import: () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))); if (!o || o.v !== 1) throw new Error('v');
+      S = sanitize(o); save(); ioMsg = 'Fortschritt eingelesen.'; } catch (e) { ioMsg = 'Dieser Code ist nicht lesbar. Füge den vollständigen Code in das Feld ein.'; } render(); },
+  reset: () => { if (!resetArmed) { resetArmed = true; render(); return; } resetArmed = false; S = fresh(); ses = null; les = null; save(); ioMsg = 'Fortschritt gelöscht.'; render(true); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.act];
+  if (fn) fn(el);
+});
+
+render(true);
+})();
+
+</script>
+</body>
+</html>
