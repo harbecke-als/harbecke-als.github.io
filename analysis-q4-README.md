@@ -7,16 +7,17 @@ Eine einzige Datei: `analysis-q4.html`. Kein Build-Schritt, keine Bibliotheken, 
 ## Inhalt
 
 - **Kompetenzcheck** (Tab „Check“) mit 15 Aufgaben, je 3 aus jedem Bereich. Jede Aufgabe hat einen Versuch, es gibt keinen Tipp, und der Lösungsweg erscheint direkt danach.
+  - Es gibt **vier gleich schwere Versionen (A–D)**. Sie wechseln bei jedem Durchgang (A → B → C → D → A), damit Wiederholungen aussagekräftig bleiben. Gleiche Position heißt gleiche Kompetenz und gleiches Niveau, nur mit anderen Zahlen und Funktionen.
   - Auswertung als Ampel je Bereich: 3 von 3 richtig ist grün, 2 ist gelb, 0–1 ist rot.
-  - Dazu gibt es eine empfohlene Reihenfolge und den Vergleich mit dem vorherigen Check. Gespeichert werden die letzten 10 Checks.
-  - Falsch gelöste Aufgaben kommen in Fach 1 des Karteikastens.
+  - Dazu gibt es eine empfohlene Reihenfolge, den Vergleich mit dem vorherigen Check und eine Tabelle mit Datum und Version. Gespeichert werden die letzten 10 Checks.
+  - Check-Aufgaben erscheinen erst im Karteikasten, wenn sie im Check vorkamen. Falsch gelöste kommen dann in Fach 1.
 - **5 Bereiche** mit je 2 Erklärungen (Merkkasten, vorgerechnetes Beispiel, Beispiel mit Lücken, typische Fehler) und einem Minicheck:
   1. Ableitungsregeln (Produkt- und Kettenregel)
   2. Funktionsuntersuchung ganzrationaler Funktionen
   3. Exponentialfunktion (ln-Gleichungen, Satz vom Nullprodukt, Grenzverhalten)
   4. Integralrechnung (Stammfunktion, Hauptsatz, Flächen, Stammfunktionsnachweis)
   5. Verschieben, Strecken, Spiegeln
-- **62 eigene Aufgaben** in drei Niveaus (★/★★ Pflicht, ★★★ Wahl), mit Tipp nach dem ersten Fehlversuch und Lösungsweg. Die ★★★-Aufgaben enthalten bereits einfache Parameteraufgaben als Brücke zu Q4.
+- **110 eigene Aufgaben**: 50 Übungsaufgaben und 60 Check-Aufgaben (4 Versionen × 15) in drei Niveaus (★/★★ Pflicht, ★★★ Wahl), mit Tipp nach dem ersten Fehlversuch und Lösungsweg. Die ★★★-Aufgaben enthalten bereits einfache Parameteraufgaben als Brücke zu Q4.
 - Karteikasten nach Leitner (5 Fächer), Punkte, Stufen, Tagesziel, Serie und Abzeichen. Optional lässt sich ein eigener Termin (z. B. Klausur) als Countdown eintragen.
 
 ## Buchbezug
@@ -31,7 +32,8 @@ Der Fortschritt liegt ausschließlich im `localStorage` des Browsers (Schlüssel
 
 Alle Inhalte stehen im ersten `<script>`-Block: `TOPICS` (Lernpfade) und `TASKS` (Aufgaben). Die Schreibweisen sind im Kopfkommentar erklärt.
 
-- **Kennzeichnung:** `mini` = Minicheck, genau 3 je Bereich. `chk` = Kompetenzcheck, genau 3 je Bereich.
+- **Kennzeichnung:** `mini` = Minicheck, genau 3 je Bereich. `chk: 1–4` = Kompetenzcheck in Version A–D, je Version genau 3 je Bereich, mit denselben Niveaus wie Version A.
+- **Antwortoptionen:** Bei Auswahlaufgaben steht die richtige Option im Inhalt an Position `c`. Die Plattform mischt die Reihenfolge bei jeder Anzeige.
 - **Gerundete Ergebnisse:** `tol` legt die erlaubte Abweichung fest, z. B. `tol: 0.006` bei zwei Nachkommastellen.
 - **IDs:** Aufgaben-IDs nie ändern, daran hängt der gespeicherte Fortschritt.
 - **Selbsttest:** nach jeder Änderung `analysis-q4.html?check=1` aufrufen.

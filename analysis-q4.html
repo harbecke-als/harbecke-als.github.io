@@ -260,7 +260,8 @@ noscript p { max-width: 600px; margin: 40px auto; padding: 0 16px; }
    f = mehrere Felder, set = Lösungsmenge, mc = eine Antwort, pick = mehrere Antworten,
    self = Selbstkontrolle.  l = Niveau (1/2 Pflicht, 3 Wahl).
    mini = Minicheck des Lernpfads (genau 3 je Thema),
-   chk  = Aufgabe im Kompetenzcheck (genau 3 je Thema).
+   chk  = Aufgabe im Kompetenzcheck, Wert = Version (1 = A, 2 = B, 3 = C, 4 = D; je Version genau 3 je Thema,
+          gleiche Niveaus wie Version A). Check-Aufgaben kommen erst nach dem Check in den Karteikasten.
    IDs nie ändern – daran hängt der gespeicherte Fortschritt.
    ==================================================================== */
 
@@ -299,6 +300,9 @@ const FIG = {
   expShift: F.plot({ x: [-6, 3], y: [-3, 5], fns: [{ f: x => Math.exp(x), cls: 'fn2', label: 'f', lx: 1.3 }, { f: x => Math.exp(x + 3) - 2, label: 'g', lx: -2.2 }, { f: () => -2, cls: 'asy' }] }),
   parA: F.plot({ x: [-5, 3], y: [-4, 4], fns: [{ f: x => (x + 1) ** 2 - 3 }], pts: [[-1, -3, 'S']] }),
   parB: F.plot({ x: [-1, 5], y: [-2, 5], fns: [{ f: x => -((x - 2) ** 2) + 4 }], pts: [[2, 4, 'S'], [0, 0, ''], [4, 0, '']] }),
+  parC: F.plot({ x: [-1, 5], y: [-2, 5], fns: [{ f: x => (x - 2) ** 2 - 1 }], pts: [[2, -1, 'S']] }),
+  parD: F.plot({ x: [-5, 2], y: [-1, 6], fns: [{ f: x => (x + 2) ** 2 + 1 }], pts: [[-2, 1, 'S']] }),
+  parE: F.plot({ x: [-1, 6], y: [-3, 4], fns: [{ f: x => (x - 3) ** 2 - 2 }], pts: [[3, -2, 'S']] }),
   parStretch: F.plot({ x: [-3, 4], y: [-3, 5], fns: [{ f: x => x * x, cls: 'fn2', label: 'f', lx: -1.6 }, { f: x => -2 * (x - 1) ** 2 + 3, label: 'g', lx: 2.3 }], pts: [[1, 3, 'S']] }),
   areaPar: F.plot({ x: [-3, 3], y: [-5, 2], fns: [{ f: x => x * x - 4, label: 'f', lx: 2.6 }] })
 };
@@ -530,6 +534,7 @@ const TASKS = [
 { id: 'kur10', t: 'kurve', l: 3, q: 'Bestimme die Tangente an f(x) = x^3 − 3x im Punkt P(2|2) in der Form y = m·x + n.', f: [{ l: 'm =', a: '9' }, { l: 'n =', a: '-16' }], h: 'm = f′(2). n aus 2 = m·2 + n.', s: ['f′(x) = 3x^2 − 3, also m = f′(2) = 9', '2 = 9·2 + n, also n = −16', 'Tangente: y = 9x − 16'] },
 { id: 'kur11', t: 'kurve', l: 3, q: 'Die Funktion f(x) = x^3 + a·x^2 hat bei x = 2 eine Extremstelle. Bestimme a.', a: '-3', h: 'Notwendige Bedingung f′(2) = 0. Rechne mit a wie mit einer Zahl.', s: ['f′(x) = 3x^2 + 2a·x', 'f′(2) = 12 + 4a = 0, also a = −3', 'Kontrolle: f″(x) = 6x − 6, f″(2) = 6 ≠ 0'] },
 { id: 'kur12', t: 'kurve', l: 3, q: 'An welcher Stelle hat f(x) = −{1/3}x^3 + 2x^2 die größte Steigung?', a: '2', h: 'Die Steigung ist f′. Ihr Maximum liegt an der Wendestelle von f.', s: ['f′(x) = −x^2 + 4x, f″(x) = −2x + 4', 'f″(x) = 0 ⇔ x = 2, und f‴(2) = −2 < 0: Maximum von f′', 'Die größte Steigung ist f′(2) = 4.'] },
+{ id: 'kur13', t: 'kurve', l: 2, q: 'Bestimme alle Nullstellen von f(x) = −x^3 + 4x^2 − 4x.', set: '0;2', h: 'Klammere −x aus. Der Rest ist eine binomische Formel.', s: ['−x·(x^2 − 4x + 4) = −x·(x − 2)^2 = 0', 'x = 0 oder x = 2 (doppelte Nullstelle, dort berührt der Graph die x-Achse)'] },
 
 /* Exponentialfunktion */
 { id: 'exp01', t: 'expo', l: 1, mini: 1, q: 'Löse e^x = 5 und runde auf zwei Nachkommastellen.', a: '1,61', tol: 0.006, h: 'Auf beiden Seiten ln anwenden.', s: ['x = ln(5) ≈ 1,61'] },
@@ -544,6 +549,7 @@ const TASKS = [
 { id: 'exp10', t: 'expo', l: 3, q: 'Bestimme die x-Koordinate des Tiefpunkts von f(x) = e^x − 2x auf zwei Nachkommastellen (Buch S. 103).', a: '0,69', tol: 0.006, h: 'f′(x) = e^x − 2 = 0 lösen.', s: ['e^x = 2', 'x = ln(2) ≈ 0,69', 'f″(x) = e^x > 0: Tiefpunkt'] },
 { id: 'exp11', t: 'expo', l: 3, q: 'An welcher Stelle schneiden sich die Graphen von f(x) = e^x und g(x) = 3·e^(−x)? Runde auf zwei Nachkommastellen (Buch S. 101).', a: '0,55', tol: 0.006, h: 'Mit e^x multiplizieren: e^(2x) = 3.', s: ['e^x = 3·e^(−x) ⇔ e^(2x) = 3', '2x = ln(3)', 'x = ln(3) : 2 ≈ 0,55'] },
 { id: 'exp12', t: 'expo', l: 3, q: 'f(x) = x·e^(1−x) hat einen Wendepunkt. Bestimme seine x-Koordinate.', a: '2', h: 'f″(x) = (x − 2)·e^(1−x).', s: ['f″(x) = 0 ⇔ x − 2 = 0, weil e^(1−x) > 0', 'x = 2'] },
+{ id: 'exp13', t: 'expo', l: 1, q: 'Löse die Gleichung e^(x−1) = 1.', a: '1', h: 'ln(1) = 0.', s: ['x − 1 = ln(1) = 0', 'x = 1'] },
 
 /* Integralrechnung */
 { id: 'int01', t: 'integral', l: 1, mini: 1, q: 'Welche Funktion ist eine Stammfunktion von f(x) = 6x^2 − 4x + 1?', mc: ['F(x) = 2x^3 − 2x^2 + x', 'F(x) = 12x − 4', 'F(x) = 6x^3 − 4x^2 + x', 'F(x) = 2x^3 − 4x^2 + x'], c: 0, h: 'Hochzahl um 1 erhöhen und durch die neue Hochzahl teilen. Probe: F ableiten.', s: ['6x^2 → 2x^3, −4x → −2x^2, 1 → x', 'Probe: F′(x) = 6x^2 − 4x + 1'] },
@@ -572,7 +578,60 @@ const TASKS = [
 { id: 'tra09', t: 'trafo', l: 2, q: 'Der Graph von f(x) = x^3 wird in y-Richtung mit Faktor 2 gestreckt und um 1 nach rechts verschoben. Berechne für die neue Funktion g den Wert g(3).', a: '16', h: 'g(x) = 2·(x − 1)^3.', s: ['g(x) = 2·(x − 1)^3', 'g(3) = 2·2^3 = 16'] },
 { id: 'tra10', t: 'trafo', l: 3, q: 'Für welches k geht der Graph von f_k(x) = k·x^2 − 2 durch den Punkt P(2|10)?', a: '3', h: 'Setze die Koordinaten von P ein und löse nach k.', s: ['k·4 − 2 = 10', '4k = 12, also k = 3'] },
 { id: 'tra11', t: 'trafo', l: 3, q: 'Für welches a schneidet der Graph von f_a(x) = a·e^x die y-Achse bei y = −2?', a: '-2', h: 'f_a(0) = a·e^0.', s: ['f_a(0) = a·1 = a', 'a = −2: Streckung mit Faktor 2 und Spiegelung an der x-Achse'] },
-{ id: 'tra12', t: 'trafo', l: 3, q: 'Die Scharkurven f_c(x) = (x − c)^2 sind verschobene Normalparabeln. Welche gehen durch P(5|4)? Gib alle c an.', set: '3;7', h: 'Setze P ein: (5 − c)^2 = 4.', s: ['5 − c = 2 oder 5 − c = −2', 'c = 3 oder c = 7'] }
+{ id: 'tra12', t: 'trafo', l: 3, q: 'Die Scharkurven f_c(x) = (x − c)^2 sind verschobene Normalparabeln. Welche gehen durch P(5|4)? Gib alle c an.', set: '3;7', h: 'Setze P ein: (5 − c)^2 = 4.', s: ['5 − c = 2 oder 5 − c = −2', 'c = 3 oder c = 7'] },
+{ id: 'tra13', t: 'trafo', l: 1, q: 'Wie ist der Graph von g(x) = (x − 5)^2 gegenüber der Normalparabel verschoben?', mc: ['um 5 nach rechts', 'um 5 nach links', 'um 5 nach oben', 'um 25 nach unten'], c: 0, h: 'Form f(x − c): Bei c > 0 geht es nach rechts.', s: ['(x − 5)^2 = f(x − 5) mit c = 5', 'Verschiebung um 5 nach rechts, Scheitel S(5|0)'] },
+/* ---------- Kompetenzcheck: Parallelversionen B, C, D (chk: 2, 3, 4) ----------
+   Gleicher Aufbau und gleiches Niveau wie Version A (chk: 1). Diese Aufgaben
+   tauchen erst im Karteikasten auf, nachdem sie im Check vorkamen. */
+/* Version B */
+{ id: 'ckb_abl1', t: 'ableitung', l: 1, chk: 2, q: 'Welche Ableitung gehört zu f(x) = {6/x^3}?', mc: ['f′(x) = −{18/x^4}', 'f′(x) = {18/x^2}', 'f′(x) = −{6/x^4}', 'f′(x) = {18/x^4}'], c: 0, h: 'Schreibe f als Potenz: f(x) = 6x^(−3).', s: ['f(x) = 6x^(−3)', 'f′(x) = 6·(−3)·x^(−4) = −18x^(−4) = −{18/x^4}'] },
+{ id: 'ckb_abl2', t: 'ableitung', l: 2, chk: 2, q: 'Welche Ableitung gehört zu f(x) = e^(x^2+1)?', mc: ['2x·e^(x^2+1)', 'e^(x^2+1)', '(x^2 + 1)·e^(x^2)', '2·e^(x^2+1)'], c: 0, h: 'Kettenregel: Die innere Funktion ist x^2 + 1.', s: ['Innere Ableitung: (x^2 + 1)′ = 2x', 'f′(x) = e^(x^2+1)·2x = 2x·e^(x^2+1)'] },
+{ id: 'ckb_abl3', t: 'ableitung', l: 2, chk: 2, q: 'Die Funktion f(x) = (x + 3)·e^x hat die Ableitung f′(x) = (x + a)·e^x. Bestimme a.', a: '4', h: 'Produktregel mit u = x + 3 und v = e^x, dann e^x ausklammern.', s: ['f′(x) = 1·e^x + (x + 3)·e^x', '= (x + 4)·e^x, also a = 4'] },
+{ id: 'ckb_kur1', t: 'kurve', l: 1, chk: 2, q: 'Bestimme alle Nullstellen von f(x) = x^3 + x^2 − 2x.', set: '-2;0;1', h: 'x ausklammern, dann die pq-Formel.', s: ['x·(x^2 + x − 2) = 0', 'x^2 + x − 2 = 0: x = −{1/2} ± √({1/4} + 2) = −{1/2} ± {3/2}', 'x = −2, x = 0, x = 1'] },
+{ id: 'ckb_kur2', t: 'kurve', l: 2, chk: 2, q: 'Gegeben ist f(x) = −x^3 + 3x + 2. Bestimme den Hochpunkt H(x|y).', f: [{ l: 'x =', a: '1' }, { l: 'y =', a: '4' }], h: 'f′(x) = −3x^2 + 3 = 0 lösen, dann mit f″ prüfen.', s: ['f′(x) = 0 ⇔ x^2 = 1 ⇔ x = −1 oder x = 1', 'f″(x) = −6x, f″(1) = −6 < 0: Hochpunkt', 'f(1) = −1 + 3 + 2 = 4, also H(1|4)'] },
+{ id: 'ckb_kur3', t: 'kurve', l: 2, chk: 2, q: 'Gegeben ist f(x) = {1/4}x^4 − {9/2}x^2. Bestimme alle Extremstellen.', set: '-3;0;3', h: 'f′(x) = x^3 − 9x. x ausklammern.', s: ['f′(x) = x·(x^2 − 9) = 0 ⇔ x = −3, 0, 3', 'f″(x) = 3x^2 − 9: f″(0) = −9 ≠ 0 und f″(±3) = 18 ≠ 0', 'Alle drei sind Extremstellen.'] },
+{ id: 'ckb_exp1', t: 'expo', l: 1, chk: 2, q: 'Wie viele Lösungen hat die Gleichung 2·e^x = −4?', mc: ['keine', 'genau eine', 'zwei', 'unendlich viele'], c: 0, h: 'Bringe e^x allein auf eine Seite.', s: ['e^x = −2', 'e^x ist immer positiv, also gibt es keine Lösung.'] },
+{ id: 'ckb_exp2', t: 'expo', l: 2, chk: 2, q: 'Bestimme die Nullstelle von f(x) = (3x + 6)·e^(2x).', a: '-2', h: 'Satz vom Nullprodukt. e^(2x) wird nie null.', s: ['e^(2x) > 0, also 3x + 6 = 0', 'x = −2'] },
+{ id: 'ckb_exp3', t: 'expo', l: 2, chk: 2, q: 'Bestimme alle Nullstellen von f(x) = (x^2 − 9)·e^(−x).', set: '-3;3', h: 'e^(−x) wird nie null, also nur x^2 − 9 = 0 lösen.', s: ['e^(−x) > 0, also x^2 − 9 = 0', 'x = −3 oder x = 3'] },
+{ id: 'ckb_int1', t: 'integral', l: 1, chk: 2, q: 'Berechne ∫[0|2] 3x^2 dx.', a: '8', h: 'Eine Stammfunktion ist F(x) = x^3.', s: ['F(x) = x^3', 'F(2) − F(0) = 8 − 0 = 8'] },
+{ id: 'ckb_int2', t: 'integral', l: 2, chk: 2, q: 'Welche Funktion ist eine Stammfunktion von f(x) = (x + 2)·e^x? Prüfe durch Ableiten.', mc: ['F(x) = (x + 1)·e^x', 'F(x) = (x + 2)·e^x', 'F(x) = x·e^x', 'F(x) = (x + 3)·e^x'], c: 0, h: 'Leite die Möglichkeiten mit der Produktregel ab und vergleiche mit f.', s: ['((x + 1)·e^x)′ = e^x + (x + 1)·e^x = (x + 2)·e^x', 'Das ist f(x). Zum Vergleich: ((x + 2)·e^x)′ = (x + 3)·e^x'] },
+{ id: 'ckb_int3', t: 'integral', l: 2, chk: 2, q: 'Berechne den Inhalt der Fläche zwischen den Graphen von f(x) = x^2 und g(x) = 4x.', a: '32/3', red: 1, u: 'FE', h: 'Schnittstellen aus x^2 = 4x. Dazwischen liegt g oberhalb von f.', s: ['x^2 = 4x ⇔ x·(x − 4) = 0 ⇔ x = 0 oder x = 4', '∫[0|4] (4x − x^2) dx = [2x^2 − {1/3}x^3] von 0 bis 4', '= 32 − {64/3} = {32/3}'] },
+{ id: 'ckb_tra1', t: 'trafo', l: 1, chk: 2, fig: FIG.parC, q: 'Der Graph zeigt eine verschobene Normalparabel. Welcher Funktionsterm gehört dazu?', mc: ['(x − 2)^2 − 1', '(x + 2)^2 − 1', '(x − 1)^2 − 2', '(x − 2)^2 + 1'], c: 0, h: 'Lies den Scheitel ab.', s: ['Scheitel S(2|−1)', 'Um 2 nach rechts und 1 nach unten: (x − 2)^2 − 1'] },
+{ id: 'ckb_tra2', t: 'trafo', l: 2, chk: 2, q: 'Wie sieht der Graph von g(x) = 3x^2 im Vergleich zur Normalparabel aus?', mc: ['nach oben geöffnet und schmaler', 'nach oben geöffnet und breiter', 'nach unten geöffnet und schmaler', 'um 3 nach oben verschoben'], c: 0, h: 'a = 3: Das Vorzeichen entscheidet über die Öffnung, der Betrag über die Streckung.', s: ['a > 0: nach oben geöffnet', '|a| = 3 > 1: gestreckt, also schmaler'] },
+{ id: 'ckb_tra3', t: 'trafo', l: 2, chk: 2, q: 'Wie entsteht g(x) = −e^x + 1 aus f(x) = e^x?', mc: ['Spiegelung an der x-Achse, dann um 1 nach oben', 'Spiegelung an der y-Achse, dann um 1 nach oben', 'Spiegelung an der x-Achse, dann um 1 nach rechts', 'Verschiebung um 1 nach links'], c: 0, h: 'Das Minus steht vor dem e, nicht beim x.', s: ['−e^x = −f(x): Spiegelung an der x-Achse', '+ 1: Verschiebung um 1 nach oben'] },
+/* Version C */
+{ id: 'ckc_abl1', t: 'ableitung', l: 1, chk: 3, q: 'Welche Ableitung gehört zu f(x) = {5/x}?', mc: ['f′(x) = −{5/x^2}', 'f′(x) = {5/x^2}', 'f′(x) = −{5/x}', 'f′(x) = 5'], c: 0, h: 'Schreibe f als Potenz: f(x) = 5x^(−1).', s: ['f(x) = 5x^(−1)', 'f′(x) = 5·(−1)·x^(−2) = −{5/x^2}'] },
+{ id: 'ckc_abl2', t: 'ableitung', l: 2, chk: 3, q: 'Welche Ableitung gehört zu f(x) = e^(−3x^2)?', mc: ['−6x·e^(−3x^2)', '−3·e^(−3x^2)', '−6x·e^(−6x)', 'e^(−3x^2)'], c: 0, h: 'Kettenregel: Die innere Funktion ist −3x^2.', s: ['Innere Ableitung: (−3x^2)′ = −6x', 'f′(x) = e^(−3x^2)·(−6x) = −6x·e^(−3x^2)'] },
+{ id: 'ckc_abl3', t: 'ableitung', l: 2, chk: 3, q: 'Die Funktion f(x) = (2x + 1)·e^x hat die Ableitung f′(x) = (2x + a)·e^x. Bestimme a.', a: '3', h: 'Produktregel mit u = 2x + 1 und v = e^x, dann e^x ausklammern.', s: ['f′(x) = 2·e^x + (2x + 1)·e^x', '= (2x + 3)·e^x, also a = 3'] },
+{ id: 'ckc_kur1', t: 'kurve', l: 1, chk: 3, q: 'Bestimme alle Nullstellen von f(x) = x^3 − 5x^2 + 6x.', set: '0;2;3', h: 'x ausklammern, dann die pq-Formel.', s: ['x·(x^2 − 5x + 6) = 0', 'x^2 − 5x + 6 = 0: x = {5/2} ± √({25/4} − 6) = {5/2} ± {1/2}', 'x = 0, x = 2, x = 3'] },
+{ id: 'ckc_kur2', t: 'kurve', l: 2, chk: 3, q: 'Gegeben ist f(x) = x^3 − 12x + 1. Bestimme den Hochpunkt H(x|y).', f: [{ l: 'x =', a: '-2' }, { l: 'y =', a: '17' }], h: 'f′(x) = 3x^2 − 12 = 0 lösen, dann mit f″ prüfen.', s: ['f′(x) = 0 ⇔ x^2 = 4 ⇔ x = −2 oder x = 2', 'f″(x) = 6x, f″(−2) = −12 < 0: Hochpunkt', 'f(−2) = −8 + 24 + 1 = 17, also H(−2|17)'] },
+{ id: 'ckc_kur3', t: 'kurve', l: 2, chk: 3, q: 'Gegeben ist f(x) = x^4 − 2x^2. Bestimme alle Extremstellen.', set: '-1;0;1', h: 'f′(x) = 4x^3 − 4x. 4x ausklammern.', s: ['f′(x) = 4x·(x^2 − 1) = 0 ⇔ x = −1, 0, 1', 'f″(x) = 12x^2 − 4: f″(0) = −4 ≠ 0 und f″(±1) = 8 ≠ 0', 'Alle drei sind Extremstellen.'] },
+{ id: 'ckc_exp1', t: 'expo', l: 1, chk: 3, q: 'Wie viele Lösungen hat die Gleichung e^(2x) = 5?', mc: ['genau eine', 'keine', 'zwei', 'unendlich viele'], c: 0, h: 'Ist die rechte Seite positiv?', s: ['5 > 0, also gibt es genau eine Lösung:', '2x = ln(5), x = ln(5) : 2 ≈ 0,80'] },
+{ id: 'ckc_exp2', t: 'expo', l: 2, chk: 3, q: 'Bestimme die Nullstelle von f(x) = (4 − 2x)·e^x.', a: '2', h: 'Satz vom Nullprodukt. e^x wird nie null.', s: ['e^x > 0, also 4 − 2x = 0', 'x = 2'] },
+{ id: 'ckc_exp3', t: 'expo', l: 2, chk: 3, q: 'Bestimme alle Nullstellen von f(x) = (x^2 − 2x)·e^x.', set: '0;2', h: 'e^x wird nie null. Bei x^2 − 2x = 0 hilft Ausklammern.', s: ['e^x > 0, also x^2 − 2x = x·(x − 2) = 0', 'x = 0 oder x = 2'] },
+{ id: 'ckc_int1', t: 'integral', l: 1, chk: 3, q: 'Berechne ∫[1|2] 4x^3 dx.', a: '15', h: 'Eine Stammfunktion ist F(x) = x^4.', s: ['F(x) = x^4', 'F(2) − F(1) = 16 − 1 = 15'] },
+{ id: 'ckc_int2', t: 'integral', l: 2, chk: 3, q: 'Welche Funktion ist eine Stammfunktion von f(x) = x·e^x? Prüfe durch Ableiten.', mc: ['F(x) = (x − 1)·e^x', 'F(x) = x·e^x', 'F(x) = {1/2}x^2·e^x', 'F(x) = (x + 1)·e^x'], c: 0, h: 'Leite die Möglichkeiten mit der Produktregel ab und vergleiche mit f.', s: ['((x − 1)·e^x)′ = e^x + (x − 1)·e^x = x·e^x', 'Das ist f(x). Zum Vergleich: (x·e^x)′ = (x + 1)·e^x'] },
+{ id: 'ckc_int3', t: 'integral', l: 2, chk: 3, q: 'Berechne den Inhalt der Fläche zwischen den Graphen von f(x) = x^2 und g(x) = x + 2.', a: '9/2', red: 1, u: 'FE', h: 'Schnittstellen aus x^2 = x + 2. Dazwischen liegt g oberhalb von f.', s: ['x^2 − x − 2 = 0 ⇔ x = −1 oder x = 2', '∫[−1|2] (x + 2 − x^2) dx = [{1/2}x^2 + 2x − {1/3}x^3] von −1 bis 2', '= {10/3} − (−{7/6}) = {9/2}'] },
+{ id: 'ckc_tra1', t: 'trafo', l: 1, chk: 3, fig: FIG.parD, q: 'Der Graph zeigt eine verschobene Normalparabel. Welcher Funktionsterm gehört dazu?', mc: ['(x + 2)^2 + 1', '(x − 2)^2 + 1', '(x + 1)^2 + 2', '(x + 2)^2 − 1'], c: 0, h: 'Lies den Scheitel ab.', s: ['Scheitel S(−2|1)', 'Um 2 nach links und 1 nach oben: (x + 2)^2 + 1'] },
+{ id: 'ckc_tra2', t: 'trafo', l: 2, chk: 3, q: 'Wie sieht der Graph von g(x) = −2x^2 im Vergleich zur Normalparabel aus?', mc: ['nach unten geöffnet und schmaler', 'nach unten geöffnet und breiter', 'nach oben geöffnet und schmaler', 'um 2 nach unten verschoben'], c: 0, h: 'a = −2: Das Vorzeichen spiegelt, der Betrag streckt.', s: ['a < 0: Spiegelung an der x-Achse, also nach unten geöffnet', '|a| = 2 > 1: gestreckt, also schmaler'] },
+{ id: 'ckc_tra3', t: 'trafo', l: 2, chk: 3, q: 'Wie entsteht g(x) = e^(x−3) aus f(x) = e^x?', mc: ['Verschiebung um 3 nach rechts', 'Verschiebung um 3 nach links', 'Verschiebung um 3 nach unten', 'Streckung in y-Richtung mit Faktor 3'], c: 0, h: 'Die 3 steht im Exponenten beim x: f(x − c).', s: ['e^(x−3) = f(x − 3) mit c = 3', 'c > 0: Verschiebung um 3 nach rechts'] },
+/* Version D */
+{ id: 'ckd_abl1', t: 'ableitung', l: 1, chk: 4, q: 'Welche Ableitung gehört zu f(x) = {3/x^4}?', mc: ['f′(x) = −{12/x^5}', 'f′(x) = {12/x^3}', 'f′(x) = −{3/x^5}', 'f′(x) = {12/x^5}'], c: 0, h: 'Schreibe f als Potenz: f(x) = 3x^(−4).', s: ['f(x) = 3x^(−4)', 'f′(x) = 3·(−4)·x^(−5) = −12x^(−5) = −{12/x^5}'] },
+{ id: 'ckd_abl2', t: 'ableitung', l: 2, chk: 4, q: 'Welche Ableitung gehört zu f(x) = (x^2 + 1)^3?', mc: ['6x·(x^2 + 1)^2', '3·(x^2 + 1)^2', '6x·(x^2 + 1)^3', '3·(2x)^2'], c: 0, h: 'Kettenregel: äußere Ableitung 3·(x^2 + 1)^2, innere Ableitung 2x.', s: ['f′(x) = 3·(x^2 + 1)^2·2x', '= 6x·(x^2 + 1)^2'] },
+{ id: 'ckd_abl3', t: 'ableitung', l: 2, chk: 4, q: 'Die Funktion f(x) = (x − 5)·e^x hat die Ableitung f′(x) = (x + a)·e^x. Bestimme a.', a: '-4', h: 'Produktregel mit u = x − 5 und v = e^x, dann e^x ausklammern.', s: ['f′(x) = 1·e^x + (x − 5)·e^x', '= (x − 4)·e^x, also a = −4'] },
+{ id: 'ckd_kur1', t: 'kurve', l: 1, chk: 4, q: 'Bestimme alle Nullstellen von f(x) = x^3 + 2x^2 − 3x.', set: '-3;0;1', h: 'x ausklammern, dann die pq-Formel.', s: ['x·(x^2 + 2x − 3) = 0', 'x^2 + 2x − 3 = 0: x = −1 ± √(1 + 3) = −1 ± 2', 'x = −3, x = 0, x = 1'] },
+{ id: 'ckd_kur2', t: 'kurve', l: 2, chk: 4, q: 'Gegeben ist f(x) = x^3 − 3x^2 − 9x. Bestimme den Hochpunkt H(x|y).', f: [{ l: 'x =', a: '-1' }, { l: 'y =', a: '5' }], h: 'f′(x) = 3x^2 − 6x − 9 = 0 lösen, dann mit f″ prüfen.', s: ['f′(x) = 0 ⇔ x^2 − 2x − 3 = 0 ⇔ x = −1 oder x = 3', 'f″(x) = 6x − 6, f″(−1) = −12 < 0: Hochpunkt', 'f(−1) = −1 − 3 + 9 = 5, also H(−1|5)'] },
+{ id: 'ckd_kur3', t: 'kurve', l: 2, chk: 4, q: 'Gegeben ist f(x) = {1/4}x^4 − 8x^2. Bestimme alle Extremstellen.', set: '-4;0;4', h: 'f′(x) = x^3 − 16x. x ausklammern.', s: ['f′(x) = x·(x^2 − 16) = 0 ⇔ x = −4, 0, 4', 'f″(x) = 3x^2 − 16: f″(0) = −16 ≠ 0 und f″(±4) = 32 ≠ 0', 'Alle drei sind Extremstellen.'] },
+{ id: 'ckd_exp1', t: 'expo', l: 1, chk: 4, q: 'Wie viele Lösungen hat die Gleichung e^(−x) + 2 = 0?', mc: ['keine', 'genau eine', 'zwei', 'unendlich viele'], c: 0, h: 'Bringe e^(−x) allein auf eine Seite.', s: ['e^(−x) = −2', 'e^(−x) ist immer positiv, also gibt es keine Lösung.'] },
+{ id: 'ckd_exp2', t: 'expo', l: 2, chk: 4, q: 'Bestimme die Nullstelle von f(x) = (x + 5)·e^(−0,5x).', a: '-5', h: 'Satz vom Nullprodukt. e^(−0,5x) wird nie null.', s: ['e^(−0,5x) > 0, also x + 5 = 0', 'x = −5'] },
+{ id: 'ckd_exp3', t: 'expo', l: 2, chk: 4, q: 'Bestimme alle Nullstellen von f(x) = (x^2 − 1)·e^(3x).', set: '-1;1', h: 'e^(3x) wird nie null, also nur x^2 − 1 = 0 lösen.', s: ['e^(3x) > 0, also x^2 − 1 = 0', 'x = −1 oder x = 1'] },
+{ id: 'ckd_int1', t: 'integral', l: 1, chk: 4, q: 'Berechne ∫[−1|1] (3x^2 + 1) dx.', a: '4', h: 'Eine Stammfunktion ist F(x) = x^3 + x.', s: ['F(x) = x^3 + x', 'F(1) − F(−1) = 2 − (−2) = 4'] },
+{ id: 'ckd_int2', t: 'integral', l: 2, chk: 4, q: 'Welche Funktion ist eine Stammfunktion von f(x) = (2x + 1)·e^(2x)? Prüfe durch Ableiten.', mc: ['F(x) = x·e^(2x)', 'F(x) = (2x + 1)·e^(2x)', 'F(x) = {1/2}x·e^(2x)', 'F(x) = (x + 1)·e^(2x)'], c: 0, h: 'Produktregel, dabei e^(2x) mit der Kettenregel ableiten.', s: ['(x·e^(2x))′ = e^(2x) + x·2e^(2x) = (2x + 1)·e^(2x)', 'Das ist f(x). Zum Vergleich: ((x + 1)·e^(2x))′ = (2x + 3)·e^(2x)'] },
+{ id: 'ckd_int3', t: 'integral', l: 2, chk: 4, q: 'Berechne den Inhalt der Fläche zwischen den Graphen von f(x) = x^2 und g(x) = −x^2 + 2x.', a: '1/3', red: 1, u: 'FE', h: 'Schnittstellen aus x^2 = −x^2 + 2x. Dazwischen liegt g oberhalb von f.', s: ['2x^2 − 2x = 0 ⇔ 2x·(x − 1) = 0 ⇔ x = 0 oder x = 1', '∫[0|1] (−2x^2 + 2x) dx = [−{2/3}x^3 + x^2] von 0 bis 1', '= −{2/3} + 1 = {1/3}'] },
+{ id: 'ckd_tra1', t: 'trafo', l: 1, chk: 4, fig: FIG.parE, q: 'Der Graph zeigt eine verschobene Normalparabel. Welcher Funktionsterm gehört dazu?', mc: ['(x − 3)^2 − 2', '(x + 3)^2 − 2', '(x − 2)^2 − 3', '(x − 3)^2 + 2'], c: 0, h: 'Lies den Scheitel ab.', s: ['Scheitel S(3|−2)', 'Um 3 nach rechts und 2 nach unten: (x − 3)^2 − 2'] },
+{ id: 'ckd_tra2', t: 'trafo', l: 2, chk: 4, q: 'Wie sieht der Graph von g(x) = {1/4}x^2 im Vergleich zur Normalparabel aus?', mc: ['nach oben geöffnet und breiter', 'nach oben geöffnet und schmaler', 'nach unten geöffnet und breiter', 'um {1/4} nach oben verschoben'], c: 0, h: 'a = {1/4}: Das Vorzeichen entscheidet über die Öffnung, der Betrag über die Streckung.', s: ['a > 0: nach oben geöffnet', '|a| = {1/4} < 1: gestaucht, also breiter'] },
+{ id: 'ckd_tra3', t: 'trafo', l: 2, chk: 4, q: 'Wie entsteht g(x) = 2·e^x − 3 aus f(x) = e^x?', mc: ['Streckung in y-Richtung mit Faktor 2, dann um 3 nach unten', 'Streckung in x-Richtung mit Faktor 2, dann um 3 nach unten', 'Streckung in y-Richtung mit Faktor 2, dann um 3 nach rechts', 'Verschiebung um 2 nach oben und um 3 nach links'], c: 0, h: 'Der Faktor 2 steht vor dem e, die 3 wird vom Funktionswert abgezogen.', s: ['2·e^x = 2·f(x): Streckung in y-Richtung mit Faktor 2', '− 3: Verschiebung um 3 nach unten'] }
+
 ];
 </script>
 <script>
@@ -644,7 +703,10 @@ const kind = c => c.orig ? 'orig' : c.self ? 'self' : c.mc ? 'mc' : c.pick ? 'pi
 const fieldsOf = c => c.f || [{ l: c.pre || '', a: c.a, u: c.u || '', red: c.red, tol: c.tol }];
 const val = p => p.n / p.d;
 const near = (p, f) => f.tol ? Math.abs(val(p) - val(parseNum(f.a))) <= f.tol + 1e-9 : eqNum(p, parseNum(f.a));
-const CHK = TASKS.filter(t => t.chk), CHK_N = CHK.length;
+const VERS = ['A', 'B', 'C', 'D'];
+const chkSet = v => TASKS.filter(t => t.chk === v).map(t => t.id), CHK_N = chkSet(1).length;
+const nextVer = () => (S.checks.length % VERS.length) + 1;
+const inPool = t => !t.chk || !!S.cards[t.id];   // Check-Aufgaben erst nach dem Check im Karteikasten
 
 /* ---------- Speicher (nur im Browser, mit Ersatz im Arbeitsspeicher) ---------- */
 const KEY = 'q4ana.progress.v1';
@@ -676,7 +738,7 @@ function sanitize(o) {
   if (isDate(o.exam)) s.exam = o.exam;
   if (o.stats && typeof o.stats === 'object') ['ans', 'ok', 'sessions', 'perfect'].forEach(k => { s.stats[k] = int(o.stats[k], 0, 1e7, 0); });
   if (Array.isArray(o.checks)) s.checks = o.checks.filter(c => c && isDate(c.d) && c.r && typeof c.r === 'object').slice(-10)
-    .map(c => { const r = {}; TOPICS.forEach(t => { r[t.id] = int(c.r[t.id], 0, 3, 0); }); return { d: c.d, r }; });
+    .map(c => { const r = {}; TOPICS.forEach(t => { r[t.id] = int(c.r[t.id], 0, 3, 0); }); return { d: c.d, r, v: int(c.v, 1, 4, 1) }; });
   return s;
 }
 let storageOk = true;
@@ -766,7 +828,7 @@ function grade(id, res) {               // res: 'first' | 'second' | 'fail'
 }
 const dueCards = (topic) => Object.keys(S.cards).filter(id => CARD[id] && S.cards[id].d <= today() && (!topic || CARD[id].t === topic))
   .sort((a, b) => S.cards[a].b - S.cards[b].b || (S.cards[a].d < S.cards[b].d ? -1 : 1));
-const newCards = (topic) => TASKS.filter(t => !S.cards[t.id] && (!topic || t.t === topic));
+const newCards = (topic) => TASKS.filter(t => !S.cards[t.id] && !t.chk && (!topic || t.t === topic));
 function freshOrder(n) {
   // neue Karten reihum aus den Themen, begonnene Lernpfade zuerst, leichte Aufgaben zuerst
   const order = TOPICS.slice().sort((a, b) => (S.paths[b.id] ? 1 : 0) - (S.paths[a.id] ? 1 : 0));
@@ -782,7 +844,7 @@ function dailyQueue() {
 function topicQueue(topic) {
   const size = 8, due = dueCards(topic).slice(0, size);
   let q = due.concat(newCards(topic).sort((a, b) => a.l - b.l).slice(0, size - due.length).map(t => t.id));
-  if (!q.length) q = TASKS.filter(t => t.t === topic).sort((a, b) => (S.cards[a.id].d < S.cards[b.id].d ? -1 : 1)).slice(0, size).map(t => t.id);
+  if (!q.length) q = TASKS.filter(t => t.t === topic && S.cards[t.id]).sort((a, b) => (S.cards[a.id].d < S.cards[b.id].d ? -1 : 1)).slice(0, size).map(t => t.id);
   return q;
 }
 function boxCounts() {
@@ -791,13 +853,13 @@ function boxCounts() {
   return { box, due, fresh: newCards().length, dueAll: due.reduce((a, b) => a + b, 0) };
 }
 const fitness = (topic) => {
-  const ts = TASKS.filter(t => !topic || t.t === topic);
+  const ts = TASKS.filter(t => inPool(t) && (!topic || t.t === topic));
   return Math.round(ts.reduce((s, t) => s + (S.cards[t.id] ? S.cards[t.id].b : 0), 0) / (ts.length * 5) * 100);
 };
 
 /* ---------- Übungsrunde ---------- */
 let ses = null;
-const newState = () => ({ tries: 0, done: false, res: null, vals: [], marks: [], sel: [], shown: false, msg: null });
+const newState = () => ({ tries: 0, done: false, res: null, vals: [], marks: [], sel: [], shown: false, msg: null, perm: null });
 function startSession(q, meta) {
   if (!q.length) return;
   ses = Object.assign({ q: q.slice(), i: 0, res: [], xp: 0, rq: {}, closed: false, st: newState() }, meta);
@@ -862,7 +924,7 @@ function closeSession() {
     if (ses.mode === 'mini') path(ses.topic).mini = true;
     if (ses.mode === 'check') {
       const r = {}; TOPICS.forEach(t => { r[t.id] = ses.res.filter(x => CARD[x.id].t === t.id && x.res === 'first').length; });
-      S.checks.push({ d: today(), r }); S.checks = S.checks.slice(-10);
+      S.checks.push({ d: today(), r, v: ses.v || 1 }); S.checks = S.checks.slice(-10);
     }
   });
   save();
@@ -872,7 +934,7 @@ function closeSession() {
 /* ---------- Bausteine ---------- */
 const ring = (pct, label) => `<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26"/>${pct > 0 ? `<circle class="fg" cx="32" cy="32" r="26" stroke-dasharray="${(Math.min(100, pct) / 100 * 163.4).toFixed(1)} 163.4"/>` : ''}<text x="32" y="33" text-anchor="middle" dominant-baseline="central">${label}</text></svg>`;
 function boxBar(topic) {
-  const ts = TASKS.filter(t => !topic || t.t === topic), cnt = [0, 0, 0, 0, 0, 0];
+  const ts = TASKS.filter(t => inPool(t) && (!topic || t.t === topic)), cnt = [0, 0, 0, 0, 0, 0];
   ts.forEach(t => { cnt[S.cards[t.id] ? S.cards[t.id].b : 0]++; });
   return `<div class="bar" role="img" aria-label="Verteilung auf die Fächer">${[1, 2, 3, 4, 5].map(b => `<i class="b${b}" style="width:${cnt[b] / ts.length * 100}%"></i>`).join('')}</div>`;
 }
@@ -889,7 +951,7 @@ function topbar() {
 const topicCard = t => {
   const p = S.paths[t.id], done = p ? p.les.filter(Boolean).length : 0;
   return `<a class="topic" href="#/thema/${t.id}"><span class="ico" aria-hidden="true">${t.icon}</span><span><span class="name">${t.name}</span>
-    <span class="meta" style="display:block">Lernpfad ${done} von ${t.lessons.length}${pathDone(t) ? ' <span class="done-mark">✓</span>' : ''}, ${TASKS.filter(k => k.t === t.id).length} Aufgaben</span>${boxBar(t.id)}</span></a>`;
+    <span class="meta" style="display:block">Lernpfad ${done} von ${t.lessons.length}${pathDone(t) ? ' <span class="done-mark">✓</span>' : ''}, ${TASKS.filter(k => k.t === t.id && inPool(k)).length} Aufgaben</span>${boxBar(t.id)}</span></a>`;
 };
 function nextLesson() {
   for (const t of TOPICS) for (let i = 0; i < t.lessons.length; i++) if (!(S.paths[t.id] && S.paths[t.id].les[i])) return { t, i };
@@ -942,7 +1004,7 @@ function viewPaths() {
 
 function viewTopic(id) {
   const t = TOPIC[id]; if (!t) return viewHome();
-  const p = S.paths[id], due = dueCards(id).filter(x => !CARD[x].orig).length, fr = newCards(id).length, all = TASKS.filter(k => k.t === id).length;
+  const p = S.paths[id], due = dueCards(id).filter(x => !CARD[x].orig).length, fr = newCards(id).length, all = TASKS.filter(k => k.t === id && inPool(k)).length;
   const last = S.checks[S.checks.length - 1];
   const smile = p && p.mini ? `<p style="margin:14px 0 6px">Wie sicher fühlst du dich in diesem Thema?</p><div class="smileys">${['☹', '😐', '☺'].map((s, i) => `<button data-act="smiley" data-topic="${id}" data-v="${i + 1}" class="${p.smiley === i + 1 ? 'on' : ''}" aria-label="Einschätzung ${i + 1} von 3">${s}</button>`).join('')}</div>` : '';
   return `${topbar()}<a class="back" href="#/pfade">‹ Alle Lernpfade</a><div class="stack">
@@ -997,7 +1059,8 @@ function answerHtml(c, st) {
   }
   if (k === 'mc' || k === 'pick') {
     const opts = c.mc || c.pick, good = k === 'mc' ? [c.c] : c.c;
-    return `${k === 'pick' ? '<p class="note" style="margin:10px 0 0">Mehrere Antworten sind richtig. Tippe alle passenden an.</p>' : ''}<div class="opts${k === 'pick' && opts.every(o => o.length <= 6) ? ' chips' : ''}">${opts.map((o, i) => {
+    if (!st.perm || st.perm.length !== opts.length) { st.perm = opts.map((_, i) => i); for (let j = st.perm.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [st.perm[j], st.perm[r]] = [st.perm[r], st.perm[j]]; } }
+    return `${k === 'pick' ? '<p class="note" style="margin:10px 0 0">Mehrere Antworten sind richtig. Tippe alle passenden an.</p>' : ''}<div class="opts${k === 'pick' && opts.every(o => o.length <= 6) ? ' chips' : ''}">${st.perm.map(i => [opts[i], i]).map(([o, i]) => {
       let cls = st.sel.includes(i) ? ' sel' : '';
       if (st.done) cls = good.includes(i) ? ' ok' : st.sel.includes(i) ? ' no' : '';
       return `<button class="opt${cls}" data-act="opt" data-i="${i}" aria-pressed="${st.sel.includes(i)}"${lock}>${fmt(o)}</button>`;
@@ -1038,7 +1101,7 @@ function viewSession() {
   }
   return `${topbar()}<a class="back" href="#/" data-act="quit">‹ Runde beenden</a>
   <div class="dots" aria-label="Fortschritt in dieser Runde: Karte ${ses.i + 1} von ${ses.q.length}">${dots}</div>
-  <article class="card" data-id="${id}"><div class="card-head"><span><b>${ses.mode === 'check' ? 'Kompetenzcheck · ' : ''}${t.short}</b> &nbsp;<span aria-label="Niveau ${c.l} von 3">${stars(c.l)}</span> ${c.l === 3 ? 'Wahl-Niveau' : 'Pflicht-Niveau'}</span><span>${cs && !st.done ? 'Fach ' + cs.b : st.done ? '' : 'neu'}</span></div>
+  <article class="card" data-id="${id}"><div class="card-head"><span><b>${ses.mode === 'check' ? `Kompetenzcheck ${VERS[ses.v - 1]} · ` : ''}${t.short}</b> &nbsp;<span aria-label="Niveau ${c.l} von 3">${stars(c.l)}</span> ${c.l === 3 ? 'Wahl-Niveau' : 'Pflicht-Niveau'}</span><span>${cs && !st.done ? 'Fach ' + cs.b : st.done ? '' : 'neu'}</span></div>
   <div class="card-body">${body}</div></article>
   <div style="margin-top:18px">${actions}</div>`;
 }
@@ -1066,19 +1129,19 @@ function viewPractice() {
 
 function viewCheckPage() {
   const last = S.checks[S.checks.length - 1], prev = S.checks.length > 1 ? S.checks[S.checks.length - 2] : null;
-  return `${topbar()}<div class="stack"><div><h1>Kompetenzcheck</h1><p class="sub" style="margin:6px 0 0">${CHK_N} Aufgaben, je 3 aus jedem Bereich. Du hast bei jeder Aufgabe einen Versuch und bekommst keinen Tipp – so zeigt der Check ehrlich, was schon sitzt. Den Lösungsweg siehst du direkt nach jeder Aufgabe. Taschenrechner ist erlaubt, Dauer etwa 25 Minuten.</p></div>
+  return `${topbar()}<div class="stack"><div><h1>Kompetenzcheck</h1><p class="sub" style="margin:6px 0 0">${CHK_N} Aufgaben, je 3 aus jedem Bereich. Es gibt vier gleich schwere Versionen (A–D), die sich bei jedem Durchgang abwechseln – so kannst du den Check wiederholen, ohne die Aufgaben schon zu kennen. Du hast bei jeder Aufgabe einen Versuch und bekommst keinen Tipp – so zeigt der Check ehrlich, was schon sitzt. Den Lösungsweg siehst du direkt nach jeder Aufgabe. Taschenrechner ist erlaubt, Dauer etwa 25 Minuten.</p></div>
   <section class="sheet"><h2>So geht es weiter</h2><ol class="sol" style="margin-top:8px"><li>Check machen: Danach siehst du für jeden Bereich eine Ampel.</li><li>Rote und gelbe Bereiche zuerst: Lernpfad lesen, dann im Karteikasten üben.</li><li>Check später wiederholen und vergleichen.</li></ol>
-    <button class="btn primary wide" style="margin-top:14px" data-act="checkstart">${last ? 'Kompetenzcheck wiederholen' : 'Kompetenzcheck starten'}</button></section>
-  ${last ? `<section class="sheet flat"><h2>Ergebnis vom ${deDate(last.d)}: ${checkSum(last)} von ${CHK_N}</h2><div style="margin-top:6px">${ampelRows(last, prev)}</div></section>` : ''}
-  ${S.checks.length > 1 ? `<section class="sheet flat"><h2>Alle Checks</h2><table class="hist"><thead><tr><th>Datum</th>${TOPICS.map(t => `<th>${t.icon}</th>`).join('')}<th>Σ</th></tr></thead><tbody>
-    ${S.checks.slice().reverse().map(c => `<tr><td>${parseD(c.d).toLocaleDateString('de-DE')}</td>${TOPICS.map(t => `<td>${c.r[t.id]}</td>`).join('')}<td><b>${checkSum(c)}</b></td></tr>`).join('')}</tbody></table>
+    <button class="btn primary wide" style="margin-top:14px" data-act="checkstart">${last ? 'Kompetenzcheck wiederholen' : 'Kompetenzcheck starten'} (Version ${VERS[nextVer() - 1]})</button></section>
+  ${last ? `<section class="sheet flat"><h2>Ergebnis vom ${deDate(last.d)} (Version ${VERS[last.v - 1]}): ${checkSum(last)} von ${CHK_N}</h2><div style="margin-top:6px">${ampelRows(last, prev)}</div></section>` : ''}
+  ${S.checks.length > 1 ? `<section class="sheet flat"><h2>Alle Checks</h2><table class="hist"><thead><tr><th>Datum</th><th>Vers.</th>${TOPICS.map(t => `<th>${t.icon}</th>`).join('')}<th>Σ</th></tr></thead><tbody>
+    ${S.checks.slice().reverse().map(c => `<tr><td>${parseD(c.d).toLocaleDateString('de-DE')}</td><td>${VERS[c.v - 1]}</td>${TOPICS.map(t => `<td>${c.r[t.id]}</td>`).join('')}<td><b>${checkSum(c)}</b></td></tr>`).join('')}</tbody></table>
     <p class="note" style="margin:8px 0 0">${TOPICS.map(t => `${t.icon} ${t.short}`).join(' · ')}</p></section>` : ''}
   </div>`;
 }
 function viewCheckDone() {
   const c = S.checks[S.checks.length - 1], prev = S.checks.length > 1 ? S.checks[S.checks.length - 2] : null, sum = checkSum(c);
   const todo = TOPICS.filter(t => c.r[t.id] < 3).sort((a, b) => c.r[a.id] - c.r[b.id]);
-  return `${topbar()}<div class="stack"><section class="sheet"><h1>Dein Ergebnis: ${sum} von ${CHK_N}</h1>
+  return `${topbar()}<div class="stack"><section class="sheet"><h1>Dein Ergebnis: ${sum} von ${CHK_N}</h1><p class="sub" style="margin:4px 0 0">Kompetenzcheck Version ${VERS[c.v - 1]}</p>
     <p style="margin:8px 0 0">${sum === CHK_N ? 'Alle Grundlagen sitzen. Du bist bereit für die Funktionenscharen.' : 'Die Ampel zeigt dir, wo du ansetzen solltest. Falsch gelöste Aufgaben liegen jetzt in Fach 1 deines Karteikastens.'}${prev ? ` Beim letzten Check waren es ${checkSum(prev)}.` : ''}</p>
     <div style="margin-top:10px">${ampelRows(c, prev)}</div></section>
   ${todo.length ? `<section class="sheet flat"><h2>Empfohlene Reihenfolge</h2><ol class="sol" style="margin-top:8px">${todo.map(t => `<li><a href="#/thema/${t.id}">${t.name}</a> (${c.r[t.id]} von 3)</li>`).join('')}</ol>
@@ -1122,6 +1185,7 @@ function runCheck() {
     if (k === 'num') fieldsOf(t).forEach(f => { const p = parseNum(f.a); if (!p) err.push(`${t.id}: Antwort „${f.a}“ nicht lesbar`); else if (f.red && p.frac && !p.red) err.push(`${t.id}: Antwort nicht gekürzt`);
       if (f.tol !== undefined && !(f.tol > 0 && f.tol < 1)) err.push(`${t.id}: Toleranz unplausibel`); });
     if (t.mini && t.chk) err.push(`${t.id}: Minicheck und Kompetenzcheck zugleich`);
+    if (t.chk !== undefined && ![1, 2, 3, 4].includes(t.chk)) err.push(`${t.id}: unbekannte Check-Version`);
     if (k === 'set' && !parseSet(t.set)) err.push(`${t.id}: Lösungsmenge nicht lesbar`);
     if (k === 'mc' && !(t.c >= 0 && t.c < t.mc.length)) err.push(`${t.id}: richtige Antwort fehlt`);
     if (k === 'pick' && !(Array.isArray(t.c) && t.c.length && t.c.every(i => i >= 0 && i < t.pick.length))) err.push(`${t.id}: richtige Antworten fehlen`);
@@ -1132,9 +1196,12 @@ function runCheck() {
   TOPICS.forEach(t => {
     const mine = TASKS.filter(k => k.t === t.id);
     if (mine.filter(k => k.mini).length !== 3) err.push(`${t.id}: Minicheck braucht genau 3 Aufgaben`);
-    if (mine.filter(k => k.chk).length !== 3) err.push(`${t.id}: Kompetenzcheck braucht genau 3 Aufgaben`);
+    const lv = v => mine.filter(k => k.chk === v).map(k => k.l).sort().join(',');
+    VERS.forEach((n, i) => { const m = mine.filter(k => k.chk === i + 1).length;
+      if (m !== 3) err.push(`${t.id}: Kompetenzcheck ${n} braucht genau 3 Aufgaben`);
+      else if (lv(i + 1) !== lv(1)) err.push(`${t.id}: Kompetenzcheck ${n} hat andere Niveaus als A`); });
+    if (mine.filter(k => !k.chk).length < 10) err.push(`${t.id}: weniger als 10 Übungsaufgaben ohne Check`);
     if (!t.book) err.push(`${t.id}: Buchverweis fehlt`);
-    if (mine.length < 10) err.push(`${t.id}: weniger als 10 Aufgaben`);
     t.lessons.forEach((l, i) => {
       if (!l.merke.length || !l.ex.steps.length || !l.traps.length) err.push(`${t.id}/${i}: Erklärung unvollständig`);
       const gaps = l.gap.steps.join(' ').match(/\[\[(.+?)\]\]/g) || [];
@@ -1146,7 +1213,7 @@ function runCheck() {
 }
 function viewCheck() {
   const err = runCheck();
-  return `${topbar()}<section class="sheet" id="checkreport" data-errors="${err.length}"><h1>Selbsttest der Inhalte</h1><p>${TOPICS.length} Themen, ${TOPICS.reduce((n, t) => n + t.lessons.length, 0)} Erklärungen, ${TASKS.length} Aufgaben, davon ${CHK_N} im Kompetenzcheck.</p>
+  return `${topbar()}<section class="sheet" id="checkreport" data-errors="${err.length}"><h1>Selbsttest der Inhalte</h1><p>${TOPICS.length} Themen, ${TOPICS.reduce((n, t) => n + t.lessons.length, 0)} Erklärungen, ${TASKS.length} Aufgaben, davon ${TASKS.filter(t => t.chk).length} im Kompetenzcheck (4 Versionen × ${CHK_N}).</p>
   ${err.length ? `<div class="fb no"><b>${err.length} Fehler</b><ul>${err.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>` : '<div class="fb ok"><b>Alles in Ordnung.</b></div>'}</section>`;
 }
 
@@ -1190,7 +1257,7 @@ document.addEventListener('change', e => {
 const ACT = {
   daily: () => startSession(dailyQueue(), { mode: 'daily' }),
   topic: el => startSession(topicQueue(el.dataset.topic), { mode: 'topic', topic: el.dataset.topic }),
-  checkstart: () => startSession(CHK.map(t => t.id), { mode: 'check' }),
+  checkstart: () => { const v = nextVer(); startSession(chkSet(v), { mode: 'check', v }); },
   mini: el => startSession(TASKS.filter(t => t.t === el.dataset.topic && t.mini).map(t => t.id), { mode: 'mini', topic: el.dataset.topic }),
   quit: () => { ses = null; },
   check: () => { checkCard(); render(); if (ses.st.msg && !ses.st.done) { const c = $('.card'); if (c) c.classList.add('shake'); } },
