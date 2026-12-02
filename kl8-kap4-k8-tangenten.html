@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tangenten – Konstruktion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, klar, wie ein gut geführtes Matheheft
+   IDEA: Karopapier, auf dem Zirkel und Geodreieck Schritt für Schritt arbeiten
+   PICTURE: die Konstruktion selbst, groß auf Karopapier; der neue Schritt leuchtet rot
+   COLOUR and TYPE: Papierweiß, Karo-Blau, Bleistiftgrau, Rot = neuer Schritt, Blau = Ergebnis; Atkinson Hyperlegible
+   LAYOUT: Kompetenz-Reiter oben, Zeichnung groß, Schritttext und Steuerung darunter */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#12151a);--paper:light-dark(#ffffff,#1b1f26);--grid:light-dark(#dbe6f3,#262f3c);--grid2:light-dark(#bfd2ea,#33405400);--axis:light-dark(#7a8696,#7e8899);--ink:light-dark(#14171c,#e8ecf2);--muted:light-dark(#566070,#9ba5b3);--pen:light-dark(#8a93a1,#7f8a9b);--new:light-dark(#cf222e,#ff6b6b);--res:light-dark(#0a58a8,#6cb0ff);--line:light-dark(#d5dce5,#2c333e);--chip:light-dark(#e4ebf4,#232a35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+header{padding:22px max(4vw,16px) 8px}
+h1{font-size:clamp(24px,3.4vw,36px);line-height:1.1;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:15px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);scrollbar-width:thin}
+nav button{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:10px 16px;font:inherit;font-size:15px;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+nav button:focus-visible,.ctl button:focus-visible{outline:3px solid var(--res);outline-offset:2px}
+main{padding:0 max(4vw,16px) 32px;max-width:1240px}
+.task{margin:6px 0 12px;font-size:17px}
+.task b{font-weight:700}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fig{position:relative;width:100%;aspect-ratio:4/3;max-height:68vh}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;padding:16px 18px;border-top:1px solid var(--line)}
+.step{font-size:18px;min-height:3.1em}
+.step small{display:block;color:var(--muted);font-size:14px;margin-bottom:2px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ctl button{min-height:44px;min-width:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.ctl button.primary{background:var(--new);border-color:var(--new);color:#fff}
+.ctl button:disabled{opacity:.4;cursor:default}
+.dots{grid-column:1/-1;display:flex;gap:6px}
+.dots i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--res)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--c)}
+svg text{font:600 17px "Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease-out forwards}
+.fade{animation:fade .6s ease-out both}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}.fade{animation:none}}
+@media(max-width:600px){.panel{grid-template-columns:1fr}.ctl{justify-content:stretch}.ctl button{flex:1}.fig{aspect-ratio:1/1}}
+</style>
+</head>
+<body>
+<header>
+<h1>Tangenten – Schritt für Schritt</h1>
+<p>Selbstlerneinheit Kapitel 4 · Besondere Linien und Punkte im Dreieck · Klasse 8. Klicke auf „Weiter“ oder „Abspielen“ und konstruiere im Heft mit.</p>
+</header>
+<nav id="tabs" role="tablist" aria-label="Beispiele" hidden></nav>
+<main>
+<p class="task" id="task"></p>
+<div class="sheet">
+<div class="fig"><svg id="svg" role="img" aria-label="Konstruktion"></svg></div>
+<div class="panel">
+<div class="step" id="step" aria-live="polite"></div>
+<div class="ctl">
+<button id="back" aria-label="Schritt zurück">◀ Zurück</button>
+<button id="next" class="primary">Weiter ▶</button>
+<button id="play">Abspielen</button>
+<button id="reset" aria-label="Von vorn">↺</button>
+</div>
+<div class="dots" id="dots"></div>
+</div>
+</div>
+<div class="legend"><span style="--c:var(--new)">neuer Schritt</span><span style="--c:var(--pen)">Hilfslinien (Zirkel, Geodreieck)</span><span style="--c:var(--res)">Ergebnis</span><span style="--c:var(--ink)">gegeben</span></div>
+</main>
+<script>
+{
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],len=a=>Math.hypot(a[0],a[1]),unit=a=>mul(a,1/len(a)),mid=(a,b)=>mul(add(a,b),.5),dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const cc=(c1,r1,c2,r2)=>{const d=len(sub(c2,c1)),a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(0,r1*r1-a*a)),u=unit(sub(c2,c1)),p=add(c1,mul(u,a)),n=[-u[1],u[0]];return[add(p,mul(n,h)),sub(p,mul(n,h))]};
+const ll=(p1,p2,p3,p4)=>{const d1=sub(p2,p1),d2=sub(p4,p3),den=d1[0]*d2[1]-d1[1]*d2[0],t=((p3[0]-p1[0])*d2[1]-(p3[1]-p1[1])*d2[0])/den;return add(p1,mul(d1,t))};
+const foot=(P,A,B)=>{const d=sub(B,A),t=dot(sub(P,A),d)/dot(d,d);return add(A,mul(d,t))};
+const far=(pts,from)=>pts.sort((p,q)=>len(sub(q,from))-len(sub(p,from)))[0];
+const near=(pts,from)=>pts.sort((p,q)=>len(sub(p,from))-len(sub(q,from)))[0];
+const f=x=>(Math.round(x*10)/10).toString().replace('.',',');
+const at=(c,r,deg)=>add(c,[r*Math.cos(deg*Math.PI/180),r*Math.sin(deg*Math.PI/180)]);
+// element shorthands
+const pt=(p,n,o=[.25,.3],r='base')=>({t:'pt',p,n,o,r});
+const seg=(a,b,r='base',d)=>({t:'seg',a,b,r,d});
+const line=(a,b,r='help',d)=>({t:'line',a,b,r,d});
+const ray=(a,b,r='help')=>({t:'ray',a,b,r});
+const circ=(c,rad,r='res',d)=>({t:'circ',c,rad,r,d});
+const arc=(c,rad,to,span=36,r='help')=>({t:'arc',c,rad,to,span,r});
+const ra=(v,a,b,r='help')=>({t:'ra',v,a,b,r});
+const txt=(p,s,r='base')=>({t:'txt',p,s,r});
+
+const D=[];
+// K1
+{const P=[2,1],Q=[6,3],R=3.5,[X1,X2]=cc(P,R,Q,R),S=ll(X1,X2,[0,0],[1,0]),M=mid(P,Q);
+D.push({id:'k1',tab:'K1 · Punkt mit gleichem Abstand',task:'<b>K1:</b> Gegeben P(2|1) und Q(6|3). Gesucht ist der Punkt S auf der x-Achse, der von P und Q gleich weit entfernt ist.',view:[-1,8.5,-1.2,5.6],axes:1,steps:[
+{s:'Zeichne P(2|1) und Q(6|3) ein und verbinde sie zur Strecke PQ.',e:[pt(P,'P',[-.15,.35]),pt(Q,'Q'),seg(P,Q)]},
+{s:'Stich den Zirkel in P ein. Wähle einen Radius, der größer ist als die halbe Strecke PQ (hier 3,5 cm). Zeichne einen Bogen oberhalb und einen unterhalb von PQ.',e:[arc(P,R,X1),arc(P,R,X2)]},
+{s:'Stich mit demselben Radius in Q ein und zeichne wieder zwei Bögen. Sie schneiden die ersten Bögen in zwei Punkten.',e:[arc(Q,R,X1),arc(Q,R,X2),pt(X1,'',[0,0],'help'),pt(X2,'',[0,0],'help')]},
+{s:'Verbinde die beiden Schnittpunkte. Das ist die Mittelsenkrechte m von PQ. Sie steht senkrecht auf PQ und geht durch die Mitte.',e:[line(X1,X2,'res'),ra(M,Q,X1),txt(add(X1,[.25,-.3]),'m')]},
+{s:'Nach dem Kehrsatz liegen alle Punkte mit gleichem Abstand zu P und Q auf m. S muss außerdem auf der x-Achse liegen: S ist der Schnittpunkt, S('+f(S[0])+'|0).',e:[pt(S,'S',[.2,-.45],'res')]},
+{s:'Probe mit dem Zirkel: Der Kreis um S durch P geht auch durch Q. Die Strecken SP und SQ sind gleich lang.',e:[circ(S,len(sub(P,S)),'help',1),seg(S,P,'res',1),seg(S,Q,'res',1)]}]})}
+// K2
+{const A=[1,1],B=[7,1],C=[2,2],[a1,a2]=cc(A,4,B,4),[c1,c2]=cc(A,2,C,2),M=ll(a1,a2,c1,c2),r=len(sub(A,M)),[b1,b2]=cc(B,4,C,4);
+D.push({id:'k2',tab:'K2 · Umkreis (stumpfwinklig)',task:'<b>K2:</b> Konstruiere den Umkreis des Dreiecks A(1|1), B(7|1), C(2|2). Der Winkel bei C ist stumpf.',view:[-.6,8.6,-5,3.6],axes:1,steps:[
+{s:'Zeichne das Dreieck ABC. Der Winkel bei C ist größer als 90°.',e:[pt(A,'A',[-.45,.1]),pt(B,'B',[.2,.1]),pt(C,'C',[-.2,.35]),seg(A,B),seg(B,C),seg(C,A)]},
+{s:'Mittelsenkrechte von AB: Zirkel in A und in B, gleicher Radius (4 cm), Bögen über und unter AB. Verbinde die Schnittpunkte.',e:[arc(A,4,a1),arc(A,4,a2),arc(B,4,a1),arc(B,4,a2),line(a1,a2,'help'),txt(add(a1,[.2,-.3]),'m_AB')]},
+{s:'Mittelsenkrechte von AC: genauso, hier mit 2 cm Radius um A und um C.',e:[arc(A,2,c1),arc(A,2,c2),arc(C,2,c1),arc(C,2,c2),line(c1,c2,'help'),txt(add(c1,[.2,.35]),'m_AC')]},
+{s:'Die beiden Mittelsenkrechten schneiden sich in M('+f(M[0])+'|'+f(M[1])+'). M liegt außerhalb des Dreiecks, weil der Winkel bei C stumpf ist.',e:[pt(M,'M',[.25,-.35],'res')]},
+{s:'Stich den Zirkel in M ein, Radius bis A (r ≈ '+f(r)+' cm). Der Kreis geht durch A, B und C: der Umkreis.',e:[circ(M,r),seg(M,A,'res',1)]},
+{s:'Kontrolle: Auch die dritte Mittelsenkrechte (von BC) geht durch M. Du musst sie normalerweise nicht zeichnen.',e:[line(b1,b2,'help',1)]}]})}
+// K3
+{const S=[0,0],a=[7,0],b=at(S,7,70),A1=at(S,3,0),B1=at(S,3,70),X=far(cc(A1,2.5,B1,2.5),S),P=ll(S,X,[0,2],[1,2]),F=foot(P,S,b),G=[P[0],0];
+D.push({id:'k3',tab:'K3 · Abstand zu zwei Schenkeln',task:'<b>K3:</b> Gegeben ist ein Winkel α = 70° mit Scheitel S. Gesucht ist ein Punkt P, der von beiden Schenkeln genau 2 cm entfernt ist.',view:[-.8,7.6,-.9,6.8],axes:0,steps:[
+{s:'Zeichne den Winkel α = 70° mit Scheitel S und den Schenkeln a und b.',e:[pt(S,'S',[-.45,-.2]),seg(S,a),seg(S,b),txt([6.6,-.5],'a'),txt(add(b,[.2,0]),'b'),txt([.7,.45],'70°')]},
+{s:'Winkelhalbierende, Teil 1: Zeichne einen Bogen um S (hier 3 cm). Er schneidet beide Schenkel.',e:[arc(S,3,at(S,3,35),84),pt(A1,'',[0,0],'help'),pt(B1,'',[0,0],'help')]},
+{s:'Teil 2: Zeichne um beide Schnittpunkte gleich große Bögen (hier 2,5 cm). Sie schneiden sich in einem Punkt im Inneren des Winkels.',e:[arc(A1,2.5,X),arc(B1,2.5,X),pt(X,'',[0,0],'help')]},
+{s:'Teil 3: Zeichne den Strahl von S durch diesen Punkt. Das ist die Winkelhalbierende w. Alle ihre Punkte sind von a und b gleich weit entfernt.',e:[ray(S,X,'res'),txt(add(at(S,6.6,35),[.15,0]),'w')]},
+{s:'Zeichne mit dem Geodreieck eine Parallele zu a im Abstand 2 cm. Alle Punkte darauf sind 2 cm von a entfernt.',e:[line([0,2],[1,2],'help'),ra(G,[G[0]+1,0],P),seg(G,P,'help',1),txt(add(G,[.15,.95]),'2 cm')]},
+{s:'Der Schnittpunkt der Parallelen mit w ist P. P erfüllt beide Bedingungen gleichzeitig.',e:[pt(P,'P',[.25,.1],'res')]},
+{s:'Probe: Zeichne das Lot von P auf b. Es ist ebenfalls 2 cm lang. P ist ungefähr '+f(len(P))+' cm von S entfernt, das ist nicht der Abstand zu den Schenkeln.',e:[seg(P,F,'res',1),ra(F,S,P)]}]})}
+// K4
+{const A=[0,0],B=[8,0],C=[0,6],a1=[1.5,0],a2=[0,1.5],XA=far(cc(a1,1.5,a2,1.5),A),ub=unit(sub(C,B)),b1=add(B,[-2,0]),b2=add(B,mul(ub,2)),XB=far(cc(b1,2,b2,2),B),W=ll(A,XA,B,XB),F1=foot(W,A,B),F2=foot(W,A,C),F3=foot(W,B,C),r=len(sub(F1,W));
+D.push({id:'k4',tab:'K4 · Inkreis',task:'<b>K4:</b> Konstruiere den Inkreis des Dreiecks A(0|0), B(8|0), C(0|6).',view:[-1,9.4,-1.2,7.2],axes:1,steps:[
+{s:'Zeichne das Dreieck ABC. Bei A ist ein rechter Winkel.',e:[pt(A,'A',[-.45,-.4]),pt(B,'B',[.15,-.4]),pt(C,'C',[-.5,.1]),seg(A,B),seg(B,C),seg(C,A)]},
+{s:'Winkelhalbierende von α: Bogen um A, dann gleich große Bögen um die beiden Schnittpunkte. Strahl von A durch deren Schnittpunkt.',e:[arc(A,1.5,at(A,1.5,45),100),arc(a1,1.5,XA),arc(a2,1.5,XA),ray(A,XA,'help'),txt([3.4,3.9],'w_α')]},
+{s:'Winkelhalbierende von β genauso: Bogen um B, Bögen um die Schnittpunkte, Strahl von B.',e:[arc(B,2,add(B,mul(unit(add(unit(sub(A,B)),ub)),2)),70),arc(b1,2,XB),arc(b2,2,XB),ray(B,XB,'help'),txt([5.2,1.6],'w_β')]},
+{s:'Die Winkelhalbierenden schneiden sich in W('+f(W[0])+'|'+f(W[1])+'). W ist von allen drei Seiten gleich weit entfernt.',e:[pt(W,'W',[.2,.35],'res')]},
+{s:'Zeichne das Lot von W auf AB. Der Lotfußpunkt ist ('+f(F1[0])+'|0). Der Radius ist die Länge des Lots: r = '+f(r)+' cm, nicht die Strecke WA!',e:[seg(W,F1,'res'),ra(F1,B,W),txt(add(F1,[.15,.9]),'r')]},
+{s:'Zeichne den Kreis um W mit diesem Radius. Er berührt alle drei Seiten: der Inkreis.',e:[circ(W,r),pt(F2,'',[0,0],'help'),pt(F3,'',[0,0],'help')]}]})}
+// K5 spitz
+{const A=[0,0],B=[8,0],C=[2,6],Fc=foot(C,A,B),Fa=foot(A,B,C),H=ll(C,Fc,A,Fa),Fb=foot(B,A,C);
+D.push({id:'k5-spitz',tab:'K5 · Höhenschnittpunkt (spitz)',task:'<b>K5:</b> Bestimme den Höhenschnittpunkt H des Dreiecks A(0|0), B(8|0), C(2|6).',view:[-1,9.4,-1.2,7.2],axes:1,steps:[
+{s:'Zeichne das Dreieck ABC. Alle Winkel sind kleiner als 90°.',e:[pt(A,'A',[-.45,-.4]),pt(B,'B',[.15,-.4]),pt(C,'C',[-.2,.35]),seg(A,B),seg(B,C),seg(C,A)]},
+{s:'Höhengerade h_c: Lege die Mittellinie des Geodreiecks auf AB und schiebe es, bis die Kante durch C geht. Zeichne die Senkrechte.',e:[line(C,Fc,'help'),ra(Fc,B,C),txt([2.2,4.7],'h_c')]},
+{s:'Höhengerade h_a: Mittellinie des Geodreiecks auf BC, Kante durch A. Zeichne die Senkrechte zu BC durch A.',e:[line(A,Fa,'help'),ra(Fa,C,A),txt([5.6,4.4],'h_a')]},
+{s:'Die beiden Höhengeraden schneiden sich in H('+f(H[0])+'|'+f(H[1])+'). Bei einem spitzwinkligen Dreieck liegt H innen.',e:[pt(H,'H',[.25,.25],'res')]},
+{s:'Kontrolle: Die dritte Höhengerade h_b (senkrecht zu AC durch B) geht auch durch H.',e:[line(B,Fb,'help',1),ra(Fb,A,B)]}]})}
+// K5 stumpf
+{const A=[0,0],B=[6,0],C=[8,4],Fc=foot(C,A,B),Fa=foot(A,B,C),H=ll(C,Fc,A,Fa),Fb=foot(B,A,C),Bx=add(B,mul(sub(B,C),1.6));
+D.push({id:'k5-stumpf',tab:'K5 · Höhenschnittpunkt (stumpf)',task:'<b>K5:</b> Bestimme den Höhenschnittpunkt H des Dreiecks A(0|0), B(6|0), C(8|4). Der Winkel bei B ist stumpf.',view:[-1,10.2,-5.8,5],axes:1,steps:[
+{s:'Zeichne das Dreieck ABC. Der Winkel bei B ist stumpf.',e:[pt(A,'A',[-.45,.15]),pt(B,'B',[-.1,.35]),pt(C,'C',[.2,.2]),seg(A,B),seg(B,C),seg(C,A)]},
+{s:'Das Lot von C trifft die Seite AB nicht. Verlängere deshalb AB über B hinaus.',e:[seg(B,[9.8,0],'help',1)]},
+{s:'Höhengerade h_c: senkrecht zur verlängerten Seite AB durch C. Der Lotfußpunkt ('+f(Fc[0])+'|0) liegt außerhalb des Dreiecks.',e:[line(C,Fc,'help'),ra(Fc,A,C),txt([8.2,2.2],'h_c')]},
+{s:'Auch das Lot von A trifft BC nicht. Verlängere BC über B hinaus.',e:[seg(B,Bx,'help',1)]},
+{s:'Höhengerade h_a: senkrecht zur verlängerten Seite BC durch A.',e:[line(A,Fa,'help'),ra(Fa,C,A),txt([2.4,-1.7],'h_a')]},
+{s:'Verlängere beide Höhengeraden, bis sie sich schneiden: H('+f(H[0])+'|'+f(H[1])+'). Bei einem stumpfwinkligen Dreieck liegt H außen.',e:[pt(H,'H',[.25,-.2],'res')]},
+{s:'Kontrolle: h_b (senkrecht zu AC durch B) geht auch durch H.',e:[line(B,Fb,'help',1),ra(Fb,A,B)]}]})}
+// K6
+{const A=[0,0],B=[9,0],C=[3,6],Ma=mid(B,C),Mc=mid(A,B),Mb=mid(A,C),S=ll(A,Ma,C,Mc);
+D.push({id:'k6',tab:'K6 · Schwerpunkt',task:'<b>K6:</b> Bestimme den Schwerpunkt S des Dreiecks A(0|0), B(9|0), C(3|6) und prüfe das Verhältnis 2 : 1.',view:[-1,10.2,-1.2,7.2],axes:1,steps:[
+{s:'Zeichne das Dreieck ABC.',e:[pt(A,'A',[-.45,-.4]),pt(B,'B',[.15,-.4]),pt(C,'C',[-.2,.35]),seg(A,B),seg(B,C),seg(C,A)]},
+{s:'Bestimme die Mitte von BC: M_a('+f(Ma[0])+'|'+f(Ma[1])+'). Messen oder mit der Mittelsenkrechten konstruieren.',e:[pt(Ma,'M_a',[.2,.2],'help')]},
+{s:'Seitenhalbierende s_a: Verbinde A mit M_a.',e:[seg(A,Ma,'res'),txt([3.2,2.2],'s_a')]},
+{s:'Bestimme die Mitte von AB: M_c('+f(Mc[0])+'|0). Verbinde C mit M_c: Seitenhalbierende s_c.',e:[pt(Mc,'M_c',[.3,.25],'help'),seg(C,Mc,'res'),txt([4.1,3.6],'s_c')]},
+{s:'Die Seitenhalbierenden schneiden sich im Schwerpunkt S('+f(S[0])+'|'+f(S[1])+').',e:[pt(S,'S',[.2,-.45],'res')]},
+{s:'Kontrolle: s_b geht auch durch S. Auf s_a ist A bis S ≈ '+f(len(sub(S,A)))+' cm und S bis M_a ≈ '+f(len(sub(Ma,S)))+' cm: Verhältnis 2 : 1.',e:[pt(Mb,'M_b',[-.95,.1],'help'),seg(B,Mb,'help',1)]}]})}
+// K7
+{const A=[0,0],B=[7,0],M=mid(A,B),[k1,k2]=cc(A,4,B,4),x=Math.sqrt(3.5*3.5-9),C=[3.5-x,3],C2=[3.5+x,3],Fc=[C[0],0];
+D.push({id:'k7',tab:'K7 · Rechtwinkliges Dreieck mit Thales',task:'<b>K7:</b> Konstruiere ein Dreieck ABC mit c = 7 cm, h_c = 3 cm und γ = 90°.',view:[-1,9,-4.6,4.8],axes:0,steps:[
+{s:'Zeichne die Strecke AB = c = 7 cm.',e:[pt(A,'A',[-.45,-.4]),pt(B,'B',[.15,-.4]),seg(A,B),txt([1.2,-.6],'c = 7 cm')]},
+{s:'Bestimme den Mittelpunkt M von AB mit der Mittelsenkrechten (Bögen um A und B).',e:[arc(A,4,k1),arc(A,4,k2),arc(B,4,k1),arc(B,4,k2),line(k1,k2,'help',1),pt(M,'M',[.15,-.45],'help')]},
+{s:'Zeichne den Thaleskreis: Kreis um M durch A und B (r = 3,5 cm). Weil γ = 90° sein soll, muss C auf diesem Kreis liegen.',e:[circ(M,3.5,'help')]},
+{s:'Die Höhe h_c ist der Abstand von C zu AB. Zeichne mit dem Geodreieck eine Parallele zu AB im Abstand 3 cm.',e:[line([0,3],[1,3],'help'),seg([7.5,0],[7.5,3],'help',1),txt([7.65,1.5],'3 cm')]},
+{s:'Die Parallele schneidet den Thaleskreis. Ein Schnittpunkt ist C. Der zweite Schnittpunkt liefert ein spiegelbildliches, gleich großes Dreieck.',e:[pt(C,'C',[-.3,.35],'res'),pt(C2,"C'",[.15,.35],'help')]},
+{s:'Verbinde C mit A und B. Bei C entsteht ein rechter Winkel, h_c ist 3 cm lang.',e:[seg(A,C,'res'),seg(C,B,'res'),ra(C,A,B,'res'),seg(C,Fc,'help',1),txt([C[0]+.1,1.4],'h_c')]}]})}
+// K8 prüfen
+{const A=[0,0],B=[10,0],C=[2,4],M=[5,0];
+D.push({id:'k8-pruefen',tab:'K8 · Rechtwinklig? (Kehrsatz)',task:'<b>K8:</b> Prüfe mit dem Thaleskreis, ob das Dreieck A(0|0), B(10|0), C(2|4) bei C rechtwinklig ist.',view:[-1,11.2,-1.2,6.2],axes:1,steps:[
+{s:'Zeichne das Dreieck ABC.',e:[pt(A,'A',[-.45,-.4]),pt(B,'B',[.15,-.4]),pt(C,'C',[-.3,.35]),seg(A,B),seg(B,C),seg(C,A)]},
+{s:'Bestimme den Mittelpunkt von AB: M(5|0).',e:[pt(M,'M',[.15,-.45],'help')]},
+{s:'Zeichne den Thaleskreis um M durch A und B (r = 5 cm).',e:[circ(M,5,'help')]},
+{s:'Wo liegt C? Der Kreis geht genau durch C, die Strecke MC ist 5 cm lang, so lang wie der Radius.',e:[seg(M,C,'res',1)]},
+{s:'C liegt auf dem Thaleskreis, also ist γ = 90° (Satz des Thales). Läge C innerhalb, wäre γ stumpf, außerhalb spitz.',e:[ra(C,A,B,'res')]}]})}
+// K8 Tangenten
+{const M=[0,0],P=[7,0],N=mid(M,P),[k1,k2]=cc(M,4,P,4),[T1,T2]=cc(M,3,N,3.5),e1=add(P,mul(sub(T1,P),1.35)),e2=add(P,mul(sub(T2,P),1.35));
+D.push({id:'k8-tangenten',tab:'K8 · Tangenten von außen',task:'<b>K8:</b> Gegeben ist ein Kreis um M mit r = 3 cm und ein Punkt P, 7 cm von M entfernt. Konstruiere die Tangenten von P an den Kreis.',view:[-4,8.4,-4.8,4.8],axes:0,steps:[
+{s:'Zeichne den Kreis um M (r = 3 cm), den Punkt P und die Strecke MP.',e:[circ(M,3,'base'),pt(M,'M',[-.5,-.4]),pt(P,'P',[.15,-.45]),seg(M,P)]},
+{s:'Bestimme den Mittelpunkt N von MP mit der Mittelsenkrechten (Bögen um M und P).',e:[arc(M,4,k1),arc(M,4,k2),arc(P,4,k1),arc(P,4,k2),line(k1,k2,'help',1),pt(N,'N',[.15,-.45],'help')]},
+{s:'Zeichne den Thaleskreis über MP: Kreis um N durch M und P (r = 3,5 cm).',e:[circ(N,3.5,'help')]},
+{s:'Er schneidet den gegebenen Kreis in T₁ und T₂. Dort ist der Winkel MTP genau 90° (Satz des Thales).',e:[pt(T1,'T₁',[-.2,.4],'res'),pt(T2,'T₂',[-.2,-.55],'res'),seg(M,T1,'help'),seg(M,T2,'help')]},
+{s:'Zeichne die Geraden von P durch T₁ und T₂. Sie stehen senkrecht auf den Radien MT₁ und MT₂, also sind es Tangenten.',e:[seg(P,e1,'res'),seg(P,e2,'res'),ra(T1,M,P,'res'),ra(T2,M,P,'res')]},
+{s:'Die Strecken PT₁ und PT₂ sind gleich lang, je etwa '+f(len(sub(T1,P)))+' cm (gemessen).',e:[txt(add(mid(P,T1),[.1,.35]),'≈ '+f(len(sub(T1,P)))+' cm')]}]})}
+
+const svg=document.getElementById('svg'),tabs=document.getElementById('tabs'),stepEl=document.getElementById('step'),dots=document.getElementById('dots'),taskEl=document.getElementById('task');
+const bBack=document.getElementById('back'),bNext=document.getElementById('next'),bPlay=document.getElementById('play'),bReset=document.getElementById('reset');
+let cur=D[0],k=0,timer=null,U=50;
+tabs.innerHTML=D.map(d=>`<button role="tab" data-id="${d.id}" aria-selected="false">${d.tab.replace(/_([A-Za-zαβγ]+)/g,'<sub>$1</sub>')}</button>`).join('');
+const sb=t=>String(t).replace(/_([A-Za-zαβγ]+)/g,'<tspan baseline-shift="sub" style="font-size:12px">$1</tspan>');
+const col=(r,isNew)=>isNew?'var(--new)':r==='res'?'var(--res)':r==='help'?'var(--pen)':'var(--ink)';
+function render(){
+ const [x0,x1,y0,y1]=cur.view,W=(x1-x0)*U,H=(y1-y0)*U,X=x=>(x-x0)*U,Y=y=>(y1-y)*U,Pp=p=>[X(p[0]),Y(p[1])];
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let g='';
+ for(let x=Math.ceil(x0*2)/2;x<=x1;x+=.5)g+=`<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="var(--grid)" stroke-width="${Number.isInteger(x)?1.3:.7}"/>`;
+ for(let y=Math.ceil(y0*2)/2;y<=y1;y+=.5)g+=`<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="var(--grid)" stroke-width="${Number.isInteger(y)?1.3:.7}"/>`;
+ if(cur.axes){g+=`<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="var(--axis)" stroke-width="1.6"/><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="var(--axis)" stroke-width="1.6"/>`;
+  for(let x=Math.ceil(x0);x<=x1;x++)if(x)g+=`<text x="${X(x)}" y="${Y(0)+20}" text-anchor="middle" style="font-size:13px;font-weight:400;fill:var(--muted)">${x}</text>`;
+  for(let y=Math.ceil(y0);y<=y1;y++)if(y)g+=`<text x="${X(0)-8}" y="${Y(y)+5}" text-anchor="end" style="font-size:13px;font-weight:400;fill:var(--muted)">${y}</text>`;}
+ let lines='',pts='',labels='';
+ cur.steps.slice(0,k+1).forEach((st,i)=>{const nw=i===k;st.e.forEach(e=>{
+  const c=col(e.r,nw),w=e.r==='help'?1.6:2.6,dash=e.d?'stroke-dasharray="7 6"':'',an=nw?(e.d?'class="fade"':'class="draw" pathLength="1"'):'';
+  if(e.t==='seg'){const[a,b]=[Pp(e.a),Pp(e.b)];lines+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" ${dash} ${an} stroke-linecap="round"/>`}
+  else if(e.t==='line'||e.t==='ray'){const d=unit(sub(e.b,e.a)),a=e.t==='ray'?e.a:sub(e.a,mul(d,40)),b=add(e.a,mul(d,40)),[p,q]=[Pp(a),Pp(b)];lines+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${w}" ${dash} ${an}/>`}
+  else if(e.t==='circ'){const p=Pp(e.c);lines+=`<circle cx="${p[0]}" cy="${p[1]}" r="${e.rad*U}" fill="none" stroke="${c}" stroke-width="${w}" ${dash} ${an}/>`}
+  else if(e.t==='arc'){const v=sub(e.to,e.c),th=Math.atan2(v[1],v[0]),s=e.span*Math.PI/360,p=Pp(add(e.c,[e.rad*Math.cos(th-s),e.rad*Math.sin(th-s)])),q=Pp(add(e.c,[e.rad*Math.cos(th+s),e.rad*Math.sin(th+s)]));lines+=`<path d="M${p[0]} ${p[1]}A${e.rad*U} ${e.rad*U} 0 0 0 ${q[0]} ${q[1]}" fill="none" stroke="${c}" stroke-width="1.6" ${an}/>`}
+  else if(e.t==='ra'){const s=.32,u1=unit(sub(e.a,e.v)),u2=unit(sub(e.b,e.v)),p1=Pp(add(e.v,mul(u1,s))),p2=Pp(add(add(e.v,mul(u1,s)),mul(u2,s))),p3=Pp(add(e.v,mul(u2,s))),dp=Pp(add(e.v,mul(add(u1,u2),s/2)));lines+=`<path d="M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}L${p3[0]} ${p3[1]}" fill="none" stroke="${c}" stroke-width="1.6" ${nw?'class="fade"':''}/><circle cx="${dp[0]}" cy="${dp[1]}" r="2" fill="${c}"/>`}
+  else if(e.t==='pt'){const p=Pp(e.p);pts+=`<circle cx="${p[0]}" cy="${p[1]}" r="${e.r==='help'?3.5:5}" fill="${c}" ${nw?'class="fade"':''}/>`;if(e.n){const q=Pp(add(e.p,e.o));labels+=`<text x="${q[0]}" y="${q[1]}" ${nw?'class="fade"':''} style="fill:${c}">${sb(e.n)}</text>`}}
+  else if(e.t==='txt'){const p=Pp(e.p);labels+=`<text x="${p[0]}" y="${p[1]}" ${nw?'class="fade"':''} style="fill:${c};font-weight:400">${sb(e.s)}</text>`}
+ })});
+ svg.innerHTML=`<defs><clipPath id="cl"><rect width="${W}" height="${H}"/></clipPath></defs><g>${g}</g><g clip-path="url(#cl)">${lines}${pts}${labels}</g>`;
+ const n=cur.steps.length;
+ stepEl.innerHTML=`<small>Schritt ${k+1} von ${n}</small>`+cur.steps[k].s.replace(/_([A-Za-zαβγ]+)/g,'<sub>$1</sub>');
+ dots.innerHTML=cur.steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');
+ bBack.disabled=k===0;bNext.disabled=k===n-1;
+}
+function stop(){clearInterval(timer);timer=null;bPlay.textContent='Abspielen'}
+function show(id){cur=D.find(d=>d.id===id)||D[0];k=0;stop();taskEl.innerHTML=cur.task.replace(/_([A-Za-zαβγ]+)/g,'<sub>$1</sub>');
+ for(const b of tabs.children){const on=b.dataset.id===cur.id;b.setAttribute('aria-selected',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})}
+ render()}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.id}});
+bNext.onclick=()=>{if(k<cur.steps.length-1){k++;render()}};
+bBack.onclick=()=>{stop();if(k>0){k--;render()}};
+bReset.onclick=()=>{stop();k=0;render()};
+bPlay.onclick=()=>{if(timer){stop();return}if(k===cur.steps.length-1)k=-1;bPlay.textContent='Pause';const tick=()=>{if(k<cur.steps.length-1){k++;render()}else stop()};tick();timer=setInterval(tick,4200)};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')bNext.click();if(e.key==='ArrowLeft')bBack.click()});
+show('k8-tangenten');
+}
+</script>
+</body>
+</html>
