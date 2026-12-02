@@ -19,10 +19,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hype
 header{padding:22px max(4vw,16px) 8px}
 h1{font-size:clamp(24px,3.4vw,36px);line-height:1.1;margin:0 0 4px;text-wrap:balance}
 header p{margin:0;color:var(--muted);font-size:15px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);scrollbar-width:thin}
-nav button{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:10px 16px;font:inherit;font-size:15px;min-height:44px;cursor:pointer}
-nav button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-nav button:focus-visible,.ctl button:focus-visible{outline:3px solid var(--res);outline-offset:2px}
 main{padding:0 max(4vw,16px) 32px;max-width:1240px}
 .task{margin:6px 0 12px;font-size:17px}
 .task b{font-weight:700}
@@ -32,6 +28,7 @@ main{padding:0 max(4vw,16px) 32px;max-width:1240px}
 .panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;padding:16px 18px;border-top:1px solid var(--line)}
 .step{font-size:18px;min-height:3.1em}
 .step small{display:block;color:var(--muted);font-size:14px;margin-bottom:2px}
+.ctl button:focus-visible{outline:3px solid var(--res);outline-offset:2px}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .ctl button{min-height:44px;min-width:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
 .ctl button.primary{background:var(--new);border-color:var(--new);color:#fff}
@@ -55,7 +52,6 @@ svg text{font:600 17px "Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--i
 <h1>Tangenten – Schritt für Schritt</h1>
 <p>Selbstlerneinheit Kapitel 4 · Besondere Linien und Punkte im Dreieck · Klasse 8. Klicke auf „Weiter“ oder „Abspielen“ und konstruiere im Heft mit.</p>
 </header>
-<nav id="tabs" role="tablist" aria-label="Beispiele" hidden></nav>
 <main>
 <p class="task" id="task"></p>
 <div class="sheet">
@@ -185,10 +181,9 @@ D.push({id:'k8-tangenten',tab:'K8 · Tangenten von außen',task:'<b>K8:</b> Gege
 {s:'Zeichne die Geraden von P durch T₁ und T₂. Sie stehen senkrecht auf den Radien MT₁ und MT₂, also sind es Tangenten.',e:[seg(P,e1,'res'),seg(P,e2,'res'),ra(T1,M,P,'res'),ra(T2,M,P,'res')]},
 {s:'Die Strecken PT₁ und PT₂ sind gleich lang, je etwa '+f(len(sub(T1,P)))+' cm (gemessen).',e:[txt(add(mid(P,T1),[.1,.35]),'≈ '+f(len(sub(T1,P)))+' cm')]}]})}
 
-const svg=document.getElementById('svg'),tabs=document.getElementById('tabs'),stepEl=document.getElementById('step'),dots=document.getElementById('dots'),taskEl=document.getElementById('task');
+const svg=document.getElementById('svg'),stepEl=document.getElementById('step'),dots=document.getElementById('dots'),taskEl=document.getElementById('task');
 const bBack=document.getElementById('back'),bNext=document.getElementById('next'),bPlay=document.getElementById('play'),bReset=document.getElementById('reset');
 let cur=D[0],k=0,timer=null,U=50;
-tabs.innerHTML=D.map(d=>`<button role="tab" data-id="${d.id}" aria-selected="false">${d.tab.replace(/_([A-Za-zαβγ]+)/g,'<sub>$1</sub>')}</button>`).join('');
 const sb=t=>String(t).replace(/_([A-Za-zαβγ]+)/g,'<tspan baseline-shift="sub" style="font-size:12px">$1</tspan>');
 const col=(r,isNew)=>isNew?'var(--new)':r==='res'?'var(--res)':r==='help'?'var(--pen)':'var(--ink)';
 function render(){
@@ -219,9 +214,7 @@ function render(){
 }
 function stop(){clearInterval(timer);timer=null;bPlay.textContent='Abspielen'}
 function show(id){cur=D.find(d=>d.id===id)||D[0];k=0;stop();taskEl.innerHTML=cur.task.replace(/_([A-Za-zαβγ]+)/g,'<sub>$1</sub>');
- for(const b of tabs.children){const on=b.dataset.id===cur.id;b.setAttribute('aria-selected',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})}
  render()}
-tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.id}});
 bNext.onclick=()=>{if(k<cur.steps.length-1){k++;render()}};
 bBack.onclick=()=>{stop();if(k>0){k--;render()}};
 bReset.onclick=()=>{stop();k=0;render()};
