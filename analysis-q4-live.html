@@ -369,7 +369,7 @@ async function viewDeck(code, page) {
   page = Math.max(0, Math.min(N - 1, page));
   let rows = [];
   const draw = () => { const st = stats(rows);
-    const body = page === 0 ? slideOverview(st) : page <= AREAS.length ? slideArea(st, page - 1) : slideFocus(st);
+    const body = page < AREAS.length ? slideArea(st, page) : page === AREAS.length ? slideOverview(st) : slideFocus(st);   // erst die Kompetenzen einzeln, dann Überblick, dann Schwerpunkte
     app.innerHTML = `<div class="deck"><div class="row" style="justify-content:space-between;margin:0 0 6px"><span class="sub">${esc(c.title || 'Kurs')} · Code <span class="code">${esc(code)}</span></span>
       <span class="row" style="margin:0"><a class="btn" href="#sammeln/${code}/start">QR</a><button class="btn" id="fs">Vollbild</button><a class="btn" href="#lehrkraft">Kurse</a></span></div>
       <div class="slide">${body}</div>
