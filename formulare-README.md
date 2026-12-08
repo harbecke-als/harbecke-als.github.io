@@ -38,7 +38,7 @@ Zeichen außerhalb des westeuropäischen Zeichensatzes werden angeglichen (z. B.
 Alle Inhalte stehen im zweiten `<script>`-Block:
 
 - `CONFIG.school` – Anschrift, Telefon, E-Mail, Internet.
-- `CONFIG.headOfSchool` und `CONFIG.office` – **Stand der Vorlage 05/2021. Bitte prüfen und bei Personalwechsel anpassen**, sie erscheinen auf jedem Schreiben.
+- `CONFIG.headOfSchool` (Alexander Flake) und `CONFIG.office` – **Sekretariatsnamen stammen noch aus der Vorlage 2021, bitte prüfen**; beide erscheinen auf jedem Schreiben.
 - `CONFIG.subjects` – Vorschlagsliste für das Fach (freie Eingabe bleibt möglich).
 - `Letter` – gemeinsamer Briefbogen nach DIN 5008 Form B (Kopf, Falzmarken, Anschriftfeld mit Rücksendeangabe, Informationsblock, Fußzeile). Neue Formulare nutzen ihn, damit alle Schreiben gleich aussehen.
 
