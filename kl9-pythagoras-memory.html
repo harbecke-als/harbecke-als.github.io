@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythagoras-Memory</title>
+<meta name="claude:search" content="Digitales Memory-Spiel zum Satz des Pythagoras für Klasse 9. Man deckt jeweils eine blaue Aufgabenkarte und eine grüne Lösungskarte auf und sucht die passenden Paare. Karten auf kariertem Heftpapier, Zähler für Züge und Zeit, Modus für zwei Spieler.">
+<style>
+/* VOICE: klar, freundlich, klassenzimmertauglich
+   IDEA: Karten auf einem karierten Matheheft
+   PICTURE: das Spielfeld selbst, groß oben
+   COLOUR and TYPE: Papierweiß, Füllerblau für Aufgaben, Grün für Lösungen, Rotstift-Akzent; Nunito
+   LAYOUT: schmale Kopfzeile mit Zählern, darunter das Raster, Abschluss als Dialog */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf7,#14191f);--grid:light-dark(#dfe6ee,#222b35);--ink:light-dark(#18222c,#e9eef3);--mut:light-dark(#5b6876,#9aa8b6);--a:light-dark(#1f5fae,#4d8fe0);--aT:light-dark(#e8f0fb,#1b2a3d);--l:light-dark(#227a4c,#43b07a);--lT:light-dark(#e6f4ec,#17302a);--red:#d33a2c;--card:light-dark(#fff,#1c232c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px;background-color:var(--bg);min-height:100vh}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 8px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(24px,3.4vw,36px);line-height:1.05;margin:0;font-weight:900}
+h1 small{display:block;font-size:14px;font-weight:700;color:var(--mut);margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{background:var(--card);border:1.5px solid var(--grid);border-radius:12px;padding:6px 12px;font-weight:800;white-space:nowrap}
+.pill span{color:var(--mut);font-weight:700;font-size:13px;margin-right:4px}
+.pill.on{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 25%,transparent)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800}
+.btn.ghost{background:transparent;color:var(--ink)}
+.hint{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px);color:var(--mut);font-size:14px}
+.hint b.a{color:var(--a)}.hint b.l{color:var(--l)}
+</style>
+<header class="top">
+  <h1>Pythagoras-Memory<small>Mathe 9 · Satz des Pythagoras</small></h1>
+  <div class="stats">
+    <div class="pill" id="p1"><span id="n1">Züge</span><b id="s1">0</b></div>
+    <div class="pill" id="p2" hidden><span>Spieler 2</span><b id="s2">0</b></div>
+    <div class="pill"><span>Paare</span><b id="pairs">0 / 11</b></div>
+    <div class="pill"><span>Zeit</span><b id="time">0:00</b></div>
+    <button class="btn ghost" id="mode">2 Spieler</button>
+    <button class="btn" id="new">Neu mischen</button>
+  </div>
+</header>
+<p class="hint">Decke eine <b class="a">blaue Aufgabenkarte</b> und eine <b class="l">grüne Lösungskarte</b> auf. Passen sie zusammen, bleiben sie liegen. Rechne vorher im Kopf oder auf einem Zettel.</p>
+
+<style>
+.board{max-width:1180px;margin:14px auto 40px;padding:0 max(4vw,14px);display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.c{position:relative;aspect-ratio:4/5;border:0;padding:0;background:none;perspective:900px;border-radius:14px}
+.in{position:absolute;inset:0;transition:transform .45s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.c.up .in,.c.done .in{transform:rotateY(180deg)}
+.f,.b{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.08)}
+.b{background:var(--k);color:#fff;align-items:center;justify-content:center;gap:6px}
+.b svg{width:52%;height:auto;opacity:.9}
+.b em{font-style:normal;font-weight:800;font-size:14px;letter-spacing:.02em}
+.f{transform:rotateY(180deg);background:var(--t);border:2.5px solid var(--k)}
+.f i{font-style:normal;background:var(--k);color:#fff;font-weight:800;font-size:13px;padding:4px 8px;text-align:center}
+.f p{flex:1;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 10px;font-weight:700;font-size:clamp(13px,1.35vw,15px);line-height:1.3;color:var(--ink)}
+.c.L .f p{font-size:clamp(16px,1.8vw,20px);font-weight:900}
+.c.A{--k:var(--a);--t:var(--aT)}.c.L{--k:var(--l);--t:var(--lT)}
+.c.done .f{border-color:var(--k);opacity:.55}
+.c.done .f::after{content:"✓";position:absolute;right:8px;bottom:4px;color:var(--k);font-weight:900;font-size:20px}
+.c.bad .f{border-color:var(--red);animation:sh .35s}
+@keyframes sh{25%{transform:rotateY(180deg) translateX(-5px)}75%{transform:rotateY(180deg) translateX(5px)}}
+.c:disabled{cursor:default}
+@media(max-width:600px){.board{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.f p{font-size:12.5px;padding:6px}.c.L .f p{font-size:15px}.f i{font-size:11px}}
+</style>
+<main class="board" id="board" aria-label="Spielfeld"></main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:26px 28px;max-width:420px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,15,20,.45)}
+dialog h2{margin:0 0 6px;font-size:28px;line-height:1.1;font-weight:900}
+dialog p{margin:0 0 18px;color:var(--mut)}
+</style>
+<dialog id="win"><h2 id="wt">Geschafft!</h2><p id="wm"></p><button class="btn" id="again">Noch einmal</button></dialog>
+
+<script>
+{
+const P=[
+["a = 3 cm, b = 4 cm. Berechne c.","c = 5 cm"],
+["c = 13 cm, a = 5 cm. Berechne b.","b = 12 cm"],
+["a = 6 cm, b = 8 cm. Berechne c.","c = 10 cm"],
+["Ein rechtwinkliges Dreieck hat die Katheten 7 cm und 24 cm. Berechne die Hypotenuse.","25 cm"],
+["Ein Rechteck ist 9 cm lang und 12 cm breit. Berechne die Diagonale.","15 cm"],
+["Die Hypotenuse beträgt 17 cm, eine Kathete 15 cm. Berechne die andere Kathete.","8 cm"],
+["Ein rechtwinkliges Dreieck hat die Katheten 5 cm und 12 cm. Berechne den Flächeninhalt.","30 cm²"],
+["Eine Leiter ist 5 m lang und steht 3 m von einer Hauswand entfernt. Wie hoch reicht sie?","4 m"],
+["Wo liegt die Hypotenuse?","gegenüber dem rechten Winkel"],
+["Wie berechnet man eine Kathete? (c ist die Hypotenuse)","a = √(c² − b²)"],
+["Wie nennt man die längste Seite im rechtwinkligen Dreieck?","Hypotenuse"]
+].map(([a,l])=>[a,l].map(s=>s.replace(/(\d) (cm|m)\b/g,"$1 $2")));
+const tri='<svg viewBox="0 0 60 50" aria-hidden="true"><path d="M6 44 H54 V8 Z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 44 V36 H54" fill="none" stroke="#fff" stroke-width="2.5"/></svg>';
+const esc=s=>s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const $=id=>document.getElementById(id);
+const board=$("board");
+let open=[],lock=false,found=0,moves=[0,0],turn=0,two=false,t0=0,tick=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function deal(){
+  clearInterval(tick);tick=null;t0=0;$("time").textContent="0:00";
+  open=[];lock=false;found=0;moves=[0,0];turn=0;
+  const cards=shuffle(P.flatMap((p,i)=>[{i,k:"A",t:p[0]},{i,k:"L",t:p[1]}]));
+  board.innerHTML=cards.map((c,n)=>`<button class="c ${c.k}" data-i="${c.i}" data-k="${c.k}" id="c${n}" aria-label="${c.k==="A"?"Aufgabenkarte":"Lösungskarte"}, verdeckt"><div class="in"><div class="b">${tri}<em>${c.k==="A"?"Aufgabe":"Lösung"}</em></div><div class="f"><i>${c.k==="A"?"Aufgabe":"Lösung"}</i><p>${esc(c.t)}</p></div></div></button>`).join("");
+  show();
+}
+
+function show(){
+  $("s1").textContent=two?moves[0]:moves[0];
+  $("s2").textContent=moves[1];
+  $("pairs").textContent=found+" / "+P.length;
+  $("n1").textContent=two?"Spieler 1":"Züge";
+  $("p2").hidden=!two;
+  $("p1").classList.toggle("on",two&&turn===0);
+  $("p2").classList.toggle("on",two&&turn===1);
+  $("mode").textContent=two?"1 Spieler":"2 Spieler";
+}
+
+function time(){const s=Math.floor((Date.now()-t0)/1000);$("time").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+
+board.addEventListener("click",e=>{
+  const c=e.target.closest(".c");
+  if(!c||lock||c.classList.contains("up")||c.classList.contains("done"))return;
+  if(open.length===1&&open[0].dataset.k===c.dataset.k){
+    open[0].classList.add("bad");setTimeout(()=>open[0]&&open[0].classList.remove("bad"),400);
+    return; // gleiche Kartenart: erst die andere Farbe wählen
+  }
+  if(!tick){t0=Date.now();tick=setInterval(time,1000)}
+  c.classList.add("up");c.setAttribute("aria-label",c.querySelector("p").textContent);
+  open.push(c);
+  if(open.length<2)return;
+  const [x,y]=open;
+  if(two)/* Punkte statt Züge */;else moves[0]++;
+  if(x.dataset.i===y.dataset.i){
+    [x,y].forEach(k=>{k.classList.remove("up");k.classList.add("done");k.disabled=true});
+    open=[];found++;if(two)moves[turn]++;show();
+    if(found===P.length)finish();
+  }else{
+    lock=true;[x,y].forEach(k=>k.classList.add("bad"));
+    setTimeout(()=>{[x,y].forEach(k=>{k.classList.remove("up","bad");k.setAttribute("aria-label",(k.dataset.k==="A"?"Aufgabenkarte":"Lösungskarte")+", verdeckt")});open=[];lock=false;if(two)turn=1-turn;show()},1500);
+    show();
+  }
+});
+
+function finish(){
+  clearInterval(tick);tick=null;time();
+  const tt=$("time").textContent;
+  if(two){
+    const [a,b]=moves;
+    $("wt").textContent=a===b?"Unentschieden!":"Spieler "+(a>b?1:2)+" gewinnt!";
+    $("wm").textContent=`Spieler 1: ${a} Paare · Spieler 2: ${b} Paare · Zeit ${tt}`;
+  }else{
+    $("wt").textContent="Geschafft!";
+    $("wm").textContent=`Alle ${P.length} Paare in ${moves[0]} Zügen gefunden (Zeit ${tt}). Bestmöglich wären ${P.length} Züge.`;
+  }
+  try{$("win").showModal()}catch(_){ $("win").setAttribute("open","") }
+}
+
+$("new").addEventListener("click",deal);
+$("again").addEventListener("click",()=>{$("win").close();deal()});
+$("mode").addEventListener("click",()=>{two=!two;deal()});
+deal();
+}
+</script>
+</body>
+</html>
