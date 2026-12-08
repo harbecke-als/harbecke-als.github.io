@@ -110,6 +110,11 @@
   .icon-btn:hover { color: var(--err); border-color: var(--err); }
   .icon-btn:disabled { opacity: .35; cursor: default; color: var(--muted); border-color: #c7d1dc; }
   .add-row { margin-top: 10px; }
+  .section > .field[data-field="__filename"] { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .filename { display: flex; align-items: stretch; }
+  .filename input { border-top-right-radius: 0; border-bottom-right-radius: 0; min-width: 0; }
+  .filename .ext { display: grid; place-items: center; padding: 0 12px; border: 1px solid var(--field-line); border-left: 0;
+                   border-radius: 0 8px 8px 0; background: var(--bg); color: var(--muted); }
   @media (max-width: 400px) { main { padding-left: 12px; padding-right: 12px; } .section { padding: 16px 14px; } }
 
   .btn { min-height: 48px; padding: 0 18px; border-radius: 10px; font-weight: 600; cursor: pointer;
@@ -535,6 +540,11 @@ const Letter = {
     p.fit(MR, 16, MR - ML - w - 6, content, { size: 8, min: 6, color: C.muted, align: 'right' });
     p.line(ML, 19, MR, 19, { w: 0.5, color: C.rule });
   },
+  /** Dateiname aus Teilen: nur Buchstaben, Ziffern und Bindestrich je Teil, Teile mit _ verbunden, ohne .pdf. */
+  fileName(parts) {
+    return parts.map(s => String(s ?? '').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, ''))
+      .filter(Boolean).join('_');
+  },
   /** Kästchen (3,6 mm) an Grundlinie y, mit Häkchen wenn on. */
   checkbox(p, x, y, on) {
     const c = Letter.C.brand;
@@ -620,10 +630,7 @@ const FORMS = [
       return errors;
     },
 
-    fileName(d) {
-      const part = s => (s || '').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
-      return ['Mahnung', part(d.lastName), part(d.firstName), part(d.klasse), d.date].filter(Boolean).join('_') + '.pdf';
-    },
+    fileName(d) { return Letter.fileName(['Mahnung', d.klasse, d.lastName, d.firstName, d.date]); },
 
     render(d) {
       const { C, ML, MR } = Letter, CW = MR - ML;
@@ -893,7 +900,7 @@ function makeFoerderplan(key) {
       hint: 'Bei Förderzentrum oder Förderunterricht wird der Abschnitt „Anmeldung“ mit Name und Klasse angehängt.', options: [
         { v: 'keins', t: 'Keines' },
         { v: 'zentrum', t: 'Besuch des Förderzentrums', d: `${V.school} · ${FOERDER.zentrum.time} · ${FOERDER.zentrum.rooms}` },
-        { v: 'sport', t: 'Förderunterricht für Sportklassenschüler/innen', d: 'nur für Sportklassen (Klasse mit „b“)',
+        { v: 'sport', t: 'Förderunterricht für Sportklassenschüler/innen', d: 'nur für Sportklassen',
           showIf: d => isSportClass(d.klasse) } ] }] : []),
     { id: 'nachhilfe', type: 'checks', label: 'Außerschulisch', options: [{ v: 'ja', t: 'Private Nachhilfe empfehlen' }] },
   ] });
@@ -932,11 +939,7 @@ function makeFoerderplan(key) {
         ? { schule: 'Förderunterricht für Sportklassen gibt es nur für Klassen mit „b“.' } : {};
     },
 
-    fileName(d) {
-      const part = s => (s || '').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
-      return ['Förderplan', part(V.subject || d.fach), part(d.lastName), part(d.firstName), part(d.klasse), d.date]
-        .filter(Boolean).join('_') + '.pdf';
-    },
+    fileName(d) { return Letter.fileName(['Förderplan', V.subject || d.fach, d.klasse, d.lastName, d.firstName, d.date]); },
 
     render(d) {
       const { C, ML, MR } = Letter, CW = MR - ML, BOTTOM = 272;
@@ -1195,6 +1198,14 @@ FORMS.push(...['deutsch', 'mathematik', 'latein', 'andere'].map(makeFoerderplan)
       }
       q.append(s);
     }
+    // Dateiname: automatisch aus den Angaben, änderbar; leeres Feld = wieder automatisch
+    const fileInput = h('input', { type: 'text', id: 'f-filename', maxlength: 120, autocomplete: 'off', spellcheck: 'false',
+      'aria-describedby': 'f-filename-hint', class: 'filename-input' });
+    q.lastElementChild.append(h('div', { class: 'field', 'data-field': '__filename' },
+      h('label', { class: 'lbl', for: 'f-filename' }, 'Dateiname'),
+      h('div', { class: 'filename' }, fileInput, h('span', { class: 'ext', 'aria-hidden': 'true' }, '.pdf')),
+      h('div', { class: 'hint', id: 'f-filename-hint' }, 'Wird automatisch aus den Angaben gebildet. Bei Bedarf hier ändern.')));
+    cur.fileEdited = false;
     q.addEventListener('input', onInput);
     q.addEventListener('change', onInput);
 
@@ -1289,6 +1300,7 @@ FORMS.push(...['deutsch', 'mathematik', 'latein', 'andere'].map(makeFoerderplan)
 
   function onInput(e) {
     const t = e.target;
+    if (t.id === 'f-filename') { cur.fileEdited = t.value.trim() !== ''; if (e.type === 'change') syncFileName(); return; }
     if (t.dataset.col !== undefined) {
       const rowsHost = t.closest('[data-rows]');
       cur.data[rowsHost.dataset.rows][+t.dataset.row][t.dataset.col] = t.value;
@@ -1300,6 +1312,19 @@ FORMS.push(...['deutsch', 'mathematik', 'latein', 'andere'].map(makeFoerderplan)
     cur.dirty = true;
     syncState();
     schedulePreview();
+  }
+
+  /** Gültiger Dateiname (ohne .pdf): eigener Name, falls geändert, sonst automatisch. */
+  function currentFileName() {
+    const auto = cur.form.fileName(cur.data) || 'Formular';
+    if (!cur.fileEdited) return auto;
+    const own = cur.els.q.querySelector('#f-filename').value.normalize('NFC')
+      .replace(/\.pdf$/i, '').replace(/[^\p{L}\p{N} ._-]+/gu, '-').replace(/\s+/g, ' ').replace(/^[ .-]+|[ .-]+$/g, '');
+    return own || auto;
+  }
+  function syncFileName() {
+    const inp = cur.els.q.querySelector('#f-filename');
+    if (inp && document.activeElement !== inp) inp.value = currentFileName();
   }
 
   /** Werte aus den Daten in die Felder schreiben (Öffnen, Leeren, Zeile hinzu/weg). */
@@ -1349,6 +1374,7 @@ FORMS.push(...['deutsch', 'mathematik', 'latein', 'andere'].map(makeFoerderplan)
       }
     }
     els.notes.replaceChildren(...notes.map(n => h('p', {}, n)));
+    syncFileName();
     const n = errorCount(errors);
     if (cur.showErrors) {
       els.status.className = 'status ' + (n ? 'bad' : 'good');
@@ -1388,27 +1414,36 @@ FORMS.push(...['deutsch', 'mathematik', 'latein', 'andere'].map(makeFoerderplan)
   function doPdf() {
     if (!ready()) return;
     const doc = cur.form.render(cur.data);
-    const blob = new Blob([DocEngine.toPDF(doc)], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = h('a', { href: url, download: cur.form.fileName(cur.data) });
+    const name = currentFileName() + '.pdf';
+    const bytes = DocEngine.toPDF(doc);
+    // File statt Blob: einige Browser übernehmen den Namen nur so
+    let file;
+    try { file = new File([bytes], name, { type: 'application/pdf' }); } catch { file = new Blob([bytes], { type: 'application/pdf' }); }
+    const url = URL.createObjectURL(file);
+    const a = h('a', { href: url, download: name });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     cur.els.status.className = 'status good';
-    cur.els.status.textContent = `PDF erstellt: ${cur.form.fileName(cur.data)}`;
+    cur.els.status.textContent = `PDF erstellt: ${name}`;
   }
   function doPrint() {
     if (!ready()) return;
     const doc = cur.form.render(cur.data);
     printRoot.innerHTML = doc.pages.map(p => DocEngine.toSVG(p, true)).join('');
-    const prevTitle = document.title;
-    document.title = cur.form.fileName(cur.data).replace(/\.pdf$/, '');
+    // Der Seitentitel wird beim Speichern als PDF zum Dateinamen. Erst nach dem Druckdialog
+    // zurücksetzen: Safari (iPad/iPhone) öffnet den Dialog, ohne zu warten.
+    restoreTitle = restoreTitle || document.title;
+    document.title = currentFileName();
     window.print();
-    document.title = prevTitle;
   }
-  window.addEventListener('afterprint', () => { printRoot.innerHTML = ''; });
+  let restoreTitle = '';
+  window.addEventListener('afterprint', () => {
+    printRoot.innerHTML = '';
+    if (restoreTitle) { document.title = restoreTitle; restoreTitle = ''; }
+  });
   function resetForm() {
     if (cur.dirty && !confirm('Alle Eingaben in diesem Formular löschen?')) return;
-    cur.data = initialData(cur.form); cur.showErrors = false; cur.dirty = false;
+    cur.data = initialData(cur.form); cur.showErrors = false; cur.dirty = false; cur.fileEdited = false;
     cur.els.status.className = 'status';
     cur.els.status.textContent = 'Formular geleert.';
     syncAll();

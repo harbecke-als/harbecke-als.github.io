@@ -26,6 +26,7 @@ Eine einzige Datei: `formulare.html`. Kein Build-Schritt, keine Bibliotheken, ke
 1. Formular auf der Startseite antippen.
 2. Fragen beantworten. Die Vorschau rechts (am Handy unterhalb) zeigt das Schreiben sofort so, wie es gedruckt wird.
 3. **PDF speichern** oder **Drucken**. Fehlende Angaben werden rot markiert, der Cursor springt zum ersten fehlenden Feld.
+4. Der **Dateiname** steht im letzten Abschnitt und wird automatisch gebildet: `Mahnung_8c_Muster_Anna_2026-12-08` bzw. `Förderplan_Mathematik_8c_Muster_Anna_2026-12-08` (Typ, Fach, Klasse, Nachname, Vorname, Datum – so sortieren sich die Dateien im Ordner nach Klasse). Er lässt sich überschreiben; leeres Feld = wieder automatisch. Derselbe Name gilt für **Drucken → Als PDF sichern**.
 
 ## Datenschutz
 
@@ -74,7 +75,7 @@ Im Array `FORMS` ein Objekt ergänzen. Es erscheint automatisch als Karte auf de
     ] },
   ],
   validate(d) { return {}; },     // optional: { feldId: 'Meldung' }
-  fileName(d) { return 'Datei.pdf'; },
+  fileName(d) { return Letter.fileName(['Typ', d.klasse, d.lastName, d.date]); }, // Vorschlag, ohne .pdf
   render(d) {                     // gibt ein DocEngine.Doc zurück
     const doc = new DocEngine.Doc({ title: '…' });
     const p = doc.addPage();
