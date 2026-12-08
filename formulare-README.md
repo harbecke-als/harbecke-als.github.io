@@ -14,12 +14,12 @@ Eine einzige Datei: `formulare.html`. Kein Build-Schritt, keine Bibliotheken, ke
 
   | Formular | Maßnahmen | Förderangebote |
   |---|---|---|
-  | Deutsch `#foerderplan-deutsch` | Häusliche Nacharbeit (Themen), Mitarbeit, Hausaufgaben, Material | Private Nachhilfe |
+  | Deutsch `#foerderplan-deutsch` | Häusliche Nacharbeit (Themen), Mitarbeit, Hausaufgaben, Material, Sonstiges | Private Nachhilfe |
   | Mathematik `#foerderplan-mathematik` | Üben/Wiederholen (Inhalte), Mitarbeit, Hausaufgaben, Material, Sonstiges | Förderzentrum (Kl. 5–10) **oder** FU Sportklassen, Private Nachhilfe |
   | Latein `#foerderplan-latein` | Vokabeln, Grammatik (Themen), Mitarbeit, Hausaufgaben, Material, Sonstiges | Förderzentrum (Kl. 7–10) **oder** FU Sportklassen, Private Nachhilfe |
   | Übrige Fächer `#foerderplan-andere` | Fach frei wählbar; Häusliche Nacharbeit (Themen), Mitarbeit, Hausaufgaben, Material, Sonstiges | – |
 
-  Themen und Sonstiges werden zeilenweise eingegeben (höchstens 12 bzw. 8 Zeilen), jede Zeile wird ein Aufzählungspunkt. Im PDF erscheinen nur die angekreuzten Maßnahmen und Angebote, in der Reihenfolge der Vorlage. Der Förderplan bricht bei vielen Einträgen automatisch auf eine zweite Seite um; der typische Fall passt auf eine Seite. Bei Förderzentrum oder FU Sportklassen wird der Abschnitt **Anmeldung** zum Abtrennen unten angehängt, mit Name, Klasse, Fach und dem passenden Häkchen bereits eingetragen.
+  Themen werden zeilenweise eingegeben (höchstens 12 Zeilen), jede Zeile wird ein Aufzählungspunkt. Wird „Sonstiges“ angehakt, erscheint ein Textfeld; der Inhalt steht im PDF direkt hinter „Sonstiges:“ (höchstens 400 Zeichen, mehrere Zeilen werden mit Semikolon verbunden). „Sonstiges“ gibt es in allen vier Förderplänen; in der Deutsch-Vorlage fehlte es. Im PDF erscheinen nur die angekreuzten Maßnahmen und Angebote, in der Reihenfolge der Vorlage. Der Förderplan bricht bei vielen Einträgen automatisch auf eine zweite Seite um; der typische Fall passt auf eine Seite. Die Option „Förderunterricht für Sportklassenschüler/innen“ erscheint nur, wenn die eingetragene Klasse ein „b“ enthält (Sportklassen, z. B. 5b, 7B); wird die Klasse danach geändert, verschwindet die Option und die Auswahl springt auf „Keines“ (Regel: `isSportClass`). Bei Förderzentrum oder FU Sportklassen wird der Abschnitt **Anmeldung** zum Abtrennen unten angehängt, mit Name, Klasse, Fach und dem passenden Häkchen bereits eingetragen.
 
 ## Bedienung
 

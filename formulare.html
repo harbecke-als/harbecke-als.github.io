@@ -816,13 +816,16 @@ const FOERDER = {
   sport: { contact: 'Frau D. Richter' },
 };
 
+/** Sportklassen sind die b-Klassen (5b, 7B, 10b …). */
+const isSportClass = k => /b/i.test(String(k || ''));
+
 function makeFoerderplan(key) {
   const M = {
     themen: { v: 'themen', t: 'Häusliche Nacharbeit der folgenden Themen:', detail: 'themen' },
     mitarbeit: { v: 'mitarbeit', t: 'Aktive Mitarbeit im Unterricht' },
     hausaufgaben: { v: 'hausaufgaben', t: 'Regelmäßiges und sorgfältiges Erledigen der Hausaufgaben' },
     material: { v: 'material', t: 'Mitführen des Buches / deines Heftes / deines Schnellhefters im Unterricht' },
-    sonstiges: { v: 'sonstiges', t: 'Sonstiges:', detail: 'sonstiges' },
+    sonstiges: { v: 'sonstiges', t: 'Sonstiges:', detail: 'sonstiges', inline: true },
   };
   const SCHOOL_HANDOUT = 'Das Original ist dem Schüler/der Schülerin auszuhändigen zur Mitnahme ins Förderzentrum bzw. zur Nachhilfe. ' +
     `Der Abschnitt „Anmeldung“ wird bei einer Anmeldung im Förderzentrum bei ${FOERDER.zentrum.contact} abgegeben, ` +
@@ -830,7 +833,7 @@ function makeFoerderplan(key) {
   const V = {
     deutsch: {
       subject: 'Deutsch', title: 'Förderplan Deutsch',
-      measures: [M.themen, M.mitarbeit, M.hausaufgaben, M.material],
+      measures: [M.themen, M.mitarbeit, M.hausaufgaben, M.material, M.sonstiges],
       school: null, tutoring: true,
       handout: 'Das Original ist dem Schüler/der Schülerin auszuhändigen, z. B. für die Nachhilfe.',
     },
@@ -877,11 +880,12 @@ function makeFoerderplan(key) {
     { title: 'Fördermaßnahmen', fields: [
       { id: 'measures', type: 'checks', label: 'Empfohlene Maßnahmen', required: true,
         options: V.measures.map(m => ({ v: m.v, t: label(m) })) },
+      ...(hasOther ? [{ id: 'sonstiges', type: 'textarea', label: 'Inhalt zu „Sonstiges“', required: true, max: 400, maxLines: 4, rows: 3,
+        placeholder: 'z. B. Lernvideos zum Thema anschauen', hint: 'Erscheint im Förderplan direkt hinter „Sonstiges:“. Mehrere Zeilen werden mit Semikolon verbunden.',
+        showIf: d => d.measures.includes('sonstiges') }] : []),
       { id: 'themen', type: 'textarea', label: label(topicMeasure), required: true, max: 900, maxLines: 12, rows: 5,
         placeholder: 'z. B.\nBruchrechnung: Kürzen und Erweitern\nProzentrechnung', hint: 'Ein Thema pro Zeile – jede Zeile wird ein Aufzählungspunkt.',
         showIf: d => d.measures.includes('themen') },
-      ...(hasOther ? [{ id: 'sonstiges', type: 'textarea', label: 'Sonstiges', required: true, max: 600, maxLines: 8, rows: 3,
-        hint: 'Eine Maßnahme pro Zeile.', showIf: d => d.measures.includes('sonstiges') }] : []),
     ] },
   ];
   if (V.school || V.tutoring) sections.push({ title: 'Förderangebote', fields: [
@@ -889,7 +893,8 @@ function makeFoerderplan(key) {
       hint: 'Bei Förderzentrum oder Förderunterricht wird der Abschnitt „Anmeldung“ mit Name und Klasse angehängt.', options: [
         { v: 'keins', t: 'Keines' },
         { v: 'zentrum', t: 'Besuch des Förderzentrums', d: `${V.school} · ${FOERDER.zentrum.time} · ${FOERDER.zentrum.rooms}` },
-        { v: 'sport', t: 'Förderunterricht für Sportklassenschüler/innen' } ] }] : []),
+        { v: 'sport', t: 'Förderunterricht für Sportklassenschüler/innen', d: 'nur für Sportklassen (Klasse mit „b“)',
+          showIf: d => isSportClass(d.klasse) } ] }] : []),
     { id: 'nachhilfe', type: 'checks', label: 'Außerschulisch', options: [{ v: 'ja', t: 'Private Nachhilfe empfehlen' }] },
   ] });
   sections.push({ title: 'Abschluss', fields: [
@@ -905,10 +910,10 @@ function makeFoerderplan(key) {
     { anrede: 'w', firstName: 'Lena', lastName: 'Schäfer', klasse: '7b', fach: 'Englisch', reason: 'note',
       measures: [V.measures[0].v, 'mitarbeit', 'hausaufgaben'], themen: 'Bruchrechnung: Kürzen und Erweitern\nProzentrechnung',
       sonstiges: '', schule: V.school ? 'zentrum' : undefined, nachhilfe: [], teacher: 'Raphael Harbecke', date: '2026-12-08' },
-    { anrede: 'n', firstName: L('Marie-Sophie Annabell ', 30), lastName: L('Wolkenstein-Rodenegg ', 30), klasse: 'Q1/Q2-LK',
+    { anrede: 'n', firstName: L('Marie-Sophie Annabell ', 30), lastName: L('Wolkenstein-Rodenegg ', 30), klasse: 'Q1b/Q2LK',
       fach: L('Politik und Wirtschaft bilingual ', 30), reason: 'empfehlung', measures: V.measures.map(m => m.v),
       themen: Array.from({ length: 12 }, (_, i) => L(`Thema ${i + 1}: Wiederholung mit Übungen aus dem Arbeitsheft, Seite 12 bis 18 und Erklärvideo `, 75)).join('\n'),
-      sonstiges: Array.from({ length: 8 }, (_, i) => L(`Maßnahme ${i + 1}: wöchentliche Rückmeldung an die Fachlehrkraft per Lernplan `, 75)).join('\n'),
+      sonstiges: L('Wöchentliche Rückmeldung an die Fachlehrkraft per Lernplan und Lernvideos zum Thema ', 400),
       schule: V.school ? 'sport' : undefined, nachhilfe: ['ja'], teacher: L('Dr. Annemarie Mustermann-Schulze ', 50), date: '2026-12-31' },
   ];
 
@@ -921,6 +926,11 @@ function makeFoerderplan(key) {
       : 'Förderplan für alle weiteren Fächer – Fach frei wählbar, mit Maßnahmen und eigenen Ergänzungen.',
     sections,
     samples,
+
+    validate(d) {
+      return V.school && d.schule === 'sport' && !isSportClass(d.klasse)
+        ? { schule: 'Förderunterricht für Sportklassen gibt es nur für Klassen mit „b“.' } : {};
+    },
 
     fileName(d) {
       const part = s => (s || '').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
@@ -940,7 +950,7 @@ function makeFoerderplan(key) {
       const BODY = { size: 10.5, lead: 5.2, color: C.ink };
       const SMALL = { size: 9.5, lead: 4.6, color: C.muted };
       const measures = d.measures || [];
-      const school = V.school && d.schule && d.schule !== 'keins' ? d.schule : null;
+      const school = V.school && d.schule && d.schule !== 'keins' && (d.schule !== 'sport' || isSportClass(d.klasse)) ? d.schule : null;
       const tutoring = V.tutoring && (d.nachhilfe || []).includes('ja');
 
       const doc = new DocEngine.Doc({ title: `Förderplan ${subject} – ${name}, Klasse ${klasse}`,
@@ -973,10 +983,12 @@ function makeFoerderplan(key) {
       const chosen = V.measures.filter(m => measures.includes(m.v));
       if (!chosen.length) { p.text(ML + 8, y, '…', BODY); y += BODY.lead + 1.8; }
       for (const m of chosen) {
-        const det = m.detail ? lines(d[m.detail]) : [];
-        need(p.count(CW - 8, m.t, BODY) * BODY.lead + (det.length ? BODY.lead : 0));
+        // inline: Text direkt hinter der Maßnahme („Sonstiges: …“), sonst Aufzählung darunter
+        const det = m.detail && !m.inline ? lines(d[m.detail]) : [];
+        const head = m.inline ? [m.t, ' ', lines(d[m.detail]).join('; ') || '…'] : m.t;
+        need(p.count(CW - 8, head, BODY) * BODY.lead + (det.length ? BODY.lead : 0));
         Letter.checkbox(p, ML + 0.5, y, true);
-        y = p.para(ML + 8, y, CW - 8, m.t, BODY);
+        y = p.para(ML + 8, y, CW - 8, head, BODY);
         for (const t of det) {
           need(p.count(CW - 13, t, BODY) * BODY.lead);
           p.text(ML + 9, y, '–', { ...BODY, color: C.muted });
@@ -1220,7 +1232,7 @@ FORMS.push(...['deutsch', 'mathematik', 'latein', 'andere'].map(makeFoerderplan)
       box = h('fieldset', { class: 'field', 'data-field': f.id, 'aria-describedby': describedBy },
         h('legend', { class: 'lbl' }, f.label, f.type === 'checks' && f.options.length > 1 ? h('span', { class: 'opt' }, ' (mehrere möglich)') : optional),
         h('div', { class: 'choices' + (f.compact ? ' compact' : '') }, f.options.map(o =>
-          h('label', { class: 'choice' },
+          h('label', { class: 'choice', 'data-opt': o.v },
             h('input', { type: f.type === 'radio' ? 'radio' : 'checkbox', name: f.id, value: o.v }),
             h('span', {}, h('span', { class: 't' }, o.t), o.d ? h('span', { class: 'd' }, o.d) : null)))),
         hint, err);
@@ -1309,6 +1321,18 @@ FORMS.push(...['deutsch', 'mathematik', 'latein', 'andere'].map(makeFoerderplan)
     for (const f of allFields(form)) {
       const box = els.q.querySelector(`[data-field="${f.id}"]`);
       if (box) box.hidden = !visible(f, data);
+      // Einzelne Optionen mit showIf: ausblenden und gewählten Wert zurücksetzen
+      if (box && (f.type === 'radio' || f.type === 'checks')) for (const o of f.options) {
+        if (!o.showIf) continue;
+        const show = !!o.showIf(data);
+        box.querySelector(`[data-opt="${o.v}"]`).hidden = !show;
+        if (show) continue;
+        if (f.type === 'radio' && data[f.id] === o.v) data[f.id] = typeof f.default === 'function' ? f.default() : (f.default ?? '');
+        if (f.type === 'checks') data[f.id] = data[f.id].filter(v => v !== o.v);
+        box.querySelectorAll(`input[name="${f.id}"]`).forEach(r => {
+          r.checked = f.type === 'radio' ? r.value === data[f.id] : data[f.id].includes(r.value);
+        });
+      }
     }
     els.q.querySelectorAll('.choice').forEach(c => c.classList.toggle('checked', c.querySelector('input').checked));
     const { errors, notes } = validate(form, data);
