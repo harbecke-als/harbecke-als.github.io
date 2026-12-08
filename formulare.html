@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Formulare – Alte Landesschule</title>
+<style>
+  :root {
+    --brand: #1a3a5c; --brand-2: #2e6da4; --brand-dark: #12293f;
+    --bg: #f3f5f8; --surface: #ffffff; --line: #d9e0e8; --field-line: #b9c4d0;
+    --ink: #1d2430; --muted: #5b6573;
+    --err: #b3261e; --err-bg: #fdf0ef; --note-bg: #fff7e0; --note-line: #e8c66a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.45; }
+  a { color: var(--brand-2); }
+  button { font: inherit; }
+  :focus-visible { outline: 3px solid rgba(46,109,164,.45); outline-offset: 2px; }
+
+  .topbar { background: var(--brand); color: #fff; }
+  .topbar-inner { max-width: 1320px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: baseline;
+                  gap: 6px 14px; flex-wrap: wrap; }
+  .topbar a { color: inherit; text-decoration: none; }
+  .brand { font-weight: 700; letter-spacing: .08em; font-size: 17px; }
+  .brand-sub { opacity: .78; font-size: 14px; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 24px 20px 130px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; color: var(--brand); }
+  .lead { color: var(--muted); margin: 0 0 24px; max-width: 72ch; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  .card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line);
+          border-radius: var(--radius); padding: 20px; color: inherit; text-decoration: none;
+          transition: border-color .15s, box-shadow .15s; min-height: 150px; }
+  .card:hover, .card:focus-visible { border-color: var(--brand-2); box-shadow: 0 6px 18px rgba(26,58,92,.12); }
+  .card h2 { font-size: 18px; margin: 0 0 6px; color: var(--brand); }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .card .go { margin-top: auto; padding-top: 14px; font-weight: 600; color: var(--brand-2); }
+  .privacy { margin-top: 28px; font-size: 14px; color: var(--muted); max-width: 72ch; }
+
+  .back { display: inline-flex; align-items: center; gap: 6px; color: var(--brand-2); text-decoration: none;
+          font-weight: 600; min-height: 44px; margin-bottom: 4px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: 24px; align-items: start; }
+  @media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
+
+  .section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+             padding: 20px; margin-bottom: 16px; }
+  .section > h2 { display: flex; align-items: center; gap: 10px; font-size: 17px; margin: 0 0 16px; color: var(--brand); }
+  .num { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; display: inline-grid;
+         place-items: center; font-size: 14px; flex: none; }
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .field[hidden] { display: none; }
+  .lbl { display: block; font-weight: 600; font-size: 15px; margin: 0 0 6px; padding: 0; }
+  .opt { font-weight: 400; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .grid2 > .field { margin-bottom: 16px; }
+  .row-hint { font-size: 13.5px; color: var(--muted); margin: -10px 0 16px; }
+  .section > :last-child, .section > .grid2:last-child > .field { margin-bottom: 0; }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .section > .grid2:last-child > .field:not(:last-child) { margin-bottom: 16px; } }
+
+  input[type=text], input[type=date], select {
+    width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--field-line); border-radius: 8px;
+    font: inherit; font-size: 16px; background: #fff; color: var(--ink); -webkit-appearance: none; appearance: none; }
+  select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+           background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
+  input[type=date] { min-width: 0; }
+  input:focus, select:focus { outline: 3px solid rgba(46,109,164,.3); border-color: var(--brand-2); }
+  .invalid input, .invalid select { border-color: var(--err); background-color: var(--err-bg); }
+  .invalid .choice { border-color: var(--err); }
+  .hint { font-size: 13.5px; color: var(--muted); margin-top: 5px; }
+  .err { font-size: 14px; color: var(--err); margin-top: 5px; font-weight: 600; }
+  .err:empty { display: none; }
+
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .choices { display: grid; gap: 8px; }
+  .choices.compact { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .choice { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #c7d1dc; border-radius: 10px;
+            padding: 11px 12px; cursor: pointer; background: #fff; min-height: 46px; }
+  .choice input { margin: 2px 0 0; width: 20px; height: 20px; accent-color: var(--brand); flex: none; }
+  .choice.checked { border-color: var(--brand-2); background: #eef4fb; box-shadow: inset 0 0 0 1px var(--brand-2); }
+  .choice .t { font-weight: 600; }
+  .choice .d { display: block; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+
+  .rows { display: grid; gap: 8px; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) 46px; gap: 8px; }
+  .row.invalid input, .row.invalid select { border-color: var(--err); }
+  /* Schmaler Fächerblock (Handy, iPad quer mit Vorschau): Bewertung unter dem Fach in voller Breite */
+  .rows { container-type: inline-size; }
+  @container (max-width: 540px) {
+    .row { grid-template-columns: minmax(0, 1fr) 46px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .row select { grid-column: 1 / -1; grid-row: 2; }
+    .row .icon-btn { grid-column: 2; grid-row: 1; }
+  }
+  @media (max-width: 560px) { /* Rückfall für Browser ohne Container-Queries */
+    .row { grid-template-columns: minmax(0, 1fr) 46px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .row select { grid-column: 1 / -1; grid-row: 2; }
+    .row .icon-btn { grid-column: 2; grid-row: 1; }
+  }
+  .icon-btn { width: 46px; height: 46px; border: 1px solid #c7d1dc; border-radius: 8px; background: #fff;
+              color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+  .icon-btn:hover { color: var(--err); border-color: var(--err); }
+  .icon-btn:disabled { opacity: .35; cursor: default; color: var(--muted); border-color: #c7d1dc; }
+  .add-row { margin-top: 10px; }
+  @media (max-width: 400px) { main { padding-left: 12px; padding-right: 12px; } .section { padding: 16px 14px; } }
+
+  .btn { min-height: 48px; padding: 0 18px; border-radius: 10px; font-weight: 600; cursor: pointer;
+         border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .btn-secondary { background: #fff; color: var(--brand); border-color: var(--field-line); }
+  .btn-secondary:hover { border-color: var(--brand-2); }
+  .btn-ghost { background: transparent; color: var(--muted); }
+  .btn-ghost:hover { color: var(--ink); }
+
+  .preview-pane { position: sticky; top: 16px; }
+  .preview-head { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 0 10px; }
+  .preview-head h2 { font-size: 15px; margin: 0; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .preview-head span { font-size: 13.5px; color: var(--muted); }
+  .preview-pages { display: grid; gap: 16px; max-height: calc(100vh - 190px); overflow: auto; padding: 4px 4px 12px;
+                   -webkit-overflow-scrolling: touch; }
+  @media (max-width: 1020px) { .preview-pane { position: static; } .preview-pages { max-height: none; overflow: visible; } }
+  .sheet { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 8px 22px rgba(0,0,0,.07); aspect-ratio: 210 / 297; }
+  .sheet svg { display: block; width: 100%; height: 100%; }
+  .notes { background: var(--note-bg); border: 1px solid var(--note-line); border-radius: 10px; padding: 10px 14px;
+           font-size: 14px; margin: 0 0 12px; }
+  .notes:empty { display: none; }
+  .notes p { margin: 0; }
+  .notes p + p { margin-top: 4px; }
+
+  .actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(255,255,255,.96);
+               border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.06);
+               padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
+  .actionbar-inner { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .actionbar .status { flex: 1 1 220px; font-size: 14.5px; color: var(--muted); min-width: 0; }
+  .actionbar .status.bad { color: var(--err); font-weight: 600; }
+  .actionbar .status.good { color: #1e6b3a; font-weight: 600; }
+  @media (max-width: 560px) {
+    .actionbar { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+    .actionbar-inner { gap: 8px; }
+    .actionbar .btn { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: 15px; white-space: nowrap; }
+    .actionbar .btn-primary { flex-grow: 1.8; }
+    .actionbar .status { flex-basis: 100%; font-size: 14px; }
+    .actionbar .status:not(.bad):not(.good) { display: none; }
+  }
+
+  .check { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .check li { margin: 3px 0; }
+  .check .pass { color: #1e6b3a; } .check .fail { color: var(--err); font-weight: 600; }
+
+  #print-root { display: none; }
+  @media print {
+    @page { size: A4; margin: 0; }
+    html, body { background: #fff; }
+    body > *:not(#print-root) { display: none !important; }
+    #print-root { display: block; }
+    #print-root svg { display: block; width: 210mm; height: 297mm; break-after: page; page-break-after: always;
+                      -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #print-root svg:last-child { break-after: auto; page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#">ALTE LANDESSCHULE</a>
+    <span class="brand-sub">Formulare für das Kollegium</span>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<div id="print-root" aria-hidden="true"></div>
+
+<script>
+/* =====================================================================
+   Block 1: DocEngine
+   Ein Seitenlayout (Einheiten: mm, Ursprung oben links, y = Grundlinie)
+   wird in zwei Ausgaben übersetzt: PDF-Bytes und SVG (Vorschau/Druck).
+   Schriften: PDF-Standardschriften Helvetica / Helvetica-Bold mit
+   WinAnsi-Kodierung. Jeder PDF-Reader bringt sie mit, deshalb ist kein
+   Einbetten nötig und das Layout ist überall identisch. Zeilenumbruch
+   und Blocksatz rechnet die Engine selbst mit den Original-Zeichenbreiten.
+   ===================================================================== */
+const DocEngine = (() => {
+  'use strict';
+  const PT = 72 / 25.4;               // Punkt je Millimeter
+  const PAGE_W = 210, PAGE_H = 297;   // A4
+
+  // Zeichenbreiten (1/1000 em) der WinAnsi-Codes 32–255, Adobe-AFM-Werte
+  const WIDTHS = {
+    R: [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],
+    B: [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556],
+  };
+  // Unicode → WinAnsi für den Bereich 0x80–0x9F
+  const WINANSI = {
+    0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87,
+    0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91,
+    0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98,
+    0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F,
+  };
+  // Zeichen ohne WinAnsi-Entsprechung und ohne zerlegbaren Akzent
+  const FALLBACK = { 'Ł': 'L', 'ł': 'l', 'ı': 'i', 'Đ': 'D', 'đ': 'd', 'Ħ': 'H', 'ħ': 'h',
+                     '‐': '-', '‑': '-', '‒': '-', '−': '-', '′': "'", '″': '"' };
+
+  function code(ch) {
+    const c = ch.codePointAt(0);
+    if (c >= 32 && c <= 126) return c;
+    if (c >= 0xA0 && c <= 0xFF) return c;
+    return WINANSI[c] ?? null;
+  }
+  function mapChar(ch) {
+    if (code(ch) !== null) return ch;
+    if (FALLBACK[ch]) return FALLBACK[ch];
+    const base = ch.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (base && base !== ch && [...base].every(c => code(c) !== null)) return base;
+    return '?';
+  }
+  /** Text in darstellbare Zeichen überführen (Leerraum normalisiert). */
+  function clean(s) {
+    const src = String(s ?? '').normalize('NFC').replace(/\s+/g, ' ');
+    let out = '';
+    for (const ch of src) out += mapChar(ch);
+    return out;
+  }
+  /** Zeichen, die ersetzt werden müssen: [{from, to}] ('?' = nicht darstellbar). */
+  function substitutions(s) {
+    const res = [], seen = new Set();
+    for (const ch of String(s ?? '').normalize('NFC')) {
+      if (/\s/.test(ch) || code(ch) !== null || seen.has(ch)) continue;
+      seen.add(ch); res.push({ from: ch, to: mapChar(ch) });
+    }
+    return res;
+  }
+  /** Breite in mm eines bereits bereinigten Textes. */
+  function width(s, f = 'R', size = 10) {
+    const w = WIDTHS[f]; let sum = 0;
+    for (const ch of s) { const c = code(ch); sum += c === null ? 556 : w[c - 32]; }
+    return sum / 1000 * size / PT;
+  }
+
+  // Inhalt: 'Text' | {b:'fett'} | {r:'normal'} | Array davon
+  function toRuns(content, f) {
+    const arr = Array.isArray(content) ? content : [content];
+    const runs = [];
+    for (const x of arr) {
+      if (x === null || x === undefined || x === false) continue;
+      if (typeof x === 'object') runs.push({ t: clean(x.b ?? x.r ?? ''), f: x.b !== undefined ? 'B' : 'R' });
+      else runs.push({ t: clean(x), f });
+    }
+    return runs;
+  }
+  function toWords(runs) {
+    const words = []; let cur = [];
+    for (const r of runs) {
+      r.t.split(' ').forEach((p, i) => {
+        if (i > 0 && cur.length) { words.push(cur); cur = []; }
+        if (p) cur.push({ t: p, f: r.f });
+      });
+    }
+    if (cur.length) words.push(cur);
+    return words;
+  }
+  function layout(words, maxW, size) {
+    const sp = width(' ', 'R', size);
+    const lines = []; let line = [], lw = 0;
+    for (const w of words) {
+      const ww = w.reduce((s, p) => s + width(p.t, p.f, size), 0);
+      if (line.length && lw + sp + ww > maxW + 1e-6) { lines.push({ words: line, w: lw }); line = []; lw = 0; }
+      lw += (line.length ? sp : 0) + ww;
+      line.push({ pieces: w, w: ww });
+    }
+    if (line.length) lines.push({ words: line, w: lw });
+    return { lines, sp };
+  }
+
+  class Page {
+    constructor(doc) { this.doc = doc; this.ops = []; }
+    _place(x, y, line, size, color, gap) {
+      let cx = x;
+      line.words.forEach((w, i) => {
+        if (i) cx += gap;
+        for (const p of w.pieces) {
+          const pw = width(p.t, p.f, size);
+          this.ops.push({ k: 't', x: cx, y, s: p.t, f: p.f, size, color, w: pw });
+          cx += pw;
+        }
+      });
+    }
+    /** Einzeilig an Grundlinie y; align: left | right | center. Gibt Breite zurück. */
+    text(x, y, content, o = {}) {
+      const size = o.size ?? 10;
+      const { lines, sp } = layout(toWords(toRuns(content, o.f ?? 'R')), Infinity, size);
+      if (!lines.length) return 0;
+      const L = lines[0];
+      const sx = o.align === 'right' ? x - L.w : o.align === 'center' ? x - L.w / 2 : x;
+      this._place(sx, y, L, size, o.color ?? '#000000', sp);
+      return L.w;
+    }
+    /** Wie text(), aber höchstens maxW breit: verkleinert bis o.min (Standard 75 %), sonst Warnung. */
+    fit(x, y, maxW, content, o = {}) {
+      const f = o.f ?? 'R', min = o.min ?? (o.size ?? 10) * 0.75;
+      const words = toWords(toRuns(content, f));
+      const measure = s => layout(words, Infinity, s).lines[0]?.w ?? 0;
+      let size = o.size ?? 10;
+      while (size > min && measure(size) > maxW) size = Math.max(min, Math.round((size - 0.25) * 100) / 100);
+      if (measure(size) > maxW + 0.01) this.doc.warn(`Text zu lang für ${Math.round(maxW)} mm: „${words.map(w => w.map(p => p.t).join('')).join(' ')}“`);
+      return this.text(x, y, content, { ...o, size });
+    }
+    /** Absatz mit Umbruch ab Grundlinie y; gibt die Grundlinie der Folgezeile zurück. */
+    para(x, y, w, content, o = {}) {
+      const size = o.size ?? 10, lead = o.lead ?? size / PT * 1.4;
+      const { lines, sp } = layout(toWords(toRuns(content, o.f ?? 'R')), w, size);
+      lines.forEach((L, i) => {
+        let gap = sp;
+        if (o.align === 'justify' && i < lines.length - 1 && L.words.length > 1) gap = sp + (w - L.w) / (L.words.length - 1);
+        this._place(x, y + i * lead, L, size, o.color ?? '#000000', gap);
+      });
+      return y + lines.length * lead;
+    }
+    /** Anzahl Zeilen, die para() erzeugen würde. */
+    count(w, content, o = {}) {
+      return layout(toWords(toRuns(content, o.f ?? 'R')), w, o.size ?? 10).lines.length;
+    }
+    line(x1, y1, x2, y2, o = {}) {
+      this.ops.push({ k: 'l', x1, y1, x2, y2, lw: o.w ?? 0.5, color: o.color ?? '#000000', dash: o.dash ?? null });
+    }
+    rect(x, y, w, h, o = {}) {
+      this.ops.push({ k: 'r', x, y, w, h, fill: o.fill ?? null, stroke: o.stroke ?? null, lw: o.w ?? 0.5 });
+    }
+    circle(cx, cy, r, o = {}) { this.ops.push({ k: 'c', cx, cy, r, fill: o.fill ?? '#000000' }); }
+  }
+
+  class Doc {
+    constructor(meta = {}) { this.meta = meta; this.pages = []; this.warnings = []; }
+    addPage() { const p = new Page(this); this.pages.push(p); return p; }
+    warn(msg) { this.warnings.push(msg); }
+  }
+
+  // ---------- PDF ----------
+  const n = v => { const r = Math.round(v * 100) / 100; return Object.is(r, -0) ? '0' : String(r); };
+  const rgb = hex => [1, 3, 5].map(i => n(parseInt(hex.slice(i, i + 2), 16) / 255)).join(' ');
+  function pdfString(s) {
+    let o = '(';
+    for (const ch of s) {
+      const c = code(ch) ?? 63;
+      if (c === 40 || c === 41 || c === 92) o += '\\' + String.fromCharCode(c);
+      else if (c < 32 || c > 126) o += '\\' + c.toString(8).padStart(3, '0');
+      else o += String.fromCharCode(c);
+    }
+    return o + ')';
+  }
+  function pdfText(s) { // Info-Dictionary: UTF-16BE mit BOM
+    let h = '<FEFF';
+    for (let i = 0; i < s.length; i++) h += s.charCodeAt(i).toString(16).padStart(4, '0').toUpperCase();
+    return h + '>';
+  }
+  function pdfDate(d) {
+    const p = x => String(x).padStart(2, '0');
+    return `(D:${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())})`;
+  }
+  function contentStream(page) {
+    const Y = y => (PAGE_H - y) * PT;
+    const out = [];
+    for (const o of page.ops) {
+      if (o.k === 't') {
+        out.push(`BT /${o.f === 'B' ? 'F2' : 'F1'} ${n(o.size)} Tf ${rgb(o.color)} rg ${n(o.x * PT)} ${n(Y(o.y))} Td ${pdfString(o.s)} Tj ET`);
+      } else if (o.k === 'l') {
+        const dash = o.dash ? `[${o.dash.map(d => n(d * PT)).join(' ')}] 0 d ` : '';
+        out.push(`q ${n(o.lw)} w ${rgb(o.color)} RG ${dash}${n(o.x1 * PT)} ${n(Y(o.y1))} m ${n(o.x2 * PT)} ${n(Y(o.y2))} l S Q`);
+      } else if (o.k === 'r') {
+        const op = o.fill && o.stroke ? 'B' : o.fill ? 'f' : 'S';
+        out.push(`q ${o.fill ? rgb(o.fill) + ' rg ' : ''}${o.stroke ? rgb(o.stroke) + ' RG ' + n(o.lw) + ' w ' : ''}` +
+                 `${n(o.x * PT)} ${n(Y(o.y + o.h))} ${n(o.w * PT)} ${n(o.h * PT)} re ${op} Q`);
+      } else if (o.k === 'c') {
+        const k = 0.5523 * o.r, x = o.cx, y = o.cy, r = o.r;
+        const P = (a, b) => `${n(a * PT)} ${n(Y(b))}`;
+        out.push(`q ${rgb(o.fill)} rg ${P(x + r, y)} m ${P(x + r, y - k)} ${P(x + k, y - r)} ${P(x, y - r)} c ` +
+                 `${P(x - k, y - r)} ${P(x - r, y - k)} ${P(x - r, y)} c ${P(x - r, y + k)} ${P(x - k, y + r)} ${P(x, y + r)} c ` +
+                 `${P(x + k, y + r)} ${P(x + r, y + k)} ${P(x + r, y)} c f Q`);
+      }
+    }
+    return out.join('\n');
+  }
+  /** Erzeugt ein PDF 1.4 als Uint8Array. */
+  function toPDF(doc) {
+    const objs = [];
+    const add = s => { objs.push(s); return objs.length; };
+    const catalog = add(''), pages = add('');
+    const f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    const f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const now = doc.meta.date instanceof Date ? doc.meta.date : new Date();
+    const info = add(`<< /Title ${pdfText(doc.meta.title || 'Dokument')} /Author ${pdfText(doc.meta.author || '')} ` +
+                     `/Subject ${pdfText(doc.meta.subject || '')} /Producer ${pdfText('ALS Formulare')} ` +
+                     `/CreationDate ${pdfDate(now)} >>`);
+    const kids = [];
+    for (const page of doc.pages) {
+      const c = contentStream(page);
+      const cid = add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+      kids.push(add(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${n(PAGE_W * PT)} ${n(PAGE_H * PT)}] ` +
+                    `/Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cid} 0 R >>`));
+    }
+    objs[catalog - 1] = `<< /Type /Catalog /Pages ${pages} 0 R /Lang (de-DE) ` +
+                        `/ViewerPreferences << /DisplayDocTitle true /PrintScaling /None >> >>`;
+    objs[pages - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
+
+    let s = '%PDF-1.4\n%âãÏÓ\n';
+    const offsets = [];
+    objs.forEach((o, i) => { offsets.push(s.length); s += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+    const xref = s.length;
+    s += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+    for (const off of offsets) s += String(off).padStart(10, '0') + ' 00000 n \n';
+    let id = '';
+    for (let i = 0; i < 16; i++) id += Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
+    s += `trailer\n<< /Size ${objs.length + 1} /Root ${catalog} 0 R /Info ${info} 0 R /ID [<${id}> <${id}>] >>\n` +
+         `startxref\n${xref}\n%%EOF\n`;
+    const bytes = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i) & 0xFF;
+    return bytes;
+  }
+
+  // ---------- SVG ----------
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const m = v => String(Math.round(v * 1000) / 1000);
+  /** SVG einer Seite. physical: true → Größe 210 × 297 mm (Druck). */
+  function toSVG(page, physical = false) {
+    const parts = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAGE_W} ${PAGE_H}"` +
+      (physical ? ` width="${PAGE_W}mm" height="${PAGE_H}mm"` : '') +
+      ` font-family="Helvetica, Arial, 'Liberation Sans', 'Nimbus Sans', sans-serif" text-rendering="geometricPrecision">` +
+      `<rect width="${PAGE_W}" height="${PAGE_H}" fill="#ffffff"/>`];
+    for (const o of page.ops) {
+      if (o.k === 't') {
+        // textLength hält jedes Wort exakt auf PDF-Breite, auch bei Ersatzschriften
+        const tl = [...o.s].length > 1 ? ` textLength="${m(o.w)}" lengthAdjust="spacingAndGlyphs"` : '';
+        parts.push(`<text x="${m(o.x)}" y="${m(o.y)}" font-size="${m(o.size / PT)}"` +
+                   `${o.f === 'B' ? ' font-weight="700"' : ''} fill="${o.color}"${tl}>${esc(o.s)}</text>`);
+      } else if (o.k === 'l') {
+        parts.push(`<line x1="${m(o.x1)}" y1="${m(o.y1)}" x2="${m(o.x2)}" y2="${m(o.y2)}" stroke="${o.color}" ` +
+                   `stroke-width="${m(o.lw / PT)}"${o.dash ? ` stroke-dasharray="${o.dash.map(m).join(' ')}"` : ''}/>`);
+      } else if (o.k === 'r') {
+        parts.push(`<rect x="${m(o.x)}" y="${m(o.y)}" width="${m(o.w)}" height="${m(o.h)}" fill="${o.fill || 'none'}"` +
+                   `${o.stroke ? ` stroke="${o.stroke}" stroke-width="${m(o.lw / PT)}"` : ''}/>`);
+      } else if (o.k === 'c') {
+        parts.push(`<circle cx="${m(o.cx)}" cy="${m(o.cy)}" r="${m(o.r)}" fill="${o.fill}"/>`);
+      }
+    }
+    parts.push('</svg>');
+    return parts.join('');
+  }
+
+  return { Doc, PAGE_W, PAGE_H, clean, substitutions, width, toPDF, toSVG };
+})();
+</script>
+
+<script>
+/* =====================================================================
+   Block 2: Schuldaten, Briefbogen und Formulare
+   Neues Formular: ein Objekt in FORMS ergänzen (siehe README).
+   ===================================================================== */
+const CONFIG = {
+  school: {
+    name: 'ALTE LANDESSCHULE',
+    sub: 'Gymnasium des Landkreises Waldeck-Frankenberg',
+    claim: 'Mehr ALS Schule',
+    short: 'Alte Landesschule',
+    street: 'Solinger Str. 54',
+    city: '34497 Korbach',
+    phone: '05631 2071',
+    fax: '05631 4414',
+    mail: 'sekretariat@alte-landesschule.de',
+    web: 'www.alte-landesschule.de',
+  },
+  // Stand Vorlage 05/2021 – bei Personalwechsel hier anpassen
+  headOfSchool: { name: 'Christoph Aßmann', role: 'Schulleiter' },
+  office: ['Verena Hasecke', 'Cornelia Götte', 'Daniela Biedenkapp'],
+  subjects: ['Deutsch', 'Mathematik', 'Englisch', 'Französisch', 'Latein', 'Spanisch', 'Biologie', 'Chemie',
+             'Physik', 'Informatik', 'Geschichte', 'Erdkunde', 'Politik und Wirtschaft', 'Evangelische Religion',
+             'Katholische Religion', 'Ethik', 'Kunst', 'Musik', 'Sport', 'Darstellendes Spiel'],
+};
+
+/** Einheitlicher Briefbogen (DIN 5008, Form B) für alle Formulare. */
+const Letter = {
+  C: { ink: '#1d2430', muted: '#5b6573', brand: '#1a3a5c', accent: '#2e6da4', light: '#eef3f8', rule: '#c5cfda' },
+  ML: 25, MR: 190,
+  fmtDate(iso) {
+    const mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return mt ? `${mt[3]}.${mt[2]}.${mt[1]}` : '';
+  },
+  todayISO() {
+    const d = new Date(), p = x => String(x).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  },
+  head(p) {
+    const { C, ML, MR } = Letter, S = CONFIG.school;
+    p.text(ML, 19, S.name, { f: 'B', size: 19, color: C.brand });
+    p.text(ML, 25, S.sub, { size: 9, color: C.muted });
+    p.text(MR, 25, S.claim, { f: 'B', size: 9, color: C.accent, align: 'right' });
+    p.line(ML, 29, MR, 29, { w: 0.75, color: C.brand });
+  },
+  foldMarks(p) {
+    const c = Letter.C.rule;
+    p.line(4, 105, 9, 105, { w: 0.4, color: c });
+    p.line(4, 148.5, 7, 148.5, { w: 0.4, color: c });
+    p.line(4, 210, 9, 210, { w: 0.4, color: c });
+  },
+  /** Anschriftfeld: Rücksendeangabe + bis zu 6 Zeilen Anschrift. */
+  address(p, lines) {
+    const { C, ML } = Letter, S = CONFIG.school;
+    const w = p.text(ML, 59.5, `${S.short} · ${S.street} · ${S.city}`, { size: 7, color: C.muted });
+    p.line(ML, 60.6, ML + w, 60.6, { w: 0.3, color: C.muted });
+    // Anschriftzone nach DIN 5008: 80 mm Schreibbreite ab Fensterkante + 5 mm
+    lines.slice(0, 6).forEach((l, i) => p.fit(ML, 67 + i * 4.6, 78, l, { size: 10.5, color: C.ink }));
+  },
+  /** Informationsblock rechts; rows: [label, wert | [werte]] oder null für Abstand. */
+  infoBlock(p, rows) {
+    const { C } = Letter;
+    let y = 50;
+    for (const r of rows) {
+      if (!r) { y += 2.6; continue; }
+      const vals = Array.isArray(r[1]) ? r[1] : [r[1]];
+      p.text(125, y, r[0], { size: 7.5, color: C.muted });
+      vals.forEach((v, i) => p.text(147, y + i * 4.1, v, { size: 8, color: C.ink }));
+      y += vals.length * 4.1;
+    }
+  },
+  runningHead(p, content) {
+    const { C, ML, MR } = Letter;
+    const w = p.text(ML, 16, CONFIG.school.name, { f: 'B', size: 9, color: C.brand });
+    p.fit(MR, 16, MR - ML - w - 6, content, { size: 8, min: 6, color: C.muted, align: 'right' });
+    p.line(ML, 19, MR, 19, { w: 0.5, color: C.rule });
+  },
+  footer(p, nr, total) {
+    const { C, ML, MR } = Letter, S = CONFIG.school;
+    p.line(ML, 281, MR, 281, { w: 0.4, color: C.rule });
+    const w = p.text(MR, 285.5, `Seite ${nr} von ${total}`, { size: 7, color: C.muted, align: 'right' });
+    p.fit(ML, 285.5, MR - ML - w - 6, `${S.short} · ${S.street} · ${S.city} · Telefon ${S.phone} · ${S.mail}`,
+          { size: 7, color: C.muted });
+  },
+};
+
+const FORMS = [
+  {
+    id: 'mahnung',
+    title: 'Mitteilung zum Leistungsstand (Mahnung Sek I)',
+    description: 'Elternbrief bei mangelhaften, ungenügenden oder nur schwach ausreichenden Leistungen – mit Hinweisen zur Versetzung und Rückmeldeabschnitt.',
+    sections: [
+      { title: 'Schülerin / Schüler', fields: [
+        { id: 'childType', type: 'radio', label: 'Anrede im Brief', required: true, compact: true, default: '', options: [
+          { v: 'tochter', t: 'Tochter' }, { v: 'sohn', t: 'Sohn' }, { v: 'kind', t: 'Kind', d: 'neutral' } ] },
+        { row: [
+          { id: 'firstName', type: 'text', label: 'Vorname', required: true, max: 30, autocomplete: 'off' },
+          { id: 'lastName', type: 'text', label: 'Nachname', required: true, max: 30, autocomplete: 'off' } ] },
+        { id: 'klasse', type: 'text', label: 'Klasse', required: true, max: 8, placeholder: 'z. B. 8c', width: 'short' },
+      ] },
+      { title: 'Empfänger', fields: [
+        { id: 'recipient', type: 'radio', label: 'Der Brief richtet sich an', required: true, default: 'eltern', options: [
+          { v: 'eltern', t: 'Frau und Herrn …', d: 'Sehr geehrte Frau …, sehr geehrter Herr …' },
+          { v: 'familie', t: 'Familie …', d: 'Sehr geehrte Familie …' },
+          { v: 'frau', t: 'Nur Frau …' },
+          { v: 'herr', t: 'Nur Herrn …' },
+          { v: 'neutral', t: 'Erziehungsberechtigte (ohne Namen)' } ] },
+        { row: [
+          { id: 'nameFrau', type: 'text', label: 'Nachname der Frau', required: true, max: 35,
+            hint: 'Titel möglich, z. B. Dr. Muster', showIf: d => ['eltern', 'frau'].includes(d.recipient) },
+          { id: 'nameHerr', type: 'text', label: 'Nachname des Herrn', required: true, max: 35,
+            showIf: d => ['eltern', 'herr'].includes(d.recipient) } ] },
+        { id: 'nameFamilie', type: 'text', label: 'Familienname', required: true, max: 35,
+          showIf: d => d.recipient === 'familie' },
+        { row: [
+          { id: 'street', type: 'text', label: 'Straße und Hausnummer', max: 45, autocomplete: 'off' },
+          { id: 'city', type: 'text', label: 'PLZ und Ort', max: 45, autocomplete: 'off' } ],
+          hint: 'Anschrift ist optional – nötig nur für den Versand im Fensterumschlag.' },
+      ] },
+      { title: 'Leistungen', fields: [
+        { id: 'grades', type: 'rows', label: 'Betroffene Fächer', required: true, max: 8, addLabel: 'Weiteres Fach',
+          columns: [
+            { id: 'subject', type: 'text', placeholder: 'Fach', list: CONFIG.subjects, max: 35 },
+            { id: 'level', type: 'select', placeholder: 'Bewertung wählen', options: [
+              { v: '6', t: 'ungenügend (Note 6)' }, { v: '5', t: 'mangelhaft (Note 5)' },
+              { v: '4-', t: 'nur schwach ausreichend' } ] } ] },
+      ] },
+      { title: 'Versetzung', fields: [
+        { id: 'promotion', type: 'radio', label: 'Einschätzung', required: true, default: '', options: [
+          { v: 'stable', t: 'Noch nicht unmittelbar gefährdet', d: 'Das Notenbild darf sich nicht verschlechtern – für eine weitere Fünf wäre kein Ausgleich vorhanden.' },
+          { v: 'risk', t: 'Versetzung gefährdet', d: 'Die Versetzung am Ende des Schuljahres ist gefährdet.' } ] },
+      ] },
+      { title: 'Abschluss', fields: [
+        { row: [
+          { id: 'teacher', type: 'text', label: 'Klassenleitung', required: true, max: 50, placeholder: 'Vor- und Nachname',
+            hint: 'Erscheint unter der Unterschriftslinie.' },
+          { id: 'date', type: 'date', label: 'Datum des Briefs', required: true, default: () => Letter.todayISO() } ] },
+      ] },
+    ],
+
+    validate(d) {
+      const errors = {};
+      const seen = new Map();
+      d.grades.forEach((g, i) => {
+        const key = (g.subject || '').trim().toLowerCase();
+        if (!key) return;
+        if (seen.has(key)) errors.grades = `„${g.subject.trim()}“ ist doppelt eingetragen.`;
+        seen.set(key, i);
+      });
+      return errors;
+    },
+
+    fileName(d) {
+      const part = s => (s || '').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+      return ['Mahnung', part(d.lastName), part(d.firstName), part(d.klasse), d.date].filter(Boolean).join('_') + '.pdf';
+    },
+
+    render(d) {
+      const { C, ML, MR } = Letter, CW = MR - ML;
+      const S = CONFIG.school;
+      const val = s => (s || '').trim();
+      const name = [val(d.firstName), val(d.lastName)].filter(Boolean).join(' ') || '…';
+      const klasse = val(d.klasse) || '…';
+      const date = Letter.fmtDate(d.date) || '…';
+      const nf = val(d.nameFrau) || '…', nh = val(d.nameHerr) || '…', nfam = val(d.nameFamilie) || '…';
+      const BODY = { size: 10.5, lead: 5.2, color: C.ink };
+
+      let addr, salutation;
+      switch (d.recipient) {
+        case 'familie': addr = [`Familie ${nfam}`]; salutation = [`Sehr geehrte Familie ${nfam},`]; break;
+        case 'frau': addr = [`Frau ${nf}`]; salutation = [`Sehr geehrte Frau ${nf},`]; break;
+        case 'herr': addr = [`Herrn ${nh}`]; salutation = [`Sehr geehrter Herr ${nh},`]; break;
+        case 'neutral': addr = ['An die Erziehungsberechtigten von', name]; salutation = ['Sehr geehrte Erziehungsberechtigte,']; break;
+        default:
+          addr = nf === nh ? [`Frau und Herrn ${nf}`] : [`Frau ${nf}`, `Herrn ${nh}`];
+          salutation = [`Sehr geehrte Frau ${nf},`, `sehr geehrter Herr ${nh},`];
+      }
+      if (val(d.street)) addr.push(val(d.street));
+      if (val(d.city)) addr.push(val(d.city));
+      const child = { sohn: 'Ihres Sohnes', tochter: 'Ihrer Tochter', kind: 'Ihres Kindes' }[d.childType] || 'Ihres Sohnes / Ihrer Tochter';
+
+      const doc = new DocEngine.Doc({ title: `Mitteilung zum Leistungsstand – ${name}, Klasse ${klasse}`,
+                                      subject: 'Mitteilung zum Leistungsstand', author: S.short });
+
+      // ---------- Seite 1: Brief ----------
+      const p = doc.addPage();
+      Letter.head(p);
+      Letter.foldMarks(p);
+      Letter.address(p, addr);
+      Letter.infoBlock(p, [
+        ['Telefon', S.phone], ['Telefax', S.fax], ['E-Mail', S.mail], ['Internet', S.web], null,
+        ['Auskunft erteilen', CONFIG.office], null, ['Datum', date],
+      ]);
+
+      let y = 103;
+      y = p.para(ML, y, CW, `Mitteilung zum Leistungsstand von ${name}, Klasse ${klasse}`, { ...BODY, f: 'B' });
+      y += 4;
+      for (const s of salutation) { p.text(ML, y, s, BODY); y += BODY.lead; }
+      y += 3;
+      y = p.para(ML, y, CW, ['wir müssen Sie leider darauf hinweisen, dass die Leistungen ', child, ' ', { b: name },
+                             ', Klasse ', { b: klasse }, ', in den folgenden Fächern wie folgt zu bewerten sind:'],
+                 { ...BODY, align: 'justify' });
+
+      // Fächertabelle: 6 vor 5 vor schwach ausreichend
+      const LEVEL = { '6': 'ungenügend (Note 6)', '5': 'mangelhaft (Note 5)', '4-': 'nur schwach ausreichend' };
+      const ORDER = { '6': 0, '5': 1, '4-': 2 };
+      const rows = d.grades.filter(g => val(g.subject) || g.level)
+                    .map((g, i) => ({ s: val(g.subject) || '…', l: LEVEL[g.level] || '…', o: ORDER[g.level] ?? 3, i }))
+                    .sort((a, b) => a.o - b.o || a.i - b.i);
+      if (!rows.length) rows.push({ s: '…', l: '…' });
+      const colB = ML + 82;
+      let t = y - 1;
+      p.rect(ML, t, CW, 7, { fill: C.light });
+      p.text(ML + 4, t + 4.6, 'Fach', { f: 'B', size: 8.5, color: C.muted });
+      p.text(colB, t + 4.6, 'Leistungsstand', { f: 'B', size: 8.5, color: C.muted });
+      t += 7;
+      for (const r of rows) {
+        p.fit(ML + 4, t + 5.1, colB - ML - 8, r.s, { size: 10.5, color: C.ink });
+        p.text(colB, t + 5.1, r.l, { f: 'B', size: 10.5, color: C.ink });
+        t += 7.5;
+        p.line(ML, t, MR, t, { w: 0.4, color: C.rule });
+      }
+      y = t + 7;
+
+      // Versetzung
+      const PROMO = {
+        stable: 'Die Versetzung ist damit zwar noch nicht unmittelbar gefährdet, das Notenbild darf sich aber nicht verschlechtern (siehe Seite 2), weil für eine eventuelle Fünf kein Ausgleich vorhanden wäre.',
+        risk: 'Die Versetzung am Ende des Schuljahres ist somit gefährdet.',
+      };
+      const promo = PROMO[d.promotion] || '…';
+      const boxH = p.count(CW - 11, { b: promo }, BODY) * BODY.lead + 5.6;
+      p.rect(ML, y, CW, boxH, { fill: C.light });
+      p.rect(ML, y, 1.4, boxH, { fill: C.brand });
+      p.para(ML + 6, y + 6.4, CW - 11, { b: promo }, BODY);
+      y += boxH + 8;
+
+      y = p.para(ML, y, CW, 'Was nun zu tun ist, sollten Sie mit den betroffenen Fachlehrern und mit dem Klassenlehrer eingehend beraten. Dabei muss ein individueller, passgenauer Weg gefunden werden, der Ihrem Kind gerecht wird und seine weitere Entwicklung bestmöglich fördert.',
+                 { ...BODY, align: 'justify' });
+      y += 2;
+      y = p.para(ML, y, CW, 'Die wichtigsten Hinweise zur Versetzung finden Sie auf Seite 2.', BODY);
+      if (y > 276) doc.warn('Seite 1: Inhalt reicht in die Fußzeile.');
+      Letter.footer(p, 1, 2);
+
+      // ---------- Seite 2: Hinweise, Unterschriften, Rückmeldung ----------
+      const q = doc.addPage();
+      Letter.runningHead(q, `Mitteilung zum Leistungsstand · ${name}, Klasse ${klasse}`);
+      const SMALL = { size: 10, lead: 4.85, color: C.ink, align: 'justify' };
+      y = 31;
+      q.text(ML, y, 'Dazu sollten Sie Folgendes wissen:', { f: 'B', size: 11, color: C.brand });
+      y += 8;
+      const items = [
+        'Schüler, die zum zweiten Mal in einer Klasse oder in zwei aufeinanderfolgenden Klassen nicht versetzt werden, müssen die Schule verlassen.',
+        'Schüler können während ihrer Schullaufbahn zweimal, davon einmal in der gymnasialen Oberstufe in die nächstniedrigere Klasse freiwillig zurücktreten. Ein Rücktritt in eine Klasse, die wiederholt wird, oder in eine Klasse, die wiederholt wurde, ist nicht zulässig. Der Rücktritt kann nur bis zu zwei Monate vor dem Termin der Zeugnisausgabe erfolgen und ist von den Erziehungsberechtigten bei der Klassenkonferenz schriftlich zu beantragen.',
+        'Es kann im Einzelfall für die Entwicklung von Schülerinnen und Schülern besser sein, zu einer anderen Schulform zu wechseln.',
+        'Die wichtigsten Versetzungsbestimmungen lauten:',
+      ];
+      items.forEach((txt, i) => {
+        q.text(ML, y, `${i + 1})`, { f: 'B', size: 10, color: C.brand });
+        y = q.para(ML + 7, y, CW - 7, txt, SMALL) + 1.8;
+      });
+      const rules = [
+        'Eine Hauptfach-Fünf muss entweder durch eine Hauptfach-Zwei oder zwei Hauptfach-Dreien ausgeglichen werden.',
+        'Eine Nebenfach-Fünf muss durch eine Zwei oder zwei Dreien ausgeglichen werden.',
+        'Mehr als zwei Fünfen können nicht ausgeglichen werden.',
+        'Zwei Hauptfach-Fünfen können nicht ausgeglichen werden.',
+      ];
+      y -= 0.4;
+      for (const r of rules) {
+        q.circle(ML + 9.2, y - 1.25, 0.7, { fill: C.brand });
+        y = q.para(ML + 12.5, y, CW - 12.5, r, SMALL) + 0.6;
+      }
+      y += 4;
+      y = q.para(ML, y, CW, 'Bitte bestätigen Sie die Kenntnisnahme dieser Mitteilung auf dem anhängenden Zettel und geben diesen an den/die Klassenleiter/in zurück.', SMALL);
+      y += 3;
+      q.text(ML, y, 'Mit freundlichen Grüßen', { size: 10, color: C.ink });
+
+      const sigY = y + 17, CUT = 200;
+      q.line(ML, sigY, ML + 68, sigY, { w: 0.5, color: C.ink });
+      q.line(ML + 92, sigY, MR, sigY, { w: 0.5, color: C.ink });
+      q.fit(ML, sigY + 4.3, 68, CONFIG.headOfSchool.name, { size: 9.5, color: C.ink });
+      q.text(ML, sigY + 8.2, CONFIG.headOfSchool.role, { size: 8, color: C.muted });
+      q.fit(ML + 92, sigY + 4.3, MR - ML - 92, val(d.teacher) || '…', { size: 9.5, color: C.ink });
+      q.text(ML + 92, sigY + 8.2, 'Klassenleiter/in', { size: 8, color: C.muted });
+      if (sigY + 8.2 > CUT - 5) doc.warn('Seite 2: Unterschriften ragen in den Rückmeldeabschnitt.');
+
+      // Abtrennlinie
+      q.line(10, CUT, 200, CUT, { w: 0.5, color: C.muted, dash: [2, 1.5] });
+      const lbl = 'bitte hier abtrennen';
+      const lw = DocEngine.width(lbl, 'R', 7.5);
+      q.rect(105 - lw / 2 - 2.5, CUT - 2.5, lw + 5, 5, { fill: '#ffffff' });
+      q.text(105, CUT + 0.95, lbl, { size: 7.5, color: C.muted, align: 'center' });
+
+      // Rückmeldeabschnitt
+      let r = CUT + 12;
+      q.text(ML, r, 'An die Alte Landesschule', { f: 'B', size: 10.5, color: C.brand });
+      q.text(MR, r, 'z. H. Klassenleiter/in', { size: 9, color: C.muted, align: 'right' });
+      r += 9;
+      q.text(ML, r, 'Schülerin/Schüler', { size: 7.5, color: C.muted });
+      q.text(ML + 112, r, 'Klasse', { size: 7.5, color: C.muted });
+      q.text(ML + 137, r, 'Mitteilung vom', { size: 7.5, color: C.muted });
+      r += 5;
+      q.fit(ML, r, 108, { b: name }, { size: 10.5, color: C.ink });
+      q.fit(ML + 112, r, 22, { b: klasse }, { size: 10.5, color: C.ink });
+      q.text(ML + 137, r, { b: date }, { size: 10.5, color: C.ink });
+      r += 10;
+      q.text(ML, r, 'Von vorstehender Mitteilung habe ich Kenntnis genommen.', { size: 10.5, color: C.ink });
+      r += 20;
+      q.line(ML, r, ML + 45, r, { w: 0.5, color: C.ink });
+      q.line(ML + 52, r, ML + 85, r, { w: 0.5, color: C.ink });
+      q.line(ML + 92, r, MR, r, { w: 0.5, color: C.ink });
+      q.text(ML, r + 4, 'Ort', { size: 7.5, color: C.muted });
+      q.text(ML + 52, r + 4, 'Datum', { size: 7.5, color: C.muted });
+      q.text(ML + 92, r + 4, 'Unterschrift einer/eines Erziehungsberechtigten', { size: 7.5, color: C.muted });
+      Letter.footer(q, 2, 2);
+      return doc;
+    },
+
+    // Selbsttest (?check=1): typischer Fall und Grenzfall
+    samples: [
+      { childType: 'tochter', firstName: 'Anna', lastName: 'Muster', klasse: '8c', recipient: 'eltern',
+        nameFrau: 'Muster', nameHerr: 'Muster', nameFamilie: '', street: 'Lindenweg 3', city: '34497 Korbach',
+        grades: [{ subject: 'Mathematik', level: '5' }, { subject: 'Englisch', level: '4-' }, { subject: 'Physik', level: '6' }],
+        promotion: 'risk', teacher: 'Raphael Harbecke', date: '2026-12-08' },
+      { childType: 'kind', firstName: 'Maximilian-Alexander', lastName: 'Łukaszewski-Oberhausen', klasse: '10d',
+        recipient: 'eltern', nameFrau: 'Dr. Şahin-Großkopf', nameHerr: 'Prof. Dr. Łukaszewski-Oberhausen', nameFamilie: '',
+        street: 'Am langen Weinberg 123a, Hinterhaus', city: '34497 Korbach-Lengefeld',
+        grades: Array.from({ length: 8 }, (_, i) => ({ subject: CONFIG.subjects[i] + (i === 0 ? ' (Leistungsniveau)' : ''), level: ['6', '5', '4-'][i % 3] })),
+        promotion: 'stable', teacher: 'Dr. Annemarie Mustermann-Schulze', date: '2026-02-28' },
+      // jedes Feld auf maxlength
+      ((L = (s, n) => s.repeat(Math.ceil(n / s.length)).slice(0, n)) => ({
+        childType: 'sohn', firstName: L('Marie-Sophie Annabell ', 30), lastName: L('Wolkenstein-Rodenegg ', 30),
+        klasse: 'Q1/Q2-LK', recipient: 'eltern', nameFrau: L('Prof. Dr. von Wolkenstein-Rod ', 35),
+        nameHerr: L('Dr. Hohenzollern-Sigmaringen ', 35), nameFamilie: '',
+        street: L('Oberer Hohlweg am Kirchberg 117 b ', 45), city: L('34497 Korbach-Hillershausen-Lengefeld ', 45),
+        grades: Array.from({ length: 8 }, (_, i) => ({ subject: L(`Politik und Wirtschaft bilingual ${i} `, 35), level: '5' })),
+        promotion: 'stable', teacher: L('Dr. Annemarie Mustermann-Schulze ', 50), date: '2026-12-31' }))(),
+    ],
+  },
+];
+</script>
+
+<script>
+/* =====================================================================
+   Block 3: Oberfläche
+   Formularauswahl, Fragebogen aus dem Schema, Live-Vorschau,
+   PDF speichern, Drucken, Selbsttest (?check=1).
+   Eingaben werden nirgends gespeichert und nicht übertragen.
+   ===================================================================== */
+(() => {
+  'use strict';
+  const app = document.getElementById('app');
+  const printRoot = document.getElementById('print-root');
+  let cur = null;          // { form, data, showErrors, dirty, els }
+  let previewTimer = 0;
+  let suppressHash = false;
+
+  // ---------- Hilfen ----------
+  function h(tag, attrs = {}, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, '');
+      else e.setAttribute(k, v);
+    }
+    for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c);
+    return e;
+  }
+  const allFields = form => form.sections.flatMap(s => s.fields.flatMap(f => f.row ? f.row : [f]));
+  const visible = (f, d) => !f.showIf || f.showIf(d);
+  const isEmpty = v => v === undefined || v === null || String(v).trim() === '';
+
+  function initialData(form) {
+    const d = {};
+    for (const f of allFields(form)) {
+      if (f.type === 'rows') d[f.id] = [Object.fromEntries(f.columns.map(c => [c.id, '']))];
+      else d[f.id] = typeof f.default === 'function' ? f.default() : (f.default ?? '');
+    }
+    return d;
+  }
+
+  // ---------- Prüfung ----------
+  function validate(form, d) {
+    const errors = {}, notes = [];
+    for (const f of allFields(form)) {
+      if (!visible(f, d)) continue;
+      if (f.type === 'rows') {
+        const rows = d[f.id];
+        const bad = [];
+        rows.forEach((r, i) => {
+          const filled = f.columns.filter(c => !isEmpty(r[c.id])).length;
+          if (filled && filled < f.columns.length) bad.push(i);
+        });
+        if (bad.length) errors[f.id] = `Bitte in jeder Zeile Fach und Bewertung angeben (Zeile ${bad.map(i => i + 1).join(', ')}).`;
+        else if (f.required && !rows.some(r => f.columns.every(c => !isEmpty(r[c.id]))))
+          errors[f.id] = 'Bitte mindestens ein Fach mit Bewertung eintragen.';
+        errors[f.id + ':rows'] = bad;
+        continue;
+      }
+      if (f.required && isEmpty(d[f.id])) errors[f.id] = f.type === 'radio' ? 'Bitte eine Auswahl treffen.' : 'Bitte ausfüllen.';
+      if (f.type === 'date' && !isEmpty(d[f.id]) && !/^\d{4}-\d{2}-\d{2}$/.test(d[f.id])) errors[f.id] = 'Bitte ein gültiges Datum wählen.';
+    }
+    Object.assign(errors, form.validate ? form.validate(d) : {});
+    // Zeichen, die die PDF-Schrift nicht kennt
+    const texts = [];
+    for (const f of allFields(form)) {
+      if (!visible(f, d)) continue;
+      if (f.type === 'rows') d[f.id].forEach(r => f.columns.forEach(c => c.type === 'text' && texts.push([f, r[c.id]])));
+      else if (f.type === 'text') texts.push([f, d[f.id]]);
+    }
+    for (const [f, t] of texts) {
+      for (const s of DocEngine.substitutions(t)) {
+        if (s.to === '?') errors[f.id] = errors[f.id] || `Das Zeichen „${s.from}“ kann im PDF nicht dargestellt werden. Bitte in lateinischer Schrift eingeben.`;
+        else notes.push(`„${s.from}“ erscheint im PDF als „${s.to}“ (Schriftart).`);
+      }
+    }
+    return { errors, notes: [...new Set(notes)] };
+  }
+  const errorCount = errors => Object.keys(errors).filter(k => !k.endsWith(':rows')).length;
+
+  // ---------- Startseite ----------
+  function renderHome() {
+    cur = null;
+    document.title = 'Formulare – Alte Landesschule';
+    app.replaceChildren(
+      h('h1', {}, 'Formulare'),
+      h('p', { class: 'lead' }, 'Formular auswählen, Fragen beantworten, fertiges Schreiben als PDF speichern oder direkt drucken. Das Layout ist auf jedem Gerät und in jedem PDF-Programm gleich.'),
+      h('div', { class: 'cards' }, FORMS.map(f => h('a', { class: 'card', href: '#' + f.id },
+        h('h2', {}, f.title), h('p', {}, f.description), h('span', { class: 'go' }, 'Ausfüllen →')))),
+      h('p', { class: 'privacy' }, 'Datenschutz: Alle Angaben bleiben in diesem Browserfenster. Es wird nichts gespeichert und nichts übertragen. Nach dem Schließen der Seite sind die Eingaben gelöscht.'),
+    );
+    document.querySelector('.actionbar')?.remove();
+  }
+
+  // ---------- Formularseite ----------
+  function openForm(form) {
+    cur = { form, data: initialData(form), showErrors: false, dirty: false, els: {} };
+    document.title = `${form.title} – Alte Landesschule`;
+    const q = h('form', { class: 'questionnaire', novalidate: true, onsubmit: e => e.preventDefault(), 'aria-label': form.title });
+    let i = 0;
+    for (const sec of form.sections) {
+      i++;
+      const s = h('section', { class: 'section' }, h('h2', {}, h('span', { class: 'num', 'aria-hidden': 'true' }, String(i)), sec.title));
+      for (const f of sec.fields) {
+        if (f.row) {
+          const g = h('div', { class: 'grid2' }, f.row.map(fieldEl));
+          s.append(g);
+          if (f.hint) s.append(h('p', { class: 'row-hint' }, f.hint));
+        } else s.append(fieldEl(f));
+      }
+      q.append(s);
+    }
+    q.addEventListener('input', onInput);
+    q.addEventListener('change', onInput);
+
+    const preview = h('div', { class: 'preview-pages', id: 'preview', 'aria-label': 'Vorschau des Schreibens' });
+    const notes = h('div', { class: 'notes', role: 'status' });
+    cur.els = { q, preview, notes, pageInfo: h('span') };
+    app.replaceChildren(
+      h('a', { class: 'back', href: '#', onclick: leaveGuard }, '← Alle Formulare'),
+      h('h1', {}, form.title),
+      h('p', { class: 'lead' }, form.description),
+      h('div', { class: 'layout' }, q,
+        h('aside', { class: 'preview-pane' },
+          h('div', { class: 'preview-head' }, h('h2', {}, 'Vorschau'), cur.els.pageInfo), notes, preview)),
+    );
+    document.querySelector('.actionbar')?.remove();
+    const status = h('div', { class: 'status', role: 'status', 'aria-live': 'polite' }, 'Alle Felder ausfüllen – die Vorschau aktualisiert sich automatisch.');
+    cur.els.status = status;
+    document.body.append(h('div', { class: 'actionbar' }, h('div', { class: 'actionbar-inner' }, status,
+      h('button', { type: 'button', class: 'btn btn-ghost', onclick: resetForm }, 'Leeren'),
+      h('button', { type: 'button', class: 'btn btn-secondary', onclick: doPrint }, 'Drucken'),
+      h('button', { type: 'button', class: 'btn btn-primary', onclick: doPdf }, 'PDF speichern'))));
+    syncAll();
+    app.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  function fieldEl(f) {
+    const id = 'f-' + f.id;
+    const err = h('div', { class: 'err', id: id + '-err' });
+    const hint = f.hint ? h('div', { class: 'hint', id: id + '-hint' }, f.hint) : null;
+    const describedBy = [f.hint ? id + '-hint' : '', id + '-err'].filter(Boolean).join(' ');
+    const optional = !f.required ? h('span', { class: 'opt' }, ' (optional)') : null;
+    let box;
+    if (f.type === 'radio') {
+      box = h('fieldset', { class: 'field', 'data-field': f.id, 'aria-describedby': describedBy },
+        h('legend', { class: 'lbl' }, f.label, optional),
+        h('div', { class: 'choices' + (f.compact ? ' compact' : '') }, f.options.map(o =>
+          h('label', { class: 'choice' },
+            h('input', { type: 'radio', name: f.id, value: o.v }),
+            h('span', {}, h('span', { class: 't' }, o.t), o.d ? h('span', { class: 'd' }, o.d) : null)))),
+        hint, err);
+    } else if (f.type === 'rows') {
+      box = h('div', { class: 'field', 'data-field': f.id },
+        h('div', { class: 'lbl', id: id + '-lbl' }, f.label),
+        h('div', { class: 'rows', 'data-rows': f.id, role: 'group', 'aria-labelledby': id + '-lbl' }),
+        h('button', { type: 'button', class: 'btn btn-secondary add-row', 'data-add': f.id, onclick: () => addRow(f) }, '+ ' + f.addLabel),
+        hint, err);
+      const dl = f.columns.find(c => c.list);
+      if (dl) box.append(h('datalist', { id: id + '-list' }, dl.list.map(s => h('option', { value: s }))));
+    } else {
+      const input = h('input', { type: f.type === 'date' ? 'date' : 'text', id, name: f.id, maxlength: f.max,
+        placeholder: f.placeholder, autocomplete: f.autocomplete || 'off', spellcheck: 'false',
+        'aria-describedby': describedBy, style: f.width === 'short' ? 'max-width:160px' : null });
+      box = h('div', { class: 'field', 'data-field': f.id }, h('label', { class: 'lbl', for: id }, f.label, optional), input, hint, err);
+    }
+    return box;
+  }
+
+  function renderRows(f) {
+    const host = cur.els.q.querySelector(`[data-rows="${f.id}"]`);
+    const rows = cur.data[f.id];
+    host.replaceChildren(...rows.map((r, i) => {
+      const cells = f.columns.map(c => {
+        const label = `${c.placeholder}, Zeile ${i + 1}`;
+        if (c.type === 'select') {
+          return h('select', { 'data-row': i, 'data-col': c.id, 'aria-label': label },
+            h('option', { value: '' }, c.placeholder), c.options.map(o => h('option', { value: o.v }, o.t)));
+        }
+        return h('input', { type: 'text', 'data-row': i, 'data-col': c.id, placeholder: c.placeholder, maxlength: c.max,
+          list: c.list ? 'f-' + f.id + '-list' : null, autocomplete: 'off', 'aria-label': label });
+      });
+      const del = h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Zeile ${i + 1} entfernen`, title: 'Zeile entfernen',
+        disabled: rows.length === 1, onclick: () => { rows.splice(i, 1); cur.dirty = true; renderRows(f); syncAll(); } }, '×');
+      return h('div', { class: 'row', 'data-rowidx': i }, cells, del);
+    }));
+    host.querySelectorAll('[data-col]').forEach(e => { e.value = rows[+e.dataset.row][e.dataset.col] ?? ''; });
+    const add = cur.els.q.querySelector(`[data-add="${f.id}"]`);
+    add.hidden = rows.length >= f.max;
+  }
+  function addRow(f) {
+    const rows = cur.data[f.id];
+    if (rows.length >= f.max) return;
+    rows.push(Object.fromEntries(f.columns.map(c => [c.id, ''])));
+    renderRows(f); syncAll();
+    cur.els.q.querySelector(`[data-rows="${f.id}"] .row:last-child input`)?.focus();
+  }
+
+  function onInput(e) {
+    const t = e.target;
+    if (t.dataset.col !== undefined) {
+      const rowsHost = t.closest('[data-rows]');
+      cur.data[rowsHost.dataset.rows][+t.dataset.row][t.dataset.col] = t.value;
+    } else if (t.name) {
+      cur.data[t.name] = t.value;
+    } else return;
+    cur.dirty = true;
+    syncState();
+    schedulePreview();
+  }
+
+  /** Werte aus den Daten in die Felder schreiben (Öffnen, Leeren, Zeile hinzu/weg). */
+  function syncAll() {
+    const { form, data, els } = cur;
+    for (const f of allFields(form)) {
+      if (f.type === 'rows') { renderRows(f); continue; }
+      if (f.type === 'radio') els.q.querySelectorAll(`input[name="${f.id}"]`).forEach(r => { r.checked = r.value === data[f.id]; });
+      else { const inp = els.q.querySelector(`[name="${f.id}"]`); if (inp) inp.value = data[f.id] ?? ''; }
+    }
+    syncState();
+    renderPreview();
+  }
+
+  /** Sichtbarkeit, Auswahlrahmen, Fehlermeldungen. */
+  function syncState() {
+    const { form, data, els } = cur;
+    for (const f of allFields(form)) {
+      const box = els.q.querySelector(`[data-field="${f.id}"]`);
+      if (box) box.hidden = !visible(f, data);
+    }
+    els.q.querySelectorAll('.choice').forEach(c => c.classList.toggle('checked', c.querySelector('input').checked));
+    const { errors, notes } = validate(form, data);
+    for (const f of allFields(form)) {
+      const box = els.q.querySelector(`[data-field="${f.id}"]`);
+      if (!box) continue;
+      const msg = cur.showErrors ? (errors[f.id] || '') : '';
+      box.classList.toggle('invalid', !!msg && f.type !== 'rows');
+      box.querySelector('.err').textContent = msg;
+      box.querySelectorAll('input, select').forEach(i => { if (!i.dataset.col) i.setAttribute('aria-invalid', msg ? 'true' : 'false'); });
+      if (f.type === 'rows') {
+        const bad = cur.showErrors ? (errors[f.id + ':rows'] || []) : [];
+        box.querySelectorAll('.row').forEach((r, i) => r.classList.toggle('invalid', bad.includes(i)));
+      }
+    }
+    els.notes.replaceChildren(...notes.map(n => h('p', {}, n)));
+    const n = errorCount(errors);
+    if (cur.showErrors) {
+      els.status.className = 'status ' + (n ? 'bad' : 'good');
+      els.status.textContent = n ? `${n} ${n === 1 ? 'Angabe fehlt' : 'Angaben fehlen'} – rot markiert.` : 'Alles ausgefüllt.';
+    }
+    return errors;
+  }
+
+  function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(renderPreview, 120); }
+  function renderPreview() {
+    if (!cur) return;
+    let doc;
+    try { doc = cur.form.render(cur.data); }
+    catch (err) { console.error(err); cur.els.preview.replaceChildren(h('p', { class: 'err' }, 'Vorschau konnte nicht erzeugt werden.')); return; }
+    cur.els.preview.replaceChildren(...doc.pages.map((p, i) => {
+      const s = h('div', { class: 'sheet', role: 'img', 'aria-label': `Seite ${i + 1}` });
+      s.innerHTML = DocEngine.toSVG(p);
+      return s;
+    }));
+    cur.els.pageInfo.textContent = `${doc.pages.length} Seiten · A4`;
+  }
+
+  // ---------- Aktionen ----------
+  function ready() {
+    cur.showErrors = true;
+    const errors = syncState();
+    if (!errorCount(errors)) return true;
+    const first = allFields(cur.form).find(f => errors[f.id] && visible(f, cur.data));
+    const box = first && cur.els.q.querySelector(`[data-field="${first.id}"]`);
+    if (box) {
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const target = box.querySelector('.row.invalid input, .row.invalid select, input, select');
+      setTimeout(() => target?.focus({ preventScroll: true }), 350);
+    }
+    return false;
+  }
+  function doPdf() {
+    if (!ready()) return;
+    const doc = cur.form.render(cur.data);
+    const blob = new Blob([DocEngine.toPDF(doc)], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: cur.form.fileName(cur.data) });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    cur.els.status.className = 'status good';
+    cur.els.status.textContent = `PDF erstellt: ${cur.form.fileName(cur.data)}`;
+  }
+  function doPrint() {
+    if (!ready()) return;
+    const doc = cur.form.render(cur.data);
+    printRoot.innerHTML = doc.pages.map(p => DocEngine.toSVG(p, true)).join('');
+    const prevTitle = document.title;
+    document.title = cur.form.fileName(cur.data).replace(/\.pdf$/, '');
+    window.print();
+    document.title = prevTitle;
+  }
+  window.addEventListener('afterprint', () => { printRoot.innerHTML = ''; });
+  function resetForm() {
+    if (cur.dirty && !confirm('Alle Eingaben in diesem Formular löschen?')) return;
+    cur.data = initialData(cur.form); cur.showErrors = false; cur.dirty = false;
+    cur.els.status.className = 'status';
+    cur.els.status.textContent = 'Formular geleert.';
+    syncAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ---------- Navigation ----------
+  function leaveGuard(e) {
+    if (cur && cur.dirty && !confirm('Formular verlassen? Die Eingaben gehen verloren.')) e.preventDefault();
+    else if (cur) cur.dirty = false;
+  }
+  function route() {
+    if (suppressHash) { suppressHash = false; return; }
+    const id = location.hash.slice(1);
+    if (cur && cur.dirty && id !== cur.form.id) {
+      if (!confirm('Formular verlassen? Die Eingaben gehen verloren.')) { suppressHash = true; location.hash = cur.form.id; return; }
+    }
+    const form = FORMS.find(f => f.id === id);
+    if (form) openForm(form); else renderHome();
+  }
+  window.addEventListener('hashchange', route);
+  window.addEventListener('beforeunload', e => { if (cur && cur.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- Selbsttest (?check=1) ----------
+  function selfTest() {
+    const res = [];
+    const ok = (name, cond, info = '') => res.push({ name, pass: !!cond, info });
+    ok('Umlaute bleiben erhalten', DocEngine.clean('Äöüß „Größe“ – 5 €') === 'Äöüß „Größe“ – 5 €');
+    ok('Ł → L, ş → s', DocEngine.clean('Łukasz Şahin') === 'Lukasz Sahin');
+    ok('Nicht darstellbar → ?', DocEngine.clean('Жора') === '????');
+    ok('Zeichenbreite Helvetica stimmt (Telefon, 7,5 pt = 8,8 mm)', Math.abs(DocEngine.width('Telefon', 'R', 7.5) - 8.8) < 0.06);
+    for (const form of FORMS) {
+      const empty = validate(form, initialData(form));
+      ok(`${form.id}: leeres Formular meldet Pflichtfelder`, errorCount(empty.errors) > 0, `${errorCount(empty.errors)} Meldungen`);
+      try { form.render(initialData(form)); ok(`${form.id}: Vorschau mit leerem Formular`, true); }
+      catch (e) { ok(`${form.id}: Vorschau mit leerem Formular`, false, e.message); }
+      (form.samples || []).forEach((s, si) => {
+        const tag = `${form.id} Beispiel ${si + 1}`;
+        const v = validate(form, structuredClone(s));
+        ok(`${tag}: gültig`, errorCount(v.errors) === 0, JSON.stringify(v.errors));
+        const doc = form.render(structuredClone(s));
+        ok(`${tag}: keine Layoutwarnungen`, doc.warnings.length === 0, doc.warnings.join(' | '));
+        let outside = [];
+        doc.pages.forEach((p, pi) => p.ops.forEach(o => {
+          if (o.k === 't' && (o.x < 8 || o.x + o.w > 202 || o.y < 8 || o.y > 290)) outside.push(`S.${pi + 1} „${o.s}“`);
+        }));
+        ok(`${tag}: alle Texte innerhalb der Seite`, outside.length === 0, outside.slice(0, 5).join(', '));
+        let overlapFooter = [];
+        doc.pages.forEach((p, pi) => p.ops.forEach(o => {
+          if (o.k === 't' && o.y > 277 && o.y < 284) overlapFooter.push(`S.${pi + 1} „${o.s}“`);
+        }));
+        ok(`${tag}: nichts über der Fußzeile`, overlapFooter.length === 0, overlapFooter.slice(0, 5).join(', '));
+        // Texte dürfen sich nicht überlappen (Kasten: Oberlänge bis Unterlänge)
+        const MM = 25.4 / 72, overlaps = [];
+        doc.pages.forEach((p, pi) => {
+          const bx = p.ops.filter(o => o.k === 't').map(o => ({ s: o.s, x1: o.x, x2: o.x + o.w,
+            y1: o.y - o.size * 0.72 * MM, y2: o.y + o.size * 0.21 * MM }));
+          for (let a = 0; a < bx.length; a++) for (let b = a + 1; b < bx.length; b++) {
+            const A = bx[a], B = bx[b], e = 0.05;
+            if (A.x1 < B.x2 - e && B.x1 < A.x2 - e && A.y1 < B.y2 - e && B.y1 < A.y2 - e) overlaps.push(`S.${pi + 1} „${A.s}“/„${B.s}“`);
+          }
+        });
+        ok(`${tag}: keine überlappenden Texte`, overlaps.length === 0, overlaps.slice(0, 5).join(', '));
+        const bytes = DocEngine.toPDF(doc);
+        let str = ''; for (const b of bytes) str += String.fromCharCode(b);
+        const sx = /startxref\n(\d+)\n%%EOF\n$/.exec(str);
+        let xrefOk = !!sx && str.startsWith('xref', +sx[1]);
+        if (xrefOk) {
+          const lines = str.slice(+sx[1]).split('\n');
+          const count = +lines[1].split(' ')[1];
+          for (let i = 1; i < count; i++) {
+            const off = +lines[2 + i].slice(0, 10);
+            if (!str.startsWith(`${i} 0 obj`, off)) { xrefOk = false; break; }
+          }
+        }
+        ok(`${tag}: PDF-Struktur (Header, xref, Objekte)`, str.startsWith('%PDF-1.4') && xrefOk, `${bytes.length} Bytes`);
+        window.__lastPdf = window.__lastPdf || [];
+        window.__lastPdf[si] = str;
+      });
+    }
+    window.__selftest = res;
+    const failed = res.filter(r => !r.pass).length;
+    app.replaceChildren(h('div', { class: 'check' },
+      h('h1', {}, failed ? `Selbsttest: ${failed} Fehler` : 'Selbsttest: alles bestanden'),
+      h('ul', {}, res.map(r => h('li', { class: r.pass ? 'pass' : 'fail' }, (r.pass ? '✓ ' : '✗ ') + r.name + (r.info && !r.pass ? ' – ' + r.info : ''))))));
+  }
+
+  if (new URLSearchParams(location.search).get('check') === '1') selfTest();
+  else route();
+})();
+</script>
+</body>
+</html>

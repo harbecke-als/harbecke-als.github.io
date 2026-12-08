@@ -1,0 +1,99 @@
+# Formulare – Alte Landesschule
+
+Formularplattform für das Kollegium: Formular auswählen, Fragebogen ausfüllen, fertiges Schreiben als PDF speichern oder direkt drucken.
+
+Adresse: `https://harbecke-als.github.io/formulare.html`
+Direktlink auf ein Formular: `https://harbecke-als.github.io/formulare.html#mahnung`
+
+Eine einzige Datei: `formulare.html`. Kein Build-Schritt, keine Bibliotheken, keine externen Anfragen, keine Anmeldung.
+
+## Formulare
+
+- **Mitteilung zum Leistungsstand (Mahnung Sek I)** – `#mahnung`. Elternbrief auf Basis der Vorlage `Sek1-Eltern.doc` (Stand 20.05.2021): Empfänger, Schülerin/Schüler, betroffene Fächer (bis zu 8, sortiert: Note 6 vor Note 5 vor „nur schwach ausreichend“), Einschätzung der Versetzung, Klassenleitung, Datum. Seite 2 enthält die Hinweise zur Versetzung, die Unterschriften und den Rückmeldeabschnitt, in dem Name, Klasse und Datum bereits eingetragen sind.
+
+## Bedienung
+
+1. Formular auf der Startseite antippen.
+2. Fragen beantworten. Die Vorschau rechts (am Handy unterhalb) zeigt das Schreiben sofort so, wie es gedruckt wird.
+3. **PDF speichern** oder **Drucken**. Fehlende Angaben werden rot markiert, der Cursor springt zum ersten fehlenden Feld.
+
+## Datenschutz
+
+Alle Angaben bleiben im Browserfenster. Es wird nichts gespeichert (auch nicht im `localStorage`) und nichts übertragen. Nach dem Schließen der Seite sind die Eingaben weg; beim Verlassen mit Eingaben fragt die Seite nach. Das PDF entsteht vollständig im Browser.
+
+## Warum das Layout überall gleich ist
+
+Das Schreiben wird nicht als ausfüllbares PDF verteilt, sondern im Browser fertig gesetzt:
+
+- Eine kleine Layout-Engine (erster `<script>`-Block) beschreibt jede Seite in Millimetern und erzeugt daraus sowohl das PDF als auch die Vorschau und den Druck. Zeilenumbruch und Blocksatz rechnet sie selbst mit den Original-Zeichenbreiten von Helvetica. Kein Reader und kein Browser bricht den Text neu um.
+- Das PDF nutzt die PDF-Standardschriften Helvetica und Helvetica-Bold. Jeder PDF-Reader (Acrobat, Vorschau, Edge, Chrome, iOS, Android) bringt sie mit oder ersetzt sie durch eine Schrift mit identischen Zeichenbreiten.
+- Im PDF gibt es keine Formularfelder mehr, die je nach Programm anders dargestellt werden. Der Text ist trotzdem durchsuchbar und kopierbar.
+
+Grenze: Die Schrift wird nicht eingebettet. Wo keine echte Helvetica vorhanden ist (z. B. Windows), zeichnet der Reader die Buchstaben mit Arial oder einer gleich breiten Ersatzschrift. Position, Umbruch und Seitenaufteilung bleiben identisch; die Buchstabenform kann minimal abweichen.
+
+Zeichen außerhalb des westeuropäischen Zeichensatzes werden angeglichen (z. B. Ł → L, ş → s, ı → i). Die Seite zeigt dazu einen Hinweis. Nicht lateinische Schrift (z. B. Kyrillisch) wird als Fehler gemeldet.
+
+## Pflege
+
+Alle Inhalte stehen im zweiten `<script>`-Block:
+
+- `CONFIG.school` – Anschrift, Telefon, E-Mail, Internet.
+- `CONFIG.headOfSchool` und `CONFIG.office` – **Stand der Vorlage 05/2021. Bitte prüfen und bei Personalwechsel anpassen**, sie erscheinen auf jedem Schreiben.
+- `CONFIG.subjects` – Vorschlagsliste für das Fach (freie Eingabe bleibt möglich).
+- `Letter` – gemeinsamer Briefbogen nach DIN 5008 Form B (Kopf, Falzmarken, Anschriftfeld mit Rücksendeangabe, Informationsblock, Fußzeile). Neue Formulare nutzen ihn, damit alle Schreiben gleich aussehen.
+
+Die Texte der Mahnung (Hinweise 1–4, Beratungssatz, Rückmeldeabschnitt) sind wörtlich aus der Vorlage übernommen. Geändert wurde nur die Lückentext-Struktur: Die Fächer stehen in einer Tabelle, und von den beiden Ankreuzfeldern zur Versetzung erscheint nur der gewählte Satz („(s. u.)“ wurde zu „(siehe Seite 2)“). Neu sind Betreffzeile, Anschriftfeld und Fußzeile. Die Versetzungsbestimmungen auf Seite 2 entsprechen dem Stand von 2021 und sollten vor dem Einsatz mit der Schulleitung abgeglichen werden.
+
+## Neues Formular hinzufügen
+
+Im Array `FORMS` ein Objekt ergänzen. Es erscheint automatisch als Karte auf der Startseite.
+
+```js
+{
+  id: 'beispiel',                 // Adresse: formulare.html#beispiel
+  title: 'Titel der Karte',
+  description: 'Ein Satz, wofür das Formular gedacht ist.',
+  sections: [                     // nummerierte Abschnitte im Fragebogen
+    { title: 'Abschnitt', fields: [
+      { id: 'name', type: 'text', label: 'Name', required: true, max: 40 },
+      { row: [ {…}, {…} ] },     // zwei Felder nebeneinander
+    ] },
+  ],
+  validate(d) { return {}; },     // optional: { feldId: 'Meldung' }
+  fileName(d) { return 'Datei.pdf'; },
+  render(d) {                     // gibt ein DocEngine.Doc zurück
+    const doc = new DocEngine.Doc({ title: '…' });
+    const p = doc.addPage();
+    Letter.head(p); /* … */ Letter.footer(p, 1, 1);
+    return doc;
+  },
+  samples: [ {…} ],               // Testdaten für den Selbsttest
+}
+```
+
+Feldtypen: `text`, `date`, `radio` (`options: [{ v, t, d }]`, `compact` für kurze Optionen nebeneinander), `rows` (Tabelle mit `columns` aus `text`/`select`, `max` Zeilen). Gemeinsame Eigenschaften: `required`, `max` (Zeichen), `placeholder`, `hint`, `default` (Wert oder Funktion), `showIf: d => …` (nur anzeigen, wenn die Bedingung gilt).
+
+Zeichenbefehle der Seite (Maße in mm, `y` ist die Grundlinie):
+
+- `p.text(x, y, inhalt, { size, f: 'B', color, align: 'right' | 'center' })`
+- `p.fit(x, y, maxBreite, inhalt, {…})` – wie `text`, verkleinert lange Eingaben bis 75 %. Für alles verwenden, was aus dem Fragebogen kommt.
+- `p.para(x, y, breite, inhalt, { size, lead, align: 'justify' })` – Absatz mit Umbruch, gibt die Grundlinie der nächsten Zeile zurück.
+- `p.line`, `p.rect`, `p.circle`
+- Inhalt: `'Text'`, `{ b: 'fett' }` oder ein Array daraus, z. B. `['Klasse ', { b: '8c' }]`.
+
+## Selbsttest
+
+`formulare.html?check=1` aufrufen – nach jeder Änderung. Für jedes Formular werden das leere Formular und alle `samples` geprüft: Pflichtfelder, Layoutwarnungen (zu lange Texte), Texte innerhalb der Seite, nichts über der Fußzeile, keine überlappenden Texte, gültige PDF-Struktur. Das zweite und dritte Beispiel der Mahnung sind Grenzfälle (lange Namen mit Sonderzeichen, 8 Fächer, alle Felder auf Maximallänge).
+
+## Ausbaustufe 2: Anmeldung und Wiedervorlage (noch nicht umgesetzt)
+
+Ziel: Anmeldung mit dem Schulkonto (Microsoft-Tenant), ausgefüllte Formulare speichern, später wieder öffnen und als Vorlage für den nächsten Fall nutzen.
+
+Vorbereitet ist das bereits: Alle Eingaben eines Formulars liegen in einem einfachen JSON-Objekt (`cur.data`), das sich unverändert speichern und wieder laden lässt. Die PDF-Erzeugung bleibt im Browser.
+
+Zwei Wege:
+
+- **A – Supabase Auth mit Microsoft-Anmeldung.** Entra-App-Registrierung im Schul-Tenant (nur Konten der Organisation), in Supabase als Azure-Anmeldeanbieter eintragen. Tabelle `form_drafts` (`id`, `owner`, `form_id`, `title`, `data jsonb`, `created_at`, `updated_at`) mit Row Level Security „nur eigene Einträge“. Wenig eigener Code, die Seite bleibt auf GitHub Pages.
+- **B – MSAL.js + Vercel Edge + Supabase** wie bei der Dienstbefreiungs-App. Die Seite holt per MSAL ein Token, eine Edge-Funktion prüft es und schreibt mit Service-Key in Supabase. Mehr Aufwand, dafür Rollen über Sicherheitsgruppen (z. B. Schulleitung sieht alle Mahnungen einer Klasse) und ein Audit-Trail an einer Stelle.
+
+Datenschutz vor dem Start klären: Dann liegen Schülernamen und Noten auf einem Server. Nötig sind Region EU (Frankfurt), Auftragsverarbeitungsvertrag, Eintrag ins Verzeichnis der Verarbeitungstätigkeiten, eine Löschfrist (z. B. Ende des Schuljahres) und die Abstimmung mit Schulleitung und Datenschutzbeauftragter/m.
