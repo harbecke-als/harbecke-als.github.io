@@ -3,13 +3,23 @@
 Formularplattform für das Kollegium: Formular auswählen, Fragebogen ausfüllen, fertiges Schreiben als PDF speichern oder direkt drucken.
 
 Adresse: `https://harbecke-als.github.io/formulare.html`
-Direktlink auf ein Formular: `https://harbecke-als.github.io/formulare.html#mahnung`
+Direktlinks: `#mahnung`, `#foerderplan-deutsch`, `#foerderplan-mathematik`, `#foerderplan-latein`, `#foerderplan-andere` (an die Adresse anhängen)
 
 Eine einzige Datei: `formulare.html`. Kein Build-Schritt, keine Bibliotheken, keine externen Anfragen, keine Anmeldung.
 
 ## Formulare
 
 - **Mitteilung zum Leistungsstand (Mahnung Sek I)** – `#mahnung`. Elternbrief auf Basis der Vorlage `Sek1-Eltern.doc` (Stand 20.05.2021): Empfänger, Schülerin/Schüler, betroffene Fächer (bis zu 8, sortiert: Note 6 vor Note 5 vor „nur schwach ausreichend“), Einschätzung der Versetzung, Klassenleitung, Datum. Seite 2 enthält die Hinweise zur Versetzung, die Unterschriften und den Rückmeldeabschnitt, in dem Name, Klasse und Datum bereits eingetragen sind.
+- **Förderpläne (bei Note 4- und schlechter)** – vier Formulare nach den Vorlagen „Förderplan … ausfüllbar“, gebaut aus einer gemeinsamen Vorlage (`makeFoerderplan`):
+
+  | Formular | Maßnahmen | Förderangebote |
+  |---|---|---|
+  | Deutsch `#foerderplan-deutsch` | Häusliche Nacharbeit (Themen), Mitarbeit, Hausaufgaben, Material | Private Nachhilfe |
+  | Mathematik `#foerderplan-mathematik` | Üben/Wiederholen (Inhalte), Mitarbeit, Hausaufgaben, Material, Sonstiges | Förderzentrum (Kl. 5–10) **oder** FU Sportklassen, Private Nachhilfe |
+  | Latein `#foerderplan-latein` | Vokabeln, Grammatik (Themen), Mitarbeit, Hausaufgaben, Material, Sonstiges | Förderzentrum (Kl. 7–10) **oder** FU Sportklassen, Private Nachhilfe |
+  | Übrige Fächer `#foerderplan-andere` | Fach frei wählbar; Häusliche Nacharbeit (Themen), Mitarbeit, Hausaufgaben, Material, Sonstiges | – |
+
+  Themen und Sonstiges werden zeilenweise eingegeben (höchstens 12 bzw. 8 Zeilen), jede Zeile wird ein Aufzählungspunkt. Im PDF erscheinen nur die angekreuzten Maßnahmen und Angebote, in der Reihenfolge der Vorlage. Der Förderplan bricht bei vielen Einträgen automatisch auf eine zweite Seite um; der typische Fall passt auf eine Seite. Bei Förderzentrum oder FU Sportklassen wird der Abschnitt **Anmeldung** zum Abtrennen unten angehängt, mit Name, Klasse, Fach und dem passenden Häkchen bereits eingetragen.
 
 ## Bedienung
 
@@ -40,9 +50,12 @@ Alle Inhalte stehen im zweiten `<script>`-Block:
 - `CONFIG.school` – Anschrift, Telefon, E-Mail, Internet.
 - `CONFIG.headOfSchool` (Alexander Flake) und `CONFIG.office` – **Sekretariatsnamen stammen noch aus der Vorlage 2021, bitte prüfen**; beide erscheinen auf jedem Schreiben.
 - `CONFIG.subjects` – Vorschlagsliste für das Fach (freie Eingabe bleibt möglich).
+- `FOERDER` – Zeiten und Räume des Förderzentrums sowie die Ansprechpartnerinnen für die Anmeldung (Frau Borusiak/Frau Best, Frau D. Richter). **Stand der übermittelten Vorlagen – bitte jährlich prüfen.** Die Klassenstufen je Fach stehen in `makeFoerderplan` (`school: 'Klassen 5–10'`).
 - `Letter` – gemeinsamer Briefbogen nach DIN 5008 Form B (Kopf, Falzmarken, Anschriftfeld mit Rücksendeangabe, Informationsblock, Fußzeile). Neue Formulare nutzen ihn, damit alle Schreiben gleich aussehen.
 
 Die Texte der Mahnung (Hinweise 1–4, Beratungssatz, Rückmeldeabschnitt) sind wörtlich aus der Vorlage übernommen. Geändert wurde nur die Lückentext-Struktur: Die Fächer stehen in einer Tabelle, und von den beiden Ankreuzfeldern zur Versetzung erscheint nur der gewählte Satz („(s. u.)“ wurde zu „(siehe Seite 2)“). Neu sind Betreffzeile, Anschriftfeld und Fußzeile. Die Versetzungsbestimmungen auf Seite 2 entsprechen dem Stand von 2021 und sollten vor dem Einsatz mit der Schulleitung abgeglichen werden.
+
+Die Texte der Förderpläne sind wörtlich aus den Vorlagen übernommen. Abweichungen: Statt zweier Ankreuzfelder für den Anlass erscheint nur der gewählte; „Abschnitt ‚Anmeldung‘ unten“ heißt jetzt „am Ende dieses Förderplans“, weil die Anmeldung bei langen Plänen auf Seite 2 steht; die Fußnote ist mit * statt ¹ markiert (¹ fehlt in manchen Ersatzschriften); unter der Unterschriftslinie der Eltern steht „Unterschrift einer/eines Erziehungsberechtigten“ mit der Überschrift „Kenntnisnahme“.
 
 ## Neues Formular hinzufügen
 
@@ -51,6 +64,7 @@ Im Array `FORMS` ein Objekt ergänzen. Es erscheint automatisch als Karte auf de
 ```js
 {
   id: 'beispiel',                 // Adresse: formulare.html#beispiel
+  group: 'Elternbriefe',          // Überschrift auf der Startseite
   title: 'Titel der Karte',
   description: 'Ein Satz, wofür das Formular gedacht ist.',
   sections: [                     // nummerierte Abschnitte im Fragebogen
@@ -71,19 +85,20 @@ Im Array `FORMS` ein Objekt ergänzen. Es erscheint automatisch als Karte auf de
 }
 ```
 
-Feldtypen: `text`, `date`, `radio` (`options: [{ v, t, d }]`, `compact` für kurze Optionen nebeneinander), `rows` (Tabelle mit `columns` aus `text`/`select`, `max` Zeilen). Gemeinsame Eigenschaften: `required`, `max` (Zeichen), `placeholder`, `hint`, `default` (Wert oder Funktion), `showIf: d => …` (nur anzeigen, wenn die Bedingung gilt).
+Feldtypen: `text` (mit `list` für eine Vorschlagsliste), `textarea` (`maxLines`, `rows`), `checks` (mehrere Häkchen, Wert ist ein Array), `date`, `radio` (`options: [{ v, t, d }]`, `compact` für kurze Optionen nebeneinander), `rows` (Tabelle mit `columns` aus `text`/`select`, `max` Zeilen). Gemeinsame Eigenschaften: `required`, `max` (Zeichen), `placeholder`, `hint`, `default` (Wert oder Funktion), `showIf: d => …` (nur anzeigen, wenn die Bedingung gilt).
 
 Zeichenbefehle der Seite (Maße in mm, `y` ist die Grundlinie):
 
 - `p.text(x, y, inhalt, { size, f: 'B', color, align: 'right' | 'center' })`
 - `p.fit(x, y, maxBreite, inhalt, {…})` – wie `text`, verkleinert lange Eingaben bis 75 %. Für alles verwenden, was aus dem Fragebogen kommt.
 - `p.para(x, y, breite, inhalt, { size, lead, align: 'justify' })` – Absatz mit Umbruch, gibt die Grundlinie der nächsten Zeile zurück.
-- `p.line`, `p.rect`, `p.circle`
+- `p.line`, `p.rect`, `p.circle`, `Letter.checkbox(p, x, y, angekreuzt)`
+- Mehrseitige Formulare: Seiten mit `doc.addPage()` anlegen, `Letter.runningHead` ab Seite 2, Fußzeilen am Ende mit `Letter.footer(p, nr, gesamt)` (Beispiel: `need()`/`newPage()` in `makeFoerderplan`).
 - Inhalt: `'Text'`, `{ b: 'fett' }` oder ein Array daraus, z. B. `['Klasse ', { b: '8c' }]`.
 
 ## Selbsttest
 
-`formulare.html?check=1` aufrufen – nach jeder Änderung. Für jedes Formular werden das leere Formular und alle `samples` geprüft: Pflichtfelder, Layoutwarnungen (zu lange Texte), Texte innerhalb der Seite, nichts über der Fußzeile, keine überlappenden Texte, gültige PDF-Struktur. Das zweite und dritte Beispiel der Mahnung sind Grenzfälle (lange Namen mit Sonderzeichen, 8 Fächer, alle Felder auf Maximallänge).
+`formulare.html?check=1` aufrufen – nach jeder Änderung. Für jedes Formular werden das leere Formular und alle `samples` geprüft: Pflichtfelder, Layoutwarnungen (zu lange Texte), Texte innerhalb der Seite, nichts über der Fußzeile, keine überlappenden Texte, gültige PDF-Struktur. Geprüft wird außerdem, dass alle Texte im Satzspiegel (25–190 mm) bleiben. Das zweite und dritte Beispiel der Mahnung sowie das zweite Beispiel jedes Förderplans sind Grenzfälle (lange Namen mit Sonderzeichen, alle Felder auf Maximallänge, alle Maßnahmen angekreuzt).
 
 ## Ausbaustufe 2: Anmeldung und Wiedervorlage (noch nicht umgesetzt)
 

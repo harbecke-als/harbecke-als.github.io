@@ -41,6 +41,8 @@
   .card h2 { font-size: 18px; margin: 0 0 6px; color: var(--brand); }
   .card p { margin: 0; color: var(--muted); font-size: 15px; }
   .card .go { margin-top: auto; padding-top: 14px; font-weight: 600; color: var(--brand-2); }
+  .group-title { font-size: 15px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 28px 0 12px; }
+  .group-title:first-of-type { margin-top: 8px; }
   .privacy { margin-top: 28px; font-size: 14px; color: var(--muted); max-width: 72ch; }
 
   .back { display: inline-flex; align-items: center; gap: 6px; color: var(--brand-2); text-decoration: none;
@@ -64,14 +66,15 @@
   .section > :last-child, .section > .grid2:last-child > .field { margin-bottom: 0; }
   @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .section > .grid2:last-child > .field:not(:last-child) { margin-bottom: 16px; } }
 
-  input[type=text], input[type=date], select {
+  input[type=text], input[type=date], select, textarea {
     width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--field-line); border-radius: 8px;
     font: inherit; font-size: 16px; background: #fff; color: var(--ink); -webkit-appearance: none; appearance: none; }
   select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
            background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
   input[type=date] { min-width: 0; }
-  input:focus, select:focus { outline: 3px solid rgba(46,109,164,.3); border-color: var(--brand-2); }
-  .invalid input, .invalid select { border-color: var(--err); background-color: var(--err-bg); }
+  textarea { min-height: 96px; resize: vertical; line-height: 1.45; }
+  input:focus, select:focus, textarea:focus { outline: 3px solid rgba(46,109,164,.3); border-color: var(--brand-2); }
+  .invalid input:not([type=checkbox]):not([type=radio]), .invalid select, .invalid textarea { border-color: var(--err); background-color: var(--err-bg); }
   .invalid .choice { border-color: var(--err); }
   .hint { font-size: 13.5px; color: var(--muted); margin-top: 5px; }
   .err { font-size: 14px; color: var(--err); margin-top: 5px; font-weight: 600; }
@@ -532,6 +535,15 @@ const Letter = {
     p.fit(MR, 16, MR - ML - w - 6, content, { size: 8, min: 6, color: C.muted, align: 'right' });
     p.line(ML, 19, MR, 19, { w: 0.5, color: C.rule });
   },
+  /** Kästchen (3,6 mm) an Grundlinie y, mit Häkchen wenn on. */
+  checkbox(p, x, y, on) {
+    const c = Letter.C.brand;
+    p.rect(x, y - 3.3, 3.6, 3.6, { stroke: c, w: 0.7 });
+    if (on) {
+      p.line(x + 0.75, y - 1.55, x + 1.5, y - 0.7, { w: 1.2, color: c });
+      p.line(x + 1.5, y - 0.7, x + 2.95, y - 2.65, { w: 1.2, color: c });
+    }
+  },
   footer(p, nr, total) {
     const { C, ML, MR } = Letter, S = CONFIG.school;
     p.line(ML, 281, MR, 281, { w: 0.4, color: C.rule });
@@ -544,6 +556,7 @@ const Letter = {
 const FORMS = [
   {
     id: 'mahnung',
+    group: 'Elternbriefe',
     title: 'Mitteilung zum Leistungsstand (Mahnung Sek I)',
     description: 'Elternbrief bei mangelhaften, ungenügenden oder nur schwach ausreichenden Leistungen – mit Hinweisen zur Versetzung und Rückmeldeabschnitt.',
     sections: [
@@ -794,6 +807,260 @@ const FORMS = [
     ],
   },
 ];
+
+/* ---------- Förderpläne (bei Note 4- und schlechter) ----------
+   Eine Vorlage, vier Fachvarianten nach den Vorlagen „Förderplan … ausfüllbar“. */
+const FOERDER = {
+  // Stand der Vorlagen (übermittelt 12/2026) – bei Änderungen hier anpassen
+  zentrum: { time: '14.00 bis 15.35 Uhr', rooms: 'Räume 12, 13, 14', contact: 'Frau Borusiak oder Frau Best' },
+  sport: { contact: 'Frau D. Richter' },
+};
+
+function makeFoerderplan(key) {
+  const M = {
+    themen: { v: 'themen', t: 'Häusliche Nacharbeit der folgenden Themen:', detail: 'themen' },
+    mitarbeit: { v: 'mitarbeit', t: 'Aktive Mitarbeit im Unterricht' },
+    hausaufgaben: { v: 'hausaufgaben', t: 'Regelmäßiges und sorgfältiges Erledigen der Hausaufgaben' },
+    material: { v: 'material', t: 'Mitführen des Buches / deines Heftes / deines Schnellhefters im Unterricht' },
+    sonstiges: { v: 'sonstiges', t: 'Sonstiges:', detail: 'sonstiges' },
+  };
+  const SCHOOL_HANDOUT = 'Das Original ist dem Schüler/der Schülerin auszuhändigen zur Mitnahme ins Förderzentrum bzw. zur Nachhilfe. ' +
+    `Der Abschnitt „Anmeldung“ wird bei einer Anmeldung im Förderzentrum bei ${FOERDER.zentrum.contact} abgegeben, ` +
+    `bei einer Anmeldung im FU „Sportklassen“ bei ${FOERDER.sport.contact}.`;
+  const V = {
+    deutsch: {
+      subject: 'Deutsch', title: 'Förderplan Deutsch',
+      measures: [M.themen, M.mitarbeit, M.hausaufgaben, M.material],
+      school: null, tutoring: true,
+      handout: 'Das Original ist dem Schüler/der Schülerin auszuhändigen, z. B. für die Nachhilfe.',
+    },
+    mathematik: {
+      subject: 'Mathematik', title: 'Förderplan Mathematik',
+      measures: [{ v: 'themen', t: 'Üben / Wiederholen der nachfolgenden Inhalte:', detail: 'themen' }, M.mitarbeit, M.hausaufgaben,
+                 { v: 'material', t: 'Mitführen des Mathematikbuches und deines Heftes im Unterricht' }, M.sonstiges],
+      school: 'Klassen 5–10', tutoring: true, handout: SCHOOL_HANDOUT,
+    },
+    latein: {
+      subject: 'Latein', title: 'Förderplan Latein',
+      measures: [{ v: 'vokabeln', t: 'Regelmäßiges Lernen der Vokabeln' },
+                 { v: 'themen', t: 'Wiederholung der nachfolgenden Grammatik:', detail: 'themen' }, M.mitarbeit, M.hausaufgaben,
+                 { v: 'material', t: 'Mitführen des Lateinbuches / deines Heftes / Vokabelheftes / deiner Schnellhefter für Grammatik und Vokabeln im Lateinunterricht' },
+                 M.sonstiges],
+      school: 'Klassen 7–10', tutoring: true, handout: SCHOOL_HANDOUT,
+    },
+    andere: {
+      subject: null, title: 'Förderplan übrige Fächer',
+      measures: [M.themen, M.mitarbeit, M.hausaufgaben, M.material, M.sonstiges],
+      school: null, tutoring: false,
+      handout: 'Das Original ist dem Schüler/der Schülerin auszuhändigen.',
+    },
+  }[key];
+  const label = m => m.t.replace(/:$/, '');
+  const topicMeasure = V.measures.find(m => m.detail === 'themen');
+  const hasOther = V.measures.some(m => m.detail === 'sonstiges');
+
+  const sections = [
+    { title: 'Schülerin / Schüler', fields: [
+      { id: 'anrede', type: 'radio', label: 'Anrede', required: true, compact: true, options: [
+        { v: 'w', t: 'Liebe …', d: 'Schülerin' }, { v: 'm', t: 'Lieber …', d: 'Schüler' }, { v: 'n', t: 'Liebe/r …', d: 'neutral' } ] },
+      { row: [
+        { id: 'firstName', type: 'text', label: 'Vorname', required: true, max: 30 },
+        { id: 'lastName', type: 'text', label: 'Nachname', required: true, max: 30 } ] },
+      { id: 'klasse', type: 'text', label: 'Klasse', required: true, max: 8, placeholder: 'z. B. 8c', width: 'short' },
+    ] },
+    { title: 'Anlass', fields: [
+      ...(V.subject ? [] : [{ id: 'fach', type: 'text', label: 'Fach', required: true, max: 30, list: CONFIG.subjects,
+                              hint: 'Aus der Liste wählen oder frei eintragen.' }]),
+      { id: 'reason', type: 'radio', label: 'Der Förderplan wird erstellt', required: true, options: [
+        { v: 'note', t: 'bei Note 4- und schlechter' }, { v: 'empfehlung', t: 'als Empfehlung zur Leistungsverbesserung' } ] },
+    ] },
+    { title: 'Fördermaßnahmen', fields: [
+      { id: 'measures', type: 'checks', label: 'Empfohlene Maßnahmen', required: true,
+        options: V.measures.map(m => ({ v: m.v, t: label(m) })) },
+      { id: 'themen', type: 'textarea', label: label(topicMeasure), required: true, max: 900, maxLines: 12, rows: 5,
+        placeholder: 'z. B.\nBruchrechnung: Kürzen und Erweitern\nProzentrechnung', hint: 'Ein Thema pro Zeile – jede Zeile wird ein Aufzählungspunkt.',
+        showIf: d => d.measures.includes('themen') },
+      ...(hasOther ? [{ id: 'sonstiges', type: 'textarea', label: 'Sonstiges', required: true, max: 600, maxLines: 8, rows: 3,
+        hint: 'Eine Maßnahme pro Zeile.', showIf: d => d.measures.includes('sonstiges') }] : []),
+    ] },
+  ];
+  if (V.school || V.tutoring) sections.push({ title: 'Förderangebote', fields: [
+    ...(V.school ? [{ id: 'schule', type: 'radio', label: 'Schulisches Förderangebot', required: true, default: 'keins',
+      hint: 'Bei Förderzentrum oder Förderunterricht wird der Abschnitt „Anmeldung“ mit Name und Klasse angehängt.', options: [
+        { v: 'keins', t: 'Keines' },
+        { v: 'zentrum', t: 'Besuch des Förderzentrums', d: `${V.school} · ${FOERDER.zentrum.time} · ${FOERDER.zentrum.rooms}` },
+        { v: 'sport', t: 'Förderunterricht für Sportklassenschüler/innen' } ] }] : []),
+    { id: 'nachhilfe', type: 'checks', label: 'Außerschulisch', options: [{ v: 'ja', t: 'Private Nachhilfe empfehlen' }] },
+  ] });
+  sections.push({ title: 'Abschluss', fields: [
+    { row: [
+      { id: 'teacher', type: 'text', label: 'Fachlehrkraft', required: true, max: 50, placeholder: 'Vor- und Nachname',
+        hint: 'Erscheint unter der Unterschriftslinie.' },
+      { id: 'date', type: 'date', label: 'Datum', required: true, default: () => Letter.todayISO() } ] },
+  ] });
+
+  // Testdaten: typischer Fall und alles auf Maximum
+  const L = (s, n) => s.repeat(Math.ceil(n / s.length)).slice(0, n);
+  const samples = [
+    { anrede: 'w', firstName: 'Lena', lastName: 'Schäfer', klasse: '7b', fach: 'Englisch', reason: 'note',
+      measures: [V.measures[0].v, 'mitarbeit', 'hausaufgaben'], themen: 'Bruchrechnung: Kürzen und Erweitern\nProzentrechnung',
+      sonstiges: '', schule: V.school ? 'zentrum' : undefined, nachhilfe: [], teacher: 'Raphael Harbecke', date: '2026-12-08' },
+    { anrede: 'n', firstName: L('Marie-Sophie Annabell ', 30), lastName: L('Wolkenstein-Rodenegg ', 30), klasse: 'Q1/Q2-LK',
+      fach: L('Politik und Wirtschaft bilingual ', 30), reason: 'empfehlung', measures: V.measures.map(m => m.v),
+      themen: Array.from({ length: 12 }, (_, i) => L(`Thema ${i + 1}: Wiederholung mit Übungen aus dem Arbeitsheft, Seite 12 bis 18 und Erklärvideo `, 75)).join('\n'),
+      sonstiges: Array.from({ length: 8 }, (_, i) => L(`Maßnahme ${i + 1}: wöchentliche Rückmeldung an die Fachlehrkraft per Lernplan `, 75)).join('\n'),
+      schule: V.school ? 'sport' : undefined, nachhilfe: ['ja'], teacher: L('Dr. Annemarie Mustermann-Schulze ', 50), date: '2026-12-31' },
+  ];
+
+  return {
+    id: 'foerderplan-' + key,
+    group: 'Förderpläne',
+    title: V.title,
+    description: V.subject
+      ? `Förderplan im Fach ${V.subject} bei Note 4- und schlechter oder als Empfehlung – mit Maßnahmen${V.school ? ', Förderangeboten und Anmeldeabschnitt' : V.tutoring ? ' und Förderangeboten' : ''}.`
+      : 'Förderplan für alle weiteren Fächer – Fach frei wählbar, mit Maßnahmen und eigenen Ergänzungen.',
+    sections,
+    samples,
+
+    fileName(d) {
+      const part = s => (s || '').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+      return ['Förderplan', part(V.subject || d.fach), part(d.lastName), part(d.firstName), part(d.klasse), d.date]
+        .filter(Boolean).join('_') + '.pdf';
+    },
+
+    render(d) {
+      const { C, ML, MR } = Letter, CW = MR - ML, BOTTOM = 272;
+      const val = s => (s || '').trim();
+      const lines = s => String(s || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      const subject = V.subject || val(d.fach) || '…';
+      const first = val(d.firstName);
+      const name = [first, val(d.lastName)].filter(Boolean).join(' ') || '…';
+      const klasse = val(d.klasse) || '…';
+      const date = Letter.fmtDate(d.date) || '…';
+      const BODY = { size: 10.5, lead: 5.2, color: C.ink };
+      const SMALL = { size: 9.5, lead: 4.6, color: C.muted };
+      const measures = d.measures || [];
+      const school = V.school && d.schule && d.schule !== 'keins' ? d.schule : null;
+      const tutoring = V.tutoring && (d.nachhilfe || []).includes('ja');
+
+      const doc = new DocEngine.Doc({ title: `Förderplan ${subject} – ${name}, Klasse ${klasse}`,
+                                      subject: `Förderplan im Fach ${subject}`, author: CONFIG.school.short });
+      let p = doc.addPage(), y;
+      const newPage = () => {
+        p = doc.addPage();
+        Letter.runningHead(p, `Förderplan ${subject} · ${name}, Klasse ${klasse}`);
+        y = 31;
+      };
+      const need = hgt => { if (y + hgt > BOTTOM) newPage(); };
+
+      // Kopf
+      Letter.head(p);
+      p.fit(ML, 43, CW, `Förderplan im Fach ${subject}`, { f: 'B', size: 16, color: C.brand });
+      p.text(ML, 49.5, { note: 'bei Note 4- und schlechter', empfehlung: 'als Empfehlung zur Leistungsverbesserung' }[d.reason] || '…',
+             { size: 10, color: C.muted });
+      p.rect(ML, 55, CW, 15, { fill: C.light });
+      for (const [x, l, v, w] of [[ML + 4, 'Schülerin/Schüler', name, 96], [ML + 104, 'Klasse', klasse, 22], [ML + 130, 'Datum', date, 31]]) {
+        p.text(x, 60, l, { size: 7.5, color: C.muted });
+        p.fit(x, 66.3, w, { b: v }, { size: 10.5, color: C.ink });
+      }
+
+      // Anrede und Maßnahmen
+      y = 78;
+      p.fit(ML, y, CW, `${{ w: 'Liebe', m: 'Lieber' }[d.anrede] || 'Liebe/r'} ${first || '…'},`, BODY);
+      y += 7;
+      y = p.para(ML, y, CW, ['damit du deine Leistungen im Fach ', { b: subject },
+                             ' dauerhaft verbessern kannst, empfehlen wir dir folgende Fördermaßnahmen:'], { ...BODY, align: 'justify' }) + 2.5;
+      const chosen = V.measures.filter(m => measures.includes(m.v));
+      if (!chosen.length) { p.text(ML + 8, y, '…', BODY); y += BODY.lead + 1.8; }
+      for (const m of chosen) {
+        const det = m.detail ? lines(d[m.detail]) : [];
+        need(p.count(CW - 8, m.t, BODY) * BODY.lead + (det.length ? BODY.lead : 0));
+        Letter.checkbox(p, ML + 0.5, y, true);
+        y = p.para(ML + 8, y, CW - 8, m.t, BODY);
+        for (const t of det) {
+          need(p.count(CW - 13, t, BODY) * BODY.lead);
+          p.text(ML + 9, y, '–', { ...BODY, color: C.muted });
+          y = p.para(ML + 13, y, CW - 13, t, BODY);
+        }
+        y += 1.8;
+      }
+
+      // Förderangebote
+      if (school || tutoring) {
+        y += 4;
+        need(BODY.lead * 2 + 2);
+        y = p.para(ML, y, CW, 'Zusätzlich zur häuslichen Nacharbeit empfehlen wir diese Förderangebote:',
+                   { f: 'B', size: 10.5, lead: 5.2, color: C.brand }) + 1.5;
+        const offer = (title, info) => {
+          need(p.count(CW - 8, { b: title }, BODY) * BODY.lead + (info ? p.count(CW - 8, info, SMALL) * SMALL.lead : 0));
+          Letter.checkbox(p, ML + 0.5, y, true);
+          y = p.para(ML + 8, y, CW - 8, { b: title }, BODY);
+          if (info) y = p.para(ML + 8, y, CW - 8, info, SMALL);
+          y += 2;
+        };
+        if (school === 'zentrum') offer('Besuch des Förderzentrums',
+          `${V.school} · ${FOERDER.zentrum.time} · ${FOERDER.zentrum.rooms}. Genauere Informationen sind auf der Homepage der ALS und auf dem Aushang neben dem Sekretariat zu finden.`);
+        if (school === 'sport') offer('Besuch des Förderunterrichts für Sportklassenschüler/innen',
+          'Bitte füllen Sie den Abschnitt „Anmeldung“ am Ende dieses Förderplans aus und geben Sie diesen Ihrem Kind unterschrieben mit, damit es ihn bei dem Fachlehrer/der Fachlehrerin abgibt.');
+        if (tutoring) offer('Private Nachhilfe');
+      }
+
+      // Beratung und Unterschriften
+      y += 4;
+      need(34);
+      p.text(ML, y, 'Für ein Beratungsgespräch stehe ich gerne zur Verfügung.', BODY);
+      y += 7.5;
+      p.text(ML + 92, y, 'Kenntnisnahme', { f: 'B', size: 9, color: C.ink });
+      const sl = y + 13;
+      p.line(ML, sl, ML + 68, sl, { w: 0.5, color: C.ink });
+      p.line(ML + 92, sl, MR, sl, { w: 0.5, color: C.ink });
+      p.fit(ML, sl + 4.3, 68, val(d.teacher) || '…', { size: 9.5, color: C.ink });
+      p.text(ML, sl + 8.2, 'Fachlehrer/in', { size: 8, color: C.muted });
+      p.text(ML + 92, sl + 4.3, 'Unterschrift einer/eines Erziehungsberechtigten', { size: 8, color: C.muted });
+      y = sl + 13;
+
+      // Hinweis für die Fachlehrkraft
+      const NOTE = { size: 8.5, lead: 4.1, color: C.muted };
+      const note = [{ b: 'Für die Fachlehrkraft:' }, ' Je eine Kopie des unterschriebenen Förderplans geht an Klassenlehrer/in, Fachlehrer/in und Schülerakte. ', V.handout];
+      const nh = p.count(CW - 8, note, NOTE) * NOTE.lead + 4.6;
+      need(nh);
+      p.rect(ML, y, CW, nh, { stroke: C.rule, w: 0.5 });
+      p.para(ML + 4, y + 5.6, CW - 8, note, NOTE);
+      y += nh + 5;
+
+      // Anmeldung zum Abtrennen
+      if (school) {
+        const A = { ...BODY, align: 'justify' };
+        const txt = ['Mein Kind ', { b: name }, ', Klasse ', { b: klasse }, ', ist für den Förderunterricht im Fach ', { b: subject },
+                     ' empfohlen und möchte dieses Angebot ', { b: 'verbindlich nutzen*' }, '. (Unentschuldigte Fehlstunden werden im Zeugnis vermerkt.)'];
+        // Abstände: Schnittlinie → Kopfzeile → Text → Unterschriftslinie → Beschriftung → Fußnote
+        const G = { head: 9, text: 8.5, sign: 10, label: 4, foot: 8 };
+        const H = G.head + G.text + p.count(CW, txt, A) * A.lead + G.sign + G.foot; // bis zur letzten Grundlinie
+        let a;
+        if (y + H <= BOTTOM) a = BOTTOM - H; else { newPage(); a = y; }
+        p.line(10, a, 200, a, { w: 0.5, color: C.muted, dash: [2, 1.5] });
+        const cut = 'bitte hier abtrennen', cw = DocEngine.width(cut, 'R', 7.5);
+        p.rect(105 - cw / 2 - 2.5, a - 2.5, cw + 5, 5, { fill: '#ffffff' });
+        p.text(105, a + 0.95, cut, { size: 7.5, color: C.muted, align: 'center' });
+        a += G.head;
+        p.text(ML, a, 'Anmeldung', { f: 'B', size: 12, color: C.brand });
+        Letter.checkbox(p, ML + 48.5, a, school === 'zentrum');
+        p.text(ML + 56, a, 'zum Förderzentrum', BODY);
+        Letter.checkbox(p, ML + 100.5, a, school === 'sport');
+        p.text(ML + 108, a, 'zum FU „Sportklassen“', BODY);
+        a += G.text;
+        a = p.para(ML, a, CW, txt, A) + G.sign;
+        p.line(ML, a, ML + 90, a, { w: 0.5, color: C.ink });
+        p.text(ML, a + G.label, 'Datum und Unterschrift einer/eines Erziehungsberechtigten', { size: 7.5, color: C.muted });
+        p.text(ML, a + G.foot, '* Die Verbindlichkeit der Anmeldung besteht bis zum Ende des jeweiligen Halbjahres.', { size: 7.5, color: C.muted });
+      }
+
+      doc.pages.forEach((pg, i) => Letter.footer(pg, i + 1, doc.pages.length));
+      return doc;
+    },
+  };
+}
+FORMS.push(...['deutsch', 'mathematik', 'latein', 'andere'].map(makeFoerderplan));
 </script>
 
 <script>
@@ -832,6 +1099,7 @@ const FORMS = [
     const d = {};
     for (const f of allFields(form)) {
       if (f.type === 'rows') d[f.id] = [Object.fromEntries(f.columns.map(c => [c.id, '']))];
+      else if (f.type === 'checks') d[f.id] = [...(f.default || [])];
       else d[f.id] = typeof f.default === 'function' ? f.default() : (f.default ?? '');
     }
     return d;
@@ -855,7 +1123,12 @@ const FORMS = [
         errors[f.id + ':rows'] = bad;
         continue;
       }
-      if (f.required && isEmpty(d[f.id])) errors[f.id] = f.type === 'radio' ? 'Bitte eine Auswahl treffen.' : 'Bitte ausfüllen.';
+      if (f.required && isEmpty(d[f.id])) errors[f.id] = f.type === 'radio' ? 'Bitte eine Auswahl treffen.'
+        : f.type === 'checks' ? 'Bitte mindestens eine Auswahl treffen.' : 'Bitte ausfüllen.';
+      if (f.type === 'textarea' && f.maxLines) {
+        const n = String(d[f.id] || '').split(/\r?\n/).filter(l => l.trim()).length;
+        if (n > f.maxLines) errors[f.id] = `Höchstens ${f.maxLines} Zeilen (zurzeit ${n}).`;
+      }
       if (f.type === 'date' && !isEmpty(d[f.id]) && !/^\d{4}-\d{2}-\d{2}$/.test(d[f.id])) errors[f.id] = 'Bitte ein gültiges Datum wählen.';
     }
     Object.assign(errors, form.validate ? form.validate(d) : {});
@@ -864,7 +1137,7 @@ const FORMS = [
     for (const f of allFields(form)) {
       if (!visible(f, d)) continue;
       if (f.type === 'rows') d[f.id].forEach(r => f.columns.forEach(c => c.type === 'text' && texts.push([f, r[c.id]])));
-      else if (f.type === 'text') texts.push([f, d[f.id]]);
+      else if (f.type === 'text' || f.type === 'textarea') texts.push([f, d[f.id]]);
     }
     for (const [f, t] of texts) {
       for (const s of DocEngine.substitutions(t)) {
@@ -883,8 +1156,10 @@ const FORMS = [
     app.replaceChildren(
       h('h1', {}, 'Formulare'),
       h('p', { class: 'lead' }, 'Formular auswählen, Fragen beantworten, fertiges Schreiben als PDF speichern oder direkt drucken. Das Layout ist auf jedem Gerät und in jedem PDF-Programm gleich.'),
-      h('div', { class: 'cards' }, FORMS.map(f => h('a', { class: 'card', href: '#' + f.id },
-        h('h2', {}, f.title), h('p', {}, f.description), h('span', { class: 'go' }, 'Ausfüllen →')))),
+      ...[...new Set(FORMS.map(f => f.group || 'Weitere'))].flatMap(g => [
+        h('h2', { class: 'group-title' }, g),
+        h('div', { class: 'cards' }, FORMS.filter(f => (f.group || 'Weitere') === g).map(f => h('a', { class: 'card', href: '#' + f.id },
+          h('h2', {}, f.title), h('p', {}, f.description), h('span', { class: 'go' }, 'Ausfüllen →'))))]),
       h('p', { class: 'privacy' }, 'Datenschutz: Alle Angaben bleiben in diesem Browserfenster. Es wird nichts gespeichert und nichts übertragen. Nach dem Schließen der Seite sind die Eingaben gelöscht.'),
     );
     document.querySelector('.actionbar')?.remove();
@@ -941,12 +1216,12 @@ const FORMS = [
     const describedBy = [f.hint ? id + '-hint' : '', id + '-err'].filter(Boolean).join(' ');
     const optional = !f.required ? h('span', { class: 'opt' }, ' (optional)') : null;
     let box;
-    if (f.type === 'radio') {
+    if (f.type === 'radio' || f.type === 'checks') {
       box = h('fieldset', { class: 'field', 'data-field': f.id, 'aria-describedby': describedBy },
-        h('legend', { class: 'lbl' }, f.label, optional),
+        h('legend', { class: 'lbl' }, f.label, f.type === 'checks' && f.options.length > 1 ? h('span', { class: 'opt' }, ' (mehrere möglich)') : optional),
         h('div', { class: 'choices' + (f.compact ? ' compact' : '') }, f.options.map(o =>
           h('label', { class: 'choice' },
-            h('input', { type: 'radio', name: f.id, value: o.v }),
+            h('input', { type: f.type === 'radio' ? 'radio' : 'checkbox', name: f.id, value: o.v }),
             h('span', {}, h('span', { class: 't' }, o.t), o.d ? h('span', { class: 'd' }, o.d) : null)))),
         hint, err);
     } else if (f.type === 'rows') {
@@ -957,11 +1232,16 @@ const FORMS = [
         hint, err);
       const dl = f.columns.find(c => c.list);
       if (dl) box.append(h('datalist', { id: id + '-list' }, dl.list.map(s => h('option', { value: s }))));
+    } else if (f.type === 'textarea') {
+      const input = h('textarea', { id, name: f.id, maxlength: f.max, rows: f.rows || 4, placeholder: f.placeholder,
+        spellcheck: 'true', lang: 'de', 'aria-describedby': describedBy });
+      box = h('div', { class: 'field', 'data-field': f.id }, h('label', { class: 'lbl', for: id }, f.label, optional), input, hint, err);
     } else {
       const input = h('input', { type: f.type === 'date' ? 'date' : 'text', id, name: f.id, maxlength: f.max,
-        placeholder: f.placeholder, autocomplete: f.autocomplete || 'off', spellcheck: 'false',
+        placeholder: f.placeholder, autocomplete: f.autocomplete || 'off', spellcheck: 'false', list: f.list ? id + '-list' : null,
         'aria-describedby': describedBy, style: f.width === 'short' ? 'max-width:160px' : null });
       box = h('div', { class: 'field', 'data-field': f.id }, h('label', { class: 'lbl', for: id }, f.label, optional), input, hint, err);
+      if (f.list) box.append(h('datalist', { id: id + '-list' }, f.list.map(v => h('option', { value: v }))));
     }
     return box;
   }
@@ -1000,6 +1280,8 @@ const FORMS = [
     if (t.dataset.col !== undefined) {
       const rowsHost = t.closest('[data-rows]');
       cur.data[rowsHost.dataset.rows][+t.dataset.row][t.dataset.col] = t.value;
+    } else if (t.type === 'checkbox' && t.name) {
+      cur.data[t.name] = [...cur.els.q.querySelectorAll(`input[name="${t.name}"]:checked`)].map(i => i.value);
     } else if (t.name) {
       cur.data[t.name] = t.value;
     } else return;
@@ -1014,6 +1296,7 @@ const FORMS = [
     for (const f of allFields(form)) {
       if (f.type === 'rows') { renderRows(f); continue; }
       if (f.type === 'radio') els.q.querySelectorAll(`input[name="${f.id}"]`).forEach(r => { r.checked = r.value === data[f.id]; });
+      else if (f.type === 'checks') els.q.querySelectorAll(`input[name="${f.id}"]`).forEach(r => { r.checked = data[f.id].includes(r.value); });
       else { const inp = els.q.querySelector(`[name="${f.id}"]`); if (inp) inp.value = data[f.id] ?? ''; }
     }
     syncState();
@@ -1035,7 +1318,7 @@ const FORMS = [
       const msg = cur.showErrors ? (errors[f.id] || '') : '';
       box.classList.toggle('invalid', !!msg && f.type !== 'rows');
       box.querySelector('.err').textContent = msg;
-      box.querySelectorAll('input, select').forEach(i => { if (!i.dataset.col) i.setAttribute('aria-invalid', msg ? 'true' : 'false'); });
+      box.querySelectorAll('input, select, textarea').forEach(i => { if (!i.dataset.col) i.setAttribute('aria-invalid', msg ? 'true' : 'false'); });
       if (f.type === 'rows') {
         const bad = cur.showErrors ? (errors[f.id + ':rows'] || []) : [];
         box.querySelectorAll('.row').forEach((r, i) => r.classList.toggle('invalid', bad.includes(i)));
@@ -1061,7 +1344,7 @@ const FORMS = [
       s.innerHTML = DocEngine.toSVG(p);
       return s;
     }));
-    cur.els.pageInfo.textContent = `${doc.pages.length} Seiten · A4`;
+    cur.els.pageInfo.textContent = `${doc.pages.length} ${doc.pages.length === 1 ? "Seite" : "Seiten"} · A4`;
   }
 
   // ---------- Aktionen ----------
@@ -1073,7 +1356,7 @@ const FORMS = [
     const box = first && cur.els.q.querySelector(`[data-field="${first.id}"]`);
     if (box) {
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      const target = box.querySelector('.row.invalid input, .row.invalid select, input, select');
+      const target = box.querySelector('.row.invalid input, .row.invalid select, input, select, textarea');
       setTimeout(() => target?.focus({ preventScroll: true }), 350);
     }
     return false;
@@ -1146,9 +1429,9 @@ const FORMS = [
         ok(`${tag}: keine Layoutwarnungen`, doc.warnings.length === 0, doc.warnings.join(' | '));
         let outside = [];
         doc.pages.forEach((p, pi) => p.ops.forEach(o => {
-          if (o.k === 't' && (o.x < 8 || o.x + o.w > 202 || o.y < 8 || o.y > 290)) outside.push(`S.${pi + 1} „${o.s}“`);
+          if (o.k === 't' && (o.x < Letter.ML - 0.5 || o.x + o.w > Letter.MR + 0.5 || o.y < 8 || o.y > 290)) outside.push(`S.${pi + 1} „${o.s}“`);
         }));
-        ok(`${tag}: alle Texte innerhalb der Seite`, outside.length === 0, outside.slice(0, 5).join(', '));
+        ok(`${tag}: alle Texte im Satzspiegel (25–190 mm)`, outside.length === 0, outside.slice(0, 5).join(', '));
         let overlapFooter = [];
         doc.pages.forEach((p, pi) => p.ops.forEach(o => {
           if (o.k === 't' && o.y > 277 && o.y < 284) overlapFooter.push(`S.${pi + 1} „${o.s}“`);
