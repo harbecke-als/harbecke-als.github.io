@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escape Room Nordpol – Satzgruppe des Pythagoras</title>
+<meta name="claude:search" content="Ein weihnachtlicher Escape Room für den Mathematikunterricht der Klasse 9 zur Satzgruppe des Pythagoras. Vier Schülerinnen und Schüler arbeiten an eigenen Tablets mit wechselnden Rollen und verteilten Informationen und öffnen gemeinsam Zahlenschlösser. Eine Beamer-Ansicht zeigt Countdown und Rangliste. Winterliches Design mit Schneefall.">
+<style>
+:root{
+  --bg:#0c1a2b; --bg2:#12263d; --card:#f7f3ea; --ink:#1d2430; --muted:#5b6575;
+  --red:#b8312f; --red2:#8f1f1d; --green:#1f6b47; --gold:#d9a21b; --ice:#cfe6f5;
+  --r1:#c0392b; --r2:#2471a3; --r3:#7d5a2c; --r4:#5b2c83;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:radial-gradient(ellipse at top,#1b3a5c 0%,var(--bg) 60%) fixed;color:var(--ink);min-height:100vh;
+  -webkit-text-size-adjust:100%;}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:16px 16px 120px}
+h1,h2,h3{margin:.2em 0 .4em;line-height:1.2}
+.title{color:#fff;text-align:center;font-size:2rem;letter-spacing:.5px}
+.subtitle{color:var(--ice);text-align:center;margin-top:-4px}
+.card{background:var(--card);border-radius:16px;padding:18px 20px;margin:14px 0;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.card.story{background:linear-gradient(180deg,#fffaf0,#f3ead6);border-left:8px solid var(--gold)}
+.card.role{border-left:10px solid var(--r1)}
+.card.lock{background:#1e1430;color:#fff;border:2px solid var(--gold)}
+.card.next{background:#e8f3ec;border-left:8px solid var(--green)}
+.btn{appearance:none;border:0;border-radius:12px;padding:14px 22px;font-size:1.1rem;font-weight:700;cursor:pointer;
+  min-height:52px;background:var(--red);color:#fff;touch-action:manipulation}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:#3b4a5e}
+.btn.green{background:var(--green)}
+.btn.gold{background:var(--gold);color:#1d1400}
+.btn.small{padding:8px 14px;min-height:44px;font-size:.95rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.pick{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.pick.four{grid-template-columns:repeat(4,1fr)}
+.pick button{font-size:1.5rem;min-height:72px;border-radius:14px;border:3px solid #c9c1ae;background:#fff;font-weight:800;color:var(--ink)}
+.pick button.on{border-color:var(--red);background:#fde9e7}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(12,26,43,.94);color:#fff;border-radius:0 0 14px 14px;
+  padding:10px 14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;backdrop-filter:blur(6px)}
+.topbar b{color:var(--gold)}
+.clock{font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:800}
+.progress{display:flex;gap:6px}
+.progress span{width:26px;height:26px;border-radius:50%;background:#2b3f58;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#9fb3c8}
+.progress span.done{background:var(--green);color:#fff}
+.progress span.cur{background:var(--gold);color:#1d1400;font-weight:800}
+.rolebadge{display:inline-flex;align-items:center;gap:10px;font-size:1.5rem;font-weight:800;padding:6px 14px;border-radius:12px;color:#fff}
+.seatmap{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.seatmap div{background:#fff;border:2px solid #d6cdb8;border-radius:10px;padding:6px 10px;font-size:.95rem}
+.seatmap div.me{border-color:var(--red);background:#fde9e7;font-weight:700}
+.typechip{display:inline-block;background:#1d2430;color:#fff;border-radius:999px;padding:4px 12px;font-size:.9rem;margin-left:6px;vertical-align:middle}
+.info{background:#fff;border:2px dashed #c8bfa9;border-radius:12px;padding:12px 14px;margin:10px 0}
+.info.doc{font-family:"Courier New",monospace;background:#fffef8;border-style:solid}
+.big{font-size:1.25rem}
+.val{font-weight:800;color:var(--red2);white-space:nowrap}
+.task{font-size:1.15rem;line-height:1.5}
+.digitnote{background:#fff3cd;border:2px solid var(--gold);border-radius:10px;padding:10px 12px;font-weight:700;margin-top:10px}
+svg.sk{width:100%;max-width:460px;height:auto;display:block;margin:8px auto;background:#fff;border-radius:12px;border:1px solid #ddd}
+.segs{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
+.seg{display:flex;flex-direction:column;gap:6px;min-width:120px;flex:1}
+.seg label{font-size:.95rem;color:#e9dcff}
+.seg input{font-size:1.8rem;font-weight:800;text-align:center;padding:10px;border-radius:12px;border:3px solid var(--gold);
+  background:#fff;color:var(--ink);min-height:62px;width:100%}
+.seg.ok input{border-color:#41c27a;background:#e6f8ee}
+.seg.bad input{border-color:#ff6b6b;background:#ffecec}
+.fb{margin-top:10px;font-size:1.1rem;font-weight:700}
+.fb .ok{color:#7ff0ae}.fb .bad{color:#ff9b9b}
+.lockout{font-size:1.3rem;color:#ffb3b3;font-weight:800}
+.nextcode{font-size:2.6rem;font-weight:900;letter-spacing:3px;background:#fff;color:var(--green);border-radius:14px;padding:10px 18px;display:inline-block;margin:8px 0}
+input.txt{font-size:1.4rem;padding:12px;border-radius:12px;border:3px solid #9bb;min-height:56px;width:100%;max-width:360px;text-transform:uppercase}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.hint{background:#eef5ff;border-left:6px solid var(--r2);padding:10px 12px;border-radius:8px;margin-top:10px}
+.tip-btn{margin-top:12px}
+table.t{border-collapse:collapse;width:100%;font-size:1rem}
+table.t th,table.t td{border:1px solid #cfc6b2;padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:#efe6d2}
+.teacherfab{position:fixed;right:12px;bottom:12px;z-index:10;opacity:.55}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .card{max-width:640px;width:100%;max-height:90vh;overflow:auto}
+/* Beamer */
+.beam .count{font-size:9rem;font-weight:900;color:#fff;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+.beam .count.warn{color:#ffcc4d}.beam .count.over{color:#ff6b6b}
+.beam .startcode{color:#fff;text-align:center;font-size:2rem}
+.beam .startcode b{background:var(--gold);color:#1d1400;padding:4px 16px;border-radius:10px;letter-spacing:4px}
+.rank td{font-size:1.15rem}
+.rank input{width:70px;font-size:1.1rem;padding:6px;border-radius:8px;border:2px solid #bbb}
+.rank input[type=checkbox]{width:28px;height:28px}
+.medal{font-size:1.6rem}
+.rules li{margin:6px 0;font-size:1.15rem}
+@media print{
+  body{background:#fff}#snow,.topbar,.teacherfab,.noprint{display:none!important}
+  .card{box-shadow:none;border:1px solid #999;break-inside:avoid}
+  .wrap{max-width:none;padding:0}
+  .printonly{display:block!important}
+  table.t{font-size:9pt}
+}
+.printonly{display:none}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap" id="app"></div>
+<button class="btn sec small teacherfab noprint" id="tfab" aria-label="Lehrkraft">🔧</button>
+
+<script>
+"use strict";
+/* ============ DATA (generated, verified with Python) ============ */
+const DATA = [{"rooms": [{"L": 7.5, "H": 6, "code": ["250"]}, {"santa": [48, 14], "meas": [50, 30], "store": [52, 20], "safe": [30, 25], "res": [50, 40, 48, 20], "code": ["5", "0", "4", "0"]}, {"l": 12, "w": 16, "h": 21, "d1": 20, "D": 29, "sticks": [[27, 1], [30, 2], [28, 3]], "code": ["29", "3"]}, {"sledges": [{"name": "Komet", "sides": [21, 20, 29], "right": true, "unit": "dm"}, {"name": "Blitzen", "sides": [8.6, 5, 7], "right": false, "unit": "m"}, {"name": "Donner", "sides": [1.6, 6.5, 6.3], "right": true, "unit": "m"}, {"name": "Rudolph", "sides": [4, 9, 9.8], "right": false, "unit": "m"}], "code": ["1", "0", "1", "0"]}, {"c": 100, "p": 36, "q": 64, "h": 48, "a": 60, "code": ["58", "60"]}, {"hall": {"L": 60, "B": 30, "H": 25, "hp": 3, "hk": 8, "xp": 22, "xk": 6}, "routes": [{"via": "über den Boden", "nr": 3, "legs": [[3, 60, 8], [16]], "exact": 72.78, "len": 73}, {"via": "über die Decke", "nr": 1, "legs": [[22, 60, 17], [16]], "exact": 100.28, "len": 100}, {"via": "über die linke Seitenwand", "nr": 2, "legs": [[22, 60, 6], [5]], "exact": 88.14, "len": 88}], "code": ["88", "2"]}, {"mul": [2, 18], "div": [75, 3], "root": [2, 32], "eq": 49, "res": [6, 5, 8, 7], "code": ["6", "5", "8", "7"]}], "next": ["ZIMT11", "STERN67", "KERZE15", "MISTEL46", "PUNSCH74", "RENTIER44", "LEBKUCHEN44"]}, {"rooms": [{"L": 7.25, "H": 6, "code": ["175"]}, {"santa": [40, 9], "meas": [39, 15], "store": [65, 33], "safe": [48, 40], "res": [41, 36, 56, 32], "code": ["4", "6", "5", "2"]}, {"l": 9, "w": 12, "h": 8, "d1": 15, "D": 17, "sticks": [[18, 1], [16, 2], [17.5, 3]], "code": ["17", "2"]}, {"sledges": [{"name": "Tänzer", "sides": [9.2, 6, 7], "right": false, "unit": "m"}, {"name": "Amor", "sides": [2.8, 5.3, 4.5], "right": true, "unit": "m"}, {"name": "Vixen", "sides": [9, 40, 41], "right": true, "unit": "dm"}, {"name": "Cupido", "sides": [8, 3, 8.5], "right": false, "unit": "m"}], "code": ["0", "1", "1", "0"]}, {"c": 125, "p": 45, "q": 80, "h": 60, "a": 75, "code": ["70", "75"]}, {"hall": {"L": 60, "B": 42, "H": 28, "hp": 4, "hk": 9, "xp": 34, "xk": 6}, "routes": [{"via": "über den Boden", "nr": 1, "legs": [[4, 60, 9], [28]], "exact": 78.19, "len": 78}, {"via": "über die Decke", "nr": 3, "legs": [[24, 60, 19], [28]], "exact": 106.74, "len": 107}, {"via": "über die linke Seitenwand", "nr": 2, "legs": [[34, 60, 6], [5]], "exact": 100.12, "len": 100}], "code": ["100", "2"]}, {"mul": [3, 27], "div": [98, 2], "root": [3, 12], "eq": 16, "res": [9, 7, 6, 4], "code": ["9", "7", "6", "4"]}], "next": ["ZIMT84", "STERN65", "KERZE12", "MISTEL96", "PUNSCH76", "RENTIER64", "LEBKUCHEN59"]}, {"rooms": [{"L": 8.4, "H": 7, "code": ["240"]}, {"santa": [63, 16], "meas": [53, 28], "store": [58, 40], "safe": [80, 41], "res": [65, 45, 42, 9], "code": ["6", "5", "4", "9"]}, {"l": 15, "w": 20, "h": 60, "d1": 25, "D": 65, "sticks": [[64, 1], [66, 2], [62, 3]], "code": ["65", "1"]}, {"sledges": [{"name": "Sternschnuppe", "sides": [3.3, 6.5, 5.6], "right": true, "unit": "m"}, {"name": "Flocke", "sides": [5, 9, 10.3], "right": false, "unit": "m"}, {"name": "Polarstern", "sides": [8, 7, 10.6], "right": false, "unit": "m"}, {"name": "Eiszapfen", "sides": [37, 12, 35], "right": true, "unit": "dm"}], "code": ["1", "0", "0", "1"]}, {"c": 50, "p": 18, "q": 32, "h": 24, "a": 30, "code": ["34", "30"]}, {"hall": {"L": 67, "B": 36, "H": 28, "hp": 4, "hk": 9, "xp": 26, "xk": 9}, "routes": [{"via": "über den Boden", "nr": 2, "legs": [[4, 67, 9], [17]], "exact": 81.79, "len": 82}, {"via": "über die Decke", "nr": 1, "legs": [[24, 67, 19], [17]], "exact": 111.31, "len": 111}, {"via": "über die linke Seitenwand", "nr": 3, "legs": [[26, 67, 9], [5]], "exact": 102.12, "len": 102}], "code": ["102", "3"]}, {"mul": [8, 2], "div": [63, 7], "root": [0.4, 10], "eq": 81, "res": [4, 3, 2, 9], "code": ["4", "3", "2", "9"]}], "next": ["ZIMT50", "STERN18", "KERZE87", "MISTEL87", "PUNSCH70", "RENTIER39", "LEBKUCHEN73"]}, {"rooms": [{"L": 6.2, "H": 4.8, "code": ["200"]}, {"santa": [35, 12], "meas": [65, 33], "store": [85, 36], "safe": [42, 35], "res": [37, 56, 77, 28], "code": ["3", "6", "7", "8"]}, {"l": 18, "w": 24, "h": 16, "d1": 30, "D": 34, "sticks": [[35, 1], [33, 2], [31, 3]], "code": ["34", "2"]}, {"sledges": [{"name": "Komet", "sides": [4, 7, 8.1], "right": false, "unit": "m"}, {"name": "Blitzen", "sides": [1.5, 0.8, 1.7], "right": true, "unit": "m"}, {"name": "Donner", "sides": [10.8, 6, 9], "right": false, "unit": "m"}, {"name": "Rudolph", "sides": [6.5, 9.7, 7.2], "right": true, "unit": "m"}], "code": ["0", "1", "0", "1"]}, {"c": 169, "p": 25, "q": 144, "h": 60, "a": 65, "code": ["70", "65"]}, {"hall": {"L": 67, "B": 54, "H": 25, "hp": 2, "hk": 9, "xp": 46, "xk": 6}, "routes": [{"via": "über den Boden", "nr": 3, "legs": [[2, 67, 9], [40]], "exact": 87.66, "len": 88}, {"via": "über die Decke", "nr": 2, "legs": [[23, 67, 16], [40]], "exact": 113.3, "len": 113}, {"via": "über die linke Seitenwand", "nr": 1, "legs": [[46, 67, 6], [7]], "exact": 119.21, "len": 119}], "code": ["113", "2"]}, {"mul": [3, 12], "div": [128, 2], "root": [4.5, 2], "eq": 25, "res": [6, 8, 3, 5], "code": ["6", "8", "3", "5"]}], "next": ["ZIMT73", "STERN53", "KERZE50", "MISTEL26", "PUNSCH11", "RENTIER12", "LEBKUCHEN36"]}, {"rooms": [{"L": 6, "H": 4.8, "code": ["140"]}, {"santa": [24, 7], "meas": [30, 18], "store": [78, 30], "safe": [48, 26], "res": [25, 24, 72, 10], "code": ["2", "4", "7", "0"]}, {"l": 21, "w": 28, "h": 12, "d1": 35, "D": 37, "sticks": [[38, 1], [34, 2], [36, 3]], "code": ["37", "3"]}, {"sledges": [{"name": "Tänzer", "sides": [60, 11, 61], "right": true, "unit": "dm"}, {"name": "Amor", "sides": [8.5, 1.3, 8.4], "right": true, "unit": "m"}, {"name": "Vixen", "sides": [3, 10.4, 10], "right": false, "unit": "m"}, {"name": "Cupido", "sides": [7, 11, 13.0], "right": false, "unit": "m"}], "code": ["1", "1", "0", "0"]}, {"c": 75, "p": 27, "q": 48, "h": 36, "a": 45, "code": ["46", "45"]}, {"hall": {"L": 81, "B": 30, "H": 25, "hp": 2, "hk": 9, "xp": 9, "xk": 15}, "routes": [{"via": "über den Boden", "nr": 1, "legs": [[2, 81, 9], [6]], "exact": 92.2, "len": 92}, {"via": "über die Decke", "nr": 2, "legs": [[23, 81, 16], [6]], "exact": 120.15, "len": 120}, {"via": "über die linke Seitenwand", "nr": 3, "legs": [[9, 81, 15], [7]], "exact": 105.23, "len": 105}], "code": ["105", "3"]}, {"mul": [2, 32], "div": [45, 5], "root": [20, 1.8], "eq": 36, "res": [8, 3, 6, 6], "code": ["8", "3", "6", "6"]}], "next": ["ZIMT39", "STERN77", "KERZE93", "MISTEL51", "PUNSCH34", "RENTIER78", "LEBKUCHEN76"]}, {"rooms": [{"L": 4.7, "H": 3.5, "code": ["120"]}, {"santa": [60, 11], "meas": [75, 45], "store": [65, 39], "safe": [70, 37], "res": [61, 60, 52, 12], "code": ["6", "0", "5", "2"]}, {"l": 24, "w": 32, "h": 9, "d1": 40, "D": 41, "sticks": [[40.5, 1], [39, 2], [42, 3]], "code": ["41", "1"]}, {"sledges": [{"name": "Sternschnuppe", "sides": [9.2, 2, 9], "right": false, "unit": "m"}, {"name": "Flocke", "sides": [8, 12.0, 9], "right": false, "unit": "m"}, {"name": "Polarstern", "sides": [4.8, 5.5, 7.3], "right": true, "unit": "m"}, {"name": "Eiszapfen", "sides": [8, 3.9, 8.9], "right": true, "unit": "m"}], "code": ["0", "0", "1", "1"]}, {"c": 150, "p": 54, "q": 96, "h": 72, "a": 90, "code": ["82", "90"]}, {"hall": {"L": 81, "B": 42, "H": 25, "hp": 2, "hk": 9, "xp": 34, "xk": 6}, "routes": [{"via": "über den Boden", "nr": 2, "legs": [[2, 81, 9], [28]], "exact": 96.17, "len": 96}, {"via": "über die Decke", "nr": 3, "legs": [[23, 81, 16], [28]], "exact": 123.22, "len": 123}, {"via": "über die linke Seitenwand", "nr": 1, "legs": [[34, 81, 6], [7]], "exact": 121.2, "len": 121}], "code": ["121", "1"]}, {"mul": [0.5, 18], "div": [162, 2], "root": [12.5, 2], "eq": 4, "res": [3, 9, 5, 2], "code": ["3", "9", "5", "2"]}], "next": ["ZIMT90", "STERN32", "KERZE13", "MISTEL80", "PUNSCH38", "RENTIER25", "LEBKUCHEN52"]}];
+const PIN = "2412";
+const START_CODE = "NORDPOL";
+const LOCK_SECONDS = 30;
+const PEN_WRONG = 1;   // Strafminuten pro Fehlversuch
+const PEN_TIP = 1;     // Strafminuten pro Tipp
+const BONUS_MIN = 3;   // Minuten-Gutschrift Bonusraum
+
+const ROLES = [
+  {e:"🎅", n:"Weihnachtsmann", c:"var(--r1)"},
+  {e:"📐", n:"Vermesser-Elf", c:"var(--r2)"},
+  {e:"📋", n:"Lager-Elf", c:"var(--r3)"},
+  {e:"🔒", n:"Tresor-Elf", c:"var(--r4)"}
+];
+const ROOMS = [
+  {t:"Die Schornstein-Leiter", type:"🧩 Puzzle", typeText:"Die Daten sind auf eure Tablets verteilt. Tragt sie zusammen und rechnet gemeinsam."},
+  {t:"Die Wichtel-Werkstatt", type:"⚡ Parallel", typeText:"Jede/r löst die eigene Aufgabe. Erst alle vier Ziffern zusammen öffnen das Schloss."},
+  {t:"Der Geschenkkarton", type:"🔗 Kette", typeText:"Ein Ergebnis wird zum Startwert für die nächste Person. Gebt eure Werte weiter!"},
+  {t:"Die Rentierschlitten", type:"⚡ Parallel", typeText:"Jede/r prüft einen Schlitten. Erst alle vier Prüfergebnisse zusammen öffnen das Schloss."},
+  {t:"Das Kapellenfenster", type:"🔗 Kette", typeText:"Der Bauplan liegt bei einer Person. Ohne ihre Werte kann niemand rechnen."},
+  {t:"Finale: Elf Pepper und die Keksdose", type:"🏁 Finale", typeText:"Drei rechnen parallel, gemeinsam wird entschieden – und eine Regel kennt nur 🔒."},
+  {t:"Bonus: Die goldene Schneeflocke", type:"⭐ Bonus", typeText:"Freiwillig: Löst ihr den Bonusraum, werden euch 3 Minuten gutgeschrieben."}
+];
+const NROOMS = 6; // Pflichträume 0..5, Bonus = 6
+
+/* ============ STORAGE (localStorage mit Fallback) ============ */
+const KEY = "als_escape_pythagoras_v1";
+const mem = {};
+function load(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return mem[k] ? JSON.parse(mem[k]) : null; } }
+function save(k,v){ const s = JSON.stringify(v); try{ localStorage.setItem(k,s); }catch(e){ mem[k] = s; } }
+function freshState(){ return {mode:null, group:null, seat:null, started:false, startTs:0, room:0, solved:{}, pen:0, lockUntil:0, tips:{}, finishTs:0, attempts:{}}; }
+let S = load(KEY);
+if(!S || typeof S !== "object") S = freshState();
+// Gespeicherten Zustand absichern (alte/defekte Werte dürfen später keinen Absturz auslösen)
+(function sanitize(){
+  const d = freshState();
+  for(const k in d) if(S[k] === undefined) S[k] = d[k];
+  if(!["student","beamer",null].includes(S.mode)) S.mode = null;
+  if(!(Number.isInteger(S.group) && S.group>=1 && S.group<=6)) S.group = null;
+  if(!(Number.isInteger(S.seat) && S.seat>=1 && S.seat<=4)) S.seat = null;
+  if(!(Number.isInteger(S.room) && S.room>=0 && S.room<=7)) S.room = 0;
+  if(!(Number.isFinite(S.pen) && S.pen>=0)) S.pen = 0;
+  ["solved","tips","attempts"].forEach(k=>{ if(!S[k] || typeof S[k]!=="object") S[k] = {}; });
+  if(!Number.isFinite(S.startTs) || S.startTs<=0){ S.started = false; S.startTs = 0; }
+})();
+function persist(){ save(KEY,S); }
+const BKEY = "als_escape_beamer_v1";
+function freshBeam(){ return {phase:"intro", minutes:45, startTs:0, groups:[1,2,3,4,5,6].map(g=>({g, doneSec:null, pen:"", bonus:false, room:""}))}; }
+let B = load(BKEY); if(!B || !Array.isArray(B.groups) || B.groups.length!==6 || !Number.isFinite(B.minutes)) B = freshBeam();
+function persistB(){ save(BKEY,B); }
+
+/* ============ HELPERS ============ */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function f(x){ return String(x).replace(".", ","); }               // deutsche Kommaschreibweise
+function v(x,u){ return `<span class="val">${f(x)}${u?"&nbsp;"+u:""}</span>`; }
+function mmss(sec){ sec=Math.max(0,Math.floor(sec)); const m=Math.floor(sec/60), s=sec%60; return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`; }
+function roleOf(seat, room){ return ((seat-1) + room) % 4; }
+function seatWithRole(role, room){ for(let s=1;s<=4;s++) if(roleOf(s,room)===role) return s; return null; }
+function G(){ return DATA[S.group-1]; }
+function norm(x){ return String(x).trim().replace(/\s+/g,"").replace(",","."); }
+function sameNum(a,b){ const x=parseFloat(norm(a)), y=parseFloat(norm(b)); return isFinite(x) && isFinite(y) && Math.abs(x-y)<1e-9 && /^-?\d+([.]\d+)?$/.test(norm(a)); }
+
+/* ============ DIALOG (ersetzt confirm/alert) ============ */
+function ask(text, onYes){
+  const m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="card center"><p class="big">${esc(text)}</p><div class="row" style="justify-content:center;margin-top:12px">${onYes?'<button class="btn green" id="ay">Ja</button><button class="btn sec" id="an">Abbrechen</button>':'<button class="btn green" id="an">OK</button>'}</div></div>`;
+  document.body.appendChild(m);
+  if(onYes) m.querySelector("#ay").onclick=()=>{ m.remove(); onYes(); };
+  m.querySelector("#an").onclick=()=>m.remove();
+}
+
+/* ============ SVG SKETCHES ============ */
+const SV = (vb, inner) => `<svg class="sk" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">${inner}</svg>`;
+const T = (x,y,s,o={}) => `<text x="${x}" y="${y}" font-size="${o.fs||15}" fill="${o.c||"#1d2430"}" text-anchor="${o.a||"middle"}" font-weight="${o.w||700}">${s}</text>`;
+function rightMark(x,y,dx,dy){ return `<path d="M${x+dx} ${y} L${x+dx} ${y+dy} L${x} ${y+dy}" fill="none" stroke="#1d2430" stroke-width="1.5"/>`; }
+
+function skLadder(Hlab){
+  return SV("0 0 400 240",
+   `<rect x="0" y="210" width="400" height="30" fill="#e8f1f8"/><line x1="0" y1="210" x2="400" y2="210" stroke="#555" stroke-width="2"/>
+    <rect x="210" y="80" width="100" height="130" fill="#f2d9b8" stroke="#7a5230" stroke-width="2"/>
+    <polygon points="210,80 260,30 310,80" fill="#a33a2a" stroke="#6e2016" stroke-width="2"/>
+    <rect x="275" y="35" width="16" height="30" fill="#7a5230"/>
+    <line x1="155" y1="210" x2="225" y2="44.5" stroke="#9aa5b1" stroke-width="7" stroke-linecap="round"/>
+    <line x1="155" y1="210" x2="225" y2="44.5" stroke="#5b6575" stroke-width="2" stroke-dasharray="2 9"/>
+    <circle cx="210" cy="80" r="4" fill="#b8312f"/>
+    ${T(178,140,"Leiter",{a:"end",fs:14})}
+    <line x1="322" y1="80" x2="322" y2="210" stroke="#1f6b47" stroke-width="2"/>${T(330,150,Hlab,{a:"start",fs:14,c:"#1f6b47"})}
+    <line x1="155" y1="225" x2="210" y2="225" stroke="#b8312f" stroke-width="2"/>${T(182,238,"d = ?",{c:"#b8312f",fs:14})}
+    ${T(204,78,"Dachkante",{a:"end",fs:12,w:400})}`);
+}
+function skRightTri(lb, lv, lh, title){ // horizontale Kathete lb, senkrechte lv, Hypotenuse lh
+  return SV("0 0 340 220",
+   `${title?T(170,20,title,{fs:13,w:400}):""}
+    <polygon points="40,190 290,190 290,40" fill="#fdf1d8" stroke="#1d2430" stroke-width="2.5"/>
+    ${rightMark(290,190,-16,-16)}
+    ${T(165,210,lb)}${T(300,120,lv,{a:"start"})}${T(150,105,lh,{a:"end"})}`);
+}
+function skShelf(wl, hl, sl){
+  return SV("0 0 340 240",
+   `<rect x="110" y="20" width="120" height="190" fill="#f6e3c4" stroke="#7a5230" stroke-width="3"/>
+    <line x1="110" y1="85" x2="230" y2="85" stroke="#7a5230" stroke-width="2"/><line x1="110" y1="150" x2="230" y2="150" stroke="#7a5230" stroke-width="2"/>
+    <line x1="110" y1="210" x2="230" y2="20" stroke="#b8312f" stroke-width="4"/>
+    ${T(170,232,wl)}${T(240,118,hl,{a:"start"})}${T(150,60,sl,{a:"end",c:"#b8312f"})}`);
+}
+function skGable(bl, sl, hl){
+  return SV("0 0 340 230",
+   `<polygon points="40,200 300,200 170,50" fill="#e7cfa6" stroke="#6e4a22" stroke-width="3"/>
+    <line x1="170" y1="50" x2="170" y2="200" stroke="#1f6b47" stroke-width="2" stroke-dasharray="6 5"/>
+    ${rightMark(170,200,12,-12)}
+    <path d="M60 192 Q 170 70 280 192" fill="none" stroke="#d9a21b" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
+    ${T(170,222,bl)}${T(95,115,sl,{a:"end"})}${T(178,140,hl,{a:"start",c:"#1f6b47"})}`);
+}
+function skBox(lab){ // lab: {l,w,h,floor,space}
+  return SV("0 0 340 240",
+   `<polygon points="40,90 210,90 270,40 100,40" fill="#f8d7d3" stroke="#8f1f1d" stroke-width="2"/>
+    <rect x="40" y="90" width="170" height="110" fill="#fbe6e3" stroke="#8f1f1d" stroke-width="2"/>
+    <polygon points="210,90 270,40 270,150 210,200" fill="#f1c4bf" stroke="#8f1f1d" stroke-width="2"/>
+    <line x1="40" y1="200" x2="100" y2="150" stroke="#8f1f1d" stroke-dasharray="4 4"/><line x1="100" y1="150" x2="270" y2="150" stroke="#8f1f1d" stroke-dasharray="4 4"/><line x1="100" y1="150" x2="100" y2="40" stroke="#8f1f1d" stroke-dasharray="4 4"/>
+    ${lab.floor!==undefined?`<line x1="40" y1="200" x2="270" y2="150" stroke="#2471a3" stroke-width="2.5"/>${T(160,190,lab.floor,{c:"#2471a3",fs:13})}`:""}
+    ${lab.space!==undefined?`<line x1="40" y1="200" x2="270" y2="40" stroke="#1f6b47" stroke-width="3" stroke-dasharray="8 4"/>${T(150,120,lab.space,{c:"#1f6b47",fs:13})}`:""}
+    ${lab.l!==undefined?T(125,220,lab.l):""}${lab.w!==undefined?T(250,190,lab.w,{a:"start"}):""}${lab.h!==undefined?T(32,150,lab.h,{a:"end"}):""}
+    ${lab.l!==undefined?`<line x1="40" y1="207" x2="210" y2="207" stroke="#555"/>`:""}`);
+}
+function skWindow(c,p,lab){ // lab: {c,p,q,h,a}
+  const r=130, cx=170, cy=200, x=cx-r + 2*r*p/c, y=cy-Math.sqrt(Math.max(0,r*r-(x-cx)**2));
+  return SV("0 0 340 245",
+   `<path d="M${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy} Z" fill="#dbeefa" stroke="#6b4b2a" stroke-width="5"/>
+    <line x1="${x}" y1="${cy}" x2="${x}" y2="${y}" stroke="#1d2430" stroke-width="4"/>
+    <line x1="${cx-r}" y1="${cy}" x2="${x}" y2="${y}" stroke="#b8312f" stroke-width="4"/>
+    <line x1="${x}" y1="${y}" x2="${cx+r}" y2="${cy}" stroke="#7d8fa3" stroke-width="1.5" stroke-dasharray="5 5"/>
+    ${rightMark(x,cy,10,-10)}
+    ${lab.p?T((cx-r+x)/2,cy+18,lab.p,{fs:13}):""}${lab.q?T((x+cx+r)/2,cy+18,lab.q,{fs:13}):""}
+    ${lab.c?`<line x1="${cx-r}" y1="${cy+28}" x2="${cx+r}" y2="${cy+28}" stroke="#555"/>${T(cx,cy+42,lab.c,{fs:13})}`:""}
+    ${lab.h?T(x+8,(cy+y)/2,lab.h,{a:"start",fs:13}):""}${lab.a?T((cx-r+x)/2-26,(cy+y)/2+2,lab.a,{a:"end",fs:13,c:"#b8312f"}):""}`);
+}
+function skSledge(s,u){
+  return SV("0 0 340 210",
+   `<polygon points="40,170 290,170 120,45" fill="#fff4e0" stroke="#7a5230" stroke-width="3"/>
+    <path d="M25 185 Q 30 200 50 198 L 300 198 Q 318 196 316 180" fill="none" stroke="#b8312f" stroke-width="5"/>
+    ${(()=>{ const q=s.slice().sort((a,b)=>b-a); return T(165,162,f(q[0])+" "+u,{fs:14})+T(212,100,f(q[1])+" "+u,{a:"start",fs:14})+T(72,100,f(q[2])+" "+u,{a:"end",fs:14}); })()}
+    ${T(170,25,"Skizze nicht maßstabsgetreu",{fs:11,w:400,c:"#5b6575"})}`);
+}
+function skNet(route){
+  const W=280,H=150,x0=30,y0=30;
+  const hs=route.legs[0], vs=route.legs[1], hx=hs.reduce((a,b)=>a+b,0), vy=vs.reduce((a,b)=>a+b,0);
+  let lines="", acc=0;
+  hs.slice(0,-1).forEach(p=>{acc+=p; const xx=x0+W*acc/hx; lines+=`<line x1="${xx}" y1="${y0}" x2="${xx}" y2="${y0+H}" stroke="#7d8fa3" stroke-dasharray="4 4"/>`;});
+  acc=0; vs.slice(0,-1).forEach(p=>{acc+=p; const yy=y0+H-H*acc/vy; lines+=`<line x1="${x0}" y1="${yy}" x2="${x0+W}" y2="${yy}" stroke="#7d8fa3" stroke-dasharray="4 4"/>`;});
+  return SV("0 0 420 225",
+   `<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#f4f1e8" stroke="#1d2430" stroke-width="2"/>${lines}
+    <line x1="${x0}" y1="${y0+H}" x2="${x0+W}" y2="${y0}" stroke="#b8312f" stroke-width="3.5"/>
+    ${T(x0-2,y0+H+4,"🧝",{fs:22,a:"end"})}${T(x0+W+4,y0+6,"🍪",{fs:22,a:"start"})}
+    ${T(x0+W/2,y0+H+24,hs.join(" + ")+" dm",{fs:15})}${T(x0+W+8,y0+H/2+5,vs.join(" + ")+" dm",{a:"start",fs:15})}
+    ${T(x0+W/2,18,"Netz (ausgeklappt) – gestrichelt: Kanten der Halle",{fs:11,w:400,c:"#5b6575"})}`);
+}
+
+/* ============ ROOM CONTENT ============ */
+const STORY = [
+  "Die erste Tür ist der Schornstein – und der ist nur von außen zu öffnen. Der Weihnachtsmann muss mit der Leiter aufs Dach. Aber die Wichtel-Sicherheitsbeauftragte ist streng!",
+  "Die Tür zur Werkstatt hat ein Schloss mit vier Ziffern. An vier Werkbänken liegt je ein halbfertiges Spielzeug. Jede Werkbank verrät eine Ziffer.",
+  "Im Lager wartet der Geschenkkarton für das wichtigste Geschenk: eine riesige Zuckerstange. Sie soll schräg hinein – von einer unteren Ecke zur gegenüberliegenden oberen Ecke (Raumdiagonale).",
+  "Im Stall stehen vier Rentierschlitten. Nur Schlitten mit einem exakt rechtwinkligen Kufengestell dürfen fliegen. Jede/r von euch prüft einen Schlitten.",
+  "Die Kapelle am Nordpol hat ein halbkreisförmiges Fenster. Ein senkrechter Gitterstab und eine schräge Strebe müssen neu angefertigt werden. Die Strebe führt von der linken unteren Ecke zu dem Punkt, an dem der Stab den Fensterbogen berührt.",
+  "Letzte Tür! Elf Pepper sitzt in der Lagerhalle an einer Stirnwand. Die Keksdose mit dem Generator-Schlüssel steht an der gegenüberliegenden Stirnwand. Pepper kann nicht fliegen – er krabbelt über Wände, Decke oder Boden. Klappt man die Halle als Netz auf, ist jeder Weg eine gerade Strecke. Drei Wege werden untersucht.",
+  "Der Strom ist zurück! Auf dem Dach glitzert noch die goldene Schneeflocke. Ihr Schloss ist mit Wurzeln gesichert – wer es knackt, bekommt 3 Minuten gutgeschrieben."
+];
+
+function content(room, role){
+  const g = G(), R = g.rooms[room];
+  const partner = r => `${ROLES[r].e} (Platz ${seatWithRole(r,room)})`;
+  switch(room){
+  case 0: return [
+    `<p class="task">Eure gemeinsame Frage: <b>Wie weit muss der Fuß der Leiter von der Hauswand entfernt stehen</b>, damit alle Sicherheitsregeln erfüllt sind? Gebt das Ergebnis in <b>cm</b> an.</p>
+     <p>Du hast keine Maße. Sammle die Informationen von ${partner(1)}, ${partner(2)} und ${partner(3)} und rechnet gemeinsam.</p>${skLadder("H = ?")}`,
+    `<p class="task">Du hast das Haus vermessen:</p><div class="info big">Höhe der Dachkante über dem Boden: H = ${v(R.H,"m")}</div>
+     ${skLadder("H = "+f(R.H)+" m")}<p>Die Leiter lehnt an der Dachkante. Teile dein Maß mit der Gruppe.</p>`,
+    `<p class="task">Du hast den Lieferschein der Leiter:</p>
+     <div class="info doc">LIEFERSCHEIN Nr. 2412/NP<br>Artikel: Aluleiter „Rentier Pro“<br>Länge: ${f(R.L.toFixed(2))} m<br>Sprossen: ${Math.round(R.L*3)}<br>Gewicht: ${f((R.L*1.6).toFixed(1))} kg<br>Max. Belastung: 150 kg<br>Farbe: polarweiß</div>
+     <p>Nicht alles auf dem Lieferschein ist wichtig. Teile mit der Gruppe, was ihr braucht.</p>`,
+    `<div class="info big">⚠️ <b>Sicherheitsregel der Wichtel:</b> Die Leiter muss oben <b>1,00 m über die Dachkante hinausragen</b>, damit man sicher umsteigen kann.</div>
+     <p>Diese Regel kennt nur du – sag sie der Gruppe! Du gibst am Ende den Code ein.</p>`
+  ];
+  case 1: {
+    const [sa,sb]=R.santa, [mc,ma]=R.meas, [te,tb]=R.store, [gb,gs]=R.safe;
+    const dn = (pos) => `<div class="digitnote">🔢 Deine Ziffer: die <u>${pos}</u> deines Ergebnisses. Sag sie ${partner(3)}.</div>`;
+    return [
+      `<p class="task"><b>Werkbank 1 – Rampe der Spielzeugbahn:</b> Die Rampe überbrückt waagerecht ${v(sa,"cm")} und steigt dabei ${v(sb,"cm")} an. Wie lang ist die Rampe (in cm)?</p>${skRightTri(f(sa)+" cm",f(sb)+" cm","Rampe = ?")}${dn("Zehnerstelle")}`,
+      `<p class="task"><b>Werkbank 2 – Regal:</b> Ein Regal wird mit einer diagonalen Strebe stabilisiert. Die Strebe ist ${v(mc,"cm")} lang, das Regal ${v(ma,"cm")} breit. Wie hoch ist das Regal (in cm)?</p>${skShelf(f(ma)+" cm","Höhe = ?",f(mc)+" cm")}${dn("Einerstelle")}`,
+      `<p class="task"><b>Werkbank 3 – Geschenkpapier:</b> Ein rechteckiger Bogen hat eine Diagonale von ${v(te,"cm")} und ist ${v(tb,"cm")} breit. Wie lang ist der Bogen (in cm)?</p>${skRightTri("Länge = ?",f(tb)+" cm",f(te)+" cm (Diagonale)")}${dn("Zehnerstelle")}`,
+      `<p class="task"><b>Werkbank 4 – Wichtelhütte:</b> Die Hütte hat einen gleichschenkligen Giebel. Er ist unten ${v(gb,"dm")} breit, jede Dachschräge ist ${v(gs,"dm")} lang. Wie hoch ist der Giebel (in dm)?</p>${skGable(f(gb)+" dm",f(gs)+" dm","h = ?")}
+       <div class="digitnote">🔢 Deine Ziffer: die <u>Einerstelle</u> deines Ergebnisses. Sammle die Ziffern der anderen und gib den Code ein.</div>`
+    ];}
+  case 2: {
+    const st = R.sticks.map(s=>`<tr><td>Nr. ${s[1]}</td><td>${["rot-weiß","grün-weiß","gold-weiß"][s[1]-1]}</td><td>${v(s[0],"cm")}</td></tr>`).join("");
+    return [
+      `<p class="task"><b>Schritt 2 der Kette.</b> Du kennst die Höhe des Kartons:</p><div class="info big">Höhe h = ${v(R.h,"cm")}</div>
+       <p>Warte auf die <b>Bodendiagonale</b> von ${partner(1)}. Berechne damit die <b>Raumdiagonale</b> und gib sie an ${partner(2)} und ${partner(3)} weiter.</p>${skBox({h:"h = "+f(R.h)+" cm", floor:"Bodendiagonale", space:"Raumdiagonale = ?"})}`,
+      `<p class="task"><b>Du startest die Kette!</b> Du hast den Boden des Kartons vermessen:</p><div class="info big">Länge ${v(R.l,"cm")} · Breite ${v(R.w,"cm")}</div>
+       <p>Berechne die <b>Bodendiagonale</b> (die blaue Linie) und gib sie an ${partner(0)} weiter.</p>${skBox({l:f(R.l)+" cm", w:f(R.w)+" cm", floor:"? "})}`,
+      `<p class="task"><b>Schritt 3 der Kette.</b> Im Regal liegen drei Zuckerstangen:</p>
+       <table class="t"><tr><th>Nummer</th><th>Farbe</th><th>Länge</th></tr>${st}</table>
+       <p>Sobald du die Raumdiagonale von ${partner(0)} kennst: Welche ist die <b>längste Zuckerstange, die noch hineinpasst</b>? Sag ${partner(3)} die Nummer.</p>`,
+      `<div class="info big">🔐 <b>Code-Format:</b> zuerst die <b>Raumdiagonale in cm</b>, dann die <b>Nummer</b> der längsten Zuckerstange, die noch in den Karton passt.</div>
+       <p>Du bist das Ende der Kette. Kontrolliere die Rechnungen der anderen, bevor du eingibst – Fehlversuche kosten Zeit!</p>`
+    ];}
+  case 3: {
+    const sl = R.sledges;
+    const one = (k) => `<p class="task">Dein Schlitten: <b>„${esc(sl[k].name)}“</b>. Das Kufengestell ist ein Dreieck mit diesen Seitenlängen:</p>
+      <div class="info big">${sl[k].sides.map(x=>v(x,sl[k].unit)).join(" &nbsp;·&nbsp; ")}</div>${skSledge(sl[k].sides, sl[k].unit)}
+      <p>Prüfe mit der <b>Umkehrung des Satzes des Pythagoras</b>, ob das Gestell rechtwinklig ist. Achtung: Die Seiten sind <u>nicht</u> der Größe nach sortiert!</p>
+      <p>⚠️ Vergleiche die <b>Quadrate exakt</b> (kurz² + kurz² = lang²?) – nicht gerundete Wurzeln. „Fast gleich“ heißt: <b>nicht</b> rechtwinklig.</p>
+      <div class="digitnote">🔢 Deine Ziffer: <b>1</b> = rechtwinklig (flugtauglich), <b>0</b> = nicht rechtwinklig. ${k<3?"Sag sie "+partner(3)+".":"Sammle die Ziffern der anderen und gib den Code ein."}</div>`;
+    return [one(0),one(1),one(2),one(3)];}
+  case 4: return [
+    `<p class="task">Deine Aufgabe: Berechne die <b>Länge h des Gitterstabs</b> (sichtbarer Teil im Fenster, vom Boden bis zum Fensterbogen) mit dem <b>Höhensatz</b>.</p>
+     <p>Du brauchst dafür die beiden Hypotenusenabschnitte <b>p</b> und <b>q</b>. Den Bauplan hat ${partner(2)}. Gib dein Ergebnis an ${partner(3)} weiter.</p>${skWindow(R.c,R.p,{p:"p",q:"q",h:"h = ?",a:"a"})}`,
+    `<p class="task">Deine Aufgabe: Berechne die <b>Länge a der Strebe</b> mit dem <b>Kathetensatz</b>.</p>
+     <p>Du brauchst dafür die Werte aus dem Bauplan von ${partner(2)}. Gib dein Ergebnis an ${partner(3)} weiter.</p>${skWindow(R.c,R.p,{p:"p",c:"c",a:"a = ?",h:"h"})}`,
+    `<p class="task"><b>Du hast den Bauplan.</b> Ohne dich kann niemand rechnen!</p>
+     <div class="info doc">BAUPLAN KAPELLENFENSTER<br>Fensterbreite (Durchmesser): c = ${f(R.c)} cm<br>Gitterstab: senkrecht, ${f(R.p)} cm vom linken Rand entfernt<br>Strebe: von der linken unteren Ecke zu dem Punkt, an dem der Stab den Fensterbogen berührt<br>Hinweis: Das Dreieck aus linker Ecke, rechter Ecke und diesem Punkt auf dem Bogen ist rechtwinklig (Satz des Thales).</div>
+     ${skWindow(R.c,R.p,{p:"p = "+f(R.p)+" cm",c:"c = "+f(R.c)+" cm",h:"h",a:"a"})}<p>Berechne <b>q = c − p</b>. Gib <b>p und q</b> an ${partner(0)} und <b>c und p</b> an ${partner(1)} weiter.</p>`,
+    `<div class="info big">🔐 <b>Code-Format:</b> zuerst die <b>Gesamtlänge des Gitterstabs in cm</b>, dann die <b>Länge der Strebe a in cm</b>.</div>
+     <div class="info">🧱 <b>Nur du weißt:</b> Der Gitterstab wird oben und unten jeweils <b>5 cm ins Mauerwerk eingelassen</b>. Die Gesamtlänge ist also länger als der sichtbare Teil h!</div>
+     <p>Warte auf die Ergebnisse von ${partner(0)} und ${partner(1)}.</p>`
+  ];
+  case 5: {
+    const rt = R.routes; // [Boden, Decke, Seitenwand]
+    const one = (r) => `<p class="task">Du untersuchst <b>Weg Nr. ${r.nr}</b> – er führt <b>${r.via}</b>.</p>${skNet(r)}
+      <p>Alle drei Netze gehören zur <b>selben Halle</b>. Berechne die Länge des Weges (rote Strecke) und <b>runde auf ganze dm</b>. Melde <b>Weg-Nummer, Verlauf und Länge</b> an ${partner(3)}.</p>`;
+    return [one(rt[0]), one(rt[1]), one(rt[2]),
+      `<div class="info big">📜 <b>Hallenordnung (kennt nur du!):</b> Der Boden ist frisch gebohnert. Elf Pepper darf <b>nicht über den Boden</b> krabbeln!</div>
+       <div class="info doc">LAGERHALLE<br>Länge ${R.hall.L} dm · Breite ${R.hall.B} dm · Höhe ${R.hall.H} dm<br>Elf Pepper: ${R.hall.hp} dm über dem Boden, ${R.hall.xp} dm von der linken Seitenwand<br>Keksdose: ${R.hall.hk} dm über dem Boden, ${R.hall.xk} dm von der linken Seitenwand</div>
+       <div class="info big">🔐 <b>Code-Format:</b> zuerst die <b>Länge des kürzesten erlaubten Weges in dm</b> (auf ganze dm gerundet), dann seine <b>Weg-Nummer</b>.</div>
+       <p>Die anderen drei untersuchen je einen Weg. Mit den Hallenmaßen kannst du ihre Teilstrecken kontrollieren. Sammelt alle Ergebnisse und entscheidet gemeinsam.</p>`];}
+  case 6: {
+    const b=R; const dn = `Sag dein Ergebnis ${partner(3)} – es ist eure Ziffer.`;
+    return [
+      `<p class="task">Berechne ohne Taschenrechner: <span class="val">√${f(b.mul[0])} · √${f(b.mul[1])}</span></p><div class="digitnote">🔢 Das Ergebnis ist deine Ziffer. ${dn}</div>`,
+      `<p class="task">Berechne ohne Taschenrechner: <span class="val">√${f(b.div[0])} : √${f(b.div[1])}</span></p><div class="digitnote">🔢 Das Ergebnis ist deine Ziffer. ${dn}</div>`,
+      `<p class="task">Berechne ohne Taschenrechner: <span class="val">√(${f(b.root[0])} · ${f(b.root[1])})</span></p><div class="digitnote">🔢 Das Ergebnis ist deine Ziffer. ${dn}</div>`,
+      `<p class="task">Löse ohne Taschenrechner: <span class="val">x² = ${b.eq}</span> &nbsp;(x &gt; 0)</p><div class="digitnote">🔢 Das Ergebnis ist deine Ziffer. Sammle die Ziffern der anderen und gib den Code ein.</div>`
+    ];}
+  }
+}
+
+const TIPS = [
+  ["Zeichnet ein rechtwinkliges Dreieck aus Hauswand, Boden und Leiter. Die Leiter ist die Hypotenuse – aber welcher Teil der Leiter?",
+   "Die Leiter reicht nicht mit ihrer ganzen Länge bis zur Dachkante: Der obere Meter ragt darüber hinaus.",
+   "Gewicht, Sprossen und Farbe braucht ihr nicht. Wichtig ist nur die Länge.",
+   "d² = (L − 1 m)² − H². Achtung: Ergebnis in cm umrechnen!"],
+  ["Die Rampe liegt gegenüber dem rechten Winkel – sie ist die Hypotenuse: c² = a² + b².",
+   "Die Strebe ist die Hypotenuse. Gesucht ist eine Kathete: b² = c² − a².",
+   "Die Diagonale ist die Hypotenuse. Gesucht ist eine Kathete: Länge² = Diagonale² − Breite².",
+   "Die Höhe teilt den Giebel in zwei rechtwinklige Dreiecke. Rechne mit der HALBEN Breite!"],
+  ["Raumdiagonale² = Bodendiagonale² + Höhe².",
+   "Bodendiagonale² = Länge² + Breite².",
+   "Eine Zuckerstange passt, wenn sie kürzer ist als die Raumdiagonale. Gesucht ist die längste, die passt.",
+   "Prüft: Die Raumdiagonale muss länger sein als jede Seite des Kartons und als die Bodendiagonale."],
+  ["Suche zuerst die längste Seite. Rechne kurz² + kurz² und lang² aus und vergleiche die beiden Zahlen exakt – z. B. 74 und 73,96 sind NICHT gleich.",
+   "Suche zuerst die längste Seite. Rechne kurz² + kurz² und lang² aus und vergleiche die beiden Zahlen exakt – z. B. 74 und 73,96 sind NICHT gleich.",
+   "Suche zuerst die längste Seite. Rechne kurz² + kurz² und lang² aus und vergleiche die beiden Zahlen exakt – z. B. 74 und 73,96 sind NICHT gleich.",
+   "Suche zuerst die längste Seite. Rechne kurz² + kurz² und lang² aus und vergleiche die beiden Zahlen exakt – z. B. 74 und 73,96 sind NICHT gleich."],
+  ["Höhensatz: h² = p · q. Lass dir p und q vom Lager-Elf geben (q = c − p).",
+   "Kathetensatz: a² = c · p (p ist der Hypotenusenabschnitt, der an a anliegt).",
+   "p ist der Abstand des Stabs vom linken Rand, q der Abstand zum rechten Rand: q = c − p.",
+   "Gesamtlänge des Stabs = h + 5 cm + 5 cm."],
+  ["Addiere die Teilstrecken unten – das ist die eine Kathete. Die Strecke rechts ist die andere. Dann Pythagoras und auf ganze dm runden.",
+   "Addiere die Teilstrecken unten – das ist die eine Kathete. Die Strecke rechts ist die andere. Dann Pythagoras und auf ganze dm runden.",
+   "Addiere die Teilstrecken unten – das ist die eine Kathete. Die Strecke rechts ist die andere. Dann Pythagoras und auf ganze dm runden.",
+   "Ein Weg über den Boden ist verboten – auch wenn er der kürzeste ist! Nehmt den kürzesten der erlaubten Wege."],
+  ["√a · √b = √(a · b)", "√a : √b = √(a : b)", "Multipliziere zuerst unter der Wurzel.", "Welche positive Zahl ergibt mit sich selbst multipliziert die Zahl rechts?"]
+];
+
+function lockDef(room){
+  const dl = (labs) => labs.map(l=>({label:l, digit:true}));
+  switch(room){
+    case 0: return [{label:"Abstand d (in cm)"}];
+    case 1: return dl(["🎅 Zehnerstelle","📐 Einerstelle","📋 Zehnerstelle","🔒 Einerstelle"]);
+    case 2: return [{label:"Raumdiagonale (in cm)"},{label:"Zuckerstange Nr."}];
+    case 3: return dl(["🎅 Schlitten","📐 Schlitten","📋 Schlitten","🔒 Schlitten"]);
+    case 4: return [{label:"Gitterstab gesamt (in cm)"},{label:"Strebe a (in cm)"}];
+    case 5: return [{label:"kürzester erlaubter Weg (in dm, gerundet)"},{label:"Weg-Nr."}];
+    case 6: return dl(["🎅 Ziffer","📐 Ziffer","📋 Ziffer","🔒 Ziffer"]);
+  }
+}
+
+/* ============ RENDER: STUDENT ============ */
+let tick = null;
+function render(){
+  clearInterval(tick); tick=null;
+  if(!S.mode) return renderStart();
+  if(S.mode==="beamer") return renderBeamer();
+  if(!S.group || !S.seat) return renderSetup();
+  if(!S.started) return renderWait();
+  if(S.room === 7) return renderEnd(true);
+  if(S.room === NROOMS && !S.inBonus) return renderEnd();
+  if(S.room < 0 || S.room > 7){ S.room = 0; persist(); }
+  return renderRoom();
+}
+
+function renderStart(){
+  app.innerHTML = `
+  <h1 class="title">🎄 Escape Room Nordpol 🎄</h1>
+  <p class="subtitle">Satzgruppe des Pythagoras · Klasse 9 · Alte Landesschule Korbach</p>
+  <div class="card center">
+    <h2>Wer bist du?</h2>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn green" id="bStud" style="min-width:260px;font-size:1.3rem">🧝 Ich spiele mit (Tablet)</button>
+      <button class="btn sec" id="bBeam" style="min-width:260px">📽️ Beamer / Lehrkraft</button>
+    </div>
+  </div>`;
+  $("#bStud").onclick = ()=>{ S.mode="student"; persist(); render(); };
+  $("#bBeam").onclick = ()=>{ askPin(()=>{ S.mode="beamer"; persist(); render(); }); };
+}
+
+function renderSetup(){
+  let g = S.group, s = S.seat;
+  app.innerHTML = `
+  <h1 class="title">🎄 Escape Room Nordpol</h1>
+  <div class="card">
+    <h2>1. Eure Gruppennummer</h2>
+    <div class="pick" id="pg">${[1,2,3,4,5,6].map(n=>`<button data-g="${n}" class="${g===n?"on":""}">${n}</button>`).join("")}</div>
+    <h2 style="margin-top:20px">2. Deine Platznummer in der Gruppe</h2>
+    <p class="muted">Jede Person in der Gruppe wählt eine andere Platznummer (1 bis 4).</p>
+    <div class="pick four" id="ps">${[1,2,3,4].map(n=>`<button data-s="${n}" class="${s===n?"on":""}">${n}</button>`).join("")}</div>
+    <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="btn green" id="ok" ${g&&s?"":"disabled"}>Weiter ➜</button></div>
+  </div>`;
+  app.querySelectorAll("#pg button").forEach(b=>b.onclick=()=>{ g=+b.dataset.g; app.querySelectorAll("#pg button").forEach(x=>x.classList.toggle("on",x===b)); $("#ok").disabled=!(g&&s); });
+  app.querySelectorAll("#ps button").forEach(b=>b.onclick=()=>{ s=+b.dataset.s; app.querySelectorAll("#ps button").forEach(x=>x.classList.toggle("on",x===b)); $("#ok").disabled=!(g&&s); });
+  $("#ok").onclick = ()=>{ S.group=g; S.seat=s; persist(); render(); };
+}
+
+function rotationTable(){
+  let h = `<table class="t"><tr><th>Raum</th>${[1,2,3,4].map(s=>`<th>Platz ${s}${s===S.seat?" (du)":""}</th>`).join("")}</tr>`;
+  for(let r=0;r<NROOMS;r++){ h += `<tr><td>${r+1}. ${ROOMS[r].t}</td>${[1,2,3,4].map(s=>{const ro=ROLES[roleOf(s,r)]; return `<td>${ro.e} ${ro.n}</td>`;}).join("")}</tr>`; }
+  return h + "</table>";
+}
+
+function renderWait(){
+  app.innerHTML = `
+  <h1 class="title">🎄 Gruppe ${S.group} · Platz ${S.seat}</h1>
+  <div class="card story">
+    <h2>📖 Die Geschichte</h2>
+    <p class="big">Es ist der 23. Dezember. Am Nordpol ist der Strom ausgefallen – und alle Türen der Wichtelwerkstatt haben sich automatisch verriegelt! Der Notstrom reicht nur noch für kurze Zeit. Öffnet ihr die sechs Türen nicht rechtzeitig, fällt Weihnachten aus.</p>
+  </div>
+  <div class="card">
+    <h2>🧭 So funktioniert es</h2>
+    <ul class="rules">
+      <li>In jedem Raum hat jede/r von euch eine <b>andere Rolle</b> und sieht <b>nur einen Teil</b> der Informationen. Allein kommt niemand weiter – redet miteinander!</li>
+      <li>Nur die Person mit der Rolle <b>🔒 Tresor-Elf</b> sieht das Schloss und gibt den Code ein. Die Rollen wechseln jeden Raum.</li>
+      <li>Ist das Schloss offen, erscheint ein <b>Weiter-Code</b>. Die anderen geben ihn auf ihrem Tablet ein und kommen so in den nächsten Raum.</li>
+      <li>⏱️ Ein falscher Code kostet <b>1 Strafminute</b> und sperrt das Schloss für ${LOCK_SECONDS} Sekunden. Das Schloss zeigt euch aber, <b>welcher Teil</b> falsch ist.</li>
+      <li>💡 Jede/r hat pro Raum einen Tipp. Ein Tipp kostet <b>1 Strafminute</b>.</li>
+      <li>Rundet nur, wenn es in der Aufgabe ausdrücklich steht (nur im Finale). Alle anderen Ergebnisse gehen glatt auf!</li>
+    </ul>
+    <h3>Eure Rollen</h3>${rotationTable()}
+  </div>
+  <div class="card center">
+    <h2>Warten auf den Start …</h2>
+    <p>Die Lehrkraft zeigt den Startcode am Beamer.</p>
+    <div class="row" style="justify-content:center"><input class="txt" id="sc" placeholder="Startcode" autocomplete="off" autocapitalize="characters"><button class="btn green" id="go">Los!</button></div>
+    <p class="fb" id="scfb"></p>
+  </div>`;
+  const go = ()=>{ if(norm($("#sc").value).toUpperCase()===START_CODE){ S.started=true; S.startTs=Date.now(); S.room=0; persist(); render(); window.scrollTo(0,0);} else { $("#scfb").innerHTML='<span style="color:#b8312f">Das ist nicht der Startcode.</span>'; } };
+  $("#go").onclick = go; $("#sc").onkeydown = e=>{ if(e.key==="Enter") go(); };
+}
+
+function topbar(){
+  const prog = Array.from({length:NROOMS},(_,i)=>`<span class="${i<S.room||S.room>=NROOMS?"done":i===S.room?"cur":""}">${i+1}</span>`).join("");
+  return `<div class="topbar"><div>Gruppe <b>${S.group}</b> · Platz <b>${S.seat}</b></div><div class="progress">${prog}</div>
+    <div>⏱️ <span class="clock" id="clk">00:00</span></div><div>Strafminuten: <b>${S.pen}</b></div></div>`;
+}
+function startClock(){
+  const upd = ()=>{ const el=$("#clk"); if(el) el.textContent = mmss(((S.finishTs||Date.now())-S.startTs)/1000); lockTick(); };
+  upd(); tick = setInterval(upd, 1000);
+}
+
+function renderRoom(){
+  const room = S.room, role = roleOf(S.seat, room), ro = ROLES[role], meta = ROOMS[room];
+  const html = content(room, role);
+  const tipKey = room+"_"+role, tipUsed = !!S.tips[tipKey];
+  const solved = !!S.solved[room];
+  const seatmap = [1,2,3,4].map(s=>{const r=ROLES[roleOf(s,room)]; return `<div class="${s===S.seat?"me":""}">Platz ${s}: ${r.e} ${r.n}</div>`;}).join("");
+  app.innerHTML = topbar() + `
+  <div class="card story">
+    <h2>${room<NROOMS?"Raum "+(room+1)+": ":""}${meta.t} <span class="typechip">${meta.type}</span></h2>
+    <p class="big">${STORY[room]}</p>
+    <p class="muted"><b>${meta.type}:</b> ${meta.typeText}</p>
+    <div class="seatmap">${seatmap}</div>
+  </div>
+  <div class="card role" style="border-left-color:${ro.c}">
+    <div class="rolebadge" style="background:${ro.c}">${ro.e} Deine Rolle: ${ro.n}</div>
+    <div style="margin-top:12px">${html[role]}</div>
+    <div class="tip-btn">${tipUsed?`<div class="hint">💡 <b>Tipp:</b> ${TIPS[room][role]}</div>`:`<button class="btn sec small" id="tipb">💡 Tipp anzeigen (kostet ${PEN_TIP} Strafminute)</button>`}</div>
+  </div>
+  ${role===3 ? lockCard(room, solved) : nextCard(room)}`;
+  if(!tipUsed) $("#tipb").onclick = ()=>{ ask(`Tipp anzeigen? Das kostet ${PEN_TIP} Strafminute.`,()=>{ S.tips[tipKey]=true; S.pen+=PEN_TIP; persist(); render(); }); };
+  if(role===3) bindLock(room, solved); else bindNext(room);
+  startClock();
+}
+
+function lockCard(room, solved){
+  if(solved){
+    const last = room===NROOMS-1, bonus = room===6;
+    return `<div class="card lock center"><h2>🔓 Das Schloss ist offen!</h2>
+      <p class="big">${bonus?"Zeigt diesen <b>Bonus-Code</b> der Lehrkraft:":"Weiter-Code für die anderen Tablets:"}</p>
+      <div class="nextcode">${G().next[room]}</div>
+      <p>${bonus?"Ihr bekommt "+BONUS_MIN+" Minuten gutgeschrieben.":"Die anderen geben den Code auf ihrem Tablet ein. Dann geht es weiter."}</p>
+      <button class="btn gold" id="adv">${bonus?"⭐ Abschließen":last?"🎉 Zum Ziel":"Weiter in Raum "+(room+2)+" ➜"}</button></div>`;
+  }
+  const segs = lockDef(room).map((d,i)=>`<div class="seg" id="sg${i}"><label>${d.label}</label><input id="in${i}" inputmode="${d.digit?"numeric":"decimal"}" maxlength="${d.digit?1:8}" autocomplete="off"></div>`).join("");
+  return `<div class="card lock"><h2>🔒 Das Schloss</h2>
+    <p>Gib den Code erst ein, wenn alle Teile zusammengetragen und geprüft sind.</p>
+    <div class="segs">${segs}</div>
+    <div class="row"><button class="btn gold" id="open">Schloss öffnen</button><span class="lockout" id="lo"></span></div>
+    <div class="fb" id="fb"></div></div>`;
+}
+function bindLock(room, solved){
+  if(solved){ const a=$("#adv"); if(a) a.onclick=()=>advance(room); return; }
+  const defs = lockDef(room);
+  defs.forEach((d,i)=>{ const el=$("#in"+i); el.addEventListener("input",()=>{ if(d.digit){ el.value=el.value.replace(/\D/g,"").slice(0,1); if(el.value && $("#in"+(i+1))) $("#in"+(i+1)).focus(); } }); });
+  $("#open").onclick = ()=>{
+    if(Date.now() < S.lockUntil) return;
+    const code = G().rooms[room].code, vals = defs.map((d,i)=>$("#in"+i).value);
+    if(vals.some(x=>norm(x)==="")){ $("#fb").innerHTML='<span class="bad">Bitte alle Felder ausfüllen.</span>'; return; }
+    const res = defs.map((d,i)=> d.digit ? norm(vals[i])===code[i] : sameNum(vals[i], code[i]));
+    S.attempts[room]=(S.attempts[room]||0)+1;
+    if(res.every(Boolean)){ S.solved[room]=true; persist(); render(); return; }
+    S.pen += PEN_WRONG; S.lockUntil = Date.now()+LOCK_SECONDS*1000; persist();
+    defs.forEach((d,i)=>{ $("#sg"+i).classList.toggle("ok",res[i]); $("#sg"+i).classList.toggle("bad",!res[i]); });
+    const nOk = res.filter(Boolean).length, wrong = defs.filter((d,i)=>!res[i]).map(d=>d.label);
+    $("#fb").innerHTML = defs.length>1
+      ? `<span class="ok">${nOk} von ${defs.length} Teilen stimmen.</span> <span class="bad">Falsch: ${wrong.join(", ")}</span> – prüft diese Rechnung gemeinsam! (+${PEN_WRONG} Strafminute)`
+      : `<span class="bad">Falsch!</span> Prüft eure Rechnung gemeinsam. (+${PEN_WRONG} Strafminute)`;
+    S.lastFb = {room, vals, res, html: $("#fb").innerHTML}; persist();
+    document.querySelector(".topbar").outerHTML = topbar(); lockTick();
+  };
+  const lf = S.lastFb;
+  if(lf && lf.room===room && Array.isArray(lf.vals) && lf.vals.length===defs.length){
+    defs.forEach((d,i)=>{ $("#in"+i).value = lf.vals[i]; $("#sg"+i).classList.toggle("ok",!!lf.res[i]); $("#sg"+i).classList.toggle("bad",!lf.res[i]); });
+    $("#fb").innerHTML = lf.html;
+  }
+  lockTick();
+}
+function lockTick(){
+  const lo=$("#lo"), b=$("#open"); if(!lo||!b) return;
+  const rest = Math.ceil((S.lockUntil-Date.now())/1000);
+  if(rest>0){ b.disabled=true; lo.textContent=`⛔ gesperrt: noch ${rest} s`; } else { b.disabled=false; lo.textContent=""; }
+}
+function nextCard(room){
+  const tr = seatWithRole(3, room);
+  const bonus = room===6;
+  return `<div class="card next"><h3>➡️ ${bonus?"Bonus-Code":"Weiter-Code"}</h3>
+    <p>Das Schloss hat in diesem Raum <b>🔒 Platz ${tr}</b>. ${bonus?"Ist es offen, erscheint dort der Bonus-Code. Gebt ihn hier ein, um auch auf diesem Tablet abzuschließen.":"Ist es offen, erscheint dort ein Weiter-Code. Gib ihn hier ein."}</p>
+    <div class="row"><input class="txt" id="nc" placeholder="Code" autocomplete="off" autocapitalize="characters"><button class="btn green" id="ncb">${bonus?"Abschließen":"Weiter ➜"}</button></div>
+    <p class="fb" id="ncfb"></p></div>`;
+}
+function bindNext(room){
+  const go = ()=>{ if(norm($("#nc").value).toUpperCase()===G().next[room]){ S.solved[room]=true; advance(room); } else { $("#ncfb").innerHTML='<span style="color:#b8312f">Dieser Code stimmt nicht. Fragt beim 🔒 Tresor-Elf nach.</span>'; } };
+  $("#ncb").onclick = go; $("#nc").onkeydown = e=>{ if(e.key==="Enter") go(); };
+}
+function advance(room){
+  if(room===6){ S.bonusDone=true; S.room=7; S.inBonus=false; }
+  else if(room===NROOMS-1){ S.room=NROOMS; S.finishTs=S.finishTs||Date.now(); }
+  else S.room=room+1;
+  S.lockUntil=0; persist(); render(); window.scrollTo(0,0);
+}
+
+function renderEnd(bonusDone){
+  const t = mmss(((S.finishTs||Date.now())-S.startTs)/1000);
+  app.innerHTML = topbar() + `
+  <div class="card story center">
+    <h1>🎉 Geschafft! Weihnachten ist gerettet! 🎄</h1>
+    <p class="big">Der Generator läuft wieder, alle Türen sind offen.</p>
+    <p class="big">Eure Spielzeit: <b>${t}</b> &nbsp;·&nbsp; Strafminuten auf diesem Tablet: <b>${S.pen}</b></p>
+  </div>
+  <div class="card">
+    <h2>📣 Jetzt bei der Lehrkraft melden</h2>
+    <ol class="rules"><li>Jede/r liest die <b>Strafminuten auf dem eigenen Tablet</b> vor.</li><li>Addiert die vier Werte.</li><li>Meldet euch mit <b>Gruppennummer und Summe der Strafminuten</b> bei der Lehrkraft.</li></ol>
+  </div>
+  ${bonusDone||S.bonusDone ? `<div class="card next center"><h2>⭐ Bonus geschafft!</h2><p class="big">Bonus-Code: <b>${G().next[6]}</b> – zeigt ihn der Lehrkraft (−${BONUS_MIN} Minuten).</p></div>`
+   : `<div class="card center"><h2>⭐ Noch Zeit?</h2><p class="big">${STORY[6]}</p><p>Auch hier hat jede/r eine Rolle. Das Schloss hat <b>🔒 Platz ${seatWithRole(3,6)}</b>.</p><button class="btn gold" id="bon">Zur goldenen Schneeflocke ⭐</button></div>`}`;
+  const b=$("#bon"); if(b) b.onclick=()=>{ S.room=6; S.inBonus=true; persist(); render(); window.scrollTo(0,0); };
+  startClock();
+}
+
+/* ============ BEAMER / LEHRKRAFT ============ */
+function renderBeamer(){
+  const remaining = B.startTs ? B.minutes*60 - (Date.now()-B.startTs)/1000 : B.minutes*60;
+  if(B.phase==="intro"){
+    app.innerHTML = `<div class="beam">
+      <h1 class="title" style="font-size:3rem">🎄 Escape Room Nordpol 🎄</h1>
+      <p class="subtitle" style="font-size:1.4rem">Satzgruppe des Pythagoras – Pythagoras · Umkehrung · Höhensatz · Kathetensatz · Körper · Wurzeln</p>
+      <div class="card">
+        <h2>🧭 Spielregeln</h2>
+        <ul class="rules">
+          <li>6 Gruppen · je 4 Personen · jede/r mit eigenem Tablet: Gruppennummer und Platznummer 1–4 wählen.</li>
+          <li>6 Räume. In jedem Raum hat jede/r eine <b>andere Rolle</b> und sieht nur einen Teil der Informationen.</li>
+          <li>🧩 <b>Puzzle</b>: Daten zusammentragen · ⚡ <b>Parallel</b>: alle rechnen, Ziffern zusammentragen · 🔗 <b>Kette</b>: Ergebnisse weitergeben · 🏁 <b>Finale</b></li>
+          <li>Nur 🔒 <b>Tresor-Elf</b> gibt den Code ein. Danach öffnet ein <b>Weiter-Code</b> den nächsten Raum auf den anderen Tablets.</li>
+          <li>⏱️ Falscher Code: <b>+1 Strafminute</b> und ${LOCK_SECONDS} s Sperre · 💡 Tipp: <b>+1 Strafminute</b> · ⭐ Bonusraum: <b>−${BONUS_MIN} Minuten</b></li>
+          <li>Wertung: Spielzeit + Strafminuten − Bonus. Die schnellste Gruppe gewinnt.</li>
+        </ul>
+        <div class="row noprint" style="margin-top:16px">
+          <span>Spielzeit:</span>
+          <button class="btn sec small" id="mm">−5</button><b style="font-size:1.4rem">${B.minutes} min</b><button class="btn sec small" id="mp">+5</button>
+          <button class="btn green" id="st" style="margin-left:auto">${B.startTs?"▶ Zurück zum laufenden Spiel":"▶ Spiel starten"}</button>
+        </div>
+      </div>${beamerTools()}</div>`;
+    $("#mm").onclick=()=>{ B.minutes=Math.max(20,B.minutes-5); persistB(); render(); };
+    $("#mp").onclick=()=>{ B.minutes=Math.min(60,B.minutes+5); persistB(); render(); };
+    $("#st").onclick=()=>{ B.phase="run"; if(!B.startTs) B.startTs=Date.now(); persistB(); render(); };
+    bindBeamerTools(); return;
+  }
+  // run
+  app.innerHTML = `<div class="beam">
+    <div class="count ${remaining<0?"over":remaining<300?"warn":""}" id="cnt">${remaining<0?"−":""}${mmss(Math.abs(remaining))}</div>
+    <p class="startcode">Startcode: <b>${START_CODE}</b></p>
+    <div class="card"><h2>🏆 Rangliste</h2>
+      <table class="t rank" id="rk"></table>
+      <p class="muted">„Fertig“ drücken, wenn sich die Gruppe meldet. Strafminuten = Summe der vier Tablets. Nicht fertige Gruppen: erreichten Raum eintragen.</p>
+    </div>${beamerTools()}</div>`;
+  drawRank(); bindBeamerTools();
+  tick = setInterval(()=>{ const r=B.minutes*60-(Date.now()-B.startTs)/1000, el=$("#cnt"); if(el){ el.textContent=(r<0?"−":"")+mmss(Math.abs(r)); el.className="count "+(r<0?"over":r<300?"warn":""); } }, 500);
+}
+function score(gr){ if(gr.doneSec==null) return null; return gr.doneSec + 60*((parseInt(gr.pen,10)||0) - (gr.bonus?BONUS_MIN:0)); }
+function drawRank(){
+  const rows = B.groups.slice().sort((a,b)=>{ const sa=score(a), sb=score(b);
+    if(sa!=null && sb!=null) return sa-sb; if(sa!=null) return -1; if(sb!=null) return 1; return (parseInt(b.room,10)||0)-(parseInt(a.room,10)||0); });
+  let place=0;
+  $("#rk").innerHTML = `<tr><th>Platz</th><th>Gruppe</th><th>Status</th><th>Spielzeit</th><th>Strafmin.</th><th>⭐ Bonus</th><th>Wertung</th><th>Raum (falls nicht fertig)</th></tr>` +
+    rows.map(gr=>{ const sc=score(gr); if(sc!=null) place++; const medal = sc!=null ? (["🥇","🥈","🥉"][place-1]||place+".") : "–";
+      return `<tr><td class="medal">${medal}</td><td><b>Gruppe ${gr.g}</b></td>
+      <td>${gr.doneSec!=null?`✅ <button class="btn sec small" data-undo="${gr.g}">zurück</button>`:`<button class="btn green small" data-done="${gr.g}">Fertig</button>`}</td>
+      <td>${gr.doneSec!=null?mmss(gr.doneSec):""}</td>
+      <td><input data-pen="${gr.g}" inputmode="numeric" value="${esc(gr.pen)}"></td>
+      <td><input type="checkbox" data-bon="${gr.g}" ${gr.bonus?"checked":""}></td>
+      <td><b>${sc!=null?mmss(sc):""}</b></td>
+      <td><input data-room="${gr.g}" inputmode="numeric" value="${esc(gr.room)}" ${gr.doneSec!=null?"disabled":""}></td></tr>`; }).join("");
+  const grp = g => B.groups.find(x=>x.g===+g);
+  app.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>{ grp(b.dataset.done).doneSec=Math.round((Date.now()-B.startTs)/1000); persistB(); drawRank(); });
+  app.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>{ ask("Fertig-Zeit dieser Gruppe löschen?",()=>{ grp(b.dataset.undo).doneSec=null; persistB(); drawRank(); }); });
+  app.querySelectorAll("[data-pen]").forEach(i=>i.onchange=()=>{ grp(i.dataset.pen).pen=i.value.replace(/\D/g,""); persistB(); drawRank(); });
+  app.querySelectorAll("[data-bon]").forEach(i=>i.onchange=()=>{ grp(i.dataset.bon).bonus=i.checked; persistB(); drawRank(); });
+  app.querySelectorAll("[data-room]").forEach(i=>i.onchange=()=>{ grp(i.dataset.room).room=i.value.replace(/\D/g,""); persistB(); drawRank(); });
+}
+function beamerTools(){
+  return `<div class="card noprint"><h3>🔧 Lehrkraft</h3><div class="row">
+    <button class="btn sec small" id="sol">📄 Lösungsübersicht</button>
+    ${B.phase==="run"?`<button class="btn sec small" id="bk">⏮ Regeln zeigen (Timer läuft weiter)</button>`:""}
+    <button class="btn sec small" id="brs">♻️ Beamer zurücksetzen</button>
+    <button class="btn sec small" id="bx">Modus verlassen</button></div></div>`;
+}
+function bindBeamerTools(){
+  $("#sol").onclick = showSolutions;
+  const bk=$("#bk"); if(bk) bk.onclick=()=>{ B.phase="intro"; persistB(); render(); };
+  $("#brs").onclick=()=>{ ask("Timer und Rangliste komplett löschen?",()=>{ B=freshBeam(); persistB(); render(); }); };
+  $("#bx").onclick=()=>{ S=freshState(); persist(); render(); };
+}
+
+/* ============ LÖSUNGSÜBERSICHT ============ */
+function solutionsHTML(){
+  let h = `<h2>Lösungsübersicht Escape Room Nordpol (nur für Lehrkräfte)</h2>
+  <p>Startcode: <b>${START_CODE}</b> · Lehrkraft-PIN: <b>${PIN}</b> · Alle Aufgaben selbst erstellt (nicht aus dem Lehrwerk).</p>`;
+  DATA.forEach((g,gi)=>{
+    const R=g.rooms;
+    h += `<h3 style="margin-top:14px">Gruppe ${gi+1}</h3><table class="t"><tr><th>Raum</th><th>Lösungsweg (Kurzform)</th><th>Code</th><th>Weiter-Code</th></tr>
+    <tr><td>1 Leiter</td><td>L − 1 = ${f(R[0].L-1)} m; d² = ${f(R[0].L-1)}² − ${f(R[0].H)}² ⇒ d = ${R[0].code[0]} cm</td><td><b>${R[0].code[0]}</b></td><td>${g.next[0]}</td></tr>
+    <tr><td>2 Werkstatt</td><td>Rampe ${R[1].res[0]} cm · Regal ${R[1].res[1]} cm · Papier ${R[1].res[2]} cm · Giebel ${R[1].res[3]} dm (halbe Breite ${f(R[1].safe[0]/2)})</td><td><b>${R[1].code.join("")}</b></td><td>${g.next[1]}</td></tr>
+    <tr><td>3 Karton</td><td>Boden ${R[2].d1} cm; Raum √(${R[2].d1}² + ${R[2].h}²) = ${R[2].D} cm; längste passende Stange: Nr. ${R[2].code[1]}</td><td><b>${R[2].code[0]} | ${R[2].code[1]}</b></td><td>${g.next[2]}</td></tr>
+    <tr><td>4 Schlitten</td><td>${R[3].sledges.map(s=>`${esc(s.name)}: ${s.sides.map(f).join("/")} ${s.unit} → ${s.right?"1":"0"}`).join("<br>")}</td><td><b>${R[3].code.join("")}</b></td><td>${g.next[3]}</td></tr>
+    <tr><td>5 Kapellenfenster</td><td>q = ${R[4].q}; h = √(${R[4].p}·${R[4].q}) = ${R[4].h}; gesamt ${R[4].h}+10 = ${R[4].h+10}; a = √(${R[4].c}·${R[4].p}) = ${R[4].a}</td><td><b>${R[4].code[0]} | ${R[4].code[1]}</b></td><td>${g.next[4]}</td></tr>
+    <tr><td>6 Finale</td><td>Halle ${R[5].hall.L}×${R[5].hall.B}×${R[5].hall.H} dm<br>${R[5].routes.map(r=>`Weg ${r.nr} (${r.via}): ${r.legs[0].join("+")} = ${r.legs[0].reduce((a,b)=>a+b,0)} & ${r.legs[1][0]} ⇒ ${f(r.exact)} ≈ ${r.len} dm`).join("<br>")}<br><i>Boden verboten!</i></td><td><b>${R[5].code[0]} | ${R[5].code[1]}</b></td><td>${g.next[5]}</td></tr>
+    <tr><td>⭐ Bonus</td><td>√${f(R[6].mul[0])}·√${f(R[6].mul[1])} = ${R[6].res[0]} · √${R[6].div[0]}:√${R[6].div[1]} = ${R[6].res[1]} · √(${f(R[6].root[0])}·${f(R[6].root[1])}) = ${R[6].res[2]} · x² = ${R[6].eq} ⇒ ${R[6].res[3]}</td><td><b>${R[6].code.join("")}</b></td><td>Bonus: ${g.next[6]}</td></tr></table>`;
+  });
+  return h;
+}
+function showSolutions(){
+  const m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="card" style="max-width:1000px">${solutionsHTML()}<div class="row noprint" style="margin-top:14px"><button class="btn sec" id="pr">🖨️ Drucken</button><button class="btn" id="cl">Schließen</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector("#cl").onclick=()=>m.remove();
+  m.querySelector("#pr").onclick=()=>{ const w=$("#app"); const old=w.innerHTML; w.innerHTML=`<div class="card">${solutionsHTML()}</div>`; m.remove(); window.print(); setTimeout(()=>render(),300); };
+}
+
+/* ============ LEHRKRAFT AM SCHÜLER-TABLET ============ */
+function askPin(cb){
+  const m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="card center"><h2>🔧 Lehrkraft</h2><p>PIN eingeben:</p><input class="txt" id="pin" type="password" inputmode="numeric" autocomplete="off"><div class="row" style="justify-content:center;margin-top:12px"><button class="btn green" id="pok">OK</button><button class="btn sec" id="pcl">Abbrechen</button></div><p class="fb" id="pfb"></p></div>`;
+  document.body.appendChild(m); setTimeout(()=>m.querySelector("#pin").focus(),50);
+  const ok=()=>{ if(m.querySelector("#pin").value===PIN){ m.remove(); cb(); } else m.querySelector("#pfb").innerHTML='<span style="color:#b8312f">Falsche PIN.</span>'; };
+  m.querySelector("#pok").onclick=ok; m.querySelector("#pin").onkeydown=e=>{ if(e.key==="Enter") ok(); };
+  m.querySelector("#pcl").onclick=()=>m.remove();
+}
+function teacherPanel(){
+  const m=document.createElement("div"); m.className="modal";
+  const roomBtns = [0,1,2,3,4,5,6].map(r=>`<button class="btn sec small" data-j="${r}">${r<6?"Raum "+(r+1):"Bonus"}</button>`).join("");
+  m.innerHTML=`<div class="card"><h2>🔧 Lehrkraft-Werkzeuge</h2>
+    <p>Tablet: Gruppe ${S.group||"–"} · Platz ${S.seat||"–"} · Raum ${S.room+1} · Strafminuten ${S.pen}</p>
+    <h3>Zu Raum springen</h3><div class="row">${roomBtns}</div>
+    <h3>Korrekturen</h3><div class="row">
+      <button class="btn sec small" id="tul">Sperre aufheben</button>
+      <button class="btn sec small" id="tpm">Strafminute −1</button>
+      <button class="btn sec small" id="tgs">Gruppe/Platz ändern</button>
+      <button class="btn small" id="trs">Tablet komplett zurücksetzen</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn sec small" id="tsol">📄 Lösungen</button><button class="btn green" id="tcl" style="margin-left:auto">Schließen</button></div></div>`;
+  document.body.appendChild(m);
+  const done=()=>{ persist(); m.remove(); render(); };
+  m.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{ if(!S.group){ m.remove(); ask("Erst Gruppe und Platz wählen.",null); return; } const r=+b.dataset.j; S.started=true; if(!S.startTs) S.startTs=Date.now(); S.room=r; S.inBonus=(r===6); for(let i=0;i<r&&i<6;i++) S.solved[i]=true; if(r<6) S.finishTs=0; S.lockUntil=0; done(); });
+  m.querySelector("#tul").onclick=()=>{ S.lockUntil=0; done(); };
+  m.querySelector("#tpm").onclick=()=>{ S.pen=Math.max(0,S.pen-1); done(); };
+  m.querySelector("#tgs").onclick=()=>{ S.group=null; S.seat=null; done(); };
+  m.querySelector("#trs").onclick=()=>{ ask("Wirklich alles auf diesem Tablet löschen?",()=>{ S=freshState(); done(); }); };
+  m.querySelector("#tsol").onclick=()=>{ m.remove(); showSolutions(); };
+  m.querySelector("#tcl").onclick=()=>m.remove();
+}
+$("#tfab").onclick=()=>askPin(teacherPanel);
+
+/* ============ SNOW ============ */
+(function(){
+  const c=$("#snow"); let ctx; try{ ctx=c.getContext("2d"); }catch(e){ return; } if(!ctx) return;
+  let W,H,fl=[]; const rs=()=>{ W=c.width=innerWidth; H=c.height=innerHeight; }; rs(); addEventListener("resize",rs);
+  for(let i=0;i<70;i++) fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.5,s:.3+Math.random()*.9,d:Math.random()*6});
+  (function loop(){ ctx.clearRect(0,0,W,H); ctx.fillStyle="#fff"; fl.forEach(p=>{ p.y+=p.s; p.x+=Math.sin((p.y+p.d*40)/40)*.4; if(p.y>H){p.y=-5;p.x=Math.random()*W;} ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.283); ctx.fill(); }); requestAnimationFrame(loop); })();
+})();
+
+/* ============ START ============ */
+try{ render(); }catch(e){ console.error(e); S=freshState(); persist(); render(); }
+</script>
+</body>
+</html>
