@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eingeschlossen in der Weihnachtsbäckerei</title>
-<meta name="claude:search" content="Digitaler Mathe-Escape-Room für Klasse 5 im Weihnachtsthema: Gruppen zu viert oder fünft lösen sieben Rätsel in einer Wichtel-Bäckerei. Jedes Gerät hat eine Platznummer und eine wechselnde Rolle mit nur einem Teil der Informationen; nur der Schloss-Wichtel gibt den Code ein. Rätselübersicht mit Türen, Tipps, Ofen-Countdown und Selbsteinschätzung. Ähnlich einem Exit-Game oder Breakout für den Unterricht.">
+<meta name="claude:search" content="Digitaler Mathe-Escape-Room für Klasse 5 im Weihnachtsthema: bis zu sieben Gruppen zu viert oder fünft lösen sieben Rätsel in einer Wichtel-Bäckerei, jede Gruppe mit eigenen Zahlen und Codes. Jedes Gerät hat eine Platznummer und eine wechselnde Rolle mit nur einem Teil der Informationen; nur der Schloss-Wichtel gibt den Code ein. Beamer-Ansicht mit Countdown, Startcode und Rangliste, Strafminuten für Tipps und Fehlversuche. Ähnlich einem Exit-Game oder Breakout für den Unterricht.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff7ef,#1d1310);--card:light-dark(#ffffff,#2b1d18);--ink:light-dark(#2b1b14,#f6e9dd);--soft:light-dark(#7a5a48,#cfb4a2);--red:#c8102e;--redd:light-dark(#9e0b23,#ff5a6e);--ginger:light-dark(#b5651d,#e0954f);--line:light-dark(#ecd9c8,#4a3329);--ok:light-dark(#1f7a4d,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0 0 .4em}
-button,input,select{font:inherit}
+button,input{font:inherit}
 button{min-height:44px;border-radius:12px;border:0;padding:10px 18px;cursor:pointer;font-weight:700}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ginger);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
 .btn{background:var(--red);color:#fff}.btn2{background:transparent;color:var(--ink);border:2px solid var(--line)}
 input{font-size:18px;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
 .wrap{max-width:980px;margin:0 auto;padding:0 18px}
@@ -21,70 +22,109 @@ input{font-size:18px;min-height:48px;padding:8px 14px;border-radius:12px;border:
 .mono{font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
 [hidden]{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.modal .box{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;max-width:420px;width:100%;display:grid;gap:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-#start{min-height:100vh;background:var(--red);color:#fff;display:grid;align-items:center}
-#start .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:28px}
-#start h1{font-size:clamp(32px,5vw,50px);line-height:1.05;hyphens:auto;overflow-wrap:break-word}
-#start p{max-width:60ch}
-#start label,#start legend{display:block;font-weight:700;margin:16px 0 6px;padding:0}
-#start fieldset{border:0;margin:0;padding:0}
-#start input{color:var(--ink)}
+.hero{min-height:100vh;background:var(--red);color:#fff;display:grid;align-items:center}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:28px}
+.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05;hyphens:auto;overflow-wrap:break-word}
+.hero p{max-width:60ch}
+.hero label,.hero legend{display:block;font-weight:700;margin:16px 0 6px;padding:0}
+.hero fieldset{border:0;margin:0;padding:0}
+.hero input{color:var(--ink)}
 .pick{display:flex;gap:8px;flex-wrap:wrap}
 .pick button{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.6);min-width:56px;font-size:20px}
 .pick button[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
-#start .btn{background:#fff;color:var(--red);margin-top:18px}
-#start small{display:block;opacity:.9;margin-top:8px}
-#startErr{font-weight:700;min-height:1.4em;margin-top:8px}
-@media(max-width:960px){#start .wrap{grid-template-columns:1fr}#ovenart{max-width:240px;margin:0 auto;order:-1}}
+.hero .btn{background:#fff;color:var(--red);margin-top:18px}
+.hero .btn2{color:#fff;border-color:rgba(255,255,255,.7);margin-top:18px}
+.hero small{display:block;opacity:.9;margin-top:8px}
+.herr{font-weight:700;min-height:1.4em;margin-top:8px}
+@media(max-width:960px){.hero .wrap{grid-template-columns:1fr}.ovenart{max-width:240px;margin:0 auto;order:-1}}
 </style>
-<section id="start">
+<template id="ovenTpl">
+ <svg class="ovenart" viewBox="0 0 320 340" role="img" aria-label="Backofen mit Plätzchen und Zahlenschloss">
+  <rect x="20" y="30" width="280" height="290" rx="22" fill="#3b2219"/>
+  <rect x="20" y="30" width="280" height="62" rx="22" fill="#55311f"/>
+  <circle cx="70" cy="61" r="14" fill="#f3d9b1"/><circle cx="118" cy="61" r="14" fill="#f3d9b1"/>
+  <rect x="168" y="46" width="108" height="30" rx="8" fill="#1a0f0b"/>
+  <text x="222" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#ff7a3d" font-family="Trebuchet MS,sans-serif">60:00</text>
+  <rect x="46" y="112" width="228" height="176" rx="16" fill="#ffb347"/>
+  <rect x="58" y="124" width="204" height="152" rx="10" fill="#ff8c2b"/>
+  <rect x="70" y="214" width="180" height="10" rx="5" fill="#7a4a2a"/>
+  <g fill="#c98a4b" stroke="#8a5528" stroke-width="3"><path d="M100 210 l10-24 l10 24 l-26-15 h32z"/><circle cx="160" cy="198" r="15"/><path d="M206 212 c-6-20 22-26 22-6 c0-20 28-14 22 6 l-22 16z" transform="translate(-14 -12) scale(.9)"/></g>
+  <rect x="232" y="150" width="56" height="70" rx="10" fill="#d9d9d9" stroke="#8c8c8c" stroke-width="3"/>
+  <path d="M244 150 v-16 a16 16 0 0 1 32 0 v16" fill="none" stroke="#8c8c8c" stroke-width="7"/>
+  <text x="260" y="194" text-anchor="middle" font-size="18" font-weight="700" fill="#3b2219" font-family="Trebuchet MS,sans-serif">? ? ?</text>
+ </svg>
+</template>
+
+<section id="mode" class="hero">
  <div class="wrap">
   <div>
    <h1>Eingeschlossen in der Weihnachtsbäckerei</h1>
-   <p>Wichtel-Bäcker Krümel ist kurz zur Post – und hinter euch ist die Tür der Weihnachtsbäckerei ins Schloss gefallen. Im Ofen backen die letzten Plätzchen: In 60 Minuten verbrennen sie!</p>
-   <p>Krümel hat überall Zahlenschlösser angebracht. Jede:r von euch sieht nur einen Teil der Hinweise. Allein kommt niemand weiter – nur zusammen findet ihr den Weg durch die Ofentür nach draußen.</p>
-   <form id="startForm" novalidate>
-    <label for="group">Euer Gruppenname</label>
-    <input id="group" maxlength="30" autocomplete="off" placeholder="z. B. Zimtsterne">
+   <p>Wichtel-Bäcker Krümel ist kurz zur Post – und hinter euch ist die Tür der Weihnachtsbäckerei ins Schloss gefallen. Im Ofen backen die letzten Plätzchen. Bevor sie verbrennen, müsst ihr Krümels Zahlenschlösser knacken!</p>
+   <p>Jede:r von euch sieht nur einen Teil der Hinweise. Allein kommt niemand weiter.</p>
+   <button class="btn" type="button" id="bStud">Ich spiele mit</button>
+   <button class="btn2" type="button" id="bBeam">Beamer / Lehrkraft</button>
+  </div>
+  <div class="ovenslot"></div>
+ </div>
+</section>
+
+<section id="setup" class="hero" hidden>
+ <div class="wrap">
+  <div>
+   <h1>Wer seid ihr?</h1>
+   <form id="setupForm" novalidate>
+    <fieldset><legend>Eure Gruppennummer</legend><div class="pick" id="groupPick"></div></fieldset>
     <fieldset><legend>Wie viele seid ihr in der Gruppe?</legend><div class="pick" id="sizePick"></div></fieldset>
     <fieldset><legend>Deine Platznummer</legend><div class="pick" id="seatPick"></div></fieldset>
-    <small>Alle in der Gruppe wählen dieselbe Gruppengröße, aber jede:r eine andere Platznummer. Gerechnet wird auf Schmierpapier oder im Heft.</small>
-    <div id="startErr" aria-live="polite"></div>
-    <button class="btn" type="submit">Los geht’s</button>
+    <small>Alle in der Gruppe wählen dieselbe Gruppennummer und Gruppengröße, aber jede:r eine andere Platznummer. Gerechnet wird auf Schmierpapier oder im Heft.</small>
+    <div class="herr" id="setupErr" aria-live="polite"></div>
+    <button class="btn" type="submit">Weiter</button>
+    <button class="btn2" type="button" id="setupBack">Zurück</button>
    </form>
   </div>
-  <svg id="ovenart" viewBox="0 0 320 340" role="img" aria-label="Backofen mit Plätzchen und Zahlenschloss">
-   <rect x="20" y="30" width="280" height="290" rx="22" fill="#3b2219"/>
-   <rect x="20" y="30" width="280" height="62" rx="22" fill="#55311f"/>
-   <circle cx="70" cy="61" r="14" fill="#f3d9b1"/><circle cx="118" cy="61" r="14" fill="#f3d9b1"/>
-   <rect x="168" y="46" width="108" height="30" rx="8" fill="#1a0f0b"/>
-   <text x="222" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#ff7a3d" font-family="Trebuchet MS,sans-serif">60:00</text>
-   <rect x="46" y="112" width="228" height="176" rx="16" fill="#ffb347"/>
-   <rect x="58" y="124" width="204" height="152" rx="10" fill="#ff8c2b"/>
-   <rect x="70" y="214" width="180" height="10" rx="5" fill="#7a4a2a"/>
-   <g fill="#c98a4b" stroke="#8a5528" stroke-width="3">
-    <path d="M100 210 l10-24 l10 24 l-26-15 h32z"/>
-    <circle cx="160" cy="198" r="15"/>
-    <path d="M206 212 c-6-20 22-26 22-6 c0-20 28-14 22 6 l-22 16z" transform="translate(-14 -12) scale(.9)"/>
-   </g>
-   <rect x="232" y="150" width="56" height="70" rx="10" fill="#d9d9d9" stroke="#8c8c8c" stroke-width="3"/>
-   <path d="M244 150 v-16 a16 16 0 0 1 32 0 v16" fill="none" stroke="#8c8c8c" stroke-width="7"/>
-   <text x="260" y="194" text-anchor="middle" font-size="18" font-weight="700" fill="#3b2219" font-family="Trebuchet MS,sans-serif">? ? ?</text>
-  </svg>
+  <div class="ovenslot"></div>
+ </div>
+</section>
+
+<section id="wait" class="hero" hidden>
+ <div class="wrap">
+  <div>
+   <h1 id="waitTitle">Bereit?</h1>
+   <p>Wartet, bis die Lehrkraft das Spiel startet. Der Startcode erscheint dann am Beamer.</p>
+   <form id="waitForm" novalidate>
+    <label for="startCode">Startcode</label>
+    <input id="startCode" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="herr" id="waitErr" aria-live="polite"></div>
+    <button class="btn" type="submit">Spiel starten</button>
+    <button class="btn2" type="button" id="waitBack">Gruppe/Platz ändern</button>
+   </form>
+   <h3 style="margin-top:24px">So läuft es</h3>
+   <ul>
+    <li>In jedem Rätsel hat jede:r eine andere Rolle und sieht nur einen Teil der Hinweise.</li>
+    <li>Nur der 🔒 Schloss-Wichtel gibt den Code ein. Dann bekommen alle anderen einen Weiter-Code.</li>
+    <li>Ein Tipp kostet 1 Strafminute. Ein falscher Code kostet 1 Strafminute und sperrt das Schloss 30 Sekunden.</li>
+    <li>Gewonnen hat die Gruppe mit der kleinsten Spielzeit plus Strafminuten.</li>
+   </ul>
+  </div>
+  <div class="ovenslot"></div>
  </div>
 </section>
 
 <style>
-#hub header{background:var(--red);color:#fff}
-#hub header .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:14px}
-#hub h2{font-size:clamp(24px,4vw,34px);margin:0}
-.timer{background:#1a0f0b;color:#ff7a3d;font-weight:700;font-size:24px;border-radius:10px;padding:4px 14px;font-variant-numeric:tabular-nums}
-.timer.over{color:#fff;background:#6b0a18}
+.bar0{background:var(--red);color:#fff}
+.bar0 .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:12px}
+.bar0 h2{font-size:clamp(22px,4vw,32px);margin:0}
+.bar0 button{background:#fff;color:var(--red)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:#1a0f0b;color:#ff7a3d;font-weight:700;font-size:18px;border-radius:10px;padding:4px 12px;font-variant-numeric:tabular-nums}
 .bar{height:10px;background:rgba(255,255,255,.3);border-radius:6px;overflow:hidden;flex:1 1 100%}
 .bar i{display:block;height:100%;background:#fff;width:0;transition:width .4s}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding-block:18px}
@@ -96,33 +136,26 @@ input{font-size:18px;min-height:48px;padding:8px 14px;border-radius:12px;border:
 .door svg{width:44px;height:44px}
 .rot{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
 .rot th,.rot td{border:1px solid var(--line);padding:6px 8px;text-align:left}
-.rot th.me,.rot td.me{background:light-dark(#ffe3e7,#4a1720)}
-.hubfoot{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-block:20px 30px;color:var(--soft);font-size:15px}
+.rot .me{background:light-dark(#ffe3e7,#4a1720)}
+.foot{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-block:20px 30px;color:var(--soft);font-size:15px}
 </style>
 <section id="hub" hidden>
- <header><div class="wrap">
-  <h2 id="hubTitle">Die Bäckerei</h2>
-  <div class="timer" id="timer">60:00</div>
+ <div class="bar0"><div class="wrap">
+  <h2 id="hubTitle"></h2>
+  <div class="chips"><span class="chip" title="Spielzeit">⏱ <span class="tElapsed">00:00</span></span><span class="chip" title="Strafminuten auf diesem Gerät">+<span class="tPen">0</span> min</span></div>
   <div class="bar" aria-hidden="true"><i id="prog"></i></div>
- </div></header>
+ </div></div>
  <div class="wrap">
   <p id="hubInfo" class="note" style="margin-top:16px"></p>
-  <p class="note"><b>Wichtig:</b> Öffnet immer alle dasselbe Rätsel. In jedem Rätsel hat jede:r eine andere Rolle. Nur der 🔒 Schloss-Wichtel gibt den Code ein und bekommt dann einen Weiter-Code für alle anderen.</p>
+  <p class="note"><b>Wichtig:</b> Öffnet immer alle dasselbe Rätsel. Nur der 🔒 Schloss-Wichtel gibt den Code ein und bekommt dann einen Weiter-Code für alle anderen.</p>
   <div class="grid" id="doors"></div>
   <h3>Eure Rollen</h3>
   <div class="scroll" id="rotTable"></div>
-  <div class="hubfoot">
-   <span id="groupLabel"></span>
-   <span><button class="btn2" id="resetBtn" type="button">Gruppe/Platz ändern oder neu starten</button></span>
-  </div>
-  <div id="resetBox" class="note" hidden style="padding-bottom:30px">Wirklich alles auf diesem Gerät löschen und von vorn beginnen? <button class="btn" id="resetYes" type="button">Ja, neu starten</button> <button class="btn2" id="resetNo" type="button">Abbrechen</button></div>
+  <div class="foot"><span id="groupLabel"></span><button class="btn2" id="resetBtn" type="button">Gruppe/Platz ändern</button></div>
  </div>
 </section>
 
 <style>
-#puzzle .top{background:var(--red);color:#fff}
-#puzzle .top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:12px}
-#puzzle .top button{background:#fff;color:var(--red)}
 #pz{padding-block:20px 40px;display:grid;gap:16px}
 #pz h3{font-size:clamp(26px,4.5vw,38px);margin:0}
 .story{font-style:italic;border-left:5px solid var(--ginger);padding:4px 0 4px 14px;color:var(--soft);margin:0}
@@ -142,16 +175,16 @@ input{font-size:18px;min-height:48px;padding:8px 14px;border-radius:12px;border:
 .lock{background:var(--card);border:3px solid var(--red);border-radius:18px;padding:18px;display:grid;gap:10px}
 .fb{font-weight:700;min-height:1.6em;margin:0}.fb.no{color:var(--redd)}.fb.yes{color:var(--ok)}
 .win{background:light-dark(#e6f6ec,#173326);border:2px solid var(--ok);border-radius:18px;padding:18px}
-.nextcode{font-size:40px;font-weight:700;letter-spacing:.15em;color:var(--ok);margin:6px 0}
+.nextcode{font-size:40px;font-weight:700;letter-spacing:.15em;color:var(--ok);margin:6px 0;overflow-wrap:anywhere}
 .jars{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:10px}
 .jar{border:2px solid var(--line);border-radius:14px 14px 18px 18px;padding:8px 6px;text-align:center;background:light-dark(#fffaf3,#24170f)}
 .jar .lid{height:10px;background:var(--ginger);border-radius:6px;margin:-2px 8px 8px}
 .jar b{display:block;font-size:20px}.jar small{color:var(--soft)}
 </style>
 <section id="puzzle" hidden>
- <div class="top"><div class="wrap">
+ <div class="bar0"><div class="wrap">
   <button type="button" id="backBtn">← Zur Übersicht</button>
-  <div class="timer" id="timer2">60:00</div>
+  <div class="chips"><span class="chip">⏱ <span class="tElapsed">00:00</span></span><span class="chip">+<span class="tPen">0</span> min</span></div>
  </div></div>
  <div class="wrap" id="pz">
   <h3 id="pzTitle"></h3>
@@ -168,35 +201,91 @@ input{font-size:18px;min-height:48px;padding:8px 14px;border-radius:12px;border:
 #end{background:var(--red);color:#fff;min-height:100vh}
 #end .wrap{padding-block:30px 50px;display:grid;gap:18px}
 #end h2{font-size:clamp(32px,6vw,50px)}
-#end .panel{background:var(--card);color:var(--ink);border-radius:18px;padding:18px}
+.panel{background:var(--card);color:var(--ink);border-radius:18px;padding:18px}
+.report{font-size:22px}
 .selfrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
 .selfrow span{flex:1 1 220px}
 .selfrow button{background:var(--bg);color:var(--ink);border:2px solid var(--line);font-size:22px;padding:4px 12px}
 .selfrow button[aria-pressed=true]{border-color:var(--red);background:light-dark(#ffe3e7,#4a1720)}
-.stats{display:grid;gap:6px}
-.stats div{display:flex;gap:10px;align-items:center}.stats div span:first-child{flex:0 0 6em}
-.stats i{display:inline-block;height:12px;border-radius:6px;background:var(--ginger)}
 </style>
 <section id="end" hidden>
  <div class="wrap">
   <h2>Klick! Die Ofentür springt auf.</h2>
   <p>Dahinter liegt der Hinterausgang. Gerade rechtzeitig kommt Krümel zurück: Die Plätzchen sind goldbraun. Danke, ihr Rechen-Wichtel – frohe Weihnachten!</p>
-  <p id="endTime"></p>
+  <div class="panel report">
+   <h3>Jetzt bei der Lehrkraft melden</h3>
+   <p id="endInfo"></p>
+   <ol style="font-size:18px"><li>Jede:r liest die Strafminuten auf dem eigenen Gerät vor.</li><li>Addiert alle Werte eurer Gruppe.</li><li>Meldet euch mit Gruppennummer und Summe der Strafminuten bei der Lehrkraft.</li></ol>
+  </div>
   <div class="panel">
    <h3>Wie sicher fühlst du dich?</h3>
    <p class="note">Tippe pro Bereich ein Gesicht an. Das bleibt nur auf diesem Gerät.</p>
    <div id="selfList"></div>
   </div>
-  <div class="panel">
-   <h3>Genutzte Tipps auf diesem Gerät</h3>
-   <div class="stats" id="tipStats"></div>
-  </div>
   <div><button class="btn2" type="button" id="endBack" style="color:#fff;border-color:#fff">Zur Übersicht</button></div>
+ </div>
+</section>
+
+<style>
+#beamer{min-height:100vh}
+.count{font-size:clamp(70px,16vw,180px);font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:var(--red);line-height:1;margin:10px 0}
+.count.warn{color:#d9822b}.count.over{color:#6b0a18}
+.startcode{text-align:center;font-size:28px}
+.startcode b{letter-spacing:.12em}
+.rank{border-collapse:collapse;width:100%;font-size:17px;background:var(--card)}
+.rank th,.rank td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+.rank input{min-height:40px;width:5.5em;padding:4px 8px;font-size:17px}
+.rank .medal{font-size:22px;text-align:center}
+.rules li{margin:.3em 0}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<section id="beamer" hidden>
+ <div class="bar0"><div class="wrap"><h2>Escape Room Weihnachtsbäckerei · Lehrkraft</h2></div></div>
+ <div class="wrap" style="padding-block:20px 40px;display:grid;gap:18px">
+  <div id="beamIntro">
+   <div class="panel">
+    <h3>Spielregeln</h3>
+    <ul class="rules">
+     <li>Bis zu 7 Gruppen à 4 oder 5 Personen, jede:r mit eigenem Gerät: Gruppennummer, Gruppengröße und Platznummer wählen. Jede Gruppe hat eigene Zahlen und Codes.</li>
+     <li>5 Rätsel in beliebiger Reihenfolge, danach Gewürzregal und Finale. In jedem Rätsel hat jede:r eine andere Rolle und sieht nur einen Teil der Hinweise.</li>
+     <li>Nur der 🔒 Schloss-Wichtel gibt den Code ein. Danach gibt es einen Weiter-Code für die anderen Geräte.</li>
+     <li>Falscher Code: +1 Strafminute und 30 s Sperre · Tipp: +1 Strafminute.</li>
+     <li>Wertung: Spielzeit + Strafminuten. Die kleinste Summe gewinnt.</li>
+    </ul>
+    <div class="tools" style="align-items:center;margin-top:14px">
+     <span>Spielzeit:</span><button class="btn2" type="button" id="mMinus">−5</button><b id="mVal" style="font-size:22px">60 min</b><button class="btn2" type="button" id="mPlus">+5</button>
+     <button class="btn" type="button" id="beamStart" style="margin-left:auto">Spiel starten</button>
+    </div>
+   </div>
+  </div>
+  <div id="beamRun" hidden>
+   <div class="count" id="cnt">60:00</div>
+   <p class="startcode">Startcode: <b id="scShow"></b></p>
+   <div class="panel">
+    <h3>Rangliste</h3>
+    <div class="scroll"><table class="rank" id="rk"></table></div>
+    <p class="note">„Fertig“ drücken, sobald sich eine Gruppe meldet. Strafminuten = Summe aller Geräte der Gruppe. Nicht fertige Gruppen: Zahl der gelösten Rätsel eintragen.</p>
+   </div>
+  </div>
+  <div class="panel tools">
+   <button class="btn2" type="button" id="bRules" hidden>Regeln zeigen (Timer läuft weiter)</button>
+   <button class="btn2" type="button" id="bReset">Timer und Rangliste löschen</button>
+   <button class="btn2" type="button" id="bLeave">Lehrkraft-Modus verlassen</button>
+  </div>
+  <p class="note">Lösungen und Weiter-Codes aller Gruppen stehen auf dem Codeblatt für die Lehrkraft. Alle Aufgaben selbst erstellt, angelehnt an Elemente der Mathematik 5 (Westermann).</p>
  </div>
 </section>
 
 <script>
 {
+// ---------- Daten der 7 Gruppen (Codes nur als Hash) ----------
+const GD=[{"r1":{"M":1400,"Z":600,"B":300,"m":200,"z":150,"b":60,"check":"Die vier Ziffern des Codes ergeben zusammen 16."},"r2":{"tasks":[[2,6],[7,0],[10,3],[3,4]],"wf":[63,27,20,11],"table":[[0,"A"],[1,"E"],[7,"B"],[10,"E"],[12,"D"],[30,"F"],[36,"H"],[64,"K"],[81,"Z"],[90,"I"],[1000,"R"],[59049,"L"]],"check":"Im Lösungswort kommt ein Buchstabe zweimal vor."},"r3":{"L":12000,"mo":2486,"di":1957,"mi":3078,"rest":1893,"check":"Der richtige Code liegt zwischen 2000 und 3000."},"r4":{"lst":[[48,21],[396,7],[512,19],[83,62]],"shown":[1008,2772,5120,5146],"check":"Das richtige Ergebnis liegt zwischen 9000 und 10000."},"r5":{"items":[[4738,100],[8965,10],[26451,1000],[149999,10000]],"check":"Die vier Ziffern des Codes ergeben zusammen 25."},"r6":{"A":[4,17,25],"B":[38,129,62],"C":[80,4,3],"D":[2,25,4,6],"jars":[[1,44],[2,684],[3,1700],[4,30],[5,56],[6,24],[7,219],[8,229],[9,40]],"check":"Jedes Glas wird höchstens einmal gebraucht."},"r7":{"div":24,"check":"Es werden ungefähr 400 Tüten."}},{"r1":{"M":1600,"Z":900,"B":400,"m":200,"z":300,"b":50,"check":"Die vier Ziffern des Codes ergeben zusammen 19."},"r2":{"tasks":[[2,5],[9,0],[6,2],[10,4]],"wf":[48,32,18,8],"table":[[0,"A"],[1,"T"],[8,"N"],[9,"B"],[10,"D"],[12,"F"],[25,"H"],[32,"S"],[36,"E"],[40,"I"],[64,"L"],[80,"M"],[10000,"R"],[1048576,"O"]],"check":"Im Lösungswort kommen fünf verschiedene Buchstaben vor."},"r3":{"L":15000,"mo":3675,"di":2849,"mi":1968,"rest":2724,"check":"Der richtige Code liegt zwischen 3000 und 4000."},"r4":{"lst":[[762,19],[57,32],[438,6],[74,26]],"shown":[7620,1824,2628,1924],"check":"Das richtige Ergebnis liegt zwischen 14000 und 15000."},"r5":{"items":[[6352,100],[7495,10],[38716,1000],[259981,10000]],"check":"Die vier Ziffern des Codes ergeben zusammen 19."},"r6":{"A":[2,39,50],"B":[47,156,53],"C":[90,5,3],"D":[3,30,5,4],"jars":[[1,19],[2,27],[3,256],[4,765],[5,64],[6,3900],[7,69],[8,60],[9,45]],"check":"Jedes Glas wird höchstens einmal gebraucht."},"r7":{"div":24,"check":"Es werden ungefähr 600 Tüten."}},{"r1":{"M":1200,"Z":800,"B":500,"m":300,"z":200,"b":100,"check":"Die vier Ziffern des Codes ergeben zusammen 13."},"r2":{"tasks":[[3,3],[2,4],[5,0],[10,2]],"wf":[75,45,27,15],"table":[[0,"A"],[1,"G"],[5,"B"],[8,"D"],[9,"F"],[10,"L"],[16,"N"],[20,"H"],[27,"E"],[100,"E"],[120,"I"],[1024,"M"]],"check":"Im Lösungswort kommt ein Buchstabe zweimal vor."},"r3":{"L":14000,"mo":2758,"di":3496,"mi":1887,"rest":2369,"check":"Der richtige Code liegt zwischen 3000 und 4000."},"r4":{"lst":[[36,47],[907,16],[589,4],[92,35]],"shown":[1692,6349,2356,3220],"check":"Das richtige Ergebnis liegt zwischen 14000 und 15000."},"r5":{"items":[[5849,100],[3625,10],[41503,1000],[196000,10000]],"check":"Die vier Ziffern des Codes ergeben zusammen 13."},"r6":{"A":[5,23,20],"B":[64,218,36],"C":[70,2,5],"D":[2,20,3,7],"jars":[[1,318],[2,2300],[3,20],[4,50],[5,38],[6,29],[7,36],[8,1700],[9,35]],"check":"Jedes Glas wird höchstens einmal gebraucht."},"r7":{"div":24,"check":"Es werden ungefähr 600 Tüten."}},{"r1":{"M":1800,"Z":700,"B":300,"m":200,"z":100,"b":50,"check":"Die vier Ziffern des Codes ergeben zusammen 22."},"r2":{"tasks":[[4,3],[10,3],[3,2],[1,9]],"wf":[56,28,19,7],"table":[[1,"I"],[6,"A"],[7,"G"],[8,"B"],[9,"N"],[12,"D"],[30,"F"],[64,"H"],[81,"L"],[84,"M"],[1000,"O"],[59049,"P"]],"check":"Im Lösungswort kommen fünf verschiedene Buchstaben vor."},"r3":{"L":13000,"mo":1879,"di":2965,"mi":3487,"rest":1754,"check":"Der richtige Code liegt zwischen 2000 und 3000."},"r4":{"lst":[[67,29],[254,8],[45,71],[427,17]],"shown":[1943,2032,3195,3416],"check":"Das richtige Ergebnis liegt zwischen 7000 und 8000."},"r5":{"items":[[7261,100],[9385,10],[52499,1000],[349990,10000]],"check":"Die vier Ziffern des Codes ergeben zusammen 19."},"r6":{"A":[25,13,4],"B":[71,184,29],"C":[100,6,4],"D":[4,40,6,3],"jars":[[1,52],[2,284],[3,127],[4,28],[5,1504],[6,19],[7,115],[8,4],[9,1300]],"check":"Jedes Glas wird höchstens einmal gebraucht."},"r7":{"div":24,"check":"Es werden ungefähr 300 Tüten."}},{"r1":{"M":1500,"Z":400,"B":900,"m":300,"z":50,"b":150,"check":"Die vier Ziffern des Codes ergeben zusammen 19."},"r2":{"tasks":[[5,3],[7,0],[2,3],[8,2]],"wf":[81,39,25,13],"table":[[0,"B"],[1,"A"],[6,"D"],[7,"F"],[8,"K"],[9,"H"],[10,"O"],[15,"I"],[16,"L"],[64,"A"],[120,"M"],[125,"K"],[243,"N"],[256,"P"]],"check":"Im Lösungswort kommen zwei Buchstaben jeweils zweimal vor."},"r3":{"L":16000,"mo":4286,"di":2579,"mi":1694,"rest":3958,"check":"Der richtige Code liegt zwischen 3000 und 4000."},"r4":{"lst":[[793,6],[58,43],[695,14],[39,77]],"shown":[4758,2494,3475,3003],"check":"Das richtige Ergebnis liegt zwischen 9000 und 10000."},"r5":{"items":[[3974,100],[6155,10],[73682,1000],[129999,10000]],"check":"Die vier Ziffern des Codes ergeben zusammen 13."},"r6":{"A":[8,7,125],"B":[56,147,44],"C":[60,3,4],"D":[2,35,5,8],"jars":[[1,912],[2,36],[3,53],[4,58],[5,7000],[6,247],[7,28],[8,6900],[9,12]],"check":"Jedes Glas wird höchstens einmal gebraucht."},"r7":{"div":24,"check":"Es werden ungefähr 400 Tüten."}},{"r1":{"M":1000,"Z":600,"B":1800,"m":200,"z":100,"b":300,"check":"Die vier Ziffern des Codes ergeben zusammen 17."},"r2":{"tasks":[[10,4],[3,4],[5,0],[2,5]],"wf":[64,36,30,5],"table":[[0,"B"],[1,"H"],[4,"E"],[5,"D"],[10,"F"],[12,"I"],[25,"L"],[32,"N"],[40,"M"],[64,"O"],[81,"A"],[100,"P"],[10000,"S"],[1048576,"R"]],"check":"Im Lösungswort kommen fünf verschiedene Buchstaben vor."},"r3":{"L":11000,"mo":2697,"di":1868,"mi":2945,"rest":1563,"check":"Der richtige Code liegt zwischen 1000 und 2000."},"r4":{"lst":[[84,56],[671,18],[327,9],[62,48]],"shown":[4704,6039,2943,2976],"check":"Das richtige Ergebnis liegt zwischen 12000 und 13000."},"r5":{"items":[[8417,100],[2745,10],[64529,1000],[495000,10000]],"check":"Die vier Ziffern des Codes ergeben zusammen 14."},"r6":{"A":[50,18,2],"B":[83,265,17],"C":[85,7,3],"D":[3,22,4,5],"jars":[[1,1800],[2,22],[3,702],[4,43],[5,55],[6,23],[7,365],[8,47],[9,33]],"check":"Jedes Glas wird höchstens einmal gebraucht."},"r7":{"div":24,"check":"Es werden ungefähr 500 Tüten."}},{"r1":{"M":1500,"Z":1200,"B":200,"m":500,"z":150,"b":25,"check":"Die vier Ziffern des Codes ergeben zusammen 19."},"r2":{"tasks":[[6,2],[10,2],[2,6],[9,0]],"wf":[99,45,22,10],"table":[[0,"A"],[1,"N"],[9,"D"],[12,"E"],[20,"F"],[36,"B"],[64,"R"],[100,"I"],[144,"H"],[1024,"L"]],"check":"Im Lösungswort kommen fünf verschiedene Buchstaben vor."},"r3":{"L":17000,"mo":3958,"di":2476,"mi":3685,"rest":2418,"check":"Der richtige Code liegt zwischen 4000 und 5000."},"r4":{"lst":[[475,7],[693,14],[69,38],[53,64]],"shown":[3325,3465,2622,3392],"check":"Das richtige Ergebnis liegt zwischen 9000 und 10000."},"r5":{"items":[[2683,100],[5965,10],[17398,1000],[389999,10000]],"check":"Die vier Ziffern des Codes ergeben zusammen 30."},"r6":{"A":[20,31,5],"B":[29,176,71],"C":[95,6,3],"D":[5,18,3,9],"jars":[[1,801],[2,276],[3,59],[4,3000],[5,90],[6,3100],[7,69],[8,54],[9,41]],"check":"Jedes Glas wird höchstens einmal gebraucht."},"r7":{"div":24,"check":"Es werden ungefähr 400 Tüten."}}];
+const H=[{"r1": "36c9a2a62b4902baec8537368f4861380c1523985fa79bf47374a5d06556d688", "r2": "d3050acecc6793c43aa2703c8979d5486778a2334a2968128a02cd6c4bc36543", "r3": "556b2c7c57b4b388effb93c5443057a782d900665157d31eba6b696dd78748f4", "r4": "fe7dda8e676ac5c7bdf6dd0e42a6f02f4aa15142a2f726b57292c1b517cb8da5", "r5": "ebf3c54bfb4a86a01b85dc6aaefef2f6b916f156f8fa58da58ba23d435ec0b78", "r6": "370439c4c2fd16b3c8b46857404abefa07267aeb329b7b1c7b345d1dc8910eb0", "r7": "4655275c37f400da3ec463401112777111bc390bf65a30329847892013d8ed2e"}, {"r1": "c22a060870c8add79b8a41d37b801b38345d53d1d85b547f8b91103165eb6bdc", "r2": "2bbf25845ef403102f721ca077576d020f2bb8b3712c16a3d486af17a6aa116c", "r3": "e8ba6161b53c6a2a823ebcd248f8df4610de1d2d478d664dcb05bf814dea2df2", "r4": "e3adab7355c70aebdff915247c0a4d9ef1685bb90d8e2197658a607ee56982c5", "r5": "146b4ec56b15127e99a99c67765c1865838376f97828299782ae094bfa3e998b", "r6": "54d5c0b4204d5ca07f58f82a0eaf1f9721fe7075c5890860bc1d0379450c9b55", "r7": "2acc68ea0395d9d639595026898a425ff968a988ef346b917d997aef7d452626"}, {"r1": "0036915eba2914f67f70b072aceb52162e5d0b339bbbc776f70b7f8dd03728e9", "r2": "6f59cb62deb0a58f5f1d4f0048a4a6776ab59ba1196c0080c7d62bb188b0d0cb", "r3": "10953b6d424b7b38223df0dfc69ad4a996449409c6674b00e346b265faf69c57", "r4": "04dc8959be718e0bc81133df34ee413800012a11fe3c8721425a350f3c0e4135", "r5": "aa729ede2f7802e9c4530058490cdcba86d996324a532b51775171ba170e5003", "r6": "5da042e74cf500c6c6682a8af67960589a4d2123d0fabad00b9b8ad32c2def4a", "r7": "c676d929f40d56e5fbdeca2fcdd6b5d8053e31a0479019bd6bb408a8d75ebb1c"}, {"r1": "1a8c9f273df6b0b4362dfa6d284f1721ad8ed53e217f049d6b9578697bcb348a", "r2": "89d49b6bcf212ca87daa1bbdd07bc08b83ecb5e13881a10c8345ca38352bfc35", "r3": "032f147471d12201b09b45b708a60bb87f5a9f24960b8c7bea18dbc57e9b8288", "r4": "56bec34751a03d197db3ad116b7beabdbcfee53f135295d8713d42e07e88c4a2", "r5": "3a34a951e57258fc339e205a288149786a2fa8a1f6bf46a80ccbd21c8cbee7fb", "r6": "d414770369ace2c7aad4586a7349e8a28e3709101179c9f9c93a5fd5a74998f8", "r7": "742db4c58d6b804747af00a3d88c2410206718c9b273fde881cada72b6785df8"}, {"r1": "005b551ec13072617e84cdead63fa093b009961e2b4d82f42eb8c7d900bde088", "r2": "d0c0cf04eee648cd2895af8702b43955ae68ba594f1fe8c1d79c38752c08994c", "r3": "116c500113de9eb28e2ad4f6b0e05bdfc2d0070517d3938d347dc152e2a00a00", "r4": "f7f84cbb09d2b5bfdac0b775d357a9685d11e5b9ef01f35923dbf5dc3a73b341", "r5": "39afba9b7400493730db21fb848ec41f459c91e58fc70ddf2139cc4b8d155497", "r6": "391a6d9803ce8f6190db88ba92dd75ddb1a450377b094c0449180de8a1c4e6d2", "r7": "a542d33aa97e8645abda212ce876142f24ec12baa1ed65396212f76a78c8aa2c"}, {"r1": "6a37fdd1d852328f275fe96b365904727a7674d370ce2fa79e6316fc84eb2bda", "r2": "881577bd8ad46a2da38bb1b43c0d0be39a3545e503527da2d9c5ec315bafbcb2", "r3": "463c34bc5c5c1d389a82b14b84b9425c152e22affc17fe66b7a9f64d5c074fa2", "r4": "d264c7c59cced74ff1a8edd6d9061a34afb7cee563efa514a5a1bc21701fdf22", "r5": "a21aeef516bab24c2515abf5fd17f3b009e4e18ca5e349b02ca7e50ceb198c7e", "r6": "cedda7014c8998bbd32d30363c2137f687f75ce00650419f55266ab953c9a64d", "r7": "d8b4cff1b83d87c3b9d7a6edf507825712e8e82e1b0a3b2956fc2064e03857fa"}, {"r1": "36c9723452825d8f61499780a7d74f61fb31e363094532955d9281f0bdca0ad9", "r2": "dcd7d23f5fd314a092d5a042c801c2cb886b796be8ca930157624b3fc3adb9dd", "r3": "e053530607962e3e011982c552e1d4b33f3cc4a689d4d041c3e2fb58ec11aebc", "r4": "fb991cbbe2b1f40a8e20f852b0dc162fc86ff129e593feaa30d747094590d65a", "r5": "99a70da5406fa7030c2d928b2c48522f72cc18f3579a891e5a04d94b6db30f5f", "r6": "203f00e2d9bd80c9a6e7bc097119b94afb26b2a799f35a1e4aaeefdd6da68a11", "r7": "73d457c6da26a90c007a83dc1182cd564f3106fbc8c8fe2b54c5e8a858e42c83"}];
+const W=[{"r1": "7e85e3a5bde581237abc8e3b63fe34a84b1cfb00be6e248c976d6eaf25ecc684", "r2": "3b2bb396ebae49b61b3ec896d310a292a2ce4538132152e93d5cdd6e5e843564", "r3": "e8adfe2b3caa7d03f4ace71cb12704efb3a491166bcb55a9499e83428b2bac05", "r4": "15c53ec42367c0b021d48009bae6bf8fbeddd953390aeeec977113aedb1cd4cc", "r5": "d85eed54fe633bdcaa59eee332a7cc6e9e771195711cd458ce99ca25a9a6ce6b", "r6": "ce443297c72237ff55ae36f658c29ef25cd499508299883dab3015f24d58196c", "r7": "b84a3a018fcacea8cf44096c5ca42d7536dd4ade3830c9ad30d7e38b0e21d834"}, {"r1": "02a64e3aa037f7ce8d2afb5d818e9c9a5084aae45ac61cd6ea2a8962a9745fe8", "r2": "fadb2f909ee073e8c6490f92dd539d1ab04a0beb7e794776a5c63eb820611964", "r3": "e82f580dd0ba613d3e930dcd6ac53b9ccdbdcafc521c79121111a9edea2db362", "r4": "ec5e3b952ef26ae18067821ed3c5721d141843e082285bb41e87071cc922287b", "r5": "c99bd8d1d0b654c8ab7a2384c9bb24f9ba04bb4cf3aa90a8ef9d408866a59ff4", "r6": "d9f96e66cfc5e3009fd25f3f1f84899f5d4e6740ea7d7a00f3f8d4c5c6c3669e", "r7": "06bd9b736965e791897902880440b79977237bdcef0f9c8388411344b81977be"}, {"r1": "3191b4f8ce15d909b2d8c7ba6040ce57a6cd3893c0f693fa24cdd0ed0c6172bb", "r2": "9478c7d3ca3dd4d58707bfde472cf550ae0a5eef0ae36d0f4fd96a44a8d15d82", "r3": "568b83d7b09ab1d946dcf2c74d86e11fb232da1ae28678e2bb4e41d7828101c4", "r4": "3a7b9933dfcba541aa7ba4bb4d96cf16b883916308d306e5ea560f099915a80d", "r5": "095bc7e36f38fd7d1cc284acbb1dbd8183ad8a9ccce354c0d428a48858b8dd57", "r6": "d50bcc27119861a38d8f6842878a83cf48bc7af9edac26b367296bc2b5c3469a", "r7": "efd5cb67b9f91856e3b624b292009f3e506ec3f6f551c2a81ecdc1f833d35d4b"}, {"r1": "f853d19e4c8d32983789c86eb2e1f0af2d9ad7baa6253933b438d88063766cfb", "r2": "b1d5fb5a64fb2f2d97ae982a8a8cd26b69189f5000fe272e6da5f4b94cb6ef3e", "r3": "2e6a2bcc31219842c5b7a4c6ac0ce53aca974a9bdae3d31689ca6f14afecc794", "r4": "660f2c33af1f6907e4323bd35b7093918c542e6864301f8482c052bcb872b555", "r5": "7800f3fc17f9b758ffd426d697bc7efe3fa99104111add95e6738013e7d856fa", "r6": "be591b99fc049c29563ffbe417ca7e8a4ebf54f5a28be99aca3fad6c264929af", "r7": "0ea6c9ec6fda3d4a3a708cc7d9b3a98b89f4daaa279d5f961e0dca22d0e64111"}, {"r1": "4db177ac38dc161620d06245dfb23f492dd37aa8c99e5fe248f235a8e67e29c2", "r2": "4169839e8f687d357908e7cd57a3d9d9a9fa0c8a011bfeeec1a250afa2c92a31", "r3": "236fb311a40882a57a0312c0d34d1727bbdfa08d4a1c51d0a7b4b2823b2a082f", "r4": "13a1d7f3af926b06e35a9af912fa5472c169b3d0f3daf4477d3ce8b3decf478b", "r5": "4e310b27af2c51609e81f563e518cc4234c4bd6164254ea2c6c89a43fa9c65fc", "r6": "cb11bbf6cb67207de4e417458e33eab3135ec4d1696a04ab21521912b93e13a9", "r7": "afa03d7718d8946c6088d3e2c4f7b04c491a37f4ec7f3ea0596d023d0fab9e9e"}, {"r1": "c1da9f8b5f49eac750b81a8aa79213c51589751995028ccf568284f6a03e10cc", "r2": "898aae37f672a478d7f20abd9a7711c6b40a40e3d803c3795fc13f4f6654fde4", "r3": "fbcb44f8352b333214ed2abcbf7ace9c76e28b941af18a289c355304df62f015", "r4": "7ffb2826a61c2f6e4a42efcd9bcc74a9e31d8996b3a9ec25b1a813400eb473a6", "r5": "a36fdf51a7263f2158e899b127a01331b4c4c375d64e07d8b26f0d8cf2b94188", "r6": "af0d6611d521b77f811c7c9f77437ae9141ace7a941b250a4f85fa472a756bdb", "r7": "3277ee59a2876c01baad69d393117765b753dd2eec14cf7f2a4d121421bb6eb2"}, {"r1": "97073ccacd598027f1162b171c2404a64d8a20c54fdc5309d6b1b0426d880a72", "r2": "14b351f82f22dfa63e0fb613391aa750b8c23507898b78a519ee4857bcecbd0d", "r3": "6e427231a539e513936c42643d416ccc06f896e62520cfcf11cb440d406f813b", "r4": "4899a275f3d091c026daf82098c185a4abd45d3949627650634daccfd034dd12", "r5": "2c2be60a2cb2d943822ff33ff9c8095541291358a0b04b17ad14b102f82a2c86", "r6": "96f872943ed2bee14d9cf5b57dc638c59de3f6e1fde9a52491cb69b269678894", "r7": "e1b57756050761b0879e325bed7fcd337b092c16922e811f6ec0d97ff8f3ea36"}];
+const E=[{"r1": "de33707f", "r2": "9bd068b3", "r3": "8778d44890", "r4": "4014bef283", "r5": "983fb50c27", "r6": "5bace6fb", "r7": "a82bb12e"}, {"r1": "4ec6c90536", "r2": "8514c20e18", "r3": "d361032d77", "r4": "03cee1c896", "r5": "4d19d319dd", "r6": "741f9e575d", "r7": "3a59d77367"}, {"r1": "cac6b8b6a4", "r2": "26a39e394266", "r3": "87ce5d3bbd62", "r4": "a78f2db10f38", "r5": "4672aad9b5", "r6": "bc5923b886e1", "r7": "f6c0d598"}, {"r1": "73b19b49", "r2": "016fa2cc8c", "r3": "845abaf46d", "r4": "8f0b8381", "r5": "87553943c6e9ca767b", "r6": "bc9d613d8e", "r7": "0176400c7b6e"}, {"r1": "4aab550c0da5", "r2": "d91a294ff6", "r3": "0aef157cd4", "r4": "4345783a8647", "r5": "0e3c5dbdfd1f67", "r6": "5a01a49c", "r7": "aaa29f3b04"}, {"r1": "a2940a4023", "r2": "24768a8094e012", "r3": "249667c8eec5", "r4": "e6391ddda24263", "r5": "4ea7b3bd", "r6": "8fe9618a6a23", "r7": "7c87aa01ca"}, {"r1": "2f8df28b44ab", "r2": "c2c247a5", "r3": "822a5361e13a1f09", "r4": "1b3b01721142", "r5": "caceb89773a4d2", "r6": "7ffbc1f17859954046", "r7": "719984ef18"}];
+
+const START_CODE='ZIMTSTERN',PIN='2412',PEN_WRONG=1,PEN_TIP=1,LOCK_SECONDS=30,NG=7;
+
 // ---------- SHA-256 (eigene Implementierung, läuft offline und ohne https) ----------
 const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
 function sha256(str){
@@ -217,20 +306,30 @@ function sha256(str){
 }
 const SALT='krumel-2026:';
 const norm=s=>String(s).toUpperCase().replace(/[^A-Z0-9ÄÖÜ]/g,'');
-// Weiter-Code: mit dem richtigen Lösungscode entschlüsselt, steht nicht im Klartext im Quelltext
-function unlockWord(id,code){const key=sha256(SALT+'k:'+id+':'+code),enc=E[id];let out='';for(let i=0;i<enc.length/2;i++)out+=String.fromCharCode(parseInt(enc.substr(2*i,2),16)^parseInt(key.substr(2*i,2),16));return out}
+const hk=(id,extra)=>sha256(SALT+'g'+S.group+':'+id+':'+extra);
+function unlockWord(id,code){const key=sha256(SALT+'g'+S.group+':k:'+id+':'+code),enc=E[S.group-1][id];let out='';for(let i=0;i<enc.length/2;i++)out+=String.fromCharCode(parseInt(enc.substr(2*i,2),16)^parseInt(key.substr(2*i,2),16));return out}
+
+// ---------- Hilfen ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f'); // Tausenderabstand wie im Buch
+const mmss=sec=>{sec=Math.max(0,Math.floor(sec));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')};
+const rnd=(n,p)=>Math.floor((n+p/2)/p)*p;
+const ueb=n=>{const p=10**(String(n).length-1);return rnd(n,p)};
+const sup=e=>`<sup>${e}</sup>`;
+function load(k){try{const s=localStorage.getItem(k);return s?JSON.parse(s):null}catch(e){return null}}
+const memStore={};
+function store(k,v){memStore[k]=JSON.parse(JSON.stringify(v));try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function memLoad(k){return load(k)||memStore[k]||null}
+function dialog(html,buttons){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box">${html}<div class="tools">${buttons.map((b,i)=>`<button type="button" class="${i===0?'btn':'btn2'}" data-i="${i}">${b}</button>`).join('')}</div></div>`;document.body.appendChild(m);m.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const inp=m.querySelector('input');res({i:+b.dataset.i,val:inp?inp.value:''});m.remove()});const inp=m.querySelector('input');if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){res({i:0,val:inp.value});m.remove()}})}})}
 
 // ---------- Rollen ----------
-const ROLES=[
- {n:'Keks-Wichtel',e:'🍪',c:'#b5651d'},
- {n:'Stern-Wichtel',e:'⭐',c:'#1f7ab5'},
- {n:'Glocken-Wichtel',e:'🔔',c:'#7a3fb5'},
- {n:'Schloss-Wichtel',e:'🔒',c:'#c8102e'},
- {n:'Prüf-Wichtel',e:'🔍',c:'#1f7a4d'}
-];
+const ROLES=[{n:'Keks-Wichtel',e:'🍪',c:'#b5651d'},{n:'Stern-Wichtel',e:'⭐',c:'#1f7ab5'},{n:'Glocken-Wichtel',e:'🔔',c:'#7a3fb5'},{n:'Schloss-Wichtel',e:'🔒',c:'#c8102e'},{n:'Prüf-Wichtel',e:'🔍',c:'#1f7a4d'}];
 const LOCK=3,CHECK=4;
+const roleOf=(seat,room,size)=>((seat-1)+room)%size;
+const seatWithRole=(role,room,size)=>{for(let s=1;s<=size;s++)if(roleOf(s,room,size)===role)return s;return 0};
 
-// ---------- Rätsel ----------
+// ---------- Rätsel (Inhalte aus den Gruppendaten) ----------
 const ico={
  shelf:'<svg viewBox="0 0 44 44"><rect x="6" y="4" width="32" height="36" rx="3" fill="#b5651d"/><rect x="10" y="9" width="24" height="10" fill="#fff3e0"/><rect x="10" y="24" width="24" height="11" fill="#fff3e0"/><rect x="13" y="12" width="6" height="7" fill="#c8102e"/><rect x="22" y="27" width="7" height="8" fill="#c8102e"/></svg>',
  book:'<svg viewBox="0 0 44 44"><rect x="8" y="5" width="28" height="34" rx="3" fill="#c8102e"/><rect x="12" y="10" width="20" height="4" fill="#fff"/><circle cx="22" cy="26" r="6" fill="#ffd36b"/></svg>',
@@ -240,248 +339,248 @@ const ico={
  jar:'<svg viewBox="0 0 44 44"><rect x="12" y="6" width="20" height="6" rx="2" fill="#b5651d"/><rect x="9" y="12" width="26" height="27" rx="7" fill="#fff3e0" stroke="#b5651d" stroke-width="2"/><circle cx="22" cy="26" r="6" fill="#c8102e"/></svg>',
  oven:'<svg viewBox="0 0 44 44"><rect x="5" y="5" width="34" height="34" rx="5" fill="#3b2219"/><rect x="10" y="16" width="24" height="18" rx="3" fill="#ff8c2b"/><circle cx="13" cy="10" r="2.5" fill="#f3d9b1"/><circle cx="21" cy="10" r="2.5" fill="#f3d9b1"/></svg>'
 };
-const scale=(()=>{ // Waagenskala 0–2000 g, kleine Striche alle 100 g, Marker ohne Werte
+function scale(M,Z,B){
  const x=v=>24+v*0.21;let t='';
  for(let v=0;v<=2000;v+=100){const big=v%500===0;t+=`<line x1="${x(v)}" x2="${x(v)}" y1="${big?72:78}" y2="${big?98:92}" stroke="currentColor" stroke-width="${big?2.5:1.5}"/>`;if(big)t+=`<text x="${x(v)}" y="120" text-anchor="middle" font-size="18" fill="currentColor">${v}</text>`}
  const mk=(v,l,c)=>`<path d="M${x(v)} 70 l-8 -13 h16z" fill="${c}"/><text x="${x(v)}" y="48" text-anchor="middle" font-size="18" font-weight="700" fill="${c}">${l}</text>`;
- return `<svg viewBox="0 0 480 130" style="width:100%;max-width:720px;color:currentColor" role="img" aria-label="Waagenskala von 0 bis 2000 Gramm mit drei Markierungen"><line x1="24" x2="458" y1="85" y2="85" stroke="currentColor" stroke-width="2.5"/><path d="M458 79 l12 6 l-12 6z" fill="currentColor"/><text x="476" y="76" font-size="16" text-anchor="end" fill="currentColor">g</text>${t}${mk(300,'Butter','#b5651d')}${mk(600,'Zucker','#1f7ab5')}${mk(1400,'Mehl','#c8102e')}</svg>`;
-})();
-const letters=[[0,'O'],[1,'E'],[7,'U'],[10,'E'],[12,'A'],[27,'L'],[30,'N'],[32,'B'],[36,'H'],[64,'K'],[81,'Z'],[90,'S'],[100,'T'],['1 000','R']];
-const jars=[[1,'44'],[2,'684'],[3,'1 700'],[4,'30'],[5,'56'],[6,'24'],[7,'219'],[8,'229'],[9,'40']];
+ return `<svg viewBox="0 0 480 130" style="width:100%;max-width:720px;color:currentColor" role="img" aria-label="Waagenskala von 0 bis 2000 Gramm mit drei Markierungen"><line x1="24" x2="458" y1="85" y2="85" stroke="currentColor" stroke-width="2.5"/><path d="M458 79 l12 6 l-12 6z" fill="currentColor"/><text x="476" y="76" font-size="16" text-anchor="end" fill="currentColor">g</text>${t}${mk(B,'Butter','#b5651d')}${mk(Z,'Zucker','#1f7ab5')}${mk(M,'Mehl','#c8102e')}</svg>`;
+}
 const tell='<p class="note">Sag es den anderen – sie sehen es nicht.</p>';
-
+const mono=s=>`<div class="info mono">${s}</div>`;
 const P=[
  {id:'r1',t:'Der Vorratsschrank',ico:'shelf',short:'Waage & Zutaten',
   story:'Am Vorratsschrank hängt Krümels Küchenwaage. Auf einem Zettel steht: „Für wie viele Bleche reicht das?“',
-  common:'<b>Eure gemeinsame Frage:</b> Für wie viele Bleche reichen Mehl, Zucker und Butter – und wie viel g Streusel kommen auf ein Blech?<br><b>Code:</b> Bleche Mehl · Bleche Zucker · Bleche Butter · g Streusel – vier Ziffern hintereinander.',
-  parts:[
-   `<p>Du hast die Waage. Lies die drei markierten Mengen ab.</p>${scale}${tell}`,
-   `<div class="info">Ein Blech braucht 200 g Mehl.</div><div class="info">Ein Blech braucht 150 g Zucker.</div>${tell}`,
-   `<div class="info">Ein Blech braucht 60 g Butter.</div><div class="info">Die Streuseldose ist leer (0 g). Krümel verteilt den Inhalt auf 5 Bleche.</div>${tell}`,
-   `<p>Du gibst den Code ein. Sammelt alle Angaben, rechnet gemeinsam und prüft, bevor du tippst.</p>`],
-  check:'Die vier Ziffern des Codes ergeben zusammen 16.',
-  tips:['Wie viel g ist ein kleiner Strich auf der Waage wert? Zwischen 0 und 500 liegen 5 Abschnitte.','Mehl: 1 400 g : 200 g – streicht bei beiden Zahlen gleich viele Nullen: 14 : 2.'],
+  common:()=>'<b>Eure gemeinsame Frage:</b> Für wie viele Bleche reichen Mehl, Zucker und Butter – und wie viel g Streusel kommen auf ein Blech?<br><b>Code:</b> Bleche Mehl · Bleche Zucker · Bleche Butter · g Streusel – vier Ziffern hintereinander.',
+  parts:d=>[`<p>Du hast die Waage. Lies die drei markierten Mengen ab.</p>${scale(d.M,d.Z,d.B)}${tell}`,
+   `<div class="info">Ein Blech braucht ${d.m} g Mehl.</div><div class="info">Ein Blech braucht ${d.z} g Zucker.</div>${tell}`,
+   `<div class="info">Ein Blech braucht ${d.b} g Butter.</div><div class="info">Die Streuseldose ist leer (0 g). Krümel verteilt den Inhalt auf 5 Bleche.</div>${tell}`,
+   '<p>Du gibst den Code ein. Sammelt alle Angaben, rechnet gemeinsam und prüft, bevor du tippst.</p>'],
+  tips:d=>['Wie viel g ist ein kleiner Strich auf der Waage wert? Zwischen 0 und 500 liegen 5 Abschnitte.',`Mehl: ${N(d.M)} g : ${d.m} g – streicht bei beiden Zahlen gleich viele Nullen, wenn es geht.`],
   win:'Der Vorratsschrank geht auf. Zwischen den Mehltüten steckt ein Zettel: „Ohne Rezept kein Plätzchen.“'},
  {id:'r2',t:'Das Rezeptbuch',ico:'book',short:'Wortschloss',
   story:'Das Rezeptbuch ist mit einem Wortschloss gesichert. Auf den Seiten sind Rechnungen und eine Buchstabentabelle verteilt.',
-  common:'<b>Eure gemeinsame Aufgabe:</b> Berechnet die Aufgaben 1 bis 5 und sucht jedes Ergebnis in der Buchstabentabelle.<br><b>Code:</b> das Lösungswort aus den fünf Buchstaben in der Reihenfolge 1 bis 5.',
-  parts:[
-   `<ol><li class="mono">2<sup>6</sup></li><li class="mono">7<sup>0</sup></li></ol>${tell}`,
-   `<ol start="3"><li class="mono">10<sup>3</sup></li><li class="mono">3<sup>4</sup></li></ol>${tell}`,
-   `<ol start="5"><li>Stellt einen Term auf und berechnet: Dividiere die Summe der Zahlen 63 und 27 durch die Differenz der Zahlen 20 und 11.</li></ol>${tell}`,
-   `<p>Du hast die Buchstabentabelle und gibst den Code ein.</p><div class="scroll"><table><tr><th>Ergebnis</th>${letters.map(l=>`<td>${l[0]}</td>`).join('')}</tr><tr><th>Buchstabe</th>${letters.map(l=>`<td><b>${l[1]}</b></td>`).join('')}</tr></table></div>`],
-  check:'Im Lösungswort kommt ein Buchstabe zweimal vor.',
-  tips:['Bei einer Potenz sagt der Exponent, wie oft die Basis mit sich selbst multipliziert wird – nicht „Basis mal Exponent“.','2⁶ = 2 · 2 · 2 · 2 · 2 · 2. Jede Zahl hoch 0 ist 1. Bei 5.: (63 + 27) : (20 − 11).'],
+  common:()=>'<b>Eure gemeinsame Aufgabe:</b> Berechnet die Aufgaben 1 bis 5 und sucht jedes Ergebnis in der Buchstabentabelle.<br><b>Code:</b> das Lösungswort aus den fünf Buchstaben in der Reihenfolge 1 bis 5.',
+  parts:d=>{const t=d.tasks.map(([a,b])=>`<li class="mono">${a}${sup(b)}</li>`),[a,b,c,e]=d.wf;return [
+   `<ol>${t[0]}${t[1]}</ol>${tell}`,`<ol start="3">${t[2]}${t[3]}</ol>${tell}`,
+   `<ol start="5"><li>Stellt einen Term auf und berechnet: Dividiere die Summe der Zahlen ${a} und ${b} durch die Differenz der Zahlen ${c} und ${e}.</li></ol>${tell}`,
+   `<p>Du hast die Buchstabentabelle und gibst den Code ein.</p><div class="scroll"><table><tr><th>Ergebnis</th>${d.table.map(l=>`<td>${N(l[0])}</td>`).join('')}</tr><tr><th>Buchstabe</th>${d.table.map(l=>`<td><b>${l[1]}</b></td>`).join('')}</tr></table></div>`]},
+  tips:d=>{const [a,b,c,e]=d.wf;return ['Bei einer Potenz sagt der Exponent, wie oft die Basis mit sich selbst multipliziert wird – nicht „Basis mal Exponent“.',`Beispiel: 2${sup(4)} = 2 · 2 · 2 · 2. Jede Zahl hoch 0 ist 1. Bei 5.: (${a} + ${b}) : (${c} − ${e}).`]},
   win:'Das Buch springt auf! Auf der Rezeptseite klebt ein Kassenzettel: „Wie viele Plätzchen gingen am Donnerstag weg?“'},
  {id:'r3',t:'Das Kassenbuch',ico:'cash',short:'Verkaufte Plätzchen',
   story:'In der Kasse liegt Krümels Kassenbuch. Die Schublade öffnet sich nur mit der Zahl der Plätzchen, die am Donnerstag verkauft wurden – und die hat Krümel nicht eingetragen.',
-  common:'<b>Eure gemeinsame Frage:</b> Wie viele Plätzchen wurden am Donnerstag verkauft? Rechnet schriftlich und macht vorher einen Überschlag.<br><b>Code:</b> diese Anzahl.',
-  parts:[
-   `<div class="info">Im Lager waren am Montagmorgen 12 000 Plätzchen.</div><div class="info">Verkauft am Montag: 2 486</div>${tell}`,
-   `<div class="info">Verkauft am Dienstag: 1 957</div><div class="info">Verkauft am Mittwoch: 3 078</div>${tell}`,
-   `<div class="info">Nach dem Verkauf am Donnerstag waren nur noch 1 893 Plätzchen übrig.</div>${tell}`,
-   `<p>Du gibst den Code ein. Tipp für euer Vorgehen: erst alle verkauften Plätzchen von Montag bis Mittwoch, dann den Rest im Lager, dann die fehlende Zahl für Donnerstag.</p>`],
-  check:'Der richtige Code liegt zwischen 2 000 und 3 000.',
-  tips:['Schreibt die Zahlen stellengerecht untereinander und vergleicht mit dem Überschlag 2 500 + 2 000 + 3 100.','Am Ende fehlt die Zahl hinter dem Minus: Rest − ■ = 1 893. Dann rechnet man wieder minus: ■ = Rest − 1 893.'],
+  common:()=>'<b>Eure gemeinsame Frage:</b> Wie viele Plätzchen wurden am Donnerstag verkauft? Rechnet schriftlich und macht vorher einen Überschlag.<br><b>Code:</b> diese Anzahl.',
+  parts:d=>[`<div class="info">Im Lager waren am Montagmorgen ${N(d.L)} Plätzchen.</div><div class="info">Verkauft am Montag: ${N(d.mo)}</div>${tell}`,
+   `<div class="info">Verkauft am Dienstag: ${N(d.di)}</div><div class="info">Verkauft am Mittwoch: ${N(d.mi)}</div>${tell}`,
+   `<div class="info">Nach dem Verkauf am Donnerstag waren nur noch ${N(d.rest)} Plätzchen übrig.</div>${tell}`,
+   '<p>Du gibst den Code ein. Tipp für euer Vorgehen: erst alle verkauften Plätzchen von Montag bis Mittwoch, dann den Rest im Lager, dann die fehlende Zahl für Donnerstag.</p>'],
+  tips:d=>[`Schreibt die Zahlen stellengerecht untereinander und vergleicht mit dem Überschlag ${N(rnd(d.mo,100))} + ${N(rnd(d.di,100))} + ${N(rnd(d.mi,100))}.`,`Am Ende fehlt die Zahl hinter dem Minus: Rest − ■ = ${N(d.rest)}. Dann rechnet man wieder minus: ■ = Rest − ${N(d.rest)}.`],
   win:'Ping! Die Kassenschublade rollt auf. Darin liegt Krümels zerknitterter Rechenzettel.'},
  {id:'r4',t:'Krümels Zettel',ico:'note',short:'Fehlersuche',
   story:'Krümel hat ausgerechnet, wie viele Plätzchen er für die Bestellungen backen muss. Der Zettel ist in vier Stücke gerissen – und eine Rechnung stimmt nicht!',
-  common:'<b>Eure gemeinsame Aufgabe:</b> Jede:r rundet die Zahlen der eigenen Rechnung und macht einen Überschlag. Welche Rechnung passt nicht? Rechnet sie gemeinsam schriftlich richtig.<br><b>Code:</b> das richtige Ergebnis. Merkt es euch – ihr braucht es im Finale!',
-  parts:[
-   `<div class="info mono">(1) 48 · 21 = 1 008</div>${tell}`,
-   `<div class="info mono">(2) 396 · 7 = 2 772</div>${tell}`,
-   `<div class="info mono">(3) 512 · 19 = 5 120</div>${tell}`,
-   `<div class="info mono">(4) 83 · 62 = 5 146</div><p>Du gibst auch den Code ein.</p>`],
-  check:'Das richtige Ergebnis liegt knapp unter 10 000.',
-  tips:['Rundet so, dass man im Kopf rechnen kann: 48 ≈ 50, 21 ≈ 20, 396 ≈ 400, 512 ≈ 500, 19 ≈ 20 …','500 · 20 = 10 000 – die 5 120 ist viel zu klein. Rechnet 512 · 10 und 512 · 9 und addiert (zweites Teilprodukt eine Stelle versetzt!).'],
+  common:()=>'<b>Eure gemeinsame Aufgabe:</b> Jede:r rundet die Zahlen der eigenen Rechnung und macht einen Überschlag. Welche Rechnung passt nicht? Rechnet sie gemeinsam schriftlich richtig.<br><b>Code:</b> das richtige Ergebnis. Merkt es euch – ihr braucht es im Finale!',
+  parts:d=>d.lst.map(([a,b],i)=>mono(`(${i+1}) ${N(a)} · ${b} = ${N(d.shown[i])}`)+(i===LOCK?'<p>Du gibst auch den Code ein.</p>':tell)),
+  tips:d=>{const i=d.shown.findIndex((s,k)=>s<0.7*ueb(d.lst[k][0])*ueb(d.lst[k][1])),[a,b]=d.lst[i];return ['Rundet jede Zahl auf ihre höchste Stelle, z. B. 48 ≈ 50, 396 ≈ 400, 19 ≈ 20, und rechnet im Kopf.',`Rechnung (${i+1}) ist viel zu klein. Rechnet ${N(a)} · ${Math.floor(b/10)*10} und ${N(a)} · ${b%10} und addiert – das zweite Teilprodukt steht eine Stelle versetzt.`]},
   win:'Der Kühlschrank geht auf. Merkt euch das richtige Ergebnis – ihr braucht es am Ende noch einmal!'},
  {id:'r5',t:'Die Lieferliste',ico:'truck',short:'Runden',
   story:'An der Hintertür hängt Krümels Lieferliste, in vier Streifen zerschnitten. Der Lieferwagen bringt nur gerundete Mengen – und das Schloss am Lagerraum öffnet nur, wer richtig rundet.',
-  common:'<b>Eure gemeinsame Aufgabe:</b> Jede:r rundet die eigene Zahl wie angegeben und nennt die verlangte Ziffer.<br><b>Code:</b> Ziffer Schokotaler · Mandeln · Zuckerperlen · Streusel.',
-  parts:[
-   `<div class="info"><span class="mono">4 738</span> Schokotaler – auf Hunderter runden</div><p>Deine Ziffer: die <b>Hunderterziffer</b> der gerundeten Zahl.</p>${tell}`,
-   `<div class="info"><span class="mono">8 965</span> Mandeln – auf Zehner runden</div><p>Deine Ziffer: die <b>Zehnerziffer</b> der gerundeten Zahl.</p>${tell}`,
-   `<div class="info"><span class="mono">26 451</span> Zuckerperlen – auf Tausender runden</div><p>Deine Ziffer: die <b>Tausenderziffer</b> der gerundeten Zahl.</p>${tell}`,
-   `<div class="info"><span class="mono">149 999</span> Streusel – auf Zehntausender runden</div><p>Deine Ziffer: die <b>Zehntausenderziffer</b> der gerundeten Zahl. Du gibst auch den Code ein.</p>`],
-  check:'Die vier Ziffern des Codes ergeben zusammen 25.',
-  tips:['Schaut auf die Ziffer rechts neben der Rundungsstelle: bei 0–4 abrunden, bei 5–9 aufrunden.','8 965 auf Zehner: Rechts neben der 6 steht eine 5, also aufrunden zu 8 970. Bei 149 999 läuft das Aufrunden über: 149 999 → 150 000.'],
+  common:()=>'<b>Eure gemeinsame Aufgabe:</b> Jede:r rundet die eigene Zahl wie angegeben und nennt die verlangte Ziffer.<br><b>Code:</b> Ziffer Schokotaler · Mandeln · Zuckerperlen · Streusel.',
+  parts:d=>{const nm=['Schokotaler','Mandeln','Zuckerperlen','Streusel'],pl={100:['Hunderter','Hunderterziffer'],10:['Zehner','Zehnerziffer'],1000:['Tausender','Tausenderziffer'],10000:['Zehntausender','Zehntausenderziffer']};
+   return d.items.map(([n,p],i)=>`<div class="info"><span class="mono">${N(n)}</span> ${nm[i]} – auf ${pl[p][0]} runden</div><p>Deine Ziffer: die <b>${pl[p][1]}</b> der gerundeten Zahl.${i===LOCK?' Du gibst auch den Code ein.':''}</p>`+(i===LOCK?'':tell))},
+  tips:()=>['Schaut auf die Ziffer rechts neben der Rundungsstelle: bei 0–4 abrunden, bei 5–9 aufrunden.','Beispiel: 8 965 auf Zehner – rechts neben der 6 steht eine 5, also aufrunden zu 8 970. Läuft das Aufrunden über wie bei 3 974 auf Hunderter, wird daraus 4 000.'],
   win:'Das Lagerraumschloss klickt. Im Lager riecht es nach Zimt – das Gewürzregal ist jetzt erreichbar.'},
  {id:'r6',t:'Das Gewürzregal',ico:'jar',short:'Zuordnung',needs:['r1','r2','r3','r4','r5'],
   story:'Im Lager liegt eine Nachricht: „Der Schlüssel zur Ofentür steckt im Gewürzregal. Nehmt die vier richtigen Gläser – in der Reihenfolge A, B, C, D.“',
-  common:'<b>Eure gemeinsame Aufgabe:</b> Jede:r berechnet den eigenen Term – geschickt oder mit den Vorrangregeln – und schreibt den Rechenweg auf. Der 🔒 Schloss-Wichtel sucht die Gläser.<br><b>Code:</b> die Glasnummern zu A, B, C und D.',
-  parts:[
-   `<div class="info mono">A: 4 · 17 · 25</div>${tell}`,
-   `<div class="info mono">B: 38 + 129 + 62</div>${tell}`,
-   `<div class="info mono">C: 80 − 4 · 3<sup>2</sup></div>${tell}`,
-   `<div class="info mono">D: 2 · (25 − 4<sup>2</sup>) + 6</div><p>Du hast das Gewürzregal und gibst den Code ein:</p><div class="jars">${jars.map(j=>`<div class="jar"><div class="lid"></div><b>${j[1]}</b><small>Glas ${j[0]}</small></div>`).join('')}</div>`],
-  check:'Jedes Glas wird höchstens einmal gebraucht.',
-  tips:['A und B: Sucht Partner, die eine runde Zahl ergeben (4 · 25, 38 + 62) – Vertauschen ist bei + und · erlaubt. C und D: Klammer vor Potenz vor Punkt vor Strich.','C: Zuerst 3² = 9, dann 4 · 9. D: Zuerst die Klammer: 25 − 16.'],
-  win:'In Glas 6 klimpert etwas: der Schlüssel zur Ofentür!'},
+  common:()=>'<b>Eure gemeinsame Aufgabe:</b> Jede:r berechnet den eigenen Term – geschickt oder mit den Vorrangregeln – und schreibt den Rechenweg auf. Der 🔒 Schloss-Wichtel sucht die Gläser.<br><b>Code:</b> die Glasnummern zu A, B, C und D.',
+  parts:d=>[mono(`A: ${d.A[0]} · ${d.A[1]} · ${d.A[2]}`)+tell,mono(`B: ${d.B[0]} + ${d.B[1]} + ${d.B[2]}`)+tell,mono(`C: ${d.C[0]} − ${d.C[1]} · ${d.C[2]}${sup(2)}`)+tell,
+   mono(`D: ${d.D[0]} · (${d.D[1]} − ${d.D[2]}${sup(2)}) + ${d.D[3]}`)+`<p>Du hast das Gewürzregal und gibst den Code ein:</p><div class="jars">${d.jars.map(j=>`<div class="jar"><div class="lid"></div><b>${N(j[1])}</b><small>Glas ${j[0]}</small></div>`).join('')}</div>`],
+  tips:d=>[`A und B: Sucht Partner, die eine runde Zahl ergeben (${d.A[0]} · ${d.A[2]}, ${d.B[0]} + ${d.B[2]}) – Vertauschen ist bei + und · erlaubt. C und D: Klammer vor Potenz vor Punkt vor Strich.`,`C: Zuerst ${d.C[2]}${sup(2)} = ${d.C[2]**2}, dann ${d.C[1]} · ${d.C[2]**2}. D: Zuerst die Klammer: ${d.D[1]} − ${d.D[2]**2}.`],
+  win:'In einem der Gläser klimpert etwas: der Schlüssel zur Ofentür!'},
  {id:'r7',t:'Finale: Die Ofentür',ico:'oven',short:'Letztes Schloss',needs:['r6'],
   story:'Der Schlüssel passt – aber die Ofentür hat noch ein letztes Zahlenschloss.',
-  common:'<b>Eure gemeinsame Aufgabe:</b> Alle Plätzchen von Krümels Zettel (Rätsel 4, das <b>richtige</b> Ergebnis) kommen in Tüten. Rechnet schriftlich, macht vorher einen Überschlag und am Ende die Probe.<br><b>Code:</b> Anzahl der vollen Tüten, direkt dahinter die Anzahl der übrigen Plätzchen.',
-  parts:[
-   `<p>Du erinnerst dich an Rätsel 4: Wie lautete das <b>richtige</b> Ergebnis? Schreib es für alle auf.</p>${tell}`,
-   `<div class="info">In jede Tüte kommen genau 24 Plätzchen.</div>${tell}`,
-   `<p>Du bist für die <b>Probe</b> zuständig: Tüten · 24 + übrige Plätzchen muss wieder das Ergebnis aus Rätsel 4 ergeben.</p>`,
-   `<p>Du gibst den letzten Code ein – erst, wenn die Probe stimmt.</p>`],
-  check:'Es werden ungefähr 400 Tüten.',
-  tips:['Überschlag: 9 600 : 24 = 400. Euer Ergebnis muss also etwa 400 sein.','97 : 24 = 4 Rest 1. Holt die 2 herunter: Passt 24 in 12? Nein – dann kommt eine 0 ins Ergebnis!'],
+  common:d=>`<b>Eure gemeinsame Aufgabe:</b> Alle Plätzchen von Krümels Zettel (Rätsel 4, das <b>richtige</b> Ergebnis) kommen in Tüten zu je ${d.div} Stück. Rechnet schriftlich, macht vorher einen Überschlag und am Ende die Probe.<br><b>Code:</b> Anzahl der vollen Tüten, direkt dahinter die Anzahl der übrigen Plätzchen.`,
+  parts:d=>[`<p>Du erinnerst dich an Rätsel 4: Wie lautete das <b>richtige</b> Ergebnis? Schreib es für alle auf.</p>${tell}`,
+   `<div class="info">In jede Tüte kommen genau ${d.div} Plätzchen.</div>${tell}`,
+   `<p>Du bist für die <b>Probe</b> zuständig: Tüten · ${d.div} + übrige Plätzchen muss wieder das Ergebnis aus Rätsel 4 ergeben.</p>`,
+   '<p>Du gibst den letzten Code ein – erst, wenn die Probe stimmt.</p>'],
+  tips:d=>['Macht zuerst einen Überschlag: Rundet das Ergebnis aus Rätsel 4 und teilt im Kopf. So wisst ihr, wie viele Tüten es ungefähr werden.','Achtung: Passt der Divisor in einem Schritt nicht hinein, kommt eine 0 ins Ergebnis!'],
   win:'Die Ofentür springt auf!'}
 ];
-const H={r1:'2ea8b248ac9936823af93e8a02e7b65c07e845f5399010cb387ec49e08919b79',r2:'74488b6ccf9e299d6924b450dc6b4c6bc2b039c5c733454cb6a798db9f5133a7',r3:'3b27c9714a3011c126912fcc5eb05ce805178b4b7a421d83348b2498ac3bec95',r4:'c874d07134efd0fe9a206a46f5dddaccb523afed52dca1838950bbbb7ac23cad',r5:'349868dec5c5c71c5ffe38ecb886a67fd4f623f74821225648cc133a8ac8eaa2',r6:'51078ab2f2b0f613113d3b325af476fce24963a6971a098f3eba78a121583322',r7:'415d24428c0b13316389ea8b384d7051bb2130a58f474155dd50fa8884214c22'};
-const W={r1:'cb7be875fd9eeddefd322ced5a1ba19f1cac4434c5f8964cd2472501b06e0441',r2:'a1c9905d66485ab47e149b964d0956007cacbe43e7cfc122e79199901b041c25',r3:'b0db90881bab1ce3d18934e26b223f13223f0b895cd0ed74c87accecfe014f61',r4:'3c156a1615e720b092449727a13b927d05d57d19411fbc1c9cd5314e6becdd41',r5:'84180b3787cc49cfeea5b99ca48e5120042be8207b848b2dcd70114111ac14d2',r6:'cf0d01c9913f46af922dde7d75cf196b5b840fb8e17043f5db99d346608ff3d5',r7:'0abfda96e394f8ce1d7792ac26dc5eb7423aa5037c813cbee80dcca9d62645d3'};
-const E={r1:'747990dd',r2:'7e302534',r3:'f93cd246b0',r4:'32198de0fb',r5:'9991251bf3',r6:'8e09d3a8',r7:'fed2c6eb'};
 const SELF=['Zahlenstrahl ablesen, mit Größen und der Null rechnen','Potenzen und Terme in Wortform','Schriftlich addieren, subtrahieren, multiplizieren, dividieren','Runden und Überschlag','Vorrangregeln und geschickt rechnen'];
 
-// ---------- Zustand (localStorage mit Fallback im Speicher) ----------
-const KEY='escape-baeckerei-5b-v2',GAME_MS=60*60*1000;
-const fresh=()=>({group:'',size:0,seat:0,start:0,end:0,solved:{},word:{},tips:{},wrong:{},lockUntil:{},self:{},view:'start',cur:''});
-let mem=null;
-function valid(s){const f=fresh();if(!s||typeof s!=='object')return f;const o=Object.assign(f,s);if(![4,5].includes(o.size)||!(o.seat>=1&&o.seat<=o.size)){o.size=0;o.seat=0;o.group='';o.view='start'}for(const k of['solved','word','tips','wrong','lockUntil','self'])if(!o[k]||typeof o[k]!=='object')o[k]={};return o}
-function load(){try{const s=localStorage.getItem(KEY);if(s)return valid(JSON.parse(s))}catch(e){}return valid(mem)}
-function save(){mem=JSON.parse(JSON.stringify(S));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-let S=fresh();
+// ---------- Zustand ----------
+const KEY='escape-baeckerei-5b-v3',BKEY='escape-baeckerei-5b-beamer-v1';
+const fresh=()=>({mode:null,group:0,size:0,seat:0,started:false,start:0,end:0,pen:0,solved:{},word:{},tips:{},wrong:{},lockUntil:{},self:{},view:'',cur:''});
+function valid(s){const o=Object.assign(fresh(),s&&typeof s==='object'?s:{});if(!['student','beamer',null].includes(o.mode))o.mode=null;
+ if(!(o.group>=1&&o.group<=NG)||![4,5].includes(o.size)||!(o.seat>=1&&o.seat<=o.size)){o.group=0;o.size=0;o.seat=0;o.started=false}
+ for(const k of['solved','word','tips','wrong','lockUntil','self'])if(!o[k]||typeof o[k]!=='object')o[k]={};o.pen=Math.max(0,parseInt(o.pen,10)||0);return o}
+const freshB=()=>({phase:'intro',minutes:60,startTs:0,groups:Array.from({length:NG},(_,i)=>({g:i+1,doneSec:null,pen:'',solved:''}))});
+function validB(b){if(!b||!Array.isArray(b.groups)||b.groups.length!==NG||!Number.isFinite(b.minutes))return freshB();return b}
+let S=fresh(),B=freshB();
+const save=()=>store(KEY,S),saveB=()=>store(BKEY,B);
 
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const secs=['start','hub','puzzle','end'];
-function show(v){S.view=v;secs.forEach(s=>$(s).hidden=s!==v);save();window.scrollTo(0,0)}
-const isOpen=p=>!p.needs||p.needs.every(n=>S.solved[n]);
-const roleOf=(seat,room,size)=>((seat-1)+room)%size;
-const seatWithRole=(role,room,size)=>{for(let s=1;s<=size;s++)if(roleOf(s,room,size)===role)return s;return 0};
-const fmt=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+// ---------- Ansichten ----------
+const VIEWS=['mode','setup','wait','hub','puzzle','end','beamer'];
+function show(v){S.view=v;VIEWS.forEach(x=>$(x).hidden=x!==v);save();window.scrollTo(0,0)}
+function render(){
+ clearInterval(lockTimer);
+ if(!S.mode)return show('mode');
+ if(S.mode==='beamer'){show('beamer');return renderBeamer()}
+ if(!S.group)return renderSetup();
+ if(!S.started){$('waitTitle').textContent=`Gruppe ${S.group} · Platz ${S.seat}`;return show('wait')}
+ if(S.view==='end'&&S.solved.r7){renderEnd();return show('end')}
+ if(S.view==='puzzle'&&S.cur){const i=P.findIndex(p=>p.id===S.cur);if(i>=0&&isOpen(P[i])){show('puzzle');return renderPuzzle()}}
+ renderHub();show('hub');
+}
+document.querySelectorAll('.ovenslot').forEach(s=>s.appendChild($('ovenTpl').content.cloneNode(true)));
 
-// ---------- Start ----------
-let pickSize=0,pickSeat=0;
-function renderPick(){
- $('sizePick').innerHTML=[4,5].map(n=>`<button type="button" data-size="${n}" aria-pressed="${pickSize===n}">${n}</button>`).join('');
- $('seatPick').innerHTML=pickSize?Array.from({length:pickSize},(_,i)=>`<button type="button" data-seat="${i+1}" aria-pressed="${pickSeat===i+1}">${i+1}</button>`).join(''):'<span style="opacity:.85">Erst die Gruppengröße wählen.</span>';
+// Einrichtung
+let pick={g:0,size:0,seat:0};
+function renderSetup(){
+ $('groupPick').innerHTML=Array.from({length:NG},(_,i)=>`<button type="button" data-g="${i+1}" aria-pressed="${pick.g===i+1}">${i+1}</button>`).join('');
+ $('sizePick').innerHTML=[4,5].map(n=>`<button type="button" data-size="${n}" aria-pressed="${pick.size===n}">${n}</button>`).join('');
+ $('seatPick').innerHTML=pick.size?Array.from({length:pick.size},(_,i)=>`<button type="button" data-seat="${i+1}" aria-pressed="${pick.seat===i+1}">${i+1}</button>`).join(''):'<span style="opacity:.85">Erst die Gruppengröße wählen.</span>';
+ show('setup');
 }
 
-// ---------- Übersicht ----------
+// Übersicht
+const isOpen=p=>!p.needs||p.needs.every(n=>S.solved[n]);
+const gd=id=>GD[S.group-1][id];
 function renderHub(){
- $('hubTitle').textContent='Team '+S.group+' · Platz '+S.seat;
- $('groupLabel').textContent=`Gruppe: ${S.group} · ${S.size} Personen · Platz ${S.seat}`;
- const n=P.filter(p=>S.solved[p.id]).length;
- $('prog').style.width=(n/P.length*100)+'%';
+ $('hubTitle').textContent=`Gruppe ${S.group} · Platz ${S.seat}`;
+ $('groupLabel').textContent=`Gruppe ${S.group} · ${S.size} Personen · Platz ${S.seat}`;
+ const n=P.filter(p=>S.solved[p.id]).length;$('prog').style.width=(n/P.length*100)+'%';
  const open5=P.slice(0,5).filter(p=>!S.solved[p.id]).length;
- $('hubInfo').textContent=open5?`Die ersten fünf Schlösser könnt ihr in beliebiger Reihenfolge knacken. Noch ${open5} offen – dann erreicht ihr das Gewürzregal.`:(S.solved.r6?(S.solved.r7?'Geschafft!':'Nur noch die Ofentür!'):'Alle fünf geschafft – ab zum Gewürzregal!');
+ $('hubInfo').textContent=open5?`Die ersten fünf Schlösser könnt ihr in beliebiger Reihenfolge knacken. Noch ${open5} offen – dann erreicht ihr das Gewürzregal.`:(S.solved.r6?(S.solved.r7?'Geschafft! Meldet euch bei der Lehrkraft.':'Nur noch die Ofentür!'):'Alle fünf geschafft – ab zum Gewürzregal!');
  $('doors').innerHTML=P.map((p,i)=>{const sol=S.solved[p.id],op=isOpen(p),ro=ROLES[roleOf(S.seat,i,S.size)];return `<button type="button" class="door${sol?' solved':''}${op?'':' locked'}" data-i="${i}" ${op?'':'aria-disabled="true"'}>${ico[p.ico]}<b>${i+1} · ${p.t}</b><span>${op?p.short+' · du: '+ro.e+' '+ro.n:'noch verschlossen'}</span><em class="tag">${sol?'✓ gelöst':op?'offen':'🔒 gesperrt'}</em></button>`}).join('');
  let h=`<table class="rot"><tr><th>Rätsel</th>${Array.from({length:S.size},(_,k)=>`<th class="${k+1===S.seat?'me':''}">Platz ${k+1}${k+1===S.seat?' (du)':''}</th>`).join('')}</tr>`;
  P.forEach((p,i)=>{h+=`<tr><td>${i+1}. ${p.t}</td>${Array.from({length:S.size},(_,k)=>{const r=ROLES[roleOf(k+1,i,S.size)];return `<td class="${k+1===S.seat?'me':''}">${r.e} ${r.n}</td>`}).join('')}</tr>`});
  $('rotTable').innerHTML=h+'</table>';
 }
 
-// ---------- Rätsel ----------
-function curP(){return P.find(x=>x.id===S.cur)}
-function openPuzzle(i){
- const p=P[i];if(!p||!isOpen(p))return;
- S.cur=p.id;show('puzzle');renderPuzzle();
-}
+// Rätsel
+const curP=()=>P.find(x=>x.id===S.cur);
 function renderPuzzle(){
- const p=curP();if(!p)return;const i=P.indexOf(p),role=roleOf(S.seat,i,S.size),ro=ROLES[role];
+ const p=curP();if(!p)return;const i=P.indexOf(p),role=roleOf(S.seat,i,S.size),ro=ROLES[role],d=gd(p.id),ls=seatWithRole(LOCK,i,S.size);
  $('pzTitle').textContent=`Rätsel ${i+1} · ${p.t}`;
  $('pzStory').textContent=p.story;
- $('pzCommon').innerHTML=p.common;
+ $('pzCommon').innerHTML=p.common(d);
  $('pzSeats').innerHTML=Array.from({length:S.size},(_,k)=>{const r=ROLES[roleOf(k+1,i,S.size)];return `<div class="${k+1===S.seat?'me':''}">Platz ${k+1}: ${r.e} ${r.n}</div>`}).join('');
  const t=$('pzTask');t.style.borderLeftColor=ro.c;
- let body=role===CHECK?`<p>Du siehst keine Rechnung, aber du hast die Tipps und einen geheimen Kontrollhinweis. Hört genau zu, rechnet mit und prüft das Ergebnis, bevor der 🔒 Schloss-Wichtel (Platz ${seatWithRole(LOCK,i,S.size)}) den Code eingibt.</p><div class="info">Kontrolle: ${p.check}</div>`:p.parts[role];
- if(role!==LOCK&&role!==CHECK)body+=`<p class="note">Den Code gibt der 🔒 Schloss-Wichtel ein (Platz ${seatWithRole(LOCK,i,S.size)}).</p>`;
+ let body=role===CHECK?`<p>Du siehst keine Rechnung, aber du hast die Tipps und einen geheimen Kontrollhinweis. Hört genau zu, rechnet mit und prüft das Ergebnis, bevor der 🔒 Schloss-Wichtel (Platz ${ls}) den Code eingibt.</p><div class="info">Kontrolle: ${esc(d.check)}</div>`:p.parts(d)[role];
+ if(role!==LOCK&&role!==CHECK)body+=`<p class="note">Den Code gibt der 🔒 Schloss-Wichtel ein (Platz ${ls}).</p>`;
  t.innerHTML=`<span class="badge" style="background:${ro.c}">${ro.e} Deine Rolle: ${ro.n}</span>${body}`;
- renderTips(p,role);
- renderAction(p,role,i);
+ renderTips(p,role,d);renderAction(p,role,i);
 }
-function renderTips(p,role){
- // 4er-Gruppe: Tipps auf allen Geräten · 5er-Gruppe: nur beim Prüf-Wichtel
+function renderTips(p,role,d){
  if(S.size===5&&role!==CHECK){$('pzTips').innerHTML=`<p class="note">Tipps hat in diesem Rätsel der 🔍 Prüf-Wichtel (Platz ${seatWithRole(CHECK,P.indexOf(p),S.size)}).</p>`;return}
- const n=S.tips[p.id]||0;
- $('pzTips').innerHTML=`<div style="display:grid;gap:10px">${p.tips.slice(0,n).map((t,k)=>`<div class="tip"><b>Tipp ${k+1}:</b> ${t}</div>`).join('')}${n<p.tips.length?`<div><button class="btn2" type="button" id="tipBtn">Tipp ${n+1} ansehen</button></div>`:''}</div>`;
- const b=$('tipBtn');if(b)b.onclick=()=>{S.tips[p.id]=Math.min(p.tips.length,(S.tips[p.id]||0)+1);save();renderTips(p,role)};
+ const n=S.tips[p.id]||0,tips=p.tips(d);
+ $('pzTips').innerHTML=`<div style="display:grid;gap:10px">${tips.slice(0,n).map((x,k)=>`<div class="tip"><b>Tipp ${k+1}:</b> ${x}</div>`).join('')}${n<tips.length&&!S.solved[p.id]?`<div><button class="btn2" type="button" id="tipBtn">Tipp ${n+1} ansehen (+${PEN_TIP} Strafminute)</button></div>`:''}</div>`;
+ const b=$('tipBtn');if(b)b.onclick=async()=>{const r=await dialog(`<p>Tipp ${n+1} kostet <b>${PEN_TIP} Strafminute</b>. Wirklich ansehen?</p>`,['Ja, Tipp ansehen','Abbrechen']);if(r.i!==0)return;S.tips[p.id]=n+1;S.pen+=PEN_TIP;save();tickClock();renderTips(p,role,d)};
 }
 let lockTimer=null;
 function renderAction(p,role,i){
  clearInterval(lockTimer);
- const a=$('pzAction'),sol=S.solved[p.id];
- if(sol){
+ const a=$('pzAction'),ls=seatWithRole(LOCK,i,S.size);
+ if(S.solved[p.id]){
   const last=p.id==='r7';
   a.innerHTML=`<div class="win"><b>Gelöst!</b> ${p.win}${role===LOCK&&S.word[p.id]?`<p>Weiter-Code für alle anderen Geräte:</p><div class="nextcode">${esc(S.word[p.id])}</div>`:''}<div style="margin-top:12px"><button class="btn" type="button" id="goOn">${last?'Zum Abschluss':'Zur Übersicht'}</button></div></div>`;
-  $('goOn').onclick=()=>{if(last){renderEnd();show('end')}else{renderHub();show('hub')}};
-  return;
+  $('goOn').onclick=()=>{if(last){renderEnd();show('end')}else{renderHub();show('hub')}};return;
  }
  if(role===LOCK){
-  a.innerHTML=`<form class="lock" id="lockForm" novalidate><b>🔒 Das Schloss</b><label for="code" class="note">Gib den Code erst ein, wenn alle Teile zusammengetragen und geprüft sind.</label><div class="codebox"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit" id="checkBtn">Schloss prüfen</button></div><p class="fb" id="fb" aria-live="polite"></p></form>`;
-  $('lockForm').onsubmit=e=>{e.preventDefault();checkCode(p)};
-  lockState(p);
+  a.innerHTML=`<form class="lock" id="lockForm" novalidate><b>🔒 Das Schloss</b><label for="code" class="note">Gib den Code erst ein, wenn alle Teile zusammengetragen und geprüft sind. Ein falscher Code kostet ${PEN_WRONG} Strafminute.</label><div class="codebox"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit" id="checkBtn">Schloss prüfen</button></div><p class="fb" id="fb" aria-live="polite"></p></form>`;
+  $('lockForm').onsubmit=e=>{e.preventDefault();checkCode(p)};lockState(p);
  }else{
-  a.innerHTML=`<form class="lock" id="nextForm" novalidate><b>➡️ Weiter-Code</b><label for="wcode" class="note">Ist das Schloss beim 🔒 Schloss-Wichtel (Platz ${seatWithRole(LOCK,i,S.size)}) offen, zeigt sein Gerät einen Weiter-Code. Gib ihn hier ein.</label><div class="codebox"><input id="wcode" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Weiter</button></div><p class="fb" id="fb" aria-live="polite"></p></form>`;
-  $('nextForm').onsubmit=e=>{e.preventDefault();const v=norm($('wcode').value);if(!v){$('fb').className='fb no';$('fb').textContent='Gib zuerst den Weiter-Code ein.';return}
-   if(sha256(SALT+p.id+':w:'+v)===W[p.id]){S.solved[p.id]=Date.now();if(p.id==='r7')S.end=Date.now();save();renderAction(p,role,i)}
-   else{$('fb').className='fb no';$('fb').textContent='Dieser Weiter-Code stimmt nicht. Frag beim 🔒 Schloss-Wichtel nach.'}};
+  a.innerHTML=`<form class="lock" id="nextForm" novalidate><b>➡️ Weiter-Code</b><label for="wcode" class="note">Ist das Schloss beim 🔒 Schloss-Wichtel (Platz ${ls}) offen, zeigt sein Gerät einen Weiter-Code. Gib ihn hier ein.</label><div class="codebox"><input id="wcode" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Weiter</button></div><p class="fb" id="fb" aria-live="polite"></p></form>`;
+  $('nextForm').onsubmit=e=>{e.preventDefault();const v=norm($('wcode').value),f=$('fb');if(!v){f.className='fb no';f.textContent='Gib zuerst den Weiter-Code ein.';return}
+   if(hk(p.id,'w:'+v)===W[S.group-1][p.id]){S.solved[p.id]=Date.now();if(p.id==='r7')S.end=Date.now();save();renderPuzzle()}
+   else{f.className='fb no';f.textContent='Dieser Weiter-Code stimmt nicht. Frag beim 🔒 Schloss-Wichtel nach.'}};
  }
 }
 function lockState(p){
  clearInterval(lockTimer);
  const tick=()=>{const b=$('checkBtn'),c=$('code'),f=$('fb');if(!b)return clearInterval(lockTimer);const left=(S.lockUntil[p.id]||0)-Date.now(),locked=left>0;b.disabled=locked;c.disabled=locked;
-  if(locked){f.className='fb no';f.textContent=`Das Schloss klemmt. Prüft eure Rechnung gemeinsam (${Math.ceil(left/1000)} s).`}
-  else{if(f.textContent.startsWith('Das Schloss klemmt'))f.textContent='';clearInterval(lockTimer)}};
+  if(locked){f.className='fb no';f.textContent=`Falsch! +${PEN_WRONG} Strafminute. Das Schloss ist ${Math.ceil(left/1000)} s gesperrt – prüft eure Rechnung gemeinsam.`}
+  else{if(f.textContent.startsWith('Falsch!'))f.textContent='';clearInterval(lockTimer)}};
  tick();if((S.lockUntil[p.id]||0)>Date.now())lockTimer=setInterval(tick,500);
 }
 function checkCode(p){
  if(S.solved[p.id]||(S.lockUntil[p.id]||0)>Date.now())return;
  const v=norm($('code').value),f=$('fb');
  if(!v){f.className='fb no';f.textContent='Gib zuerst einen Code ein.';return}
- if(sha256(SALT+p.id+':'+v)===H[p.id]){
-  S.solved[p.id]=Date.now();S.word[p.id]=unlockWord(p.id,v);S.wrong[p.id]=0;if(p.id==='r7')S.end=Date.now();save();
-  renderAction(p,LOCK,P.indexOf(p));
- }else{
-  S.wrong[p.id]=(S.wrong[p.id]||0)+1;f.className='fb no';f.textContent='Das Schloss bleibt zu. Prüft eure Rechnung gemeinsam noch einmal.';
-  if(S.wrong[p.id]%3===0){S.lockUntil[p.id]=Date.now()+20000;lockState(p)}
-  save();
- }
+ if(hk(p.id,v)===H[S.group-1][p.id]){S.solved[p.id]=Date.now();S.word[p.id]=unlockWord(p.id,v);if(p.id==='r7')S.end=Date.now();save();renderPuzzle()}
+ else{S.wrong[p.id]=(S.wrong[p.id]||0)+1;S.pen+=PEN_WRONG;S.lockUntil[p.id]=Date.now()+LOCK_SECONDS*1000;save();tickClock();lockState(p)}
 }
 
-// ---------- Abschluss ----------
+// Abschluss
 function renderEnd(){
- const used=(S.end||Date.now())-S.start;
- $('endTime').textContent=S.start?`Eure Zeit: ${fmt(used)} Minuten.`:'';
+ $('endInfo').innerHTML=`Gruppe <b>${S.group}</b> · Spielzeit auf diesem Gerät: <b>${mmss(((S.end||Date.now())-S.start)/1000)}</b> · Strafminuten auf diesem Gerät: <b>${S.pen}</b>`;
  $('selfList').innerHTML=SELF.map((s,i)=>`<div class="selfrow"><span>${s}</span>${['☺','😐','☹'].map((f,k)=>`<button type="button" data-s="${i}" data-k="${k}" aria-pressed="${S.self[i]===k}" aria-label="${s}: ${['sicher','geht so','noch unsicher'][k]}">${f}</button>`).join('')}</div>`).join('');
- const mx=Math.max(1,...P.map(p=>S.tips[p.id]||0));
- $('tipStats').innerHTML=P.map((p,i)=>{const n=S.tips[p.id]||0;return `<div><span>Rätsel ${i+1}</span><i style="width:${n/mx*60}%"></i><span>${n}</span></div>`}).join('');
 }
-function tickTimer(){
- if(!S.start)return;
- const left=GAME_MS-((S.end||Date.now())-S.start),t=left>0?fmt(left):'00:00';
- for(const id of['timer','timer2']){const el=$(id);el.textContent=t;el.classList.toggle('over',left<=0);el.title=left<=0?'Die Plätzchen sind dunkel – macht trotzdem weiter!':''}
+function tickClock(){
+ if(S.mode!=='student'||!S.started)return;
+ const t=mmss(((S.end||Date.now())-S.start)/1000);
+ document.querySelectorAll('.tElapsed').forEach(e=>e.textContent=t);
+ document.querySelectorAll('.tPen').forEach(e=>e.textContent=S.pen);
 }
 
-// ---------- Ereignisse ----------
-$('sizePick').addEventListener('click',e=>{const b=e.target.closest('[data-size]');if(!b)return;pickSize=+b.dataset.size;if(pickSeat>pickSize)pickSeat=0;renderPick()});
-$('seatPick').addEventListener('click',e=>{const b=e.target.closest('[data-seat]');if(!b)return;pickSeat=+b.dataset.seat;renderPick()});
-$('startForm').addEventListener('submit',e=>{e.preventDefault();const g=$('group').value.trim(),err=$('startErr');
- if(!g){err.textContent='Bitte einen Gruppennamen eingeben.';$('group').focus();return}
- if(!pickSize){err.textContent='Bitte die Gruppengröße wählen.';return}
- if(!pickSeat){err.textContent='Bitte deine Platznummer wählen.';return}
- err.textContent='';S.group=g.slice(0,30);S.size=pickSize;S.seat=pickSeat;if(!S.start)S.start=Date.now();renderHub();show('hub');tickTimer()});
-$('doors').addEventListener('click',e=>{const b=e.target.closest('.door');if(b)openPuzzle(+b.dataset.i)});
-$('backBtn').addEventListener('click',()=>{clearInterval(lockTimer);renderHub();show('hub')});
+// ---------- Beamer / Lehrkraft ----------
+let beamTick=null;
+function renderBeamer(){
+ clearInterval(beamTick);
+ const run=B.phase==='run';
+ $('beamIntro').hidden=run;$('beamRun').hidden=!run;$('bRules').hidden=!run;
+ $('mVal').textContent=B.minutes+' min';
+ $('beamStart').textContent=B.startTs?'Zurück zum laufenden Spiel':'Spiel starten';
+ $('scShow').textContent=START_CODE;
+ if(run){drawRank();const up=()=>{const r=B.minutes*60-(Date.now()-B.startTs)/1000,el=$('cnt');el.textContent=(r<0?'−':'')+mmss(Math.abs(r));el.className='count'+(r<0?' over':r<300?' warn':'')};up();beamTick=setInterval(up,500)}
+}
+const score=gr=>gr.doneSec==null?null:gr.doneSec+60*(parseInt(gr.pen,10)||0);
+function drawRank(){
+ const rows=B.groups.slice().sort((a,b)=>{const sa=score(a),sb=score(b);if(sa!=null&&sb!=null)return sa-sb;if(sa!=null)return -1;if(sb!=null)return 1;return (parseInt(b.solved,10)||0)-(parseInt(a.solved,10)||0)});
+ let place=0;
+ $('rk').innerHTML='<tr><th>Platz</th><th>Gruppe</th><th>Status</th><th>Spielzeit</th><th>Strafmin.</th><th>Wertung</th><th>Gelöste Rätsel (falls nicht fertig)</th></tr>'+rows.map(gr=>{const sc=score(gr);if(sc!=null)place++;const medal=sc!=null?(['🥇','🥈','🥉'][place-1]||place+'.'):'–';
+  return `<tr><td class="medal">${medal}</td><td><b>Gruppe ${gr.g}</b></td><td>${gr.doneSec!=null?`✅ <button class="btn2" type="button" data-undo="${gr.g}">zurück</button>`:`<button class="btn" type="button" data-done="${gr.g}">Fertig</button>`}</td><td>${gr.doneSec!=null?mmss(gr.doneSec):''}</td><td><input data-pen="${gr.g}" inputmode="numeric" aria-label="Strafminuten Gruppe ${gr.g}" value="${esc(gr.pen)}"></td><td><b>${sc!=null?mmss(sc):''}</b></td><td><input data-sol="${gr.g}" inputmode="numeric" aria-label="Gelöste Rätsel Gruppe ${gr.g}" value="${esc(gr.solved)}" ${gr.doneSec!=null?'disabled':''}></td></tr>`}).join('');
+}
+const grp=g=>B.groups.find(x=>x.g===+g);
+$('rk').addEventListener('click',async e=>{
+ const d=e.target.closest('[data-done]'),u=e.target.closest('[data-undo]');
+ if(d){grp(d.dataset.done).doneSec=Math.round((Date.now()-B.startTs)/1000);saveB();drawRank()}
+ if(u){const r=await dialog('<p>Fertig-Zeit dieser Gruppe löschen?</p>',['Ja, löschen','Abbrechen']);if(r.i===0){grp(u.dataset.undo).doneSec=null;saveB();drawRank()}}
+});
+$('rk').addEventListener('change',e=>{const i=e.target;if(i.dataset.pen){grp(i.dataset.pen).pen=i.value.replace(/\D/g,'').slice(0,3)}else if(i.dataset.sol){grp(i.dataset.sol).solved=i.value.replace(/\D/g,'').slice(0,1)}else return;saveB();drawRank()});
+$('mMinus').onclick=()=>{B.minutes=Math.max(30,B.minutes-5);saveB();renderBeamer()};
+$('mPlus').onclick=()=>{B.minutes=Math.min(90,B.minutes+5);saveB();renderBeamer()};
+$('beamStart').onclick=()=>{B.phase='run';if(!B.startTs)B.startTs=Date.now();saveB();renderBeamer()};
+$('bRules').onclick=()=>{B.phase='intro';saveB();renderBeamer()};
+$('bReset').onclick=async()=>{const r=await dialog('<p>Timer und Rangliste komplett löschen?</p>',['Ja, löschen','Abbrechen']);if(r.i===0){B=freshB();saveB();renderBeamer()}};
+$('bLeave').onclick=()=>{clearInterval(beamTick);S=fresh();save();render()};
+
+// ---------- Ereignisse Schüler ----------
+$('bStud').onclick=()=>{S.mode='student';save();render()};
+$('bBeam').onclick=async()=>{const r=await dialog('<p><b>Lehrkraft</b> – PIN eingeben:</p><input type="password" inputmode="numeric" autocomplete="off" aria-label="PIN">',['OK','Abbrechen']);if(r.i!==0)return;if(r.val===PIN){S.mode='beamer';save();render()}else dialog('<p>Falsche PIN.</p>',['OK'])};
+$('groupPick').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){pick.g=+b.dataset.g;renderSetup()}});
+$('sizePick').addEventListener('click',e=>{const b=e.target.closest('[data-size]');if(b){pick.size=+b.dataset.size;if(pick.seat>pick.size)pick.seat=0;renderSetup()}});
+$('seatPick').addEventListener('click',e=>{const b=e.target.closest('[data-seat]');if(b){pick.seat=+b.dataset.seat;renderSetup()}});
+$('setupForm').onsubmit=e=>{e.preventDefault();const err=$('setupErr');
+ if(!pick.g){err.textContent='Bitte die Gruppennummer wählen.';return}
+ if(!pick.size){err.textContent='Bitte die Gruppengröße wählen.';return}
+ if(!pick.seat){err.textContent='Bitte deine Platznummer wählen.';return}
+ err.textContent='';S.group=pick.g;S.size=pick.size;S.seat=pick.seat;save();render()};
+$('setupBack').onclick=()=>{S=fresh();save();render()};
+$('waitForm').onsubmit=e=>{e.preventDefault();if(norm($('startCode').value)===START_CODE){S.started=true;S.start=Date.now();save();render();tickClock()}else $('waitErr').textContent='Das ist nicht der Startcode.'};
+$('waitBack').onclick=()=>{S.group=0;S.size=0;S.seat=0;save();pick={g:0,size:0,seat:0};render()};
+$('doors').addEventListener('click',e=>{const b=e.target.closest('.door');if(!b)return;const p=P[+b.dataset.i];if(!p||!isOpen(p))return;S.cur=p.id;show('puzzle');renderPuzzle()});
+$('backBtn').onclick=()=>{clearInterval(lockTimer);renderHub();show('hub')};
 $('selfList').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;S.self[b.dataset.s]=+b.dataset.k;save();renderEnd()});
-$('endBack').addEventListener('click',()=>{renderHub();show('hub')});
-$('resetBtn').addEventListener('click',()=>{$('resetBox').hidden=false});
-$('resetNo').addEventListener('click',()=>{$('resetBox').hidden=true});
-$('resetYes').addEventListener('click',()=>{S=fresh();save();$('resetBox').hidden=true;$('group').value='';pickSize=0;pickSeat=0;renderPick();show('start')});
-setInterval(tickTimer,1000);
+$('endBack').onclick=()=>{renderHub();show('hub')};
+$('resetBtn').onclick=async()=>{const r=await dialog('<p>Gruppe oder Platz ändern? Der Fortschritt auf diesem Gerät wird dabei gelöscht.</p>',['Ja, ändern','Abbrechen']);if(r.i===0){const m=S.mode;S=fresh();S.mode=m;save();pick={g:0,size:0,seat:0};render()}};
+setInterval(tickClock,1000);
 
-// ---------- Start / Wiederaufnahme nach Neuladen ----------
+// ---------- Start / Wiederaufnahme ----------
 function boot(d){
- S=load();
- if(d&&d.group&&!S.group)S=valid(d);
- renderPick();
- if(S.view==='puzzle'&&S.cur&&S.group){renderHub();const i=P.findIndex(p=>p.id===S.cur);i>=0&&isOpen(P[i])?openPuzzle(i):show('hub')}
- else if(S.view==='end'&&S.solved.r7){renderEnd();show('end')}
- else if(S.group){renderHub();show('hub')}
- else show('start');
- tickTimer();
+ S=valid(memLoad(KEY)||d);B=validB(memLoad(BKEY));
+ if(S.group)pick={g:S.group,size:S.size,seat:S.seat};
+ render();tickClock();
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>S);
