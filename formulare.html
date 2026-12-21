@@ -1101,7 +1101,7 @@ FORMS.push({
         { id: 'ende', type: 'text', label: 'Ende', max: 10, placeholder: '15:45 Uhr' } ] },
       { row: [
         { id: 'ladung', type: 'radio', label: 'Ordnungsgemäße Ladung', compact: true, options: [{ v: 'ja', t: 'Ja' }, { v: 'nein', t: 'Nein' }] },
-        { id: 'beschlussfaehig', type: 'radio', label: 'Beschlussfähigkeit', compact: true, options: [{ v: 'ja', t: 'Ja' }, { v: 'nein', t: 'Nein' }] } ] },
+        { id: 'beschlussfaehig', type: 'radio', label: 'Beschlussfähigkeit', hint: '(2/3 anwesend)', compact: true, options: [{ v: 'ja', t: 'Ja' }, { v: 'nein', t: 'Nein' }] } ] },
     ] },
     { title: 'Anwesende', fields: [
       { id: 'vorsitz', type: 'text', label: 'Vorsitz (Klassenlehrer/in)', max: 50, placeholder: 'Vor- und Nachname' },
@@ -1182,7 +1182,8 @@ FORMS.push({
     x += DocEngine.width('Ordnungsgemäße Ladung', 'R', 7.5) + 4;
     x += tick(x, y + 22.6, 'Ja', d.ladung === 'ja') + 4; tick(x, y + 22.6, 'Nein', d.ladung === 'nein');
     x = ML + 96;
-    p.text(x, y + 22, 'Beschlussfähigkeit', LBL);
+    p.text(x, y + 21, 'Beschlussfähigkeit', LBL);
+    p.text(x, y + 24.6, '(2/3 anwesend)', { size: 6.5, color: C.muted });
     x += DocEngine.width('Beschlussfähigkeit', 'R', 7.5) + 4;
     x += tick(x, y + 22.6, 'Ja', d.beschlussfaehig === 'ja') + 4; tick(x, y + 22.6, 'Nein', d.beschlussfaehig === 'nein');
 
