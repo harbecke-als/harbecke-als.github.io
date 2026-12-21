@@ -1076,6 +1076,240 @@ function makeFoerderplan(key) {
   };
 }
 FORMS.push(...['deutsch', 'mathematik', 'latein', 'andere'].map(makeFoerderplan));
+
+/* ---------- Protokoll der Klassenkonferenz ----------
+   Kein Pflichtfeld: Leere Angaben werden zu Schreiblinien, so dass sich die
+   Vorlage auch leer drucken und von Hand ausfüllen lässt. */
+FORMS.push({
+  id: 'protokoll-klassenkonferenz',
+  group: 'Konferenzen',
+  title: 'Protokoll der Klassenkonferenz',
+  description: 'Protokollvorlage für Klassenkonferenzen (z. B. zu Ordnungsmaßnahmen). Online vorausfüllen oder leer drucken – nicht ausgefüllte Felder erscheinen als Schreiblinien.',
+  sections: [
+    { title: 'Schülerin / Schüler', fields: [
+      { row: [
+        { id: 'firstName', type: 'text', label: 'Vorname', max: 30 },
+        { id: 'lastName', type: 'text', label: 'Nachname', max: 30 } ] },
+      { id: 'klasse', type: 'text', label: 'Klasse', max: 8, placeholder: 'z. B. 7c', width: 'short' },
+    ] },
+    { title: 'Rahmendaten', fields: [
+      { row: [
+        { id: 'date', type: 'date', label: 'Datum der Konferenz' },
+        { id: 'ort', type: 'text', label: 'Ort / Raum', max: 30, placeholder: 'z. B. Raum 122' } ] },
+      { row: [
+        { id: 'beginn', type: 'text', label: 'Beginn', max: 10, placeholder: '15:00 Uhr' },
+        { id: 'ende', type: 'text', label: 'Ende', max: 10, placeholder: '15:45 Uhr' } ] },
+      { row: [
+        { id: 'ladung', type: 'radio', label: 'Ordnungsgemäße Ladung', compact: true, options: [{ v: 'ja', t: 'Ja' }, { v: 'nein', t: 'Nein' }] },
+        { id: 'beschlussfaehig', type: 'radio', label: 'Beschlussfähigkeit', compact: true, options: [{ v: 'ja', t: 'Ja' }, { v: 'nein', t: 'Nein' }] } ] },
+    ] },
+    { title: 'Anwesende', fields: [
+      { id: 'vorsitz', type: 'text', label: 'Vorsitz (Klassenlehrer/in)', max: 50, placeholder: 'Vor- und Nachname' },
+      { id: 'lehrkraefte', type: 'textarea', label: 'Lehrkräfte', max: 400, maxLines: 4, rows: 2,
+        placeholder: 'z. B. Herr Muster, Frau Beispiel, …' },
+      { id: 'beratend', type: 'text', label: 'Beratend', max: 80, placeholder: 'z. B. Mittelstufenleitung' },
+      { id: 'weitere', type: 'textarea', label: 'Weitere Teilnehmende', max: 300, maxLines: 3, rows: 2,
+        hint: 'z. B. Elternbeirat, Klassensprecher/in – mit Anlass der Teilnahme.' },
+      { id: 'entschuldigt', type: 'text', label: 'Entschuldigt', max: 80 },
+      { id: 'protokoll', type: 'text', label: 'Protokollführung', max: 50, placeholder: 'Vor- und Nachname',
+        hint: 'Erscheint unter der Unterschriftslinie.' },
+    ] },
+    { title: 'Tagesordnungspunkte', fields: [
+      { id: 'begruessung', type: 'textarea', label: '1. Begrüßung', max: 600, rows: 2,
+        hint: 'Eröffnung, Hinweis auf die Verschwiegenheitspflicht.' },
+      { id: 'vorfall', type: 'textarea', label: '2. Schilderung des Vorfalls / Stellungnahmen', max: 3000, rows: 6,
+        hint: 'Was ist passiert? Rekonstruktion des Geschehenen, Stellungnahmen. Ein Absatz pro Zeile.' },
+      { id: 'massnahmen', type: 'textarea', label: '3. Bereits erfolgte Maßnahmen (Aktenlage)', max: 2000, rows: 4 },
+      { id: 'antraege', type: 'textarea', label: '4. Anträge', max: 800, rows: 3 },
+      { row: [
+        { id: 'dafuer', type: 'text', label: 'Abstimmung: Dafür', max: 3, width: 'short' },
+        { id: 'dagegen', type: 'text', label: 'Dagegen', max: 3, width: 'short' } ] },
+      { id: 'enthaltung', type: 'text', label: 'Enthaltung', max: 3, width: 'short' },
+      { id: 'beschluss', type: 'textarea', label: '5. Beschluss', max: 2500, rows: 5,
+        hint: 'Mit Rechtsgrundlage (z. B. § 82 HSchG) und Begründung. Ein Absatz pro Zeile.' },
+    ] },
+  ],
+
+  validate(d) {
+    const e = {};
+    for (const k of ['dafuer', 'dagegen', 'enthaltung'])
+      if ((d[k] || '').trim() && !/^\d{1,3}$/.test(d[k].trim())) e[k] = 'Bitte eine Zahl eintragen.';
+    return e;
+  },
+
+  fileName(d) { return Letter.fileName(['Protokoll-Klassenkonferenz', d.klasse, d.lastName, d.firstName, d.date]); },
+
+  render(d) {
+    const { C, ML, MR } = Letter, CW = MR - ML, BOTTOM = 272;
+    const val = s => (s || '').trim();
+    const paras = s => String(s || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const name = [val(d.firstName), val(d.lastName)].filter(Boolean).join(' ');
+    const klasse = val(d.klasse);
+    const date = Letter.fmtDate(d.date);
+    const BODY = { size: 10, lead: 4.9, color: C.ink };
+    const LBL = { size: 7.5, color: C.muted };
+    const KX = ML + 44, KW = MR - KX;                 // Spalte „Bemerkungen“
+
+    const doc = new DocEngine.Doc({ title: `Protokoll der Klassenkonferenz${name ? ' – ' + name : ''}${klasse ? ', Klasse ' + klasse : ''}`,
+                                    subject: 'Protokoll der Klassenkonferenz', author: CONFIG.school.short });
+    let p = doc.addPage(), y;
+    const newPage = () => {
+      p = doc.addPage();
+      Letter.runningHead(p, `Protokoll der Klassenkonferenz${name ? ' · ' + name : ''}${klasse ? ', Klasse ' + klasse : ''}`);
+      y = 31;
+    };
+    const need = h => { if (y + h > BOTTOM) { newPage(); return true; } return false; };
+    const blank = (x, yy, w) => p.line(x, yy + 0.9, x + w, yy + 0.9, { w: 0.4, color: C.rule });
+    const value = (x, yy, w, v, o = BODY) => v ? p.fit(x, yy, w, v, o) : blank(x, yy, w);
+    const tick = (x, yy, label, on) => { Letter.checkbox(p, x, yy, on); return p.text(x + 5.5, yy, label, BODY) + 5.5; };
+
+    // ---------- Kopf ----------
+    Letter.head(p);
+    p.text(ML, 43, 'Protokoll der Klassenkonferenz', { f: 'B', size: 16, color: C.brand });
+    y = 51;
+    const zw = p.text(ML, y, 'zu', BODY) + 2;
+    value(ML + zw, y, 95, name, { ...BODY, f: 'B' });
+    const kw = p.text(ML + zw + 99, y, 'Klasse', BODY) + 2;
+    value(ML + zw + 99 + kw, y, 20, klasse, { ...BODY, f: 'B' });
+
+    // Rahmendaten
+    y = 57;
+    p.rect(ML, y, CW, 27, { fill: C.light });
+    const cols = [[ML + 4, 'Datum', date, 30], [ML + 40, 'Beginn', val(d.beginn), 25], [ML + 70, 'Ende', val(d.ende), 25], [ML + 100, 'Ort / Raum', val(d.ort), 61]];
+    for (const [x, l, v, w] of cols) { p.text(x, y + 5, l, LBL); value(x, y + 11, w, v, { ...BODY, f: 'B' }); }
+    let x = ML + 4;
+    p.text(x, y + 22, 'Ordnungsgemäße Ladung', LBL);
+    x += DocEngine.width('Ordnungsgemäße Ladung', 'R', 7.5) + 4;
+    x += tick(x, y + 22.6, 'Ja', d.ladung === 'ja') + 4; tick(x, y + 22.6, 'Nein', d.ladung === 'nein');
+    x = ML + 96;
+    p.text(x, y + 22, 'Beschlussfähigkeit', LBL);
+    x += DocEngine.width('Beschlussfähigkeit', 'R', 7.5) + 4;
+    x += tick(x, y + 22.6, 'Ja', d.beschlussfaehig === 'ja') + 4; tick(x, y + 22.6, 'Nein', d.beschlussfaehig === 'nein');
+
+    // Anwesende
+    y = 92;
+    p.text(ML, y, 'Anwesende', { f: 'B', size: 11, color: C.brand });
+    y += 7;
+    const person = (label, text, blankRows = 1) => {
+      const ps = paras(text);
+      p.text(ML, y, label, { ...LBL, size: 8.5 });
+      if (ps.length) { for (const t of ps) y = p.para(KX, y, KW, t, BODY); y += 1.6; }
+      else { for (let i = 0; i < blankRows; i++) { blank(KX, y, KW); y += 6.5; } }
+    };
+    person('Vorsitz (Klassenlehrer/in)', d.vorsitz);
+    person('Lehrkräfte', d.lehrkraefte, 2);
+    person('Beratend', d.beratend);
+    person('Weitere Teilnehmende', d.weitere, 2);
+    person('Entschuldigt', d.entschuldigt);
+
+    // Tagesordnung
+    y += 4;
+    p.text(ML, y, 'Tagesordnung', { f: 'B', size: 11, color: C.brand });
+    const AGENDA = ['Begrüßung', 'Schilderung des Vorfalls / Stellungnahmen', 'Bericht zu bereits erfolgten Maßnahmen', 'Anträge', 'Abstimmung und Beschluss'];
+    AGENDA.forEach((t, i) => p.text(KX, y + i * 5.2, `${i + 1}. ${t}`, BODY));
+    y += AGENDA.length * 5.2 + 5;
+
+    // Tabelle der Tagesordnungspunkte
+    const tableHead = () => {
+      p.text(ML, y, 'Tagesordnungspunkt', { f: 'B', size: 9, color: C.brand });
+      p.text(KX, y, 'Bemerkungen', { f: 'B', size: 9, color: C.brand });
+      y += 2.5;
+      p.line(ML, y, MR, y, { w: 0.75, color: C.brand });
+      y += 6;
+    };
+    need(30);
+    tableHead();
+    const top = (title, hint, content, blankRows) => {
+      const HINT = { size: 8, lead: 3.8, color: C.muted };
+      const labelH = 5 + (hint ? p.count(40, hint, HINT) * HINT.lead : 0);
+      const drawLabel = cont => {
+        p.fit(ML, y, 42, title, { f: 'B', size: 9.5, color: C.ink });
+        if (cont) { p.text(ML, y + 4.6, '(Fortsetzung)', HINT); return y + 6; }
+        return !hint ? y + 2 : p.para(ML, y + 4.6, 40, hint, HINT);
+      };
+      // Platz für Beschriftung und den ersten Absatz bzw. die erste Schreiblinie
+      const first = typeof content === 'function' ? 8 : paras(content).length
+        ? p.count(KW, paras(content)[0], BODY) * BODY.lead : 7;
+      if (need(Math.max(labelH, first, 12))) tableHead();
+      const top0 = y;
+      let labelEnd = drawLabel(false);
+      if (typeof content === 'function') y = content();
+      else {
+        const ps = paras(content);
+        if (ps.length) ps.forEach((t, i) => {
+          const h = p.count(KW, t, BODY) * BODY.lead;
+          if (i && need(h)) { tableHead(); labelEnd = drawLabel(true); }
+          y = p.para(KX, y, KW, t, BODY) + 1.2;
+        });
+        else for (let i = 0; i < blankRows; i++) {
+          if (i && need(7)) { tableHead(); labelEnd = drawLabel(true); }
+          blank(KX, y, KW); y += 7;
+        }
+      }
+      y = Math.max(y, labelEnd) + 1.5;
+      p.line(ML, y, MR, y, { w: 0.4, color: C.rule });
+      y += 6;
+      return top0;
+    };
+    top('Begrüßung', null, d.begruessung, 2);
+    top('Schilderung des Vorfalls', 'Was ist passiert? (Rekonstruktion des Geschehenen, Stellungnahmen)', d.vorfall, 13);
+    top('Bereits erfolgte Maßnahmen', '(Aktenlage)', d.massnahmen, 7);
+    top('Anträge', null, d.antraege, 3);
+    top('Abstimmung', null, () => {
+      let xx = KX;
+      for (const [l, k] of [['Dafür', 'dafuer'], ['Dagegen', 'dagegen'], ['Enthaltung', 'enthaltung']]) {
+        xx += p.text(xx, y, l + ':', BODY) + 2;
+        value(xx, y, 14, val(d[k]), { ...BODY, f: 'B' });
+        xx += 24;
+      }
+      return y + 2;
+    });
+    top('Beschluss', null, d.beschluss, 8);
+
+    // Unterschriften
+    need(30);   // Datumszeile bis Beschriftung: 2 + 18 + 8,2 mm
+    y += 2;
+    const place = CONFIG.school.city.replace(/^\d+\s*/, '');
+    const pw = p.text(ML, y, `${place}, den`, BODY) + 2;
+    value(ML + pw, y, 35, date, BODY);
+    const sl = y + 18;
+    p.line(ML, sl, ML + 68, sl, { w: 0.5, color: C.ink });
+    p.line(ML + 92, sl, MR, sl, { w: 0.5, color: C.ink });
+    if (val(d.protokoll)) p.fit(ML, sl + 4.3, 68, val(d.protokoll), { size: 9.5, color: C.ink });
+    if (val(d.vorsitz)) p.fit(ML + 92, sl + 4.3, MR - ML - 92, val(d.vorsitz), { size: 9.5, color: C.ink });
+    const ly = sl + (val(d.protokoll) || val(d.vorsitz) ? 8.2 : 4.3);
+    p.text(ML, ly, 'Protokollantin/Protokollant', { size: 8, color: C.muted });
+    p.text(ML + 92, ly, 'Vorsitz', { size: 8, color: C.muted });
+
+    doc.pages.forEach((pg, i) => Letter.footer(pg, i + 1, doc.pages.length));
+    return doc;
+  },
+
+  samples: [
+    {},   // leere Vorlage
+    { firstName: 'Max', lastName: 'Beispiel', klasse: '7c', date: '2026-01-23', ort: 'Raum 122', beginn: '15:00 Uhr', ende: '15:45 Uhr',
+      ladung: 'ja', beschlussfaehig: 'ja', vorsitz: 'Raphael Harbecke', lehrkraefte: 'Herr Muster, Frau Beispiel, Frau Probe, Herr Test',
+      beratend: 'Mittelstufenleitung', weitere: 'Elternbeirat und Klassensprecher (auf Wunsch der Eltern)', entschuldigt: 'Frau Abwesend',
+      protokoll: 'Anna Schreiber', begruessung: 'Der Vorsitzende eröffnet die Konferenz und begrüßt die Anwesenden.\nDie Gäste werden an die Pflicht zur Verschwiegenheit erinnert.',
+      vorfall: 'Die Sportlehrkraft schildert den Vorfall.\nDer Schüler nimmt schriftlich Stellung.', massnahmen: 'Pädagogische Maßnahmen im vergangenen Schuljahr.',
+      antraege: 'Versetzung in eine Parallelklasse für drei Wochen.', dafuer: '6', dagegen: '0', enthaltung: '0',
+      beschluss: 'Die Klassenkonferenz beschließt einstimmig die beantragte Ordnungsmaßnahme.' },
+  ],
+});
+// Grenzfall: alle Felder auf Maximallänge
+((f, L) => f.samples.push({
+  firstName: L('Marie-Sophie Annabell ', 30), lastName: L('Wolkenstein-Rodenegg ', 30), klasse: 'Q1/Q2-LK', date: '2026-12-31',
+  ort: L('Raum 122 Altbau Erdgeschoss ', 30), beginn: '15:00 Uhr', ende: '17:45 Uhr', ladung: 'nein', beschlussfaehig: 'ja',
+  vorsitz: L('Dr. Annemarie Mustermann-Schulze ', 50), lehrkraefte: [1, 2, 3, 4].map(i => L(`Lehrkraft ${i}, Frau Beispiel-Probe, Herr Muster `, 99)).join('\n'),
+  beratend: L('Mittelstufenleitung und Schulsozialarbeit ', 80), weitere: [1, 2, 3].map(i => L(`Gast ${i}: Elternbeirat auf Wunsch der Eltern `, 99)).join('\n'),
+  entschuldigt: L('Herr Abwesend, Frau Krank, Herr Fortbildung ', 80), protokoll: L('Dr. Anna-Lena Schreiber-Protokoll ', 50),
+  begruessung: L('Eröffnung und Hinweis auf Verschwiegenheit. ', 600),
+  vorfall: Array.from({ length: 6 }, (_, i) => L(`Absatz ${i + 1}: Schilderung des Vorfalls mit Stellungnahmen der Beteiligten, Zeugen und Lehrkräfte. `, 499)).join('\n'),
+  massnahmen: Array.from({ length: 4 }, (_, i) => L(`Maßnahme ${i + 1}: Eintrag aus der Schülerakte mit Datum und Begründung. `, 499)).join('\n'),
+  antraege: L('Antrag auf Ordnungsmaßnahme nach § 82 HSchG mit Begründung. ', 800),
+  dafuer: '999', dagegen: '999', enthaltung: '999',
+  beschluss: Array.from({ length: 5 }, (_, i) => L(`Beschluss ${i + 1}: Die Klassenkonferenz beschließt einstimmig mit Rechtsgrundlage und Begründung. `, 499)).join('\n'),
+}))(FORMS[FORMS.length - 1], (s, n) => s.repeat(Math.ceil(n / s.length)).slice(0, n));
 </script>
 
 <script>
@@ -1477,7 +1711,8 @@ FORMS.push(...['deutsch', 'mathematik', 'latein', 'andere'].map(makeFoerderplan)
     ok('Zeichenbreite Helvetica stimmt (Telefon, 7,5 pt = 8,8 mm)', Math.abs(DocEngine.width('Telefon', 'R', 7.5) - 8.8) < 0.06);
     for (const form of FORMS) {
       const empty = validate(form, initialData(form));
-      ok(`${form.id}: leeres Formular meldet Pflichtfelder`, errorCount(empty.errors) > 0, `${errorCount(empty.errors)} Meldungen`);
+      if (allFields(form).some(f => f.required))
+        ok(`${form.id}: leeres Formular meldet Pflichtfelder`, errorCount(empty.errors) > 0, `${errorCount(empty.errors)} Meldungen`);
       try { form.render(initialData(form)); ok(`${form.id}: Vorschau mit leerem Formular`, true); }
       catch (e) { ok(`${form.id}: Vorschau mit leerem Formular`, false, e.message); }
       (form.samples || []).forEach((s, si) => {
