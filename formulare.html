@@ -1144,7 +1144,9 @@ FORMS.push({
 
   fileName(d) { return Letter.fileName(['Protokoll-Klassenkonferenz', d.klasse, d.lastName, d.firstName, d.date]); },
 
-  render(d) {
+  // opts.blank: leere Vorlage mit Schreiblinien; sonst nehmen leere Felder möglichst wenig Platz ein
+  render(d, opts = {}) {
+    const BLANK = !!opts.blank;
     const { C, ML, MR } = Letter, CW = MR - ML, BOTTOM = 272;
     const val = s => (s || '').trim();
     const paras = s => String(s || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
@@ -1165,7 +1167,8 @@ FORMS.push({
     };
     const need = h => { if (y + h > BOTTOM) { newPage(); return true; } return false; };
     const blank = (x, yy, w) => p.line(x, yy + 0.9, x + w, yy + 0.9, { w: 0.4, color: C.rule });
-    const value = (x, yy, w, v, o = BODY) => v ? p.fit(x, yy, w, v, o) : blank(x, yy, w);
+    const value = (x, yy, w, v, o = BODY) => v ? p.fit(x, yy, w, v, o)
+      : BLANK ? blank(x, yy, w) : p.text(x, yy, '–', { ...o, f: 'R', color: C.muted });
     const tick = (x, yy, label, on) => { Letter.checkbox(p, x, yy, on); return p.text(x + 5.5, yy, label, BODY) + 5.5; };
 
     // ---------- Kopf ----------
@@ -1198,6 +1201,7 @@ FORMS.push({
     y += 7;
     const person = (label, text, blankRows = 1) => {
       const ps = paras(text);
+      if (!ps.length && !BLANK) return;            // leere Zeile ganz weglassen
       p.text(ML, y, label, { ...LBL, size: 8.5 });
       if (ps.length) { for (const t of ps) y = p.para(KX, y, KW, t, BODY); y += 1.6; }
       else { for (let i = 0; i < blankRows; i++) { blank(KX, y, KW); y += 6.5; } }
@@ -1207,6 +1211,7 @@ FORMS.push({
     person('Beratend', d.beratend);
     person('Weitere Teilnehmende', d.weitere, 2);
     person('Entschuldigt', d.entschuldigt);
+    if (!BLANK && y === 99) { p.text(KX, y, '–', { ...BODY, color: C.muted }); y += 6.5; }   // niemand eingetragen
 
     // Tagesordnung
     y += 4;
@@ -1226,6 +1231,8 @@ FORMS.push({
     need(30);
     tableHead();
     const top = (title, hint, content, blankRows) => {
+      const empty = typeof content !== 'function' && !paras(content).length;
+      if (empty && !BLANK) { hint = null; blankRows = 0; }   // nur Titel und „–“
       const HINT = { size: 8, lead: 3.8, color: C.muted };
       const labelH = 5 + (hint ? p.count(40, hint, HINT) * HINT.lead : 0);
       const drawLabel = cont => {
@@ -1247,6 +1254,7 @@ FORMS.push({
           if (i && need(h)) { tableHead(); labelEnd = drawLabel(true); }
           y = p.para(KX, y, KW, t, BODY) + 1.2;
         });
+        else if (!BLANK) { p.text(KX, y, '–', { ...BODY, color: C.muted }); y += 2; }
         else for (let i = 0; i < blankRows; i++) {
           if (i && need(7)) { tableHead(); labelEnd = drawLabel(true); }
           blank(KX, y, KW); y += 7;
@@ -1292,7 +1300,8 @@ FORMS.push({
   },
 
   samples: [
-    {},   // leere Vorlage
+    { __blank: true },   // leere Vorlage (Download „Leere Vorlage (PDF)“)
+    {},                  // online, nichts ausgefüllt: kompakt
     { firstName: 'Max', lastName: 'Beispiel', klasse: '7c', date: '2026-01-23', ort: 'Raum 122', beginn: '15:00 Uhr', ende: '15:45 Uhr',
       ladung: 'ja', beschlussfaehig: 'ja', vorsitz: 'Raphael Harbecke', lehrkraefte: 'Herr Muster, Frau Beispiel, Frau Probe, Herr Test',
       beratend: 'Mittelstufenleitung', weitere: 'Elternbeirat und Klassensprecher (auf Wunsch der Eltern)', entschuldigt: 'Frau Abwesend',
@@ -1672,7 +1681,7 @@ FORMS.push({
   function downloadBlank(form) {
     const d = initialData(form);
     for (const f of allFields(form)) if (f.type === 'date') d[f.id] = '';
-    savePdf(form.render(d), Letter.fileName([form.fileName({}), 'Vorlage']) + '.pdf');
+    savePdf(form.render(d, { blank: true }), Letter.fileName([form.fileName({}), 'Vorlage']) + '.pdf');
   }
   function doPdf() {
     if (!ready()) return;
@@ -1741,7 +1750,7 @@ FORMS.push({
         const tag = `${form.id} Beispiel ${si + 1}`;
         const v = validate(form, structuredClone(s));
         ok(`${tag}: gültig`, errorCount(v.errors) === 0, JSON.stringify(v.errors));
-        const doc = form.render(structuredClone(s));
+        const doc = form.render(structuredClone(s), { blank: !!s.__blank });
         ok(`${tag}: keine Layoutwarnungen`, doc.warnings.length === 0, doc.warnings.join(' | '));
         let outside = [];
         doc.pages.forEach((p, pi) => p.ops.forEach(o => {
