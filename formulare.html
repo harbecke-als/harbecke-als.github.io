@@ -599,7 +599,7 @@ const FORMS = [
         { row: [
           { id: 'street', type: 'text', label: 'Straße und Hausnummer', max: 45, autocomplete: 'off' },
           { id: 'city', type: 'text', label: 'PLZ und Ort', max: 45, autocomplete: 'off' } ],
-          hint: 'Anschrift ist optional – nötig nur für den Versand im Fensterumschlag.' },
+          hint: 'Anschrift nur nötig für den Versand im Fensterumschlag.' },
       ] },
       { title: 'Leistungen', fields: [
         { id: 'grades', type: 'rows', label: 'Betroffene Fächer', required: true, max: 8, addLabel: 'Weiteres Fach',
@@ -1484,7 +1484,7 @@ FORMS.push({
     const err = h('div', { class: 'err', id: id + '-err' });
     const hint = f.hint ? h('div', { class: 'hint', id: id + '-hint' }, f.hint) : null;
     const describedBy = [f.hint ? id + '-hint' : '', id + '-err'].filter(Boolean).join(' ');
-    const optional = !f.required ? h('span', { class: 'opt' }, ' (optional)') : null;
+    const optional = null;   // keine „(optional)“-Kennzeichnung
     let box;
     if (f.type === 'radio' || f.type === 'checks') {
       box = h('fieldset', { class: 'field', 'data-field': f.id, 'aria-describedby': describedBy },
