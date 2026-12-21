@@ -88,7 +88,7 @@ input{font-size:18px;min-height:48px;padding:8px 14px;border-radius:12px;border:
    <p>Wartet, bis die Lehrkraft das Spiel startet. Der Startcode erscheint dann am Beamer.</p>
    <form id="waitForm" novalidate>
     <label for="startCode">Startcode</label>
-    <input id="startCode" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <input id="startCode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
     <div class="herr" id="waitErr" aria-live="polite"></div>
     <button class="btn" type="submit">Spiel starten</button>
     <button class="btn2" type="button" id="waitBack">Gruppe/Platz ändern</button>
@@ -393,10 +393,10 @@ function renderAction(p,role,i){
   $('goOn').onclick=()=>{if(last){renderEnd();show('end')}else{renderHub();show('hub')}};return;
  }
  if(role===LOCK){
-  a.innerHTML=`<form class="lock" id="lockForm" novalidate><b>🔒 Das Schloss</b><label for="code" class="note">Gib den Code erst ein, wenn alle Teile zusammengetragen und geprüft sind. Ein falscher Code ${p.bonus?'sperrt das Schloss für 30 Sekunden':`kostet ${PEN_WRONG} Strafminute`}.</label><div class="codebox"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit" id="checkBtn">Schloss prüfen</button></div><p class="fb" id="fb" aria-live="polite"></p></form>`;
+  a.innerHTML=`<form class="lock" id="lockForm" novalidate><b>🔒 Das Schloss</b><label for="code" class="note">Gib den Code erst ein, wenn alle Teile zusammengetragen und geprüft sind. Ein falscher Code ${p.bonus?'sperrt das Schloss für 30 Sekunden':`kostet ${PEN_WRONG} Strafminute`}.</label><div class="codebox"><input id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="btn" type="submit" id="checkBtn">Schloss prüfen</button></div><p class="fb" id="fb" aria-live="polite"></p></form>`;
   $('lockForm').onsubmit=e=>{e.preventDefault();checkCode(p)};lockState(p);
  }else{
-  a.innerHTML=`<form class="lock" id="nextForm" novalidate><b>➡️ Weiter-Code</b><label for="wcode" class="note">Ist das Schloss ${RAUM.schlossWo} (Platz ${ls}) offen, zeigt das Gerät dort einen Weiter-Code. Gib ihn hier ein.</label><div class="codebox"><input id="wcode" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Weiter</button></div><p class="fb" id="fb" aria-live="polite"></p></form>`;
+  a.innerHTML=`<form class="lock" id="nextForm" novalidate><b>➡️ Weiter-Code</b><label for="wcode" class="note">Ist das Schloss ${RAUM.schlossWo} (Platz ${ls}) offen, zeigt das Gerät dort einen Weiter-Code. Gib ihn hier ein.</label><div class="codebox"><input id="wcode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="btn" type="submit">Weiter</button></div><p class="fb" id="fb" aria-live="polite"></p></form>`;
   $('nextForm').onsubmit=e=>{e.preventDefault();const v=norm($('wcode').value),f=$('fb');if(!v){f.className='fb no';f.textContent='Gib zuerst den Weiter-Code ein.';return}
    if(hk(p.id,'w:'+v)===W[S.group-1][p.id]){S.solved[p.id]=Date.now();if(p.id===FINAL)S.end=Date.now();save();renderPuzzle()}
    else{f.className='fb no';f.textContent='Dieser Weiter-Code stimmt nicht. Frag '+RAUM.schlossWo+' nach.'}};

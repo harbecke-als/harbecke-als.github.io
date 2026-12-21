@@ -26,6 +26,17 @@ def verschluesseln(raum, geheim):
             e[r] = bytes(a ^ b for a, b in zip(wort.encode("latin-1"), key)).hex()
         raum["hash"].append(h); raum["weiter"].append(w); raum["schluessel"].append(e)
 
+def altes_css(s):
+    """Ersatzfarben für Browser ohne light-dark() (Safari/iPadOS vor 17.5): vor jede
+    Deklaration mit light-dark(a,b) kommt dieselbe mit a, Variablen über @supports."""
+    ld = re.compile(r"light-dark\(([^,()]+),([^()]+)\)")
+    var = re.compile(r"(--[a-z]+):light-dark\(([^,()]+),([^()]+)\)")
+    paare = var.findall(s)
+    s = re.sub(r"(?<=[;{])(background):(light-dark\([^()]+\))", lambda m: f"{m[1]}:{ld.sub(r'\1', m[2])};{m[0]}", s)
+    hell = ";".join(f"{n}:{a}" for n, a, _ in paare)
+    ersatz = f"@supports not (color:light-dark(red,red)){{:root{{color-scheme:light;{hell}}}}}\n"
+    return s.replace("*{box-sizing", ersatz + "*{box-sizing", 1)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("raum"); ap.add_argument("--geheim")
@@ -45,6 +56,7 @@ def main():
     fehlt = set(re.findall(r"\{\{([A-Z]+)\}\}", s)) - set(ersetzen) - {"DATEN"}
     if fehlt: sys.exit(f"In 'seite' fehlen: {', '.join(sorted(fehlt))}")
     s = re.sub(r"\{\{([A-Z]+)\}\}", lambda m: js if m[1] == "DATEN" else ersetzen[m[1]], s)
+    s = altes_css(s)
     ziel = HIER.parent / raum["datei"]
     ziel.write_text(s, "utf-8")
     print(f"{ziel.name}: {len(s) // 1024} KB, {len(raum['gruppen'])} Gruppen, {len(raum['raetsel'])} Rätsel")
