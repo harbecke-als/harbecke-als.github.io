@@ -40,6 +40,10 @@
   .card:hover, .card:focus-visible { border-color: var(--brand-2); box-shadow: 0 6px 18px rgba(26,58,92,.12); }
   .card h2 { font-size: 18px; margin: 0 0 6px; color: var(--brand); }
   .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .card-split h2 a { color: inherit; text-decoration: none; }
+  .card-split h2 a:hover { text-decoration: underline; }
+  .card-actions { margin-top: auto; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .card-actions .btn { flex: 1 1 140px; text-decoration: none; }
   .card .go { margin-top: auto; padding-top: 14px; font-weight: 600; color: var(--brand-2); }
   .group-title { font-size: 15px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 28px 0 12px; }
   .group-title:first-of-type { margin-top: 8px; }
@@ -1082,6 +1086,7 @@ FORMS.push(...['deutsch', 'mathematik', 'latein', 'andere'].map(makeFoerderplan)
    Vorlage auch leer drucken und von Hand ausfüllen lässt. */
 FORMS.push({
   id: 'protokoll-klassenkonferenz',
+  blankTemplate: true,   // Startseite: zusätzlich „Leere Vorlage (PDF)“
   group: 'Konferenzen',
   title: 'Protokoll der Klassenkonferenz',
   description: 'Protokollvorlage für Klassenkonferenzen (z. B. zu Ordnungsmaßnahmen). Online vorausfüllen oder leer drucken – nicht ausgefüllte Felder erscheinen als Schreiblinien.',
@@ -1408,8 +1413,15 @@ FORMS.push({
       h('p', { class: 'lead' }, 'Formular auswählen, Fragen beantworten, fertiges Schreiben als PDF speichern oder direkt drucken. Das Layout ist auf jedem Gerät und in jedem PDF-Programm gleich.'),
       ...[...new Set(FORMS.map(f => f.group || 'Weitere'))].flatMap(g => [
         h('h2', { class: 'group-title' }, g),
-        h('div', { class: 'cards' }, FORMS.filter(f => (f.group || 'Weitere') === g).map(f => h('a', { class: 'card', href: '#' + f.id },
-          h('h2', {}, f.title), h('p', {}, f.description), h('span', { class: 'go' }, 'Ausfüllen →'))))]),
+        h('div', { class: 'cards' }, FORMS.filter(f => (f.group || 'Weitere') === g).map(f => f.blankTemplate
+          // Zwei Wege: online ausfüllen oder leere Vorlage direkt herunterladen
+          ? h('div', { class: 'card card-split' },
+              h('h2', {}, h('a', { href: '#' + f.id }, f.title)), h('p', {}, f.description),
+              h('div', { class: 'card-actions' },
+                h('a', { class: 'btn btn-primary', href: '#' + f.id }, 'Online ausfüllen'),
+                h('button', { type: 'button', class: 'btn btn-secondary', onclick: () => downloadBlank(f) }, 'Leere Vorlage (PDF)')))
+          : h('a', { class: 'card', href: '#' + f.id },
+              h('h2', {}, f.title), h('p', {}, f.description), h('span', { class: 'go' }, 'Ausfüllen →'))))]),
       h('p', { class: 'privacy' }, 'Datenschutz: Alle Angaben bleiben in diesem Browserfenster. Es wird nichts gespeichert und nichts übertragen. Nach dem Schließen der Seite sind die Eingaben gelöscht.'),
     );
     document.querySelector('.actionbar')?.remove();
@@ -1646,10 +1658,7 @@ FORMS.push({
     }
     return false;
   }
-  function doPdf() {
-    if (!ready()) return;
-    const doc = cur.form.render(cur.data);
-    const name = currentFileName() + '.pdf';
+  function savePdf(doc, name) {
     const bytes = DocEngine.toPDF(doc);
     // File statt Blob: einige Browser übernehmen den Namen nur so
     let file;
@@ -1658,6 +1667,18 @@ FORMS.push({
     const a = h('a', { href: url, download: name });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  /** Leere Vorlage ohne Umweg über den Fragebogen. */
+  function downloadBlank(form) {
+    const d = initialData(form);
+    for (const f of allFields(form)) if (f.type === 'date') d[f.id] = '';
+    savePdf(form.render(d), Letter.fileName([form.fileName({}), 'Vorlage']) + '.pdf');
+  }
+  function doPdf() {
+    if (!ready()) return;
+    const doc = cur.form.render(cur.data);
+    const name = currentFileName() + '.pdf';
+    savePdf(doc, name);
     cur.els.status.className = 'status good';
     cur.els.status.textContent = `PDF erstellt: ${name}`;
   }
