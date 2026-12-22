@@ -4,7 +4,7 @@
  "salz": "stern-8c-2026:",
  "startcode": "STERNENGLANZ",
  "pin": "2412",
- "minuten": 70,
+ "minuten": 60,
  "finale": "r8",
  "bonusMinuten": 3,
  "schlossWer": "der 🔒 Schlossdienst",
@@ -17,10 +17,10 @@
   "bild": "<svg class=\"bildart\" viewBox=\"0 0 320 340\" role=\"img\" aria-label=\"Tannenbaum ohne Stern unter dem Nachthimmel\"><rect width=\"320\" height=\"340\" rx=\"22\" fill=\"#0b1730\"/><g fill=\"#fff\"><circle cx=\"40\" cy=\"50\" r=\"2.5\"/><circle cx=\"86\" cy=\"96\" r=\"2\"/><circle cx=\"262\" cy=\"42\" r=\"2.5\"/><circle cx=\"286\" cy=\"120\" r=\"2\"/><circle cx=\"52\" cy=\"170\" r=\"2\"/><circle cx=\"238\" cy=\"96\" r=\"1.8\"/><circle cx=\"110\" cy=\"34\" r=\"1.8\"/></g><path d=\"M0 288 q80 -26 160 -8 t160 -4 v42 a22 22 0 0 1 -22 22 h-276 a22 22 0 0 1 -22 -22z\" fill=\"#e8eef9\"/><rect x=\"146\" y=\"258\" width=\"28\" height=\"36\" fill=\"#6b4426\"/><path d=\"M160 84 l44 62 h-22 l42 56 h-24 l46 60 h-172 l46 -60 h-24 l42 -56 h-22z\" fill=\"#1f7a4d\"/><g fill=\"#ffd36b\"><circle cx=\"146\" cy=\"140\" r=\"6\"/><circle cx=\"178\" cy=\"176\" r=\"6\"/><circle cx=\"134\" cy=\"196\" r=\"6\"/><circle cx=\"196\" cy=\"236\" r=\"6\"/><circle cx=\"118\" cy=\"244\" r=\"6\"/></g><g fill=\"#e2574c\"><circle cx=\"172\" cy=\"126\" r=\"6\"/><circle cx=\"154\" cy=\"174\" r=\"6\"/><circle cx=\"160\" cy=\"232\" r=\"6\"/><circle cx=\"188\" cy=\"206\" r=\"6\"/></g><path d=\"M160 26 l9 19 21 3 -15 15 4 21 -19 -10 -19 10 4 -21 -15 -15 21 -3z\" fill=\"none\" stroke=\"#ffd36b\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/><text x=\"160\" y=\"67\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#ffd36b\" font-family=\"Trebuchet MS,sans-serif\">?</text></svg>",
   "papier": "Gezeichnet und gerechnet wird auf kariertem Papier. Ihr braucht Zirkel und Geodreieck.",
   "schloss": "der 🔒 Schlossdienst",
-  "einleitung": "<p>In der Nacht zum 22. Dezember ist der große goldene Stern vom Weihnachtsbaum auf dem Marktplatz verschwunden. Am Tatort liegt nur ein Umschlag: „Wer den Stern will, muss denken wie ich. Ich verstecke nichts zufällig, sondern immer genau gleich weit entfernt.“</p><p>In 70 Minuten werden die Lichter am Baum eingeschaltet. Ihr seid das Ermittlungsteam. Findet den Stern, bevor die Lichter angehen!</p><p>Jede:r von euch sieht nur einen Teil der Hinweise. Allein kommt niemand weiter.</p>",
+  "einleitung": "<p>In der Nacht zum 22. Dezember ist der große goldene Stern vom Weihnachtsbaum auf dem Marktplatz verschwunden. Am Tatort liegt nur ein Umschlag: „Wer den Stern will, muss denken wie ich. Ich verstecke nichts zufällig, sondern immer genau gleich weit entfernt.“</p><p>In 60 Minuten werden die Lichter am Baum eingeschaltet. Ihr seid das Ermittlungsteam. Findet den Stern, bevor die Lichter angehen!</p><p>Jede:r von euch sieht nur einen Teil der Hinweise. Allein kommt niemand weiter.</p>",
   "endtitel": "Geschafft! Der Stern ist wieder da.",
   "endtext": "<p>Ihr öffnet die Truhe im alten Eiskeller, und der Stern glänzt euch entgegen. Daneben liegt ein Zettel: „Nicht schlecht. Ich war es, der Nachtwächter. Der Stern hing seit Jahren schief, ich wollte ihn nur reparieren. Frohe Weihnachten!“ Fünf Minuten später leuchtet der Baum.</p>",
-  "regeln": "     <li>Bis zu 6 Gruppen mit 4 oder 5 Personen, jede:r mit eigenem Gerät: Gruppennummer, Gruppengröße und Platznummer wählen. Jede Gruppe hat eigene Zahlen und Codes.</li>\n     <li>8 Rätsel in fester Reihenfolge. In jedem Rätsel hat jede:r eine andere Rolle und eine eigene Aufgabe.</li>\n     <li>Nur der 🔒 Schlossdienst gibt den Code ein. Danach gibt es einen Weiter-Code für die anderen Geräte.</li>\n     <li>Falscher Code: +1 Strafminute und 30 s Sperre · Tipp: +1 Strafminute.</li>\n     <li>Wertung: Spielzeit + Strafminuten. Das Bonusrätsel nach dem Finale bringt 3 Minuten Gutschrift. Die kleinste Summe gewinnt.</li>\n     <li>Ihr braucht kariertes Papier, Zirkel, Geodreieck und Bleistift. Kein Taschenrechner.</li>",
+  "regeln": "     <li>Bis zu 6 Gruppen mit 4 oder 5 Personen, jede:r mit eigenem Gerät: Gruppennummer, Gruppengröße und Platznummer wählen. Jede Gruppe hat eigene Zahlen und Codes.</li>\n     <li>7 Rätsel in fester Reihenfolge. In jedem Rätsel hat jede:r eine andere Rolle und eine eigene Aufgabe.</li>\n     <li>Nur der 🔒 Schlossdienst gibt den Code ein. Danach gibt es einen Weiter-Code für die anderen Geräte.</li>\n     <li>Falscher Code: +1 Strafminute und 30 s Sperre · Tipp: +1 Strafminute.</li>\n     <li>Wertung: Spielzeit + Strafminuten. Das Bonusrätsel nach dem Finale bringt 3 Minuten Gutschrift. Die kleinste Summe gewinnt.</li>\n     <li>Ihr braucht kariertes Papier, Zirkel, Geodreieck und Bleistift. Kein Taschenrechner.</li>",
   "quelle": "Alle Aufgaben selbst erstellt, Geometrie, Gleichungen und Terme angelehnt an Elemente der Mathematik 8 (Westermann)."
  },
  "rollen": [
@@ -73,20 +73,9 @@
    "symbol": "🔢",
    "short": "Gleichungen",
    "story": "Hinter der ersten Tür steht ein Schrank mit vier Zahlenschlössern. Auf jedem kleben zwei Gleichungen.",
-   "win": "Der Schrank springt auf. Darin liegt ein Lageplan des Marktplatzes.",
+   "win": "Der Schrank springt auf. Darin liegt ein Lageplan des Weihnachtsmarkts mit einem Kreuz an der Kasse.",
    "needs": [
     "r1"
-   ]
-  },
-  {
-   "id": "r3",
-   "t": "Die Reviere",
-   "symbol": "👣",
-   "short": "Mittelsenkrechte als Grenze",
-   "story": "Zwei Wachen A und B teilen sich den Marktplatz. Zuständig ist immer die nähere Wache. Fünf Spuren im Schnee, nur eine passt zur Beschreibung.",
-   "win": "Die Spuren führen zum Weihnachtsmarkt, direkt zur Kasse am Laternenstand.",
-   "needs": [
-    "r2"
    ]
   },
   {
@@ -97,7 +86,7 @@
    "story": "Der Dieb hat auf dem Weihnachtsmarkt eingekauft. In der Kasse liegt ein Zettel mit Zahlen und Buchstaben.",
    "win": "Unter dem Kassenzettel klebt ein Foto: ein Tisch voller Papierfetzen.",
    "needs": [
-    "r3"
+    "r2"
    ]
   },
   {
@@ -215,35 +204,6 @@
     "tipps": [
      "Denkt an die Waage: Was ihr links macht, müsst ihr auch rechts machen.",
      "Bringt bei Gleichung (2) zuerst alle y auf eine Seite, dann alle Zahlen auf die andere. Macht die Probe."
-    ]
-   },
-   "r3": {
-    "frage": "Jede:r hat eigene Wachen und eigene Spuren. Zeichnet auf kariertes Papier (1 Einheit = 1 cm) und findet die gesuchte Spur.",
-    "karten": [
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(6|8)</span>, <span class=\"mono\">B(0|6)</span></div><div class=\"info\">Spuren: <span class=\"mono\">W(4|6)</span>, <span class=\"mono\">D(2|10)</span>, <span class=\"mono\">P(2|2)</span>, <span class=\"mono\">H(5|4)</span>, <span class=\"mono\">R(2|3)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(0|7)</span>, <span class=\"mono\">B(6|5)</span></div><div class=\"info\">Spuren: <span class=\"mono\">G(5|7)</span>, <span class=\"mono\">U(3|3)</span>, <span class=\"mono\">R(5|9)</span>, <span class=\"mono\">H(1|4)</span>, <span class=\"mono\">F(3|6)</span></div><p>Welche Spur liegt als einzige <b>im Revier von A</b>, also näher an A als an B? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(9|2)</span>, <span class=\"mono\">B(5|6)</span></div><div class=\"info\">Spuren: <span class=\"mono\">Y(2|3)</span>, <span class=\"mono\">C(9|6)</span>, <span class=\"mono\">U(7|3)</span>, <span class=\"mono\">G(5|1)</span>, <span class=\"mono\">X(6|2)</span></div><p>Welche Spur liegt als einzige <b>im Revier von B</b>, also näher an B als an A? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(3|10)</span>, <span class=\"mono\">B(8|5)</span></div><div class=\"info\">Spuren: <span class=\"mono\">P(9|10)</span>, <span class=\"mono\">Z(4|7)</span>, <span class=\"mono\">X(3|4)</span>, <span class=\"mono\">L(2|4)</span>, <span class=\"mono\">K(2|5)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Code:</b> die vier Buchstaben, geordnet nach dem Abstand – der kleinste zuerst.</p>",
-      "braucht": "von Spurensicherung, Kartendienst und Zeugenteam je einen Buchstaben und einen Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(1|1)</span>, <span class=\"mono\">B(5|7)</span></div><div class=\"info\">Spuren: <span class=\"mono\">K(8|2)</span>, <span class=\"mono\">G(5|2)</span>, <span class=\"mono\">L(10|2)</span>, <span class=\"mono\">S(6|0)</span>, <span class=\"mono\">F(6|2)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Kontrolle:</b> Dein Abstand liegt zwischen dem zweiten und dem dritten Abstand der anderen. Dein Buchstabe gehört nicht in den Code.</p>",
-      "braucht": "die vier Abstände der anderen."
-     }
-    ],
-    "tipps": [
-     "Die Grenze zwischen zwei Revieren ist eine besondere Linie. Welche?",
-     "Zeichne A und B und konstruiere die Mittelsenkrechte. Auf der Seite von A liegen alle Punkte, die näher an A sind."
     ]
    },
    "r4": {
@@ -480,35 +440,6 @@
      "Bringt bei Gleichung (2) zuerst alle y auf eine Seite, dann alle Zahlen auf die andere. Macht die Probe."
     ]
    },
-   "r3": {
-    "frage": "Jede:r hat eigene Wachen und eigene Spuren. Zeichnet auf kariertes Papier (1 Einheit = 1 cm) und findet die gesuchte Spur.",
-    "karten": [
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(9|10)</span>, <span class=\"mono\">B(5|6)</span></div><div class=\"info\">Spuren: <span class=\"mono\">E(8|5)</span>, <span class=\"mono\">L(10|6)</span>, <span class=\"mono\">G(6|9)</span>, <span class=\"mono\">X(10|3)</span>, <span class=\"mono\">T(8|8)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(2|4)</span>, <span class=\"mono\">B(6|0)</span></div><div class=\"info\">Spuren: <span class=\"mono\">T(7|3)</span>, <span class=\"mono\">Y(8|8)</span>, <span class=\"mono\">Z(10|5)</span>, <span class=\"mono\">X(3|0)</span>, <span class=\"mono\">D(3|1)</span></div><p>Welche Spur liegt als einzige <b>im Revier von A</b>, also näher an A als an B? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(6|2)</span>, <span class=\"mono\">B(10|6)</span></div><div class=\"info\">Spuren: <span class=\"mono\">K(5|7)</span>, <span class=\"mono\">Z(1|7)</span>, <span class=\"mono\">V(0|10)</span>, <span class=\"mono\">D(5|10)</span>, <span class=\"mono\">E(1|8)</span></div><p>Welche Spur liegt als einzige <b>im Revier von B</b>, also näher an B als an A? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(6|5)</span>, <span class=\"mono\">B(1|10)</span></div><div class=\"info\">Spuren: <span class=\"mono\">X(1|6)</span>, <span class=\"mono\">V(2|6)</span>, <span class=\"mono\">Z(4|7)</span>, <span class=\"mono\">C(0|5)</span>, <span class=\"mono\">G(7|9)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Code:</b> die vier Buchstaben, geordnet nach dem Abstand – der kleinste zuerst.</p>",
-      "braucht": "von Spurensicherung, Kartendienst und Zeugenteam je einen Buchstaben und einen Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(6|6)</span>, <span class=\"mono\">B(10|2)</span></div><div class=\"info\">Spuren: <span class=\"mono\">Z(9|4)</span>, <span class=\"mono\">P(10|7)</span>, <span class=\"mono\">E(5|1)</span>, <span class=\"mono\">T(8|5)</span>, <span class=\"mono\">G(7|2)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Kontrolle:</b> Dein Abstand liegt zwischen dem zweiten und dem dritten Abstand der anderen. Dein Buchstabe gehört nicht in den Code.</p>",
-      "braucht": "die vier Abstände der anderen."
-     }
-    ],
-    "tipps": [
-     "Die Grenze zwischen zwei Revieren ist eine besondere Linie. Welche?",
-     "Zeichne A und B und konstruiere die Mittelsenkrechte. Auf der Seite von A liegen alle Punkte, die näher an A sind."
-    ]
-   },
    "r4": {
     "frage": "Jede:r löst eine Prozentaufgabe ohne Taschenrechner. Schreibt den Rechenweg auf.",
     "karten": [
@@ -741,35 +672,6 @@
     "tipps": [
      "Denkt an die Waage: Was ihr links macht, müsst ihr auch rechts machen.",
      "Bringt bei Gleichung (2) zuerst alle y auf eine Seite, dann alle Zahlen auf die andere. Macht die Probe."
-    ]
-   },
-   "r3": {
-    "frage": "Jede:r hat eigene Wachen und eigene Spuren. Zeichnet auf kariertes Papier (1 Einheit = 1 cm) und findet die gesuchte Spur.",
-    "karten": [
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(6|10)</span>, <span class=\"mono\">B(0|8)</span></div><div class=\"info\">Spuren: <span class=\"mono\">P(4|2)</span>, <span class=\"mono\">W(3|9)</span>, <span class=\"mono\">T(3|6)</span>, <span class=\"mono\">Y(5|8)</span>, <span class=\"mono\">K(8|0)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(9|2)</span>, <span class=\"mono\">B(3|0)</span></div><div class=\"info\">Spuren: <span class=\"mono\">F(6|1)</span>, <span class=\"mono\">Y(6|8)</span>, <span class=\"mono\">C(1|9)</span>, <span class=\"mono\">W(3|7)</span>, <span class=\"mono\">S(2|9)</span></div><p>Welche Spur liegt als einzige <b>im Revier von A</b>, also näher an A als an B? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(1|6)</span>, <span class=\"mono\">B(7|2)</span></div><div class=\"info\">Spuren: <span class=\"mono\">F(9|7)</span>, <span class=\"mono\">G(0|1)</span>, <span class=\"mono\">V(4|5)</span>, <span class=\"mono\">W(4|7)</span>, <span class=\"mono\">T(8|10)</span></div><p>Welche Spur liegt als einzige <b>im Revier von B</b>, also näher an B als an A? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(1|8)</span>, <span class=\"mono\">B(7|6)</span></div><div class=\"info\">Spuren: <span class=\"mono\">X(5|2)</span>, <span class=\"mono\">T(5|1)</span>, <span class=\"mono\">F(2|5)</span>, <span class=\"mono\">U(3|4)</span>, <span class=\"mono\">V(4|10)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Code:</b> die vier Buchstaben, geordnet nach dem Abstand – der kleinste zuerst.</p>",
-      "braucht": "von Spurensicherung, Kartendienst und Zeugenteam je einen Buchstaben und einen Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(6|4)</span>, <span class=\"mono\">B(2|8)</span></div><div class=\"info\">Spuren: <span class=\"mono\">T(7|9)</span>, <span class=\"mono\">Z(3|6)</span>, <span class=\"mono\">P(3|1)</span>, <span class=\"mono\">F(3|2)</span>, <span class=\"mono\">S(6|9)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Kontrolle:</b> Dein Abstand liegt zwischen dem zweiten und dem dritten Abstand der anderen. Dein Buchstabe gehört nicht in den Code.</p>",
-      "braucht": "die vier Abstände der anderen."
-     }
-    ],
-    "tipps": [
-     "Die Grenze zwischen zwei Revieren ist eine besondere Linie. Welche?",
-     "Zeichne A und B und konstruiere die Mittelsenkrechte. Auf der Seite von A liegen alle Punkte, die näher an A sind."
     ]
    },
    "r4": {
@@ -1006,35 +908,6 @@
      "Bringt bei Gleichung (2) zuerst alle y auf eine Seite, dann alle Zahlen auf die andere. Macht die Probe."
     ]
    },
-   "r3": {
-    "frage": "Jede:r hat eigene Wachen und eigene Spuren. Zeichnet auf kariertes Papier (1 Einheit = 1 cm) und findet die gesuchte Spur.",
-    "karten": [
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(10|6)</span>, <span class=\"mono\">B(4|2)</span></div><div class=\"info\">Spuren: <span class=\"mono\">D(10|1)</span>, <span class=\"mono\">H(0|10)</span>, <span class=\"mono\">V(4|6)</span>, <span class=\"mono\">G(7|5)</span>, <span class=\"mono\">Y(7|4)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(1|8)</span>, <span class=\"mono\">B(7|10)</span></div><div class=\"info\">Spuren: <span class=\"mono\">Z(3|7)</span>, <span class=\"mono\">C(5|8)</span>, <span class=\"mono\">X(8|2)</span>, <span class=\"mono\">D(10|1)</span>, <span class=\"mono\">P(5|6)</span></div><p>Welche Spur liegt als einzige <b>im Revier von A</b>, also näher an A als an B? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(2|7)</span>, <span class=\"mono\">B(8|5)</span></div><div class=\"info\">Spuren: <span class=\"mono\">K(2|0)</span>, <span class=\"mono\">U(1|0)</span>, <span class=\"mono\">V(4|0)</span>, <span class=\"mono\">N(4|3)</span>, <span class=\"mono\">F(3|4)</span></div><p>Welche Spur liegt als einzige <b>im Revier von B</b>, also näher an B als an A? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(3|6)</span>, <span class=\"mono\">B(7|10)</span></div><div class=\"info\">Spuren: <span class=\"mono\">P(7|0)</span>, <span class=\"mono\">T(10|7)</span>, <span class=\"mono\">W(9|0)</span>, <span class=\"mono\">E(8|5)</span>, <span class=\"mono\">D(9|6)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Code:</b> die vier Buchstaben, geordnet nach dem Abstand – der kleinste zuerst.</p>",
-      "braucht": "von Spurensicherung, Kartendienst und Zeugenteam je einen Buchstaben und einen Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(8|1)</span>, <span class=\"mono\">B(3|6)</span></div><div class=\"info\">Spuren: <span class=\"mono\">T(7|5)</span>, <span class=\"mono\">E(10|6)</span>, <span class=\"mono\">X(0|1)</span>, <span class=\"mono\">S(7|7)</span>, <span class=\"mono\">C(10|7)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Kontrolle:</b> Dein Abstand liegt zwischen dem zweiten und dem dritten Abstand der anderen. Dein Buchstabe gehört nicht in den Code.</p>",
-      "braucht": "die vier Abstände der anderen."
-     }
-    ],
-    "tipps": [
-     "Die Grenze zwischen zwei Revieren ist eine besondere Linie. Welche?",
-     "Zeichne A und B und konstruiere die Mittelsenkrechte. Auf der Seite von A liegen alle Punkte, die näher an A sind."
-    ]
-   },
    "r4": {
     "frage": "Jede:r löst eine Prozentaufgabe ohne Taschenrechner. Schreibt den Rechenweg auf.",
     "karten": [
@@ -1267,35 +1140,6 @@
     "tipps": [
      "Denkt an die Waage: Was ihr links macht, müsst ihr auch rechts machen.",
      "Bringt bei Gleichung (2) zuerst alle y auf eine Seite, dann alle Zahlen auf die andere. Macht die Probe."
-    ]
-   },
-   "r3": {
-    "frage": "Jede:r hat eigene Wachen und eigene Spuren. Zeichnet auf kariertes Papier (1 Einheit = 1 cm) und findet die gesuchte Spur.",
-    "karten": [
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(10|7)</span>, <span class=\"mono\">B(4|5)</span></div><div class=\"info\">Spuren: <span class=\"mono\">R(5|9)</span>, <span class=\"mono\">W(8|5)</span>, <span class=\"mono\">D(5|8)</span>, <span class=\"mono\">U(9|0)</span>, <span class=\"mono\">G(10|0)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(8|3)</span>, <span class=\"mono\">B(2|5)</span></div><div class=\"info\">Spuren: <span class=\"mono\">Y(3|0)</span>, <span class=\"mono\">G(5|7)</span>, <span class=\"mono\">S(5|4)</span>, <span class=\"mono\">D(7|6)</span>, <span class=\"mono\">P(3|1)</span></div><p>Welche Spur liegt als einzige <b>im Revier von A</b>, also näher an A als an B? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(1|5)</span>, <span class=\"mono\">B(7|1)</span></div><div class=\"info\">Spuren: <span class=\"mono\">F(6|6)</span>, <span class=\"mono\">K(0|0)</span>, <span class=\"mono\">H(5|8)</span>, <span class=\"mono\">Z(4|0)</span>, <span class=\"mono\">D(2|2)</span></div><p>Welche Spur liegt als einzige <b>im Revier von B</b>, also näher an B als an A? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(6|8)</span>, <span class=\"mono\">B(10|4)</span></div><div class=\"info\">Spuren: <span class=\"mono\">E(6|4)</span>, <span class=\"mono\">G(7|6)</span>, <span class=\"mono\">C(2|4)</span>, <span class=\"mono\">V(7|2)</span>, <span class=\"mono\">U(6|2)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Code:</b> die vier Buchstaben, geordnet nach dem Abstand – der kleinste zuerst.</p>",
-      "braucht": "von Spurensicherung, Kartendienst und Zeugenteam je einen Buchstaben und einen Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(0|1)</span>, <span class=\"mono\">B(5|6)</span></div><div class=\"info\">Spuren: <span class=\"mono\">E(0|4)</span>, <span class=\"mono\">U(4|1)</span>, <span class=\"mono\">S(6|1)</span>, <span class=\"mono\">Y(0|10)</span>, <span class=\"mono\">V(5|1)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Kontrolle:</b> Dein Abstand liegt zwischen dem zweiten und dem dritten Abstand der anderen. Dein Buchstabe gehört nicht in den Code.</p>",
-      "braucht": "die vier Abstände der anderen."
-     }
-    ],
-    "tipps": [
-     "Die Grenze zwischen zwei Revieren ist eine besondere Linie. Welche?",
-     "Zeichne A und B und konstruiere die Mittelsenkrechte. Auf der Seite von A liegen alle Punkte, die näher an A sind."
     ]
    },
    "r4": {
@@ -1532,35 +1376,6 @@
      "Bringt bei Gleichung (2) zuerst alle y auf eine Seite, dann alle Zahlen auf die andere. Macht die Probe."
     ]
    },
-   "r3": {
-    "frage": "Jede:r hat eigene Wachen und eigene Spuren. Zeichnet auf kariertes Papier (1 Einheit = 1 cm) und findet die gesuchte Spur.",
-    "karten": [
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(4|7)</span>, <span class=\"mono\">B(9|2)</span></div><div class=\"info\">Spuren: <span class=\"mono\">C(10|7)</span>, <span class=\"mono\">D(2|0)</span>, <span class=\"mono\">K(9|10)</span>, <span class=\"mono\">F(9|5)</span>, <span class=\"mono\">W(8|7)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(10|5)</span>, <span class=\"mono\">B(4|3)</span></div><div class=\"info\">Spuren: <span class=\"mono\">C(9|2)</span>, <span class=\"mono\">K(2|9)</span>, <span class=\"mono\">H(4|7)</span>, <span class=\"mono\">N(3|8)</span>, <span class=\"mono\">T(7|4)</span></div><p>Welche Spur liegt als einzige <b>im Revier von A</b>, also näher an A als an B? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(8|0)</span>, <span class=\"mono\">B(4|4)</span></div><div class=\"info\">Spuren: <span class=\"mono\">U(9|4)</span>, <span class=\"mono\">X(7|2)</span>, <span class=\"mono\">C(9|3)</span>, <span class=\"mono\">P(6|2)</span>, <span class=\"mono\">H(3|0)</span></div><p>Welche Spur liegt als einzige <b>im Revier von B</b>, also näher an B als an A? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p>",
-      "braucht": "nichts. Sag dem Schlossdienst den Buchstaben und den Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(2|2)</span>, <span class=\"mono\">B(6|6)</span></div><div class=\"info\">Spuren: <span class=\"mono\">N(2|5)</span>, <span class=\"mono\">L(2|6)</span>, <span class=\"mono\">P(10|0)</span>, <span class=\"mono\">T(3|6)</span>, <span class=\"mono\">U(1|6)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Code:</b> die vier Buchstaben, geordnet nach dem Abstand – der kleinste zuerst.</p>",
-      "braucht": "von Spurensicherung, Kartendienst und Zeugenteam je einen Buchstaben und einen Abstand."
-     },
-     {
-      "aufgabe": "<div class=\"info\">Wachen: <span class=\"mono\">A(2|0)</span>, <span class=\"mono\">B(4|6)</span></div><div class=\"info\">Spuren: <span class=\"mono\">X(0|4)</span>, <span class=\"mono\">S(4|1)</span>, <span class=\"mono\">U(6|4)</span>, <span class=\"mono\">G(9|4)</span>, <span class=\"mono\">W(3|2)</span></div><p>Welche Spur liegt <b>genau auf der Grenze</b>, also gleich weit von A und B entfernt? Miss dann den <b>Abstand dieser Spur zu deiner Wache A</b> in cm.</p><p><b>Kontrolle:</b> Dein Abstand liegt zwischen dem zweiten und dem dritten Abstand der anderen. Dein Buchstabe gehört nicht in den Code.</p>",
-      "braucht": "die vier Abstände der anderen."
-     }
-    ],
-    "tipps": [
-     "Die Grenze zwischen zwei Revieren ist eine besondere Linie. Welche?",
-     "Zeichne A und B und konstruiere die Mittelsenkrechte. Auf der Seite von A liegen alle Punkte, die näher an A sind."
-    ]
-   },
    "r4": {
     "frage": "Jede:r löst eine Prozentaufgabe ohne Taschenrechner. Schreibt den Rechenweg auf.",
     "karten": [
@@ -1741,7 +1556,6 @@
   {
    "r1": "5711a50a1abca95773a3ec373dd9d9ec9f6189da283a6337a2030379a04d43b4",
    "r2": "b47042470ab2c3bedd214b73175c103d67a8332db8cd1c25b44ca2fa3d19bda6",
-   "r3": "198c51e991e1aeaf1d95677afc80eb25e3b9ba18ee90adc6d632120ea33c0d2b",
    "r4": "cce49e4590835d0e265b58e28e44db5cb346358251e50cbb8337e93a62858926",
    "r5": "1d319d59eebb711d0be8d210f052569b8f66a0ed38e74dafa41eb18bde3ab7a1",
    "r6": "9d0c62d7547b4d0bc7b1e5f0eb42c9d7428aa1e037aa3478dc998007b3ffc924",
@@ -1752,7 +1566,6 @@
   {
    "r1": "0f5b2749a4ab2e20299242c1a046ffd0ce67356d848d2f87a9f181de971ae515",
    "r2": "86dc261b16c9138d44f5d1bef060d127c9cad3888235137b748e7b03068de211",
-   "r3": "ce8340c65f9d7b89ff1cc973327b9807f6e3730e585b027571fca08f765bf4d7",
    "r4": "1aef90d3b2e33f211588e5e89b5239ca53f89d069af929c88443fdd19ee4852b",
    "r5": "1cb0e53239046469257c4f47e6c691c5778ec29d4054c7c7a6a6ac08b70fa998",
    "r6": "e6f896df00acf227fe3203b54b78fc042e66f18ce37a2715e677884bc860ce7d",
@@ -1763,7 +1576,6 @@
   {
    "r1": "5d5050db9c0ef9a82c1ecc2047f0a800b92a4556cd4a1a78ac5f14cee028dff3",
    "r2": "d811156e91fc7dd8c360e231db646a11329bc9ff9b43e4ed52a521032738326b",
-   "r3": "153a41792c3c6740df416b567665bcb3cf95d23da760634c435f0b36398b42b1",
    "r4": "f647b6f7143ff6087b27a16c015be161999727a77ece9a785b90ed23b33cd0f6",
    "r5": "6b46a0320eb562569fd545b3a799ef7de1f5cb4e7d274c26522aff70369e941e",
    "r6": "f5a3a014274a3acc6eb2d566b80a08fe303c7469b1a82edb9492edbc57f11b0b",
@@ -1774,7 +1586,6 @@
   {
    "r1": "351a8db22c7faf4f66b550324ac3f0fe2007b23505d61abb80f8695df5f3116a",
    "r2": "27bdf06c5c0bd8d5936a5cc2d434d6169eb43fa4bb372e160836809a4c86bd24",
-   "r3": "4366b049556f9d5ba662040fc0a46fb3e4725dd0baf11e102d5700181f8f2d7b",
    "r4": "cae9065bc0bda6a18e5f8c71820a6184b17e38846d9c05220c9d6e04913796bc",
    "r5": "8a683d5bc08a42d887ff621c7b6b7a58c79f61eb2f46d470ef179c9d84b10505",
    "r6": "d6b8a550181ef8b28fa35d5ec51c41da246db7d7cce70e6d0435033ac14b659c",
@@ -1785,7 +1596,6 @@
   {
    "r1": "455faa73858f85349e7c6c6508b651736b1c4305e0e45e9b4dc98b4eab11cd4d",
    "r2": "1df8b12ba56758a16e2f494f1882491ae91d61e91e9bcaeec49fdbb39cae35cf",
-   "r3": "dc2aa5aef221fa0a5ae1d66de39dc607a88ce6cafdfba64fb61a10ea5b4c2e25",
    "r4": "e60115218c51487029ce93b0fc9bed6d3413ef3823f9d327856c2837b68b675f",
    "r5": "7a5cf04d2ae2187e9e46c8af0a1a305cafdcac4f9ca0425335c942ec5bb2a018",
    "r6": "d32bcea04a8ce4dbf146135ca299357a77ec59df653d9fa64127eb0286b1170c",
@@ -1796,7 +1606,6 @@
   {
    "r1": "aae71e416ac997c310020a6de7a185b302d91d177306df3cac0a2103544a26f6",
    "r2": "eaea1960260f04ba24d8f8c7623a486619beb2d737e51e327191fd72bbd86946",
-   "r3": "177941c613abba5b6b7ab8921f508668cad4eaf9e7e3726754fa05a738ccd755",
    "r4": "7bcdfcaf0e33976d7a606939d065ba1e0752177d797fc048853e75b0944b3555",
    "r5": "44b367a9db665e14fe7d1376cbbeb4aaa7a96d838ced0a89c282a57044fa48f7",
    "r6": "0566474b7327f539ad21d4133eba46da2c9f5dfaf52880b0ac90743df4fe49a8",
@@ -1809,7 +1618,6 @@
   {
    "r1": "6d2e5112a418c35636c19b2c4add17906f066ecc3e74adb3b6af2bffcb0aeeee",
    "r2": "7d431b0c7b5aa28c7350efdb050f92102fa77c86dac8fccd49de3242d7743faf",
-   "r3": "aba7ad3f75744ff5498e7c318fdefdac1df126b31b7c651dbc7fcb99362e07c9",
    "r4": "53638f32dffe28337d6c8f7f707c13d680a7b5e6aca8f53f73dc60522782d3dc",
    "r5": "fef493ca1caf804ca1bf1b328c8be5c72370c20cc51a17dea37360bc49f51679",
    "r6": "48c6d668e5676bbefb787d462def94c898f3d34d87c6c2e1e8db6c2b4287571c",
@@ -1820,7 +1628,6 @@
   {
    "r1": "0af51417097f6d2048daf594f6be4596303b2a17c05a98ac31988fbb6a84eed2",
    "r2": "6256f8883a939c51502a4148e49d6ca9c6f06529d48d083c2965ed9d99f92435",
-   "r3": "d52fc499e1662b562b996d422ec5d4840c0d685bf1085c784c66f41cda590b3d",
    "r4": "a2443ebcc4b0783e91af50dd64a6b4834430794290f5991a6600b5a3f4863e00",
    "r5": "12427f2b4a76a82879cb5b4fe345efbb5b521a983505dc1cb22496fe14c203ef",
    "r6": "97a867ecb0e9615ad463244bbdef49d2fa9c1868c55d7570482c3f20d9a2557e",
@@ -1831,7 +1638,6 @@
   {
    "r1": "48565dcc6828e52fd8f7c03e32f922bab38ed6755a09a8b95a37304cbdd13804",
    "r2": "76d98befc71d5b6e98c1eaf5b81a862de725c7703329b3b3d494a12e66eeab6e",
-   "r3": "fe601b76a1eab028cc492bd674348898540c4eaad948a613f35a7d8f70d08fa7",
    "r4": "17247a5ec70360ee7708a273f23640b6437c57567829c64241344d53de88b1b1",
    "r5": "1023f63f3c90809131e0108cf1fd86d6219153edb2b2e459699dd78cf1b001cd",
    "r6": "fb224d3c1b2d52996fdc3cb519e6897b3f449a29e984fc896f0c2e4257bc496f",
@@ -1842,7 +1648,6 @@
   {
    "r1": "860c3470d6006e18cfdc6f87b38256cdf1c4d476f7fc99d88c7da025c322ebee",
    "r2": "161cf5bacf067486ae5c5054c0a2d3808f0a941804bbbb45ed1248a0b6f38aa1",
-   "r3": "be4db82b3bbaaaf8e1fff3d978234a9e788d8b2af58b1838ae4133e1ba07621d",
    "r4": "2ffc1736ab0c660817603098f55e5075177326b9472809a262b627def8365df6",
    "r5": "6e0b199ea5bc4ce7ba1940ba8654265a251b3d041fc60faf52d610af5be84c5c",
    "r6": "8cee988def2ae3d5041a39b953758ad98595ef506b3ade262ae4a8ddff3b336d",
@@ -1853,7 +1658,6 @@
   {
    "r1": "4a7b2a9253d6e545e683020bfc234b066e7e4c2b4a78a79d6bc7f08e61e8260b",
    "r2": "dc0dacc5ff01ff1a1c6e289ab510bf0a0ddaf2ab8e1fcf1f164b31e589a168f7",
-   "r3": "6338f4322831a422e2ebd8d230b5e794ca2a299bb629d96e436d117a9ccfe571",
    "r4": "9a275e4d192ba1a8563fa03afca2d229ffb0f5cad38bb5f946251463e7f390ef",
    "r5": "e0d236cf15720cb4bf6898694cb5f9d26295bcf6644618f644a88398ad0a3874",
    "r6": "adeb9a95957f8e36ab43f68af151b19947bac888da4da72495011890054cf18c",
@@ -1864,7 +1668,6 @@
   {
    "r1": "e737ec6bad42c69949c4da3860a9cc098b5a99bf298cf046784b2174aca9fa42",
    "r2": "0b3165f0a90d54667c8b749dcacea4f2e8d0db32fd7349230f2632cb9527223b",
-   "r3": "fc72483801f3001b7dd37ae020e30b4272900fc405336d0c1ac2060b0a05d9b2",
    "r4": "d914491940fb960e6ef161ac197769a461d5917f0c4fa64b5a722635ef5c9c07",
    "r5": "eaab4cfe734870c9c5fda2bb16141af1705744c9ea4a29cf81592f78a955dfab",
    "r6": "f8e0dff6ab8e8192e06245a6835ef955b8b4aedf4680279fef754cd458453352",
@@ -1877,7 +1680,6 @@
   {
    "r1": "b7a3fd54fe46",
    "r2": "eb5359cbebaee1",
-   "r3": "d3abefbd1453639a",
    "r4": "b0595d52c5d14bb07123ad",
    "r5": "279cc0bef229e141",
    "r6": "0a2a6ea982a35f",
@@ -1888,7 +1690,6 @@
   {
    "r1": "3cddf2680089f4",
    "r2": "da0cb037a85eb2",
-   "r3": "a41b5af1d7229536",
    "r4": "2c54cac770c39f",
    "r5": "80226453689504",
    "r6": "f88a06a545f6",
@@ -1899,7 +1700,6 @@
   {
    "r1": "5fbcb36fa3c5",
    "r2": "ce5edcc7e1f469",
-   "r3": "c67862714fa29d",
    "r4": "73e5a901464c91",
    "r5": "3b709bae568bbd88a4",
    "r6": "01b690cf7fede1cd747cdc83d4",
@@ -1910,7 +1710,6 @@
   {
    "r1": "98461177795b823a83e9",
    "r2": "f9c115361adb89",
-   "r3": "3f8d9e559e24ee3c",
    "r4": "cf73b06190d0a738",
    "r5": "f3521bc16d6e",
    "r6": "97edeab6faf89a",
@@ -1921,7 +1720,6 @@
   {
    "r1": "d60dd81a635cd2",
    "r2": "9b1ccd633e8315ae841bf3",
-   "r3": "43983820ea8e08",
    "r4": "28a87197b24c096d",
    "r5": "a538b4def613f091",
    "r6": "13c66518901628",
@@ -1932,7 +1730,6 @@
   {
    "r1": "9575c84505cbbebd",
    "r2": "1c4fbd87c8a817f5f78c",
-   "r3": "51e1bbe230d35b",
    "r4": "03da036c8d6c779a74",
    "r5": "6c5bbdc73e0432019f4f37",
    "r6": "4dcc90236c726e",
