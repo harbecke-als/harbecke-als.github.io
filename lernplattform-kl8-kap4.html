@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lernplattform Klasse 8 · Kapitel 4</title>
-<meta name="claude:search" content="Prototyp einer Mathe-Lernplattform für Klasse 8 zu Konstruktionen im Dreieck. Schüler machen einen Leitner-Start mit Wiederholungskarten, haken Aufgaben ab und schreiben Minichecks mit Ampel und automatischer Nacharbeit. Die Lehrersicht zeigt Klassenmatrix, Inselliste, Fehlertypen und Wochenprodukte. Demo-Modus mit simulierter Klasse.">
+<title>Lernplattform Klasse 8</title>
+<meta name="claude:search" content="Mathe-Lernplattform Klasse 8 für das ganze Schuljahr, Demo mit simulierter Klasse. Nur das aktive Kapitel ist sichtbar, der Leitner-Start greift auf abgeschlossene Kapitel zurück.">
 <meta name="theme-color" content="#2447D6">
 <style>
 :root {
@@ -82,6 +82,7 @@ a { color: var(--ink); }
 .fig .tint { fill: var(--ink-soft); } .fig .blank { fill: var(--sheet); } .fig .fa { fill: var(--mark); } .fig .arc { stroke: var(--ink); } .fig .pointer { fill: var(--red); stroke: none; }
 .fig text { fill: var(--text); font-family: var(--body); font-size: 12.5px; stroke: none; } .fig text.name { font-weight: 700; font-size: 13.5px; } .fig text.tick { font-size: 10px; fill: var(--muted); }
 .fig text.pdl { font-size: 19px; font-weight: 800; } .fig text.pdv { font-size: 12px; } .fig text.onfa { fill: #1C2333; } .fig text.dimtxt { fill: var(--muted); }
+details summary { cursor: pointer; } .kap td { white-space: normal; } .kap .act { min-width: 190px; } .mini .dot { margin-right: 5px; }
 pre { white-space: pre-wrap; }
 [hidden] { display: none !important; }
 .einst { display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 18px; align-items: center; } .einst img { width: 100%; border-radius: 10px; display: block; } .einst p { margin: 0; }
@@ -99,739 +100,45 @@ pre { white-space: pre-wrap; }
 <div id="app"></div>
 <script>
 /* Leitner-Pool: eigene Aufgaben im Wettbewerbsstil aus mathewettbewerb.html (Themen Gleichungen ohne Ungleichungen, Terme, Brüche, Zuordnungen, Wahrscheinlichkeit) */
-const COURSE = {"key": "k8k4", "kurs": "08C-2026", "klasse": "08C", "schuljahr": "2026/27", "titel": "Lernplattform Klasse 8", "untertitel": "Kapitel 4: Konstruktionen im Dreieck", "kapitelKurz": "Kapitel 4", "slots": [{"dow": 2, "at": "08:00", "label": "Di 1./2. Std."}, {"dow": 3, "at": "09:50", "label": "Mi 3./4. Std."}], "start": "2026-12-01", "storeKey": "lp8k4.demo.v1", "topics": {"bruch": "Brüche", "zuordnung": "Dreisatz/Zuordnungen", "terme": "Terme", "gleichung": "Gleichungen", "wkeit": "Wahrscheinlichkeit"}, "brand": "Lernplattform 8 · Kap. 4"};
+const COURSE = {"key": "k8", "kurs": "08C-2026", "klasse": "08C", "schuljahr": "2026/27", "titel": "Lernplattform Klasse 8", "slots": [{"dow": 2, "at": "08:00", "label": "Di 1./2. Std."}, {"dow": 3, "at": "09:50", "label": "Mi 3./4. Std."}], "start": "2026-12-01", "storeKey": "lp8.demo.v2", "topics": {"bruch": "Brüche", "zuordnung": "Dreisatz/Zuordnungen", "terme": "Terme", "gleichung": "Gleichungen", "wkeit": "Wahrscheinlichkeit"}, "brand": "Lernplattform 8", "einheiten": ["k8k4", "k8k5"], "start_status": {"k8k4": "aktiv", "k8k5": "vorbereitet"}};
 const POOL = [{"id":"bru01","t":"bruch","l":1,"mini":1,"q":"Berechne und kürze vollständig: {3/4} − {5/6}","a":"-1/12","red":1,"h":"Der Hauptnenner von 4 und 6 ist 12.","s":["{3/4} = {9/12} und {5/6} = {10/12}","{9/12} − {10/12} = −{1/12}"]},{"id":"bru02","t":"bruch","l":1,"mini":1,"q":"Berechne und kürze vollständig: {4/9} · {3/8}","a":"1/6","red":1,"h":"Vor dem Multiplizieren über Kreuz kürzen: 4 mit 8 und 3 mit 9.","s":["{4 · 3/9 · 8} = {1 · 1/3 · 2}","= {1/6}"]},{"id":"bru03","t":"bruch","l":1,"mini":1,"q":"Berechne und kürze vollständig: {5/6} : {10/3}","a":"1/4","red":1,"h":"Mit dem Kehrwert multiplizieren: {5/6} · {3/10}.","s":["{5/6} · {3/10}","Kürzen: 5 mit 10 und 3 mit 6 ergibt {1 · 1/2 · 2} = {1/4}"]},{"id":"bru04","t":"bruch","l":1,"q":"Berechne: {2/3} + {3/5}","a":"19/15","red":1,"h":"Hauptnenner 15.","s":["{10/15} + {9/15} = {19/15}"]},{"id":"bru05","t":"bruch","l":1,"q":"Berechne: −{1/2} + {3/8}","a":"-1/8","red":1,"h":"Erweitere {1/2} auf Achtel.","s":["−{4/8} + {3/8} = −{1/8}"]},{"id":"bru06","t":"bruch","l":1,"q":"Berechne: 0,4 · 0,25","a":"0,1","h":"0,25 ist ein Viertel.","s":["0,25 = {1/4}","0,4 : 4 = 0,1"]},{"id":"bru07","t":"bruch","l":2,"q":"Berechne und kürze vollständig: {7/12} − {3/4} + {1/3}","a":"1/6","red":1,"h":"Alle drei Brüche auf Zwölftel bringen.","s":["{7/12} − {9/12} + {4/12} = {2/12}","= {1/6}"]},{"id":"bru08","t":"bruch","l":2,"q":"Berechne: {2/5} + {3/5} · {1/2}","a":"7/10","red":1,"h":"Punkt vor Strich.","s":["{3/5} · {1/2} = {3/10}","{4/10} + {3/10} = {7/10}"]},{"id":"bru09","t":"bruch","l":2,"q":"Berechne und kürze vollständig: (−{3/4}) : {9/8}","a":"-2/3","red":1,"h":"Mit dem Kehrwert {8/9} multiplizieren. Das Ergebnis ist negativ.","s":["−{3/4} · {8/9} = −{3 · 8/4 · 9}","Kürzen: −{1 · 2/1 · 3} = −{2/3}"]},{"id":"bru10","t":"bruch","l":2,"q":"Berechne: 1,5 − {3/4} · 4","a":"-1,5","h":"Erst die Multiplikation: {3/4} · 4 = 3.","s":["{3/4} · 4 = 3","1,5 − 3 = −1,5"]},{"id":"bru11","t":"bruch","l":2,"q":"Berechne: ({1/2} − {2/3}) · 6","a":"-1","h":"Die Klammer zuerst: {3/6} − {4/6}.","s":["{3/6} − {4/6} = −{1/6}","−{1/6} · 6 = −1"]},{"id":"bru12","t":"bruch","l":3,"q":"Berechne und kürze vollständig: ({3/4} − {1/3}) : ({1/2} + {1/3})","a":"1/2","red":1,"h":"Beide Klammern einzeln ausrechnen: {5/12} und {5/6}.","s":["{3/4} − {1/3} = {9/12} − {4/12} = {5/12}","{1/2} + {1/3} = {5/6}","{5/12} : {5/6} = {5/12} · {6/5} = {1/2}"]},{"id":"bru13","t":"bruch","l":3,"q":"Welche Zahl musst du zu {5/8} addieren, um −{1/4} zu erhalten?","a":"-7/8","red":1,"h":"Gesucht ist −{1/4} − {5/8}.","s":["x = −{1/4} − {5/8}","= −{2/8} − {5/8} = −{7/8}"]},{"id":"bru14","t":"bruch","l":2,"q":"Welche Zahl ist am größten?","mc":["{3/5}","0,58","{7/12}","{5/9}"],"c":0,"h":"Wandle alle Zahlen in Dezimalzahlen um.","s":["{3/5} = 0,6","{7/12} ≈ 0,583 und {5/9} ≈ 0,556","0,6 ist am größten."]},{"id":"bru15","t":"bruch","l":2,"q":"Berechne: 2{1/2} · 1{1/5}","a":"3","h":"Gemischte Zahlen zuerst in Brüche umwandeln: {5/2} und {6/5}.","s":["{5/2} · {6/5} = {30/10}","= 3"]},{"id":"zuo01","t":"zuordnung","l":1,"mini":1,"q":"6 Hefte kosten 4,50 €. Wie viel kosten 10 Hefte?","a":"7,5","u":"€","h":"Rechne erst den Preis für 2 Hefte aus.","s":["2 Hefte ≙ 1,50 €","10 Hefte ≙ 7,50 €"]},{"id":"zuo02","t":"zuordnung","l":1,"mini":1,"q":"4 Pumpen füllen ein Becken in 9 Stunden. Wie lange brauchen 6 gleiche Pumpen?","a":"6","u":"h","h":"Mehr Pumpen, weniger Zeit: Das Produkt bleibt gleich.","s":["4 · 9 = 36 Pumpenstunden","36 : 6 = 6 Stunden"]},{"id":"zuo03","t":"zuordnung","l":1,"mini":1,"q":"Ein Display hat das Seitenverhältnis 16 : 9. Die lange Seite hat 1280 Pixel. Wie viele Pixel hat die kurze Seite?","a":"720","u":"Pixel","h":"16 Teile entsprechen 1280 Pixeln.","s":["1 Teil ≙ 1280 : 16 = 80 Pixel","9 Teile ≙ 720 Pixel"]},{"id":"zuo04","t":"zuordnung","l":1,"q":"Kürze das Verhältnis 360 : 480 vollständig.","f":[{"l":"","a":"3","u":":"},{"l":"","a":"4"}],"h":"Beide Zahlen sind durch 120 teilbar.","s":["360 : 120 = 3 und 480 : 120 = 4","360 : 480 = 3 : 4"]},{"id":"zuo05","t":"zuordnung","l":1,"q":"Bei einer proportionalen Zuordnung gehört zu x = 3 der Wert y = 7,5. Welcher Wert gehört zu x = 8?","a":"20","h":"Zu x = 1 gehört y = 2,5.","s":["7,5 : 3 = 2,5","8 · 2,5 = 20"]},{"id":"zuo06","t":"zuordnung","l":2,"q":"Ein Futtervorrat reicht für 12 Tiere 15 Tage. Wie lange reicht er für 20 Tiere?","a":"9","u":"Tage","h":"Das Produkt aus Tieren und Tagen bleibt gleich.","s":["12 · 15 = 180 Tagesrationen","180 : 20 = 9 Tage"]},{"id":"zuo07","t":"zuordnung","l":2,"q":"Lea fährt mit dem Rad 12 km in 40 Minuten. Berechne ihre Durchschnittsgeschwindigkeit.","a":"18","u":"km/h","h":"Rechne auf 60 Minuten hoch: erst auf 20 Minuten.","s":["40 min ≙ 12 km","20 min ≙ 6 km","60 min ≙ 18 km, also 18 km/h"]},{"id":"zuo08","t":"zuordnung","l":2,"q":"Lea fährt 12 km mit 18 km/h zur Oma. Zurück fährt sie mit {2/3} dieser Geschwindigkeit. Wie viele Minuten braucht sie für den Rückweg?","a":"60","u":"min","h":"{2/3} von 18 km/h sind 12 km/h.","s":["{2/3} · 18 km/h = 12 km/h","12 km mit 12 km/h dauern 1 h = 60 min"]},{"id":"zuo09","t":"zuordnung","l":2,"q":"In einer Woche hat eine Klasse 32 Unterrichtsstunden zu je 45 Minuten. Die Stunden sollen auf 60 Minuten verlängert werden, die gesamte Unterrichtszeit bleibt gleich. Wie viele Stunden hat die Klasse dann pro Woche?","a":"24","h":"Berechne zuerst die gesamte Unterrichtszeit in Minuten.","s":["32 · 45 min = 1440 min","1440 min : 60 min = 24 Stunden"]},{"id":"zuo10","t":"zuordnung","l":2,"q":"Für eine Schorle werden Saft und Wasser im Verhältnis 2 : 3 gemischt. Wie viele Milliliter Saft sind in 1,5 Litern Schorle?","a":"600","u":"ml","h":"2 + 3 = 5 Teile entsprechen 1500 ml.","s":["1 Teil ≙ 1500 ml : 5 = 300 ml","2 Teile Saft ≙ 600 ml"]},{"id":"zuo11","t":"zuordnung","l":3,"q":"5 Maler streichen eine Halle in 12 Tagen. Nach 4 Tagen wird ein Maler krank. Wie viele Tage brauchen die übrigen 4 Maler noch für den Rest?","a":"10","u":"Tage","h":"Nach 4 Tagen fehlt noch die Arbeit von 5 Malern für 8 Tage.","s":["Restarbeit: 5 · 8 = 40 Malertage","40 : 4 = 10 Tage"]},{"id":"zuo12","t":"zuordnung","l":3,"q":"Zwei Zahlen stehen im Verhältnis 3 : 5 und haben die Summe 96. Wie groß ist die größere Zahl?","a":"60","h":"3 + 5 = 8 Teile entsprechen 96.","s":["1 Teil ≙ 96 : 8 = 12","5 Teile ≙ 60"]},{"id":"zuo13","t":"zuordnung","l":1,"q":"Welche Zuordnung ist antiproportional?","mc":["Anzahl der Brötchen → Preis","Geschwindigkeit → Fahrzeit für eine feste Strecke","Alter eines Kindes → Körpergröße","Seitenlänge eines Quadrats → Umfang"],"c":1,"h":"Gesucht ist „je mehr, desto weniger“ mit gleichbleibendem Produkt.","s":["Doppelte Geschwindigkeit bedeutet halbe Fahrzeit.","Geschwindigkeit mal Zeit ergibt immer dieselbe Strecke."]},{"id":"zuo14","t":"zuordnung","l":2,"q":"Auf einer Karte im Maßstab 1 : 25 000 ist ein Wanderweg 6 cm lang. Wie lang ist der Weg in Wirklichkeit?","a":"1,5","u":"km","h":"1 cm auf der Karte sind 25 000 cm = 250 m in Wirklichkeit.","s":["6 · 25 000 cm = 150 000 cm","= 1500 m = 1,5 km"]},{"id":"ter01","t":"terme","l":1,"mini":1,"q":"Berechne den Wert des Terms 3x − 2y für x = 4 und y = −5.","a":"22","h":"Setze −5 in Klammern ein: −2 · (−5) = +10.","s":["3 · 4 − 2 · (−5)","= 12 + 10 = 22"]},{"id":"ter02","t":"terme","l":1,"mini":1,"q":"Vereinfache: 5a − 3b + 2a + 7b","f":[{"l":"=","a":"7","u":"· a +"},{"l":"","a":"4","u":"· b"}],"h":"Fasse die a-Terme und die b-Terme getrennt zusammen.","s":["5a + 2a = 7a","−3b + 7b = 4b","= 7a + 4b"]},{"id":"ter03","t":"terme","l":1,"mini":1,"q":"Der Term 3x + y hat den Wert 10. Es ist y = −5. Bestimme x.","a":"5","h":"3x − 5 = 10","s":["3x + (−5) = 10","3x = 15","x = 5"]},{"id":"ter04","t":"terme","l":1,"q":"Vereinfache: 4(2x − 3) − 5x. Trage die Zahlen ein (negative Zahlen mit Minuszeichen).","f":[{"l":"=","a":"3","u":"· x +"},{"l":"(","a":"-12","u":")"}],"h":"Erst ausmultiplizieren: 8x − 12.","s":["8x − 12 − 5x","= 3x − 12"]},{"id":"ter05","t":"terme","l":2,"q":"Vereinfache: −(3a − 5) + 2(a + 4). Trage die Zahlen ein (negative Zahlen mit Minuszeichen).","f":[{"l":"=","a":"-1","u":"· a +"},{"l":"","a":"13"}],"h":"Minusklammer: −3a + 5.","s":["−3a + 5 + 2a + 8","= −a + 13"]},{"id":"ter06","t":"terme","l":2,"q":"Ein Rechteck hat die Seitenlängen x und x + 3. Gib einen vereinfachten Term für den Umfang an.","f":[{"l":"u =","a":"4","u":"· x +"},{"l":"","a":"6"}],"h":"Umfang: zweimal die eine Seite plus zweimal die andere.","s":["u = 2 · x + 2 · (x + 3)","= 2x + 2x + 6 = 4x + 6"]},{"id":"ter07","t":"terme","l":2,"q":"Zahlenrätsel: Denke dir eine Zahl, multipliziere sie mit 4, addiere 10 und halbiere das Ergebnis. Welches Ergebnis erhältst du für die Startzahl 7?","a":"19","h":"Schritt für Schritt: 7 · 4, dann + 10, dann halbieren.","s":["7 · 4 = 28","28 + 10 = 38","38 : 2 = 19"]},{"id":"ter08","t":"terme","l":2,"q":"Zahlenrätsel: Denke dir eine Zahl, multipliziere sie mit 4, addiere 10 und halbiere das Ergebnis. Stelle einen Term für die Startzahl x auf und vereinfache ihn.","f":[{"l":"=","a":"2","u":"· x +"},{"l":"","a":"5"}],"h":"Term: (4x + 10) : 2. Jeden Summanden halbieren.","s":["(4x + 10) : 2","= 2x + 5"]},{"id":"ter09","t":"terme","l":3,"q":"Zahlenrätsel: Denke dir eine Zahl, multipliziere sie mit 4, addiere 10 und halbiere das Ergebnis. Das Ergebnis ist 31. Wie lautet die Startzahl?","a":"13","h":"Der vereinfachte Term ist 2x + 5.","s":["2x + 5 = 31","2x = 26","x = 13"]},{"id":"ter10","t":"terme","l":3,"q":"Zahlenrätsel: Denke dir eine Zahl, multipliziere sie mit 4, addiere 10 und halbiere das Ergebnis. Bei welcher Startzahl ist das Ergebnis genauso groß wie die Startzahl?","a":"-5","h":"Setze den Term 2x + 5 gleich x.","s":["2x + 5 = x","x + 5 = 0","x = −5"]},{"id":"ter11","t":"terme","l":3,"q":"Zahlenrätsel: Denke dir eine Zahl, multipliziere sie mit 4, addiere 10 und halbiere das Ergebnis. Warum kann das Ergebnis für eine ganze Startzahl niemals 30 sein?","mc":["2x ist immer gerade, also ist 2x + 5 immer ungerade.","Das Ergebnis ist immer kleiner als 30.","Das Ergebnis ist immer durch 5 teilbar, 30 aber nicht.","Beim Halbieren entsteht immer eine Kommazahl."],"c":0,"h":"Untersuche den vereinfachten Term 2x + 5.","s":["Der Term ist 2x + 5.","2x ist gerade, gerade plus 5 ist ungerade.","30 ist gerade und kann deshalb nicht herauskommen."]},{"id":"ter12","t":"terme","l":2,"q":"Vereinfache: x(x + 4) − x^2 + 3x","f":[{"l":"=","a":"7","u":"· x"}],"h":"x · (x + 4) = x^2 + 4x.","s":["x^2 + 4x − x^2 + 3x","= 7x"]},{"id":"ter13","t":"terme","l":2,"q":"Mit der Formel F = 1,8 · C + 32 rechnet man Grad Celsius (C) in Grad Fahrenheit (F) um. Wie viel Grad Fahrenheit sind 25 °C?","a":"77","u":"°F","h":"1,8 · 25 = 45","s":["F = 1,8 · 25 + 32","= 45 + 32 = 77"]},{"id":"ter14","t":"terme","l":3,"q":"Mit der Formel F = 1,8 · C + 32 rechnet man Grad Celsius (C) in Grad Fahrenheit (F) um. Wie viel Grad Celsius sind 50 °F?","a":"10","u":"°C","h":"Setze F = 50 ein und löse nach C auf.","s":["50 = 1,8 · C + 32","18 = 1,8 · C","C = 10"]},{"id":"ter15","t":"terme","l":3,"q":"Aus Streichhölzern wird eine Kette aus Quadraten gelegt: 1 Quadrat braucht 4 Hölzer, 2 Quadrate brauchen 7 Hölzer, 3 Quadrate brauchen 10 Hölzer. a) Wie viele Hölzer braucht man für 20 Quadrate? b) Wie viele Quadrate kann man mit genau 100 Hölzern legen?","f":[{"l":"a)","a":"61"},{"l":"b)","a":"33"}],"h":"Jedes weitere Quadrat braucht 3 Hölzer: Der Term ist 3n + 1.","s":["Term für n Quadrate: 3n + 1","a) 3 · 20 + 1 = 61","b) 3n + 1 = 100, also n = 33"]},{"id":"ter16","t":"terme","l":2,"fig":"<svg class=\"fig\" viewBox=\"0 0 280 190\" style=\"max-width:350px\" role=\"img\" aria-label=\"Abbildung, nicht maßstabsgetreu\"><rect class=\"shape tint\" x=\"30\" y=\"20\" width=\"200\" height=\"150\"/><rect class=\"shape blank\" x=\"80\" y=\"45\" width=\"100\" height=\"100\"/><text x=\"130\" y=\"181\" class=\"lab\" text-anchor=\"middle\" dominant-baseline=\"central\">4x</text><text x=\"246\" y=\"95\" class=\"lab\" text-anchor=\"middle\" dominant-baseline=\"central\">3x</text><text x=\"130\" y=\"95\" class=\"lab\" text-anchor=\"middle\" dominant-baseline=\"central\">2x</text></svg>","q":"Aus einem Rechteck mit den Seitenlängen 4x und 3x wird ein Quadrat mit der Seitenlänge 2x ausgeschnitten. a) Gib einen vereinfachten Term für die gefärbte Fläche an. b) Welcher Anteil des ganzen Rechtecks wurde ausgeschnitten?","f":[{"l":"a) A =","a":"8","u":"· x²"},{"l":"b)","a":"1/3","red":1}],"h":"Rechteck: 4x · 3x = 12x². Quadrat: 2x · 2x = 4x².","s":["a) 12x² − 4x² = 8x²","b) {4x²/12x²} = {1/3}"]},{"id":"gle01","t":"gleichung","l":1,"mini":1,"q":"Löse die Gleichung: 5x − 7 = 3x + 9","a":"8","pre":"x =","h":"Bringe die x-Terme nach links: | − 3x.","s":["2x − 7 = 9","2x = 16","x = 8"]},{"id":"gle02","t":"gleichung","l":1,"mini":1,"q":"Löse die Gleichung: 3(x − 4) = 2x + 5","a":"17","pre":"x =","h":"Klammer auflösen: 3x − 12.","s":["3x − 12 = 2x + 5","x − 12 = 5","x = 17"]},{"id":"gle03","t":"gleichung","l":1,"mini":1,"q":"Gib die Lösungsmenge an: (x − 3)(x + 5) = 0","set":"-5;3","h":"Ein Produkt ist 0, wenn einer der Faktoren 0 ist.","s":["x − 3 = 0 ergibt x = 3","x + 5 = 0 ergibt x = −5","L = {−5; 3}"]},{"id":"gle04","t":"gleichung","l":1,"q":"Löse die Gleichung: 7x + 12 = 2x − 13","a":"-5","pre":"x =","h":"| − 2x und dann | − 12.","s":["5x + 12 = −13","5x = −25","x = −5"]},{"id":"gle05","t":"gleichung","l":2,"q":"Löse die Gleichung: 4(2x + 1) − 3(x − 2) = 25","a":"3","pre":"x =","h":"Achtung bei −3 · (−2) = +6.","s":["8x + 4 − 3x + 6 = 25","5x + 10 = 25","x = 3"]},{"id":"gle06","t":"gleichung","l":2,"q":"Löse die Gleichung: 10 − (3x − 4) = 2(x + 2)","a":"2","pre":"x =","h":"Minusklammer: 10 − 3x + 4.","s":["14 − 3x = 2x + 4","10 = 5x","x = 2"]},{"id":"gle08","t":"gleichung","l":2,"q":"Gib die Lösungsmenge an: x^2 = 49","set":"-7;7","h":"Es gibt zwei Lösungen.","s":["7 · 7 = 49 und (−7) · (−7) = 49","L = {−7; 7}"]},{"id":"gle11","t":"gleichung","l":3,"q":"Löse die Gleichung: (x + 2)^2 = x^2 + 20","a":"4","pre":"x =","h":"(x + 2)^2 = (x + 2)(x + 2) = x^2 + 4x + 4. Das x^2 fällt auf beiden Seiten weg.","s":["x^2 + 4x + 4 = x^2 + 20","4x + 4 = 20","x = 4"]},{"id":"gle12","t":"gleichung","l":3,"q":"Gib die Lösungsmenge an: x(x − 6) = 0","set":"0;6","h":"Auch x allein ist ein Faktor.","s":["x = 0 oder x − 6 = 0","L = {0; 6}"]},{"id":"gle13","t":"gleichung","l":3,"q":"Gib die Lösungsmenge an: (2x − 8)(x + 1) = 0","set":"-1;4","h":"Setze jeden Faktor einzeln gleich 0.","s":["2x − 8 = 0 ergibt x = 4","x + 1 = 0 ergibt x = −1","L = {−1; 4}"]},{"id":"gle14","t":"gleichung","l":3,"q":"Gib die Lösungsmenge an: x^2 − 5 = 20","set":"-5;5","h":"Erst | + 5.","s":["x^2 = 25","L = {−5; 5}"]},{"id":"gle15","t":"gleichung","l":2,"q":"Drei aufeinanderfolgende ganze Zahlen haben die Summe 87. Wie heißt die kleinste der drei Zahlen?","a":"28","h":"Nenne die Zahlen x, x + 1 und x + 2.","s":["x + (x + 1) + (x + 2) = 87","3x + 3 = 87","x = 28"]},{"id":"wke01","t":"wkeit","l":1,"mini":1,"q":"Ein Würfel wird einmal geworfen. Wie groß ist die Wahrscheinlichkeit für eine Zahl größer als 4? Kürze vollständig.","a":"1/3","red":1,"h":"Günstig sind die 5 und die 6.","s":["2 günstige von 6 Ergebnissen","{2/6} = {1/3}"]},{"id":"wke02","t":"wkeit","l":1,"mini":1,"q":"In einer Urne liegen 3 rote und 2 blaue Kugeln. Es wird zweimal mit Zurücklegen gezogen. Wie groß ist die Wahrscheinlichkeit für zwei rote Kugeln?","a":"9/25","h":"Bei jedem Zug ist P(rot) = {3/5}.","s":["{3/5} · {3/5}","= {9/25}"]},{"id":"wke03","t":"wkeit","l":1,"mini":1,"q":"In einer Urne liegen 3 rote und 2 blaue Kugeln. Es wird zweimal ohne Zurücklegen gezogen. Wie groß ist die Wahrscheinlichkeit für zwei rote Kugeln?","a":"3/10","h":"Beim zweiten Zug sind nur noch 2 rote unter 4 Kugeln.","s":["{3/5} · {2/4}","= {6/20} = {3/10}"]},{"id":"wke04","t":"wkeit","l":1,"fig":"<svg class=\"fig\" viewBox=\"0 0 170 166\" style=\"max-width:212.5px\" role=\"img\" aria-label=\"Abbildung, nicht maßstabsgetreu\"><path class=\"shape fa\" d=\"M85 92L85 26A66 66 0 0 1 131.7 45.3Z\"/><text x=\"100.7\" y=\"54.2\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">★</text><path class=\"shape \" d=\"M85 92L131.7 45.3A66 66 0 0 1 151 92Z\"/><text x=\"122.8\" y=\"76.3\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\"></text><path class=\"shape \" d=\"M85 92L151 92A66 66 0 0 1 131.7 138.7Z\"/><text x=\"122.8\" y=\"107.7\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\"></text><path class=\"shape fa\" d=\"M85 92L131.7 138.7A66 66 0 0 1 85 158Z\"/><text x=\"100.7\" y=\"129.8\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">★</text><path class=\"shape \" d=\"M85 92L85 158A66 66 0 0 1 38.3 138.7Z\"/><text x=\"69.3\" y=\"129.8\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\"></text><path class=\"shape \" d=\"M85 92L38.3 138.7A66 66 0 0 1 19 92Z\"/><text x=\"47.2\" y=\"107.7\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\"></text><path class=\"shape fa\" d=\"M85 92L19 92A66 66 0 0 1 38.3 45.3Z\"/><text x=\"47.2\" y=\"76.3\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">★</text><path class=\"shape \" d=\"M85 92L38.3 45.3A66 66 0 0 1 85 26Z\"/><text x=\"69.3\" y=\"54.2\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\"></text><polygon class=\"pointer\" points=\"77,8 93,8 85,26\"/></svg>","q":"Das Glücksrad hat 8 gleich große Felder. Die Felder mit Stern sind Gewinnfelder. Wie groß ist die Wahrscheinlichkeit für einen Gewinn?","a":"3/8","h":"Zähle die Felder mit Stern.","s":["3 Gewinnfelder von 8 Feldern","P(Gewinn) = {3/8}"]},{"id":"wke05","t":"wkeit","l":2,"q":"In einer Tüte sind 4 Erdbeer- und 6 Zitronenbonbons. Du nimmst zwei Bonbons nacheinander heraus. Wie groß ist die Wahrscheinlichkeit für zwei verschiedene Sorten?","a":"8/15","h":"Zwei Pfade: erst Erdbeer, dann Zitrone – und umgekehrt.","s":["P(E, Z) = {4/10} · {6/9} = {24/90}","P(Z, E) = {6/10} · {4/9} = {24/90}","{48/90} = {8/15}"]},{"id":"wke06","t":"wkeit","l":2,"fig":"<svg class=\"fig\" viewBox=\"0 0 180 126\" style=\"max-width:225px\" role=\"img\" aria-label=\"Abbildung, nicht maßstabsgetreu\"><rect class=\"shape\" x=\"20\" y=\"44\" width=\"34\" height=\"34\"/><text x=\"37\" y=\"61\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">1</text><rect class=\"shape\" x=\"54\" y=\"44\" width=\"34\" height=\"34\"/><text x=\"71\" y=\"61\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">2</text><rect class=\"shape\" x=\"88\" y=\"44\" width=\"34\" height=\"34\"/><text x=\"105\" y=\"61\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">1</text><rect class=\"shape\" x=\"122\" y=\"44\" width=\"34\" height=\"34\"/><text x=\"139\" y=\"61\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">2</text><rect class=\"shape\" x=\"54\" y=\"10\" width=\"34\" height=\"34\"/><text x=\"71\" y=\"27\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">3</text><rect class=\"shape\" x=\"54\" y=\"78\" width=\"34\" height=\"34\"/><text x=\"71\" y=\"95\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">2</text></svg>","q":"Aus dem Netz wird ein Würfel gefaltet. Er wird zweimal geworfen. Wie groß ist die Wahrscheinlichkeit für die Augensumme 4?","a":"13/36","h":"Der Würfel hat zweimal die 1, dreimal die 2 und einmal die 3. Summe 4 entsteht durch (1, 3), (3, 1) und (2, 2).","s":["P(1, 3) = {2/6} · {1/6} = {2/36}, P(3, 1) = {2/36}","P(2, 2) = {3/6} · {3/6} = {9/36}","{2/36} + {2/36} + {9/36} = {13/36}"]},{"id":"wke07","t":"wkeit","l":2,"q":"Eine Münze wird dreimal geworfen. Wie groß ist die Wahrscheinlichkeit für mindestens einmal Kopf?","a":"7/8","h":"Gegenereignis: dreimal Zahl.","s":["P(dreimal Zahl) = {1/2} · {1/2} · {1/2} = {1/8}","1 − {1/8} = {7/8}"]},{"id":"wke08","t":"wkeit","l":2,"q":"Ein Würfel wird zweimal geworfen. a) Wie groß ist die Wahrscheinlichkeit für keine Sechs? b) Wie groß ist die Wahrscheinlichkeit für mindestens eine Sechs?","f":[{"l":"a)","a":"25/36"},{"l":"b)","a":"11/36"}],"h":"P(keine Sechs) bei einem Wurf ist {5/6}. b) ist das Gegenereignis von a).","s":["a) {5/6} · {5/6} = {25/36}","b) 1 − {25/36} = {11/36}"]},{"id":"wke09","t":"wkeit","l":2,"fig":"<svg class=\"fig\" viewBox=\"0 0 170 166\" style=\"max-width:212.5px\" role=\"img\" aria-label=\"Abbildung, nicht maßstabsgetreu\"><path class=\"shape \" d=\"M85 92L85 26A66 66 0 0 1 151 92Z\"/><text x=\"113.9\" y=\"63.1\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">1</text><path class=\"shape \" d=\"M85 92L151 92A66 66 0 0 1 85 158Z\"/><text x=\"113.9\" y=\"120.9\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">2</text><path class=\"shape \" d=\"M85 92L85 158A66 66 0 0 1 19 92Z\"/><text x=\"56.1\" y=\"120.9\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">3</text><path class=\"shape \" d=\"M85 92L19 92A66 66 0 0 1 85 26Z\"/><text x=\"56.1\" y=\"63.1\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">4</text><polygon class=\"pointer\" points=\"77,8 93,8 85,26\"/></svg>","q":"Das Glücksrad wird zweimal gedreht. Die erste Ziffer ist die Zehnerziffer, die zweite die Einerziffer einer zweistelligen Zahl. a) Wie groß ist die Wahrscheinlichkeit für eine Zahl kleiner als 20? b) Wie groß ist die Wahrscheinlichkeit für die Quersumme 5?","f":[{"l":"a)","a":"1/4"},{"l":"b)","a":"1/4"}],"h":"Es gibt 4 · 4 = 16 gleich wahrscheinliche Zahlen. Zähle die günstigen.","s":["a) 11, 12, 13, 14: {4/16} = {1/4}","b) 14, 23, 32, 41: {4/16} = {1/4}"]},{"id":"wke10","t":"wkeit","l":3,"q":"In einer Urne liegen 3 rote, 2 gelbe und 1 blaue Kugel. Es werden zwei Kugeln ohne Zurücklegen gezogen. Wie groß ist die Wahrscheinlichkeit für zwei Kugeln gleicher Farbe?","a":"4/15","h":"Zwei Pfade: rot–rot und gelb–gelb. Blau–blau ist unmöglich.","s":["P(rot, rot) = {3/6} · {2/5} = {6/30}","P(gelb, gelb) = {2/6} · {1/5} = {2/30}","{8/30} = {4/15}"]},{"id":"wke11","t":"wkeit","l":3,"q":"In einer Schublade liegen einzeln 6 schwarze, 4 weiße und 2 graue Socken. Wie viele Socken muss man im Dunkeln mindestens herausnehmen, um sicher zwei gleichfarbige zu haben?","a":"4","h":"Denke an den ungünstigsten Fall: erst von jeder Farbe eine.","s":["Im ungünstigsten Fall zieht man erst 3 verschiedenfarbige Socken.","Die vierte Socke muss zu einer der drei Farben passen: 4 Socken."]},{"id":"wke12","t":"wkeit","l":3,"fig":"<svg class=\"fig\" viewBox=\"0 0 170 166\" style=\"max-width:212.5px\" role=\"img\" aria-label=\"Abbildung, nicht maßstabsgetreu\"><path class=\"shape \" d=\"M85 92L85 26A66 66 0 0 1 151 92Z\"/><text x=\"113.9\" y=\"63.1\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">1</text><path class=\"shape \" d=\"M85 92L151 92A66 66 0 0 1 85 158Z\"/><text x=\"113.9\" y=\"120.9\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">2</text><path class=\"shape \" d=\"M85 92L85 158A66 66 0 0 1 19 92Z\"/><text x=\"56.1\" y=\"120.9\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">3</text><path class=\"shape \" d=\"M85 92L19 92A66 66 0 0 1 85 26Z\"/><text x=\"56.1\" y=\"63.1\" class=\"name\" text-anchor=\"middle\" dominant-baseline=\"central\">4</text><polygon class=\"pointer\" points=\"77,8 93,8 85,26\"/></svg>","q":"Das Glücksrad wird zweimal gedreht. Wie groß ist die Wahrscheinlichkeit, dass die Summe der beiden Zahlen mindestens 7 beträgt?","a":"3/16","h":"Günstig sind (3, 4), (4, 3) und (4, 4).","s":["16 mögliche Ergebnisse","Günstig: (3, 4), (4, 3), (4, 4)","P = {3/16}"]},{"id":"wke13","t":"wkeit","l":3,"q":"Zwei Würfel werden geworfen. Anna gewinnt bei gerader Augensumme, Ben bei ungerader. Ist das Spiel fair?","mc":["Ja, beide gewinnen mit Wahrscheinlichkeit {1/2}.","Nein, Anna gewinnt häufiger, weil es mehr gerade Summen gibt.","Nein, Ben gewinnt häufiger, weil die 7 am häufigsten fällt.","Das kann man nicht berechnen."],"c":0,"h":"Eine Summe ist ungerade, wenn genau ein Würfel eine ungerade Zahl zeigt.","s":["Ungerade Summe: (gerade, ungerade) oder (ungerade, gerade)","{1/2} · {1/2} + {1/2} · {1/2} = {1/2}","Beide haben die gleiche Chance."]},{"id":"wke14","t":"wkeit","l":2,"q":"In einer Lostrommel liegen 200 Lose: 10 Hauptgewinne, 40 Trostpreise, der Rest sind Nieten. Wie groß ist die Wahrscheinlichkeit, eine Niete zu ziehen? Kürze vollständig.","a":"3/4","red":1,"h":"Berechne zuerst die Anzahl der Nieten.","s":["200 − 10 − 40 = 150 Nieten","{150/200} = {3/4}"]},{"id":"wke15","t":"wkeit","l":3,"q":"In einer Urne liegen 4 rote und einige blaue Kugeln. Die Wahrscheinlichkeit, eine rote Kugel zu ziehen, beträgt {1/3}. Wie viele blaue Kugeln liegen in der Urne?","a":"8","h":"4 rote Kugeln sind ein Drittel aller Kugeln.","s":["4 Kugeln ≙ {1/3}, also insgesamt 12 Kugeln","12 − 4 = 8 blaue Kugeln"]}];
-/* ====================================================================
-   KAPITEL 4 – Konstruktionen im Dreieck (Klasse 8)
-   Kompetenzen K1–K8 nach den Konstruktionsseiten auf harbecke-als.github.io.
-   Minicheck-Aufgaben: SELBST ERSTELLT (nicht aus dem Buch).
-   Pro Kompetenz 8 Aufgaben, je 4 pro Teilfertigkeit (tf 'a' / 'b').
-   Ein Minicheck zieht 2 Aufgaben pro Teilfertigkeit; ein Nachtest bevorzugt
-   Aufgaben, die der Schüler noch nicht gesehen hat.
-   Felder: mc = Antworten, c = Index der richtigen, e = Fehlertyp je falscher
-   Antwort (Index -> Text), a = Zahl, u = Einheit.
-   Aufgaben (BOOK) stammen aus der Selbstlerneinheit in OneNote.
-   ==================================================================== */
-const UNIT = { id: 'k8k4', name: 'Klasse 8 · Kapitel 4: Konstruktionen im Dreieck' };
-
-const COMPS = [
-{ id: 'K1', name: 'Mittelsenkrechte', tf: { a: 'Eigenschaft: gleicher Abstand zu A und B', b: 'Lage und Konstruktion' }, link: 'https://harbecke-als.github.io/kl8-kap4-k1-mittelsenkrechte.html' },
-{ id: 'K2', name: 'Umkreis', tf: { a: 'Umkreismittelpunkt bestimmen', b: 'Lage des Umkreismittelpunkts' }, link: 'https://harbecke-als.github.io/kl8-kap4-k2-umkreis.html' },
-{ id: 'K3', name: 'Winkelhalbierende', tf: { a: 'Eigenschaft: gleicher Abstand zu den Schenkeln', b: 'Winkel halbieren und berechnen' }, link: 'https://harbecke-als.github.io/kl8-kap4-k3-winkelhalbierende.html' },
-{ id: 'K4', name: 'Inkreis', tf: { a: 'Inkreismittelpunkt bestimmen', b: 'Radius und Lage' }, link: 'https://harbecke-als.github.io/kl8-kap4-k4-inkreis.html' },
-{ id: 'K5', name: 'Höhen und Höhenschnittpunkt', tf: { a: 'Höhe als Lot', b: 'Lage des Höhenschnittpunkts' }, link: 'https://harbecke-als.github.io/kl8-kap4-k5-hoehenschnittpunkt-spitz.html' },
-{ id: 'K6', name: 'Seitenhalbierende und Schwerpunkt', tf: { a: 'Seitenhalbierende und Schwerpunkt', b: 'Teilungsverhältnis und Lage' }, link: 'https://harbecke-als.github.io/kl8-kap4-k6-schwerpunkt.html' },
-{ id: 'K7', name: 'Satz des Thales', tf: { a: 'Satz des Thales', b: 'Winkel im Thaleskreis berechnen' }, link: 'https://harbecke-als.github.io/kl8-kap4-k7-thales-dreieck.html' },
-{ id: 'K8', name: 'Kehrsatz des Thales und Tangenten', tf: { a: 'Rechtwinkligkeit prüfen', b: 'Tangenten' }, link: 'https://harbecke-als.github.io/kl8-kap4-k8-tangenten.html' }
-];
-
-const MC = [
-/* K1 Mittelsenkrechte */
-{ id: 'k1a1', k: 'K1', tf: 'a', q: 'Ein Punkt P liegt auf der Mittelsenkrechten der Strecke AB. Was gilt sicher?', mc: ['P ist von A und B gleich weit entfernt.', 'P liegt auf der Strecke AB.', 'P ist der Mittelpunkt von AB.', 'P ist von A doppelt so weit entfernt wie von B.'], c: 0, e: { 1: 'Mittelsenkrechte mit der Strecke AB verwechselt', 2: 'Nur den Mittelpunkt statt aller Punkte der Geraden betrachtet', 3: 'Grundeigenschaft der Mittelsenkrechten nicht bekannt' }, s: ['Jeder Punkt der Mittelsenkrechten ist von A und B gleich weit entfernt.'] },
-{ id: 'k1a2', k: 'K1', tf: 'a', q: 'P liegt auf der Mittelsenkrechten von AB. Es ist PA = 5,2 cm. Wie lang ist PB?', a: '5,2', u: 'cm', s: ['Punkte auf der Mittelsenkrechten sind von A und B gleich weit entfernt: PB = PA = 5,2 cm.'] },
-{ id: 'k1a3', k: 'K1', tf: 'a', q: 'Die Punkte P und Q sind jeweils von A und B gleich weit entfernt. Wo liegen P und Q?', mc: ['Auf der Mittelsenkrechten von AB', 'Auf der Strecke AB', 'Auf einem Kreis um A', 'Auf einer Parallelen zu AB'], c: 0, e: { 1: 'Mittelsenkrechte mit der Strecke AB verwechselt', 2: 'Nur den Abstand zu einem Punkt betrachtet', 3: 'Parallel statt senkrecht' }, s: ['Alle Punkte mit gleichem Abstand zu A und B bilden die Mittelsenkrechte von AB.'] },
-{ id: 'k1a4', k: 'K1', tf: 'a', q: 'P liegt auf der Mittelsenkrechten von AB. Es ist PA = 3 · x und PB = 12 cm. Bestimme x (in cm).', a: '4', s: ['PA = PB, also 3 · x = 12.', 'x = 4'] },
-{ id: 'k1b1', k: 'K1', tf: 'b', q: 'Welche Aussage über die Mittelsenkrechte von AB ist richtig?', mc: ['Sie steht senkrecht auf AB und geht durch den Mittelpunkt von AB.', 'Sie geht durch A und steht senkrecht auf AB.', 'Sie halbiert den Winkel bei A.', 'Sie verläuft parallel zu AB durch den Mittelpunkt.'], c: 0, e: { 1: 'Lot in A statt Senkrechte durch den Mittelpunkt', 2: 'Mittelsenkrechte mit Winkelhalbierender verwechselt', 3: 'Parallel statt senkrecht' }, s: ['„Mittel“: durch den Mittelpunkt von AB. „Senkrechte“: im rechten Winkel zu AB.'] },
-{ id: 'k1b2', k: 'K1', tf: 'b', q: 'Du schlägst um A und um B Kreisbögen, um die Mittelsenkrechte zu konstruieren. Was muss für die Radien gelten?', mc: ['Beide Radien gleich und größer als die halbe Strecke AB', 'Beide Radien gleich und kleiner als die halbe Strecke AB', 'Die Radien dürfen verschieden groß sein.', 'Beide Radien genau halb so lang wie AB'], c: 0, e: { 1: 'Bögen schneiden sich bei zu kleinem Radius nicht', 2: 'Gleiche Radien sind nötig, sonst liegen die Schnittpunkte nicht auf der Mittelsenkrechten', 3: 'Bögen berühren sich dann nur in einem Punkt' }, s: ['Gleich große Radien, die größer als die halbe Strecke sind, liefern zwei Schnittpunkte. Ihre Verbindung ist die Mittelsenkrechte.'] },
-{ id: 'k1b3', k: 'K1', tf: 'b', q: 'Die Mittelsenkrechte schneidet die Strecke AB im Punkt M. Wie groß ist der Winkel zwischen AB und der Mittelsenkrechten?', a: '90', u: '°', s: ['Die Mittelsenkrechte steht senkrecht auf AB: 90°.'] },
-{ id: 'k1b4', k: 'K1', tf: 'b', q: 'AB ist 8 cm lang. Die Mittelsenkrechte schneidet AB im Punkt M. Wie lang ist AM?', a: '4', u: 'cm', s: ['M ist der Mittelpunkt von AB: AM = 8 cm : 2 = 4 cm.'] },
-
-/* K2 Umkreis */
-{ id: 'k2a1', k: 'K2', tf: 'a', q: 'Der Mittelpunkt des Umkreises eines Dreiecks ist der Schnittpunkt der …', mc: ['Mittelsenkrechten', 'Winkelhalbierenden', 'Höhen', 'Seitenhalbierenden'], c: 0, e: { 1: 'Umkreis mit Inkreis verwechselt', 2: 'Umkreismittelpunkt mit Höhenschnittpunkt verwechselt', 3: 'Umkreismittelpunkt mit Schwerpunkt verwechselt' }, s: ['Der Umkreismittelpunkt muss von allen Ecken gleich weit entfernt sein. Das leisten die Mittelsenkrechten.'] },
-{ id: 'k2a2', k: 'K2', tf: 'a', q: 'Der Umkreis eines Dreiecks ABC hat den Radius 4 cm. Wie weit ist der Umkreismittelpunkt von der Ecke C entfernt?', a: '4', u: 'cm', s: ['Alle Ecken liegen auf dem Umkreis, also ist jede Ecke 4 cm vom Mittelpunkt entfernt.'] },
-{ id: 'k2a3', k: 'K2', tf: 'a', q: 'Warum ist der Schnittpunkt der Mittelsenkrechten der Mittelpunkt des Umkreises?', mc: ['Er ist von allen drei Ecken gleich weit entfernt.', 'Er ist von allen drei Seiten gleich weit entfernt.', 'Er halbiert alle drei Seiten.', 'Er liegt immer im Inneren des Dreiecks.'], c: 0, e: { 1: 'Umkreis mit Inkreis verwechselt (Abstand zu den Seiten)', 2: 'Seitenmitten mit Mittelsenkrechten verwechselt', 3: 'Lage beim stumpfwinkligen Dreieck nicht beachtet' }, s: ['Jede Mittelsenkrechte enthält die Punkte mit gleichem Abstand zu zwei Ecken. Der Schnittpunkt hat damit gleichen Abstand zu allen drei Ecken.'] },
-{ id: 'k2a4', k: 'K2', tf: 'a', q: 'Wie viele Mittelsenkrechten musst du mindestens konstruieren, um den Umkreismittelpunkt zu finden?', a: '2', s: ['Zwei Mittelsenkrechten schneiden sich bereits im Umkreismittelpunkt. Die dritte geht automatisch auch hindurch.'] },
-{ id: 'k2b1', k: 'K2', tf: 'b', q: 'Das Dreieck ABC hat einen stumpfen Winkel. Wo liegt der Umkreismittelpunkt?', mc: ['Außerhalb des Dreiecks', 'Innerhalb des Dreiecks', 'Auf der längsten Seite', 'In der Ecke mit dem stumpfen Winkel'], c: 0, e: { 1: 'Lage hängt von der Dreiecksform ab', 2: 'Sonderfall rechtwinkliges Dreieck übertragen', 3: 'Lage des Umkreismittelpunkts nicht bekannt' }, s: ['Spitzwinklig: innen. Rechtwinklig: Mitte der Hypotenuse. Stumpfwinklig: außen.'] },
-{ id: 'k2b2', k: 'K2', tf: 'b', q: 'Das Dreieck ABC ist rechtwinklig mit dem rechten Winkel bei C. Wo liegt der Umkreismittelpunkt?', mc: ['Im Mittelpunkt der Seite AB', 'Im Punkt C', 'Außerhalb des Dreiecks', 'Im Mittelpunkt der Seite AC'], c: 0, e: { 1: 'Umkreismittelpunkt mit Höhenschnittpunkt verwechselt', 2: 'Lage beim rechtwinkligen Dreieck nicht bekannt', 3: 'Falsche Seite: Die Hypotenuse liegt dem rechten Winkel gegenüber' }, s: ['Beim rechtwinkligen Dreieck ist der Umkreis der Thaleskreis über der Hypotenuse AB.'] },
-{ id: 'k2b3', k: 'K2', tf: 'b', q: 'Das Dreieck ABC ist spitzwinklig. Wo liegt der Umkreismittelpunkt?', mc: ['Innerhalb des Dreiecks', 'Außerhalb des Dreiecks', 'Auf einer Seite', 'In einer Ecke'], c: 0, e: { 1: 'Lage beim spitzwinkligen Dreieck verwechselt', 2: 'Sonderfall rechtwinkliges Dreieck übertragen', 3: 'Lage des Umkreismittelpunkts nicht bekannt' }, s: ['Bei spitzwinkligen Dreiecken liegt der Umkreismittelpunkt innen.'] },
-{ id: 'k2b4', k: 'K2', tf: 'b', q: 'Ein rechtwinkliges Dreieck hat die Hypotenuse c = 10 cm. Wie groß ist der Radius seines Umkreises?', a: '5', u: 'cm', s: ['Der Umkreismittelpunkt liegt in der Mitte der Hypotenuse. Radius = 10 cm : 2 = 5 cm.'] },
-
-/* K3 Winkelhalbierende */
-{ id: 'k3a1', k: 'K3', tf: 'a', q: 'Ein Punkt P liegt auf der Winkelhalbierenden eines Winkels. Was gilt sicher?', mc: ['P hat zu beiden Schenkeln den gleichen Abstand.', 'P ist vom Scheitel und von einem Schenkel gleich weit entfernt.', 'P liegt auf einem der Schenkel.', 'P ist von zwei Punkten auf den Schenkeln gleich weit entfernt.'], c: 0, e: { 1: 'Abstand zum Scheitel statt zu den Schenkeln', 2: 'Lage der Winkelhalbierenden nicht verstanden', 3: 'Winkelhalbierende mit Mittelsenkrechter verwechselt' }, s: ['Jeder Punkt der Winkelhalbierenden hat zu beiden Schenkeln den gleichen Abstand.'] },
-{ id: 'k3a2', k: 'K3', tf: 'a', q: 'Wie wird der Abstand eines Punktes zu einer Geraden gemessen?', mc: ['Auf dem Lot vom Punkt zur Geraden', 'Entlang einer beliebigen Strecke zur Geraden', 'Parallel zur Geraden', 'Bis zum nächsten Eckpunkt'], c: 0, e: { 1: 'Abstand nicht senkrecht gemessen', 2: 'Parallel statt senkrecht', 3: 'Abstand zu einem Punkt statt zu einer Geraden' }, s: ['Der Abstand ist immer die kürzeste Verbindung, also das Lot.'] },
-{ id: 'k3a3', k: 'K3', tf: 'a', q: 'Welche Linie besteht aus allen Punkten, die von den beiden Schenkeln eines Winkels gleich weit entfernt sind?', mc: ['Die Winkelhalbierende', 'Die Mittelsenkrechte', 'Die Höhe', 'Die Seitenhalbierende'], c: 0, e: { 1: 'Mittelsenkrechte: gleicher Abstand zu zwei Punkten, nicht zu zwei Geraden', 2: 'Höhe mit Winkelhalbierender verwechselt', 3: 'Seitenhalbierende mit Winkelhalbierender verwechselt' }, s: ['Das ist die Winkelhalbierende.'] },
-{ id: 'k3a4', k: 'K3', tf: 'a', q: 'P liegt auf der Winkelhalbierenden des Winkels bei A. Der Abstand von P zum Schenkel AB beträgt 2,5 cm. Wie groß ist der Abstand von P zum Schenkel AC?', a: '2,5', u: 'cm', s: ['Gleicher Abstand zu beiden Schenkeln: 2,5 cm.'] },
-{ id: 'k3b1', k: 'K3', tf: 'b', q: 'Ein Winkel ist 74° groß. Wie groß ist jeder der beiden Teilwinkel, die die Winkelhalbierende erzeugt?', a: '37', u: '°', s: ['74° : 2 = 37°'] },
-{ id: 'k3b2', k: 'K3', tf: 'b', q: 'Im Dreieck ABC ist α = 50° und β = 70°. Die Winkelhalbierende von γ teilt γ in zwei Teilwinkel. Wie groß ist jeder Teilwinkel?', a: '30', u: '°', s: ['γ = 180° − 50° − 70° = 60°', '60° : 2 = 30°'] },
-{ id: 'k3b3', k: 'K3', tf: 'b', q: 'Die Winkelhalbierende eines Winkels erzeugt zwei Teilwinkel von je 58°. Wie groß ist der ganze Winkel?', a: '116', u: '°', s: ['2 · 58° = 116°'] },
-{ id: 'k3b4', k: 'K3', tf: 'b', q: 'Im Dreieck ABC ist α = 80°. Wie groß ist der Winkel zwischen der Winkelhalbierenden von α und der Seite AB?', a: '40', u: '°', s: ['Die Winkelhalbierende teilt α in zwei gleiche Teile: 80° : 2 = 40°.'] },
-
-/* K4 Inkreis */
-{ id: 'k4a1', k: 'K4', tf: 'a', q: 'Der Mittelpunkt des Inkreises ist der Schnittpunkt der …', mc: ['Winkelhalbierenden', 'Mittelsenkrechten', 'Höhen', 'Seitenhalbierenden'], c: 0, e: { 1: 'Inkreis mit Umkreis verwechselt', 2: 'Inkreismittelpunkt mit Höhenschnittpunkt verwechselt', 3: 'Inkreismittelpunkt mit Schwerpunkt verwechselt' }, s: ['Der Inkreismittelpunkt muss von allen Seiten gleich weit entfernt sein. Das leisten die Winkelhalbierenden.'] },
-{ id: 'k4a2', k: 'K4', tf: 'a', q: 'Welche Eigenschaft hat der Inkreismittelpunkt?', mc: ['Er ist von allen drei Seiten gleich weit entfernt.', 'Er ist von allen drei Ecken gleich weit entfernt.', 'Er teilt die Seitenhalbierenden im Verhältnis 2 : 1.', 'Er liegt auf der längsten Seite.'], c: 0, e: { 1: 'Inkreis mit Umkreis verwechselt (Abstand zu den Ecken)', 2: 'Inkreismittelpunkt mit Schwerpunkt verwechselt', 3: 'Lage des Inkreismittelpunkts nicht bekannt' }, s: ['Gleicher Abstand zu allen drei Seiten, deshalb berührt der Inkreis alle Seiten.'] },
-{ id: 'k4a3', k: 'K4', tf: 'a', q: 'Wie viele Winkelhalbierende musst du mindestens konstruieren, um den Inkreismittelpunkt zu finden?', a: '2', s: ['Zwei Winkelhalbierende schneiden sich bereits im Inkreismittelpunkt.'] },
-{ id: 'k4a4', k: 'K4', tf: 'a', q: 'Der Inkreis eines Dreiecks hat den Radius 1,8 cm. Wie weit ist der Inkreismittelpunkt von der Seite AB entfernt?', a: '1,8', u: 'cm', s: ['Der Inkreismittelpunkt hat zu jeder Seite den Abstand r = 1,8 cm.'] },
-{ id: 'k4b1', k: 'K4', tf: 'b', q: 'Wo liegt der Inkreismittelpunkt bei einem stumpfwinkligen Dreieck?', mc: ['Innerhalb des Dreiecks', 'Außerhalb des Dreiecks', 'Auf der längsten Seite', 'In der Ecke mit dem stumpfen Winkel'], c: 0, e: { 1: 'Inkreis mit Umkreis oder Höhenschnittpunkt verwechselt: Der Inkreismittelpunkt liegt immer innen', 2: 'Lage des Inkreismittelpunkts nicht bekannt', 3: 'Lage des Inkreismittelpunkts nicht bekannt' }, s: ['Der Inkreis liegt im Dreieck, also auch sein Mittelpunkt, bei jeder Dreiecksform.'] },
-{ id: 'k4b2', k: 'K4', tf: 'b', q: 'Der Inkreismittelpunkt I ist konstruiert. Wie findest du den Radius des Inkreises?', mc: ['Lot von I auf eine Seite fällen und die Länge abmessen', 'Die Strecke von I zu einer Ecke abmessen', 'Die Strecke von I zur Mitte einer Seite abmessen', 'Die halbe längste Seite nehmen'], c: 0, e: { 1: 'Abstand zur Ecke gehört zum Umkreis', 2: 'Der Lotfußpunkt ist im Allgemeinen nicht die Seitenmitte', 3: 'Radius mit Thales verwechselt' }, s: ['Der Radius ist der Abstand von I zu einer Seite, gemessen auf dem Lot.'] },
-{ id: 'k4b3', k: 'K4', tf: 'b', q: 'Der Inkreis berührt eine Dreiecksseite. Welcher Winkel entsteht zwischen dem Radius zum Berührpunkt und der Seite?', a: '90', u: '°', s: ['Der Radius zum Berührpunkt steht senkrecht auf der Seite: 90°.'] },
-{ id: 'k4b4', k: 'K4', tf: 'b', q: 'Welche Aussage ist richtig?', mc: ['Der Inkreismittelpunkt liegt immer innerhalb des Dreiecks.', 'Beim rechtwinkligen Dreieck liegt der Inkreismittelpunkt auf der Hypotenuse.', 'Beim stumpfwinkligen Dreieck liegt der Inkreismittelpunkt außerhalb.', 'Inkreis- und Umkreismittelpunkt fallen in jedem Dreieck zusammen.'], c: 0, e: { 1: 'Inkreis mit Umkreis verwechselt (Thales)', 2: 'Inkreis mit Umkreis oder Höhenschnittpunkt verwechselt', 3: 'Das gilt nur im gleichseitigen Dreieck' }, s: ['Der Inkreismittelpunkt liegt bei jeder Dreiecksform innen.'] },
-
-/* K5 Höhen */
-{ id: 'k5a1', k: 'K5', tf: 'a', q: 'Die Höhe h_c eines Dreiecks ist …', mc: ['das Lot von C auf die Seite c (oder ihre Verlängerung).', 'die Strecke von C zur Mitte der Seite c.', 'die Winkelhalbierende von γ.', 'die Senkrechte auf c durch den Mittelpunkt von c.'], c: 0, e: { 1: 'Höhe mit Seitenhalbierender verwechselt', 2: 'Höhe mit Winkelhalbierender verwechselt', 3: 'Höhe mit Mittelsenkrechter verwechselt' }, s: ['Die Höhe h_c geht von C aus und steht senkrecht auf c.'] },
-{ id: 'k5a2', k: 'K5', tf: 'a', q: 'Welchen Winkel bildet eine Höhe mit der Seite, auf der sie steht?', a: '90', u: '°', s: ['Eine Höhe steht immer senkrecht: 90°.'] },
-{ id: 'k5a3', k: 'K5', tf: 'a', q: 'Beim stumpfwinkligen Dreieck liegen zwei Höhenfußpunkte außerhalb der Seiten. Was musst du deshalb tun?', mc: ['Die Seiten über die Ecken hinaus verlängern', 'Die Höhen von den Seitenmitten aus zeichnen', 'Statt der Höhen die Mittelsenkrechten zeichnen', 'Diese beiden Höhen weglassen'], c: 0, e: { 1: 'Höhe mit Seitenhalbierender verwechselt', 2: 'Höhe mit Mittelsenkrechter verwechselt', 3: 'Für den Höhenschnittpunkt braucht man mindestens zwei Höhen' }, s: ['Die Höhe ist das Lot auf die Gerade durch die Seite. Deshalb verlängert man die Seite.'] },
-{ id: 'k5a4', k: 'K5', tf: 'a', q: 'Im Dreieck ABC ist der Winkel bei C ein rechter Winkel. Die Kathete b = AC ist zugleich eine Höhe. Welche?', mc: ['h_a', 'h_c', 'h_b', 'Sie ist keine Höhe.'], c: 0, e: { 1: 'Höhe auf die Hypotenuse verwechselt', 2: 'Höhe nach der Seite benannt, auf der sie liegt, statt nach der Seite, auf der sie senkrecht steht', 3: 'Katheten stehen senkrecht aufeinander und sind deshalb Höhen' }, s: ['AC geht von A aus und steht senkrecht auf BC = a. Also ist AC die Höhe h_a.'] },
-{ id: 'k5b1', k: 'K5', tf: 'b', q: 'Wo liegt der Höhenschnittpunkt in einem stumpfwinkligen Dreieck?', mc: ['Außerhalb des Dreiecks', 'Innerhalb des Dreiecks', 'Auf der längsten Seite', 'In der Ecke mit dem stumpfen Winkel'], c: 0, e: { 1: 'Lage beim stumpfwinkligen Dreieck: Die Höhen müssen verlängert werden', 2: 'Lage des Höhenschnittpunkts nicht bekannt', 3: 'Sonderfall rechtwinkliges Dreieck übertragen' }, s: ['Spitzwinklig: innen. Rechtwinklig: in der Ecke des rechten Winkels. Stumpfwinklig: außen.'] },
-{ id: 'k5b2', k: 'K5', tf: 'b', q: 'Das Dreieck ABC hat bei C einen rechten Winkel. Wo liegt der Höhenschnittpunkt?', mc: ['Im Punkt C', 'Im Mittelpunkt der Hypotenuse', 'Außerhalb des Dreiecks', 'Im Inneren des Dreiecks'], c: 0, e: { 1: 'Höhenschnittpunkt mit Umkreismittelpunkt verwechselt', 2: 'Lage beim rechtwinkligen Dreieck nicht bekannt', 3: 'Lage beim rechtwinkligen Dreieck nicht bekannt' }, s: ['Die beiden Katheten sind Höhen und schneiden sich in C.'] },
-{ id: 'k5b3', k: 'K5', tf: 'b', q: 'Wo liegt der Höhenschnittpunkt in einem spitzwinkligen Dreieck?', mc: ['Innerhalb des Dreiecks', 'Außerhalb des Dreiecks', 'Auf einer Seite', 'In einer Ecke'], c: 0, e: { 1: 'Lage beim spitzwinkligen Dreieck verwechselt', 2: 'Lage des Höhenschnittpunkts nicht bekannt', 3: 'Sonderfall rechtwinkliges Dreieck übertragen' }, s: ['Bei spitzwinkligen Dreiecken liegen alle Höhen innen, also auch ihr Schnittpunkt.'] },
-{ id: 'k5b4', k: 'K5', tf: 'b', q: 'Bei welchem Dreieck liegt der Höhenschnittpunkt in einer Ecke?', mc: ['Beim rechtwinkligen Dreieck', 'Beim stumpfwinkligen Dreieck', 'Beim spitzwinkligen Dreieck', 'Beim gleichseitigen Dreieck'], c: 0, e: { 1: 'Lage beim stumpfwinkligen Dreieck verwechselt', 2: 'Lage beim spitzwinkligen Dreieck verwechselt', 3: 'Im gleichseitigen Dreieck liegt er in der Mitte' }, s: ['Im rechtwinkligen Dreieck sind die Katheten Höhen. Sie treffen sich in der Ecke mit dem rechten Winkel.'] },
-
-/* K6 Seitenhalbierende und Schwerpunkt */
-{ id: 'k6a1', k: 'K6', tf: 'a', q: 'Die Seitenhalbierende s_c verbindet …', mc: ['die Ecke C mit dem Mittelpunkt der Seite c.', 'die Ecke C mit dem Höhenfußpunkt auf c.', 'die Mittelpunkte zweier Seiten.', 'die Ecke C mit dem Umkreismittelpunkt.'], c: 0, e: { 1: 'Seitenhalbierende mit Höhe verwechselt', 2: 'Seitenhalbierende mit Mittellinie verwechselt', 3: 'Definition der Seitenhalbierenden nicht bekannt' }, s: ['s_c geht von C zum Mittelpunkt der gegenüberliegenden Seite c.'] },
-{ id: 'k6a2', k: 'K6', tf: 'a', q: 'Der Schwerpunkt eines Dreiecks ist der Schnittpunkt der …', mc: ['Seitenhalbierenden', 'Höhen', 'Mittelsenkrechten', 'Winkelhalbierenden'], c: 0, e: { 1: 'Schwerpunkt mit Höhenschnittpunkt verwechselt', 2: 'Schwerpunkt mit Umkreismittelpunkt verwechselt', 3: 'Schwerpunkt mit Inkreismittelpunkt verwechselt' }, s: ['Der Schwerpunkt ist der Schnittpunkt der Seitenhalbierenden.'] },
-{ id: 'k6a3', k: 'K6', tf: 'a', q: 'Wie findest du den Mittelpunkt einer Dreiecksseite mit Zirkel und Lineal am genauesten?', mc: ['Mit der Mittelsenkrechten der Seite', 'Mit der Winkelhalbierenden des gegenüberliegenden Winkels', 'Mit der Höhe auf die Seite', 'Nach Augenmaß mit dem Geodreieck'], c: 0, e: { 1: 'Die Winkelhalbierende trifft die Seite im Allgemeinen nicht in der Mitte', 2: 'Der Höhenfußpunkt ist im Allgemeinen nicht die Seitenmitte', 3: 'Augenmaß ist ungenau' }, s: ['Die Mittelsenkrechte schneidet die Seite genau in ihrer Mitte.'] },
-{ id: 'k6a4', k: 'K6', tf: 'a', q: 'Wie viele Seitenhalbierende musst du mindestens konstruieren, um den Schwerpunkt zu finden?', a: '2', s: ['Zwei Seitenhalbierende schneiden sich bereits im Schwerpunkt.'] },
-{ id: 'k6b1', k: 'K6', tf: 'b', q: 'Die Seitenhalbierende s_a ist 9 cm lang. Wie weit ist der Schwerpunkt S von der Ecke A entfernt?', a: '6', u: 'cm', s: ['S teilt s_a im Verhältnis 2 : 1 (von der Ecke aus).', '9 cm : 3 · 2 = 6 cm'] },
-{ id: 'k6b2', k: 'K6', tf: 'b', q: 'Wo liegt der Schwerpunkt eines stumpfwinkligen Dreiecks?', mc: ['Innerhalb des Dreiecks', 'Außerhalb des Dreiecks', 'Auf der längsten Seite', 'In der Ecke mit dem stumpfen Winkel'], c: 0, e: { 1: 'Schwerpunkt mit Umkreismittelpunkt oder Höhenschnittpunkt verwechselt: Der Schwerpunkt liegt immer innen', 2: 'Lage des Schwerpunkts nicht bekannt', 3: 'Lage des Schwerpunkts nicht bekannt' }, s: ['Die Seitenhalbierenden verlaufen immer im Inneren, also liegt auch ihr Schnittpunkt innen.'] },
-{ id: 'k6b3', k: 'K6', tf: 'b', q: 'In welchem Verhältnis teilt der Schwerpunkt jede Seitenhalbierende, von der Ecke aus gemessen?', mc: ['2 : 1', '1 : 1', '1 : 2', '3 : 1'], c: 0, e: { 1: 'Der Schwerpunkt ist nicht die Mitte der Seitenhalbierenden', 2: 'Reihenfolge vertauscht: Der längere Teil liegt an der Ecke', 3: 'Teilungsverhältnis nicht bekannt' }, s: ['Von der Ecke bis S ist es doppelt so weit wie von S bis zur Seitenmitte: 2 : 1.'] },
-{ id: 'k6b4', k: 'K6', tf: 'b', q: 'Von S bis zur Seitenmitte sind es auf der Seitenhalbierenden s_b genau 2 cm. Wie lang ist s_b?', a: '6', u: 'cm', s: ['Ecke bis S: 2 · 2 cm = 4 cm', 's_b = 4 cm + 2 cm = 6 cm'] },
-
-/* K7 Thales */
-{ id: 'k7a1', k: 'K7', tf: 'a', q: 'Der Punkt C liegt auf dem Halbkreis über der Strecke AB (C ist nicht A oder B). Wie groß ist der Winkel γ bei C?', a: '90', u: '°', s: ['Satz des Thales: γ = 90°.'] },
-{ id: 'k7a2', k: 'K7', tf: 'a', q: 'Was besagt der Satz des Thales?', mc: ['Liegt C auf dem Kreis mit dem Durchmesser AB, so hat das Dreieck ABC bei C einen rechten Winkel.', 'In jedem Dreieck beträgt die Winkelsumme 180°.', 'Liegt C auf der Mittelsenkrechten von AB, so ist das Dreieck ABC rechtwinklig.', 'Jedes rechtwinklige Dreieck ist gleichschenklig.'], c: 0, e: { 1: 'Satz des Thales mit dem Winkelsummensatz verwechselt', 2: 'Mittelsenkrechte statt Thaleskreis', 3: 'Aussage des Satzes nicht bekannt' }, s: ['Thales: Jeder Punkt auf dem Halbkreis über AB bildet mit A und B einen rechten Winkel.'] },
-{ id: 'k7a3', k: 'K7', tf: 'a', q: 'Du möchtest ein rechtwinkliges Dreieck mit der Hypotenuse AB konstruieren. Wo muss C liegen?', mc: ['Auf dem Halbkreis über AB', 'Auf der Mittelsenkrechten von AB', 'Auf einer Parallelen zu AB', 'Auf einem Kreis um A mit dem Radius AB'], c: 0, e: { 1: 'Mittelsenkrechte statt Thaleskreis', 2: 'Lage von C beliebig gewählt', 3: 'Kreis um A statt Kreis über AB' }, s: ['C muss auf dem Thaleskreis über AB liegen.'] },
-{ id: 'k7a4', k: 'K7', tf: 'a', q: 'C liegt auf dem Thaleskreis über AB. Welche Seite ist die Hypotenuse des Dreiecks ABC?', mc: ['AB', 'AC', 'BC', 'Keine, das Dreieck ist nicht rechtwinklig.'], c: 0, e: { 1: 'Die Hypotenuse liegt dem rechten Winkel gegenüber', 2: 'Die Hypotenuse liegt dem rechten Winkel gegenüber', 3: 'Satz des Thales nicht angewendet' }, s: ['Der rechte Winkel liegt bei C, die Hypotenuse ist die gegenüberliegende Seite AB.'] },
-{ id: 'k7b1', k: 'K7', tf: 'b', q: 'C liegt auf dem Thaleskreis über AB. Es ist α = 35°. Wie groß ist β?', a: '55', u: '°', s: ['γ = 90°', 'β = 180° − 90° − 35° = 55°'] },
-{ id: 'k7b2', k: 'K7', tf: 'b', q: 'Der Thaleskreis über AB hat den Radius 3,5 cm. Wie lang ist die Strecke AB?', a: '7', u: 'cm', s: ['AB ist der Durchmesser: 2 · 3,5 cm = 7 cm.'] },
-{ id: 'k7b3', k: 'K7', tf: 'b', q: 'C liegt auf dem Thaleskreis über AB. Es ist β = 62°. Wie groß ist α?', a: '28', u: '°', s: ['γ = 90°', 'α = 180° − 90° − 62° = 28°'] },
-{ id: 'k7b4', k: 'K7', tf: 'b', q: 'C liegt so auf dem Thaleskreis über AB, dass AC = BC ist. Wie groß ist α?', a: '45', u: '°', s: ['γ = 90°, und das Dreieck ist gleichschenklig: α = β.', 'α = (180° − 90°) : 2 = 45°'] },
-
-/* K8 Thales prüfen und Tangenten */
-{ id: 'k8a1', k: 'K8', tf: 'a', q: 'Wie prüfst du mit dem Satz des Thales, ob das Dreieck ABC bei C einen rechten Winkel hat?', mc: ['Halbkreis über AB zeichnen und prüfen, ob C darauf liegt', 'Kreis um C mit dem Radius AB zeichnen und prüfen, ob A und B darauf liegen', 'Die Mittelsenkrechte von AB zeichnen und prüfen, ob C darauf liegt', 'Prüfen, ob AC und BC gleich lang sind'], c: 0, e: { 1: 'Falscher Kreis: Der Durchmesser ist die Seite gegenüber von C', 2: 'Mittelsenkrechte statt Thaleskreis', 3: 'Gleichschenklig heißt nicht rechtwinklig' }, s: ['Liegt C auf dem Thaleskreis über AB, ist γ = 90°. Sonst nicht.'] },
-{ id: 'k8a2', k: 'K8', tf: 'a', q: 'Der Mittelpunkt M von AB ist von C genauso weit entfernt wie von A. Was folgt daraus?', mc: ['Das Dreieck ABC hat bei C einen rechten Winkel.', 'Das Dreieck ABC ist gleichseitig.', 'Das Dreieck ABC hat bei A einen rechten Winkel.', 'Daraus folgt nichts.'], c: 0, e: { 1: 'Gleichseitigkeit folgt daraus nicht', 2: 'Die Ecke mit dem rechten Winkel verwechselt', 3: 'Umkehrung des Satzes von Thales nicht bekannt' }, s: ['MC = MA = MB: C liegt auf dem Thaleskreis über AB, also ist γ = 90°.'] },
-{ id: 'k8a3', k: 'K8', tf: 'a', q: 'C liegt außerhalb des Thaleskreises über AB. Was gilt für den Winkel γ?', mc: ['γ ist kleiner als 90°.', 'γ ist größer als 90°.', 'γ ist genau 90°.', 'Darüber lässt sich nichts sagen.'], c: 0, e: { 1: 'Innen und außen vertauscht', 2: 'Genau 90° gilt nur auf dem Kreis', 3: 'Lage zum Thaleskreis nicht ausgewertet' }, s: ['Außerhalb: γ < 90°. Auf dem Kreis: γ = 90°. Innerhalb: γ > 90°.'] },
-{ id: 'k8a4', k: 'K8', tf: 'a', q: 'C liegt innerhalb des Thaleskreises über AB. Was gilt für den Winkel γ?', mc: ['γ ist größer als 90°.', 'γ ist kleiner als 90°.', 'γ ist genau 90°.', 'Darüber lässt sich nichts sagen.'], c: 0, e: { 1: 'Innen und außen vertauscht', 2: 'Genau 90° gilt nur auf dem Kreis', 3: 'Lage zum Thaleskreis nicht ausgewertet' }, s: ['Innerhalb des Thaleskreises ist γ stumpf, also größer als 90°.'] },
-{ id: 'k8b1', k: 'K8', tf: 'b', q: 'Welchen Winkel bildet eine Tangente mit dem Radius zum Berührpunkt?', a: '90', u: '°', s: ['Tangente und Berührradius stehen senkrecht aufeinander: 90°.'] },
-{ id: 'k8b2', k: 'K8', tf: 'b', q: 'Du konstruierst von einem Punkt P außerhalb eines Kreises um M die Tangenten. Welcher Hilfskreis hilft dir?', mc: ['Der Thaleskreis über der Strecke MP', 'Ein Kreis um P mit dem Radius des Kreises', 'Ein Kreis um M mit doppeltem Radius', 'Der Umkreis eines beliebigen Dreiecks'], c: 0, e: { 1: 'Im Berührpunkt muss ein rechter Winkel liegen, deshalb der Thaleskreis', 2: 'Im Berührpunkt muss ein rechter Winkel liegen, deshalb der Thaleskreis', 3: 'Tangentenkonstruktion nicht bekannt' }, s: ['Im Berührpunkt B ist der Winkel MBP = 90°. B liegt also auf dem Thaleskreis über MP.'] },
-{ id: 'k8b3', k: 'K8', tf: 'b', q: 'Wie viele Tangenten kannst du von einem Punkt außerhalb eines Kreises an den Kreis legen?', a: '2', s: ['Der Thaleskreis über MP schneidet den Kreis in zwei Punkten: zwei Tangenten.'] },
-{ id: 'k8b4', k: 'K8', tf: 'b', q: 'Eine Gerade hat mit einem Kreis genau einen gemeinsamen Punkt. Wie heißt diese Gerade?', mc: ['Tangente', 'Sekante', 'Passante', 'Mittelsenkrechte'], c: 0, e: { 1: 'Eine Sekante schneidet den Kreis in zwei Punkten', 2: 'Eine Passante hat keinen gemeinsamen Punkt mit dem Kreis', 3: 'Begriffe am Kreis nicht bekannt' }, s: ['Genau ein gemeinsamer Punkt: Tangente.'] }
-];
-
-/* Buchaufgaben je Kompetenz: PLATZHALTER. wp = Wochenprodukt-Aufgabe (nicht überspringbar). */
-/* Aufgaben aus der Selbstlerneinheit (OneNote 08_Mathematik, „Nur für Lehrer“, SLE K1–K8).
-   [Stufe, Teilfertigkeit, Bezeichnung, Flags]  Flags: w = Wochenprodukt. ★★★ ist durchgehend Wahl (Entscheidung 13.12.).
-   WP = letzte ★★-Buchaufgabe je Kompetenz (von Raphael bestätigt 19.12.).
-   DGS-Aufgaben werden nicht angezeigt (Hausregel 15.12.), IDs bleiben stabil. */
-const BOOK_SRC = {
-  K1: [[1,'a','S. 103 Ü 1'],[1,'a','bettermarks 57MY – Mittelsenkrechte geführt und ungeführt konstruieren'],[1,'b','bettermarks MGTQ – Eigenschaften der Mittelsenkrechten anwenden'],
-       [2,'b','S. 103 Ü 3'],[2,'a','S. 103 Ü 4 (Umgehungsstraße)','w'],[2,'b','bettermarks 358M – Eigenschaften der Mittelsenkrechten im Sachkontext anwenden'],
-       [3,'a','S. 103 Ü 5 (Beweis Kehrsatz)'],[3,'b','S. 103 Ü 2 (DGS)'],[3,'b','bettermarks VDQQ – Mit der Mittelsenkrechten auf Papier Abstandsprobleme lösen']],
-  K2: [[1,'a','S. 105 Ü 9'],[1,'a','S. 106 Ü 17'],[1,'a','bettermarks 2698 – Umkreis eines Dreiecks konstruieren'],[1,'b','bettermarks JY39 – Umkreis eines Dreiecks auf Papier konstruieren'],
-       [2,'b','S. 105 Ü 11 (Lage von M)'],[2,'a','S. 105 Ü 12'],[2,'b','S. 106 Ü 18'],[2,'a','S. 107 Ü 22 (Schwimmbad)','w'],[2,'b','bettermarks 47T3 – Umkreis im Sachkontext konstruieren'],
-       [3,'a','S. 105 Ü 13'],[3,'a','S. 106 Ü 19'],[3,'a','S. 106 Ü 21'],[3,'a','S. 107 Ü 25'],[3,'a','bettermarks 9YU1 – Dreieck mithilfe des Umkreises konstruieren']],
-  K3: [[1,'a','S. 109 Ü 1 (Blumenbeet)'],[1,'b','bettermarks 81M2 – Winkelhalbierende konstruieren'],[1,'b','bettermarks 7EQE – Eigenschaften der Winkelhalbierenden anwenden'],
-       [2,'a','S. 109 Ü 2 (Schatzkarte)'],[2,'b','S. 109 Ü 3','w'],[2,'a','bettermarks 56L8 – Eigenschaften der Winkelhalbierenden mehrfach anwenden'],[2,'b','bettermarks X9A6 – Mit der Winkelhalbierenden auf Papier Abstandsprobleme lösen'],
-       [3,'a','S. 109 Ü 4 (Beweis Kongruenz)'],[3,'a','S. 113 Ü 21']],
-  K4: [[1,'a','S. 111 Ü 7'],[1,'b','S. 112 Ü 14'],[1,'a','bettermarks T3A4 – Inkreis eines Dreiecks konstruieren'],[1,'b','bettermarks FPVF – Inkreis eines Dreiecks auf Papier konstruieren'],
-       [2,'a','S. 111 Ü 10 (Fehlerjagd)'],[2,'b','S. 111 Ü 9'],[2,'b','S. 112 Ü 15'],[2,'b','S. 112 Ü 16','w'],[2,'a','bettermarks VE16 – Inkreis im Sachkontext konstruieren'],[2,'b','bettermarks 3GW3 – Aussagen zu Um- und Inkreis auf ihre Richtigkeit überprüfen'],
-       [3,'b','S. 99 Giebelfenster'],[3,'b','S. 113 Ü 20'],[3,'b','S. 112 Ü 13'],[3,'a','S. 113 Ü 22'],[3,'a','S. 113 Ü 23']],
-  K5: [[1,'b','S. 115 Ü 1'],[1,'a','S. 115 Ü 2'],[1,'a','bettermarks R1Y3 – Höhen im Dreieck erkennen'],[1,'a','bettermarks VA2D – Höhen im Dreieck zeichnen'],
-       [2,'b','S. 115 Ü 3'],[2,'b','S. 115 Ü 5'],[2,'a','S. 101 Ü 6 (Schwerlaster)','w'],[2,'a','bettermarks Q2EC – Höhen im Dreieck auf Papier messen'],
-       [3,'b','S. 115 Ü 6 (Dreieck aus A, B und H)'],[3,'b','S. 115 Ü 4 (DGS: Lage von H)'],[3,'b','S. 115 Beweis nachvollziehen'],[3,'a','bettermarks 2QW5 – Dreiecke über eine Höhe konstruieren']],
-  K6: [[1,'a','S. 117 Ü 1'],[1,'a','S. 117 Ü 2'],[1,'a','bettermarks QU9M – Schwerpunkt mit Seitenhalbierenden konstruieren'],[1,'a','bettermarks 2BE9 – Schwerpunkt auf Papier bestimmen'],
-       [2,'a','S. 117 Ü 4','w'],[2,'b','S. 117 Ü 5 (gleichschenklig, gleichseitig)'],[2,'a','bettermarks Y787 – Verständnisfragen zu Linien im Dreieck'],[2,'b','bettermarks YP5U – Schnittpunkte von Transversalen lokalisieren'],
-       [3,'a','S. 117 Ü 6 (Mittelpunkt von Hessen)'],[3,'b','S. 117 Ü 3 (DGS: 2 : 1)'],[3,'b','S. 124 Fokus Euler-Gerade Ü 1'],[3,'a','bettermarks 5J8T – Dreiecke über eine Seitenhalbierende konstruieren']],
-  K7: [[1,'b','S. 119 Ü 1'],[1,'b','S. 119 Ü 2'],[1,'b','bettermarks 1LRT – Winkel im Dreieck berechnen'],[1,'b','bettermarks 4WY7 – Winkel im Dreieck bestimmen'],
-       [2,'a','S. 119 Ü 3'],[2,'a','S. 119 Ü 4'],[2,'a','S. 121 Ü 12','w'],[2,'a','bettermarks YGMW – Rechtwinkliges Dreieck mit Thales konstruieren'],[2,'a','bettermarks BM3C – Thales-Dreieck auf Papier konstruieren'],
-       [3,'a','S. 119 Ü 5 (Orthogonale mit Thales)'],[3,'a','bettermarks 4XY2 – Beweis des Satzes des Thales nachvollziehen'],[3,'a','S. 123 Fokus Thales von Milet Ü 1–3']],
-  K8: [[1,'a','S. 121 Ü 11'],[1,'a','bettermarks VM9R – Aussagen zum Satz des Thales'],[1,'b','bettermarks DGDE – Tangenten am Kreis konstruieren'],
-       [2,'a','S. 121 Ü 9 (Rechteck im Kreis)'],[2,'a','S. 121 Ü 14'],[2,'b','S. 122 Ü 15 (Tangenten)','w'],[2,'a','bettermarks UJ5B – Winkel mit Winkelsumme und Thaleskreis'],[2,'b','bettermarks 7UCY – Tangenten mit dem Thaleskreis auf Papier'],
-       [3,'a','S. 122 Ü 16 (Winkel begründen)'],[3,'a','S. 121 Ü 10 (Parallelogramm)'],[3,'a','S. 122 Ü 18'],[3,'a','S. 122 Ü 19 (Marcellus-Theater)'],[3,'a','bettermarks J7AU – Mehrere Winkel mit Thaleskreis'],[3,'b','bettermarks G2DW – Quadrat und Rechteck mit Thales']]
-};
-/* Kurzbeschreibungen nach Raphaels Buchübersicht EdM 8 Kap. 4 (eigene Zusammenfassungen, keine Buchtexte). */
-const BOOK_DESC = {
-"S. 103 Ü 1": "KS (1 cm), Punkte P(3|1), Q(6|2) und Gerade AB mit A(2,5|4), B(6|7). Konstruiere den Punkt auf der Geraden AB, der von P und Q gleich weit entfernt ist.",
-"S. 103 Ü 3": "P(1,5|4,5), Q(5,5|6), Einheit 1 cm. a) Welche Punkte sind von P weiter entfernt als von Q? b) Welche Punkte liegen von P höchstens so weit entfernt wie von Q?",
-"S. 103 Ü 4 (Umgehungsstraße)": "Umgehungsstraße: Zwischen Altstadt und Neudorf soll eine Umgehungsstraße mit gemeinsamer Anschlussstelle gebaut werden, die von beiden Ortszentren gleich weit entfernt ist. Wo kann sie …",
-"S. 103 Ü 5 (Beweis Kehrsatz)": "Beweise: Ist P von A und B gleich weit entfernt, dann liegt P auf der Mittelsenkrechten zu A und B (Kehrsatz).",
-"S. 103 Ü 2 (DGS)": "DGS – Punkte gleichen Abstands: Strecke AB gegeben. Kreis um A durch einen Punkt P zeichnen, dann Kreis um B mit Radius |AP|; die Schnittpunkte beider Kreise erzeugen. Beim Bewegen von P …",
-"S. 105 Ü 9": "KS, A(2|3), B(7|1), C(4|5). Dreieck ins Heft zeichnen und die Mittelsenkrechten konstruieren. Fällt etwas auf?",
-"S. 106 Ü 17": "Dreieck ABC zeichnen und Umkreis konstruieren: a) A(−2|1), B(3|−1), C(2|5); b) A(−2|0), B(3|−2), C(5|3).",
-"S. 105 Ü 11 (Lage von M)": "Mit Beispielen überlegen, wie der Umkreismittelpunkt relativ zum Dreieck liegen kann, und jeweils den vermutlichen Dreieckstyp angeben. Wortliste: spitzwinklig, rechtwinklig, stumpfwinklig, …",
-"S. 105 Ü 12": "Umkreis konstruieren und Radius messen: a) a = 5,7 cm; c = 4,9 cm; β = 49° b) a = 4,3 cm; c = 6,7 cm; γ = 77° c) a = 4 cm; b = 5 cm; c = 7,5 cm d) a = 4,7 cm; γ = 65°; α = 53°",
-"S. 106 Ü 18": "Ein gleichseitiges, ein rechtwinkliges und ein stumpfwinkliges Dreieck zeichnen und jeweils den Umkreis konstruieren.",
-"S. 107 Ü 22 (Schwimmbad)": "Schwimmbad: Für drei Ortschaften A, B, C soll ein gemeinsames Schwimmbad am Ort M gebaut werden, der von allen dreien gleich weit entfernt ist. Punkte ins Heft übertragen, M konstruieren, …",
-"S. 105 Ü 13": "Begründen, dass die Mittelsenkrechte jeder Sehne eines Kreises durch den Kreismittelpunkt geht.",
-"S. 106 Ü 19": "Spiegel: Ein Designer entwirft dreieckige Spiegel: Eine Seite misst 14 cm, die anliegenden Winkel sind 60° und 50°. Die Spiegelfläche soll auf einer kreisförmigen Holzscheibe befestigt …",
-"S. 106 Ü 21": "Von einem Dreieck ABC sind zwei Angaben und der Umkreisradius r bekannt; Dreieck konstruieren: a) c = 5 cm; a = 4,5 cm; r = 3 cm b) a = 3,5 cm; b = 2 cm; r = 4,5 cm c) c = 4,8 cm; α = 48°; …",
-"S. 107 Ü 25": "Partnerarbeit, DGS: Ein Viereck und anschließend die Mittelsenkrechten seiner Seiten zeichnen. Lässt sich beim Viereck immer ein Umkreis konstruieren? Verschiedene Vierecke untersuchen, …",
-"S. 109 Ü 1 (Blumenbeet)": "Blumenbeet: In einer Weggabelung (Winkel 57° zwischen den Wegen) soll ein kreisrundes Beet angelegt werden, dessen Mittelpunkt von beiden Wegen gleich weit entfernt ist. Wo kann er liegen? …",
-"S. 109 Ü 2 (Schatzkarte)": "Schatzkarte: Piraten fanden eine Schatzkarte mit einer Insel samt Weggabelung; der Schatz liegt gleich weit von den beiden abzweigenden Wegen entfernt. Wie müssen sie vorgehen, um ihn zu …",
-"S. 109 Ü 3": "KS (1 cm), Geraden AB mit A(0|3,5), B(7|5,5) und CD mit C(0,5|8), D(7|2,5). a) Punkte zeichnen, die von AB und CD gleich weit entfernt sind und 3,5 cm vom Schnittpunkt der Geraden entfernt …",
-"S. 109 Ü 4 (Beweis Kongruenz)": "Beweis: Den Satz aus dem Informationskasten mithilfe eines Kongruenzsatzes beweisen. Tipp: Voraussetzung und Behauptung klären, dann die Gleichheit zweier Streckenlängen (Abstände) …",
-"S. 113 Ü 21": "Kehrsatz: Den Kehrsatz zu den Eigenschaften der Winkelhalbierenden (vgl. S. 109) formulieren und beweisen.",
-"S. 111 Ü 7": "Inkreis des Dreiecks ABC konstruieren; Koordinaten des Mittelpunkts und Radius angeben. a) A(0|2), B(7|1), C(10|6) b) A(4|1), B(9|7), C(1|10)",
-"S. 112 Ü 14": "Dreieck ABC mit A(0|2), B(5|0), C(6|4): Inkreis konstruieren, Koordinaten des Mittelpunkts angeben, Radius einzeichnen.",
-"S. 111 Ü 10 (Fehlerjagd)": "Jannekes Zeichnung: Janneke will den Inkreis eines Dreiecks ABC konstruieren, erzeugt zwei Winkelhalbierende und zeichnet den Kreis (Abbildung mit Punkten D, E). Was ist an der Zeichnung …",
-"S. 111 Ü 9": "Korkplatte: Hanna hat eine dreieckige Korkplatte (a = 17 cm, b = 14 cm, c = 21 cm) und möchte daraus einen möglichst großen kreisförmigen Untersetzer herstellen. Welchen Durchmesser hat er?",
-"S. 112 Ü 15": "Untersetzer: Pauline stellt aus Holzresten Glasuntersetzer her; ein Rest ist dreieckig mit Seiten 18 cm, 18,5 cm, 14 cm. Welchen Durchmesser darf der Untersetzer höchstens haben?",
-"S. 112 Ü 16": "Dreieck konstruieren, dann Inkreis zeichnen und Radius messen: a) a = 5,5 cm; b = 4,5 cm; γ = 115° b) a = 7 cm; b = 6 cm; c = 4 cm c) α = 40°; c = 6,5 cm; β = 60° d) a = 6,5 cm; α = 50°; b …",
-"S. 113 Ü 20": "Bürohochhaus: Auf einem rechtwinklig-dreieckigen Grundstück (Maße 21 m und 28 m) soll ein zylinderförmiges Hochhaus entstehen; die Baubehörde schreibt 3 m Mindestabstand zu den …",
-"S. 112 Ü 13": "DGS: Bei welchen Dreiecken fallen die Mittelpunkte von Inkreis und Umkreis zusammen? Mit DGS untersuchen und begründet entscheiden, ob ein DGS verwendet wird.",
-"S. 113 Ü 22": "In Harry Potter taucht am Ende das Symbol auf, bei dem das Dreieck für den Tarnumhang, der Kreis für den Stein der Auferstehung und der Strich für den Elderstab steht. Das Symbol aus …",
-"S. 113 Ü 23": "DGS: Ein Viereck zeichnen und die Winkelhalbierenden seiner Winkel konstruieren. Lässt sich immer ein Inkreis konstruieren? Verschiedene Vierecke untersuchen und Beobachtungen notieren.",
-"S. 115 Ü 1": "KS (1 cm), Dreieck ABC. Die drei Höhen konstruieren und die Koordinaten des Höhenschnittpunkts näherungsweise angeben. a) A(4|2), B(10|3), C(0|8) b) A(−2|−1), B(3|−2), C(−4|6)",
-"S. 115 Ü 2": "Dreieck ABC mit c = 8 cm, b = 5 cm, α = 65° konstruieren, alle Höhen einzeichnen und ihre Längen messen.",
-"S. 115 Ü 3": "Dreieck ABC aus den Stücken konstruieren, Höhenschnittpunkt H bestimmen, Höhen h_a, h_b, h_c messen: a) a = 4 cm; b = 5 cm; c = 6 cm b) a = 7,3 cm; b = 5,6 cm; γ = 105° c) a = 6,7 cm; c = …",
-"S. 115 Ü 5": "Höhengeraden einzeichnen und Schnittpunkt markieren: a) A(−5|−3), B(2|0), C(−2|4); b) A(−4|−2), B(2|−1), C(4|5).",
-"S. 101 Ü 6 (Schwerlaster)": "Schwerlaster: Lkw transportieren dreieckige Fertighaus-Bauteile (Abbildungen: Dreieck mit 80°, 6 m, 35° bzw. 30°, 4 m, 110°). Für Unterführungen muss die Höhe bekannt sein. Beschreiben, wie …",
-"S. 115 Ü 6 (Dreieck aus A, B und H)": "Von einem Dreieck ABC sind A(0|3), B(8|3) und der Höhenschnittpunkt H(5|5) bekannt. Das Dreieck konstruieren.",
-"S. 115 Ü 4 (DGS: Lage von H)": "Partnerarbeit, DGS: Ein beliebiges Dreieck zeichnen, den Höhenschnittpunkt konstruieren, das Dreieck verändern und die Lage von H beobachten. Mit dem Nachbarn vergleichen und Beobachtungen …",
-"S. 117 Ü 1": "Dreieck ABC mit a = 5 cm, b = 7 cm, c = 7,5 cm: die drei Seitenhalbierenden und den Schwerpunkt konstruieren.",
-"S. 117 Ü 2": "Seitenhalbierende konstruieren und die Koordinaten des Schwerpunkts näherungsweise angeben (in der Randspalte stehen mögliche Ergebnispunkte zum Abgleich): a) A(1|1), B(7|2), C(0|8) b) …",
-"S. 117 Ü 4": "Dreieck ABC zeichnen und Schwerpunkt bestimmen: a) A(−3|2), B(2|−2), C(3|5); b) A(−1|−2), B(5|2), C(−3|4).",
-"S. 117 Ü 5 (gleichschenklig, gleichseitig)": "Was lässt sich über die Seitenhalbierenden im gleichschenkligen und im gleichseitigen Dreieck aussagen?",
-"S. 117 Ü 6 (Mittelpunkt von Hessen)": "Partnerarbeit – Mittelpunkt von Hessen: Im Geographieunterricht der 8b war die Frage „Wo liegt der Mittelpunkt von Hessen?\" gestellt. Jan hat die Karte ausgeschnitten und mit einem Lot …",
-"S. 117 Ü 3 (DGS: 2 : 1)": "DGS: Mit DGS ein Dreieck zeichnen, die Seitenhalbierenden einzeichnen und den Schwerpunkt bestimmen. Durch Verändern des Dreiecks bestätigen, dass sich die Seitenhalbierenden stets im …",
-"S. 119 Ü 1": "Die Größen der in vier Figuren a)–d) angegebenen Winkel (Thaleskreis-Figuren mit gegebenen Winkeln 40°, 20°, 60°, 35°; gesucht sind u. a. γ, β, δ, ε) bestimmen.",
-"S. 119 Ü 2": "In zwei Figuren a) und b) ist α = 30°; jeweils die Größe des Winkels β bestimmen.",
-"S. 119 Ü 3": "Rechtwinkliges Dreieck ABC aus den Stücken konstruieren: a) c = 8 cm; h_c = 3 cm; γ = 90°; b) b = 6,4 cm; h_b = 2,3 cm; β = 90°.",
-"S. 119 Ü 4": "Rechtwinkliges Dreieck ABC aus h_b = 8 cm, h_c = 5 cm, γ = 90° konstruieren.",
-"S. 121 Ü 12": "Ein bei A rechtwinkliges Dreieck mit a = 6 cm und h_a = 2,5 cm konstruieren.",
-"S. 119 Ü 5 (Orthogonale mit Thales)": "Partner-/Gruppenarbeit: Gegeben sind eine Gerade g und ein Punkt P außerhalb von g. Mithilfe des Satzes von Thales die Orthogonale zu g durch P konstruieren und das Vorgehen beschreiben.",
-"S. 121 Ü 11": "Dreieck ABC mit A(2|2), B(8|0), C(6|3) zeichnen und mithilfe des Satzes von Thales entscheiden, um was für ein Dreieck es sich handelt.",
-"S. 121 Ü 9 (Rechteck im Kreis)": "Partnerarbeit: Gegeben ist ein Kreis mit r = 3,4 cm. Jeder konstruiert zunächst ein Rechteck mit Ecken auf dem Kreis, von dem eine Seite 2,1 cm lang sein soll. Die Vorgehensweise mit der …",
-"S. 121 Ü 14": "Eine Gerade g und zwei Punkte A, B auf derselben Seite von g zeichnen. Punkt C auf g so konstruieren, dass der Winkel zwischen CA und CB 90° beträgt.",
-"S. 122 Ü 15 (Tangenten)": "Gegeben sind ein Kreis (Mittelpunkt M, Radius r) und ein Punkt P außerhalb. Die Tangenten von P an den Kreis konstruieren.",
-"S. 122 Ü 16 (Winkel begründen)": "In der Figur (Halbkreis über AB mit Punkten C, D und einem 30°-Winkel) die Größen der Winkel δ und ε berechnen; jeden Schritt begründen.",
-"S. 121 Ü 10 (Parallelogramm)": "Rechte Winkel im Parallelogramm: Um zu prüfen, ob in einem Parallelogramm alle Winkel rechte Winkel sind, genügt es zu kontrollieren, ob die Diagonalen gleich lang sind (Foto: …",
-"S. 122 Ü 18": "Begründen: Im rechtwinkligen Dreieck ABC (γ = 90°) ist BC halb so lang wie AB, wenn α = 30° gilt. Den Kehrsatz formulieren und prüfen, ob er wahr ist.",
-"S. 122 Ü 19 (Marcellus-Theater)": "Marcellus-Theater: Das Foto zeigt das Marcellus-Theater in Rom mit 11.500 Plätzen. Was könnte der Grund gewesen sein, dass in der elften Sitzreihe für alle Plätze derselbe Preis verlangt …",
-"S. 99 Giebelfenster": "Giebelfenster (Kapitelauftakt): Gleichseitiger Giebel mit 3,5 m Seitenlänge; möglichst großes rundes Fenster mit 0,2 m Mindestabstand zu den Wänden. Wie groß kann der Kreis werden?",
-"S. 115 Beweis nachvollziehen": "Beweis des Satzes über die Höhengeraden nachvollziehen: Dreieck an den Seitenmitten spiegeln, die Höhen werden zu Mittelsenkrechten des großen Dreiecks.",
-"S. 123 Fokus Thales von Milet Ü 1–3": "Fokus Thales von Milet: Sätze des Thales in eigenen Worten (Ü 1), Pyramidenhöhe über den Schatten (Ü 2), Entfernung zu Schiffen (Ü 3).",
-"S. 124 Fokus Euler-Gerade Ü 1": "DGS: In einem Dreieck M, S, W und H konstruieren, ihre Lage beim Verändern beobachten und die Abstände zwischen M, S und H messen."
-};
-const BOOK = [];
-const isDGS = ref => /DGS/.test(ref) || /DGS/.test((BOOK_DESC[ref] || '').slice(0, 30));
-COMPS.forEach(k => BOOK_SRC[k.id].forEach(([l, tf, ref, f = ''], i) => isDGS(ref) ? null :
-  BOOK.push({ id: k.id.toLowerCase() + 't' + (i + 1), k: k.id, l, tf, ref, wp: f.includes('w'), p: f.includes('p'), bm: ref.startsWith('bettermarks'), bmCode: (ref.match(/^bettermarks (\w+)/) || [])[1] || '', bmTitle: (ref.split(' – ')[1] || ''), label: ref.split(' – ')[0], d: BOOK_DESC[ref] || '' })));
-
-/* ====================================================================
-   EINSTIEGE K1–K8 (Kapitel 4): Problem, Schritte, Kernsatz, Grenzfall.
-   Selbst erstellt, nicht aus dem Buch. Bilder und 3D-Seite liegen im
-   Ordner EINSTIEG_DIR neben der Plattform-Datei und werden erst geladen,
-   wenn ein Einstieg geöffnet wird.
-   ==================================================================== */
-const EINSTIEG_DIR = 'einstieg-kl8-kap4/';
-const EINSTIEGE = {
- "K1": {
-  "titel": "Welche Pizzeria liefert?",
-  "text": "In deiner Stadt gibt es zwei Filialen derselben Pizzeria: A und B. Die Liefer-App schickt jede Bestellung an die Filiale, die näher am Haus liegt. Sie misst die Luftlinie. Gerade bestellen drei Häuser: P, Q und R.",
-  "vorlage": "So sieht der Stadtplan im Koordinatensystem aus:",
-  "altSzene": "Stadt von oben mit den zwei Pizzerien A und B und den Häusern P, Q und R",
-  "altPlan": "Zwei Filialen A(1|2) und B(7|4), Häuser P(2|5), Q(6|1) und R(3|6)",
-  "auftrag": [
-   "Übertrage die Punkte ins Heft. Entscheide für P, Q und R: Welche Filiale liefert?",
-   "Bei einem Haus kann sich die App nicht entscheiden. Bei welchem, und warum?",
-   "Finde eine weitere Stelle mit demselben Problem. Vermute: Wo liegen alle diese Stellen?"
-  ],
-  "stopp": "Lies erst weiter, wenn deine Vermutung im Heft steht.",
-  "weg": "die Grenze zwischen den Liefergebieten",
-  "vor": "",
-  "schritte": [
-   [
-    "Zeichne um A und um B je einen Kreisbogen mit demselben Radius. Er muss größer sein als die halbe Strecke AB.",
-    "Jeder Punkt auf dem Bogen um A ist gleich weit von A entfernt. Für B gilt das genauso.",
-    "Was würde passieren, wenn du um A 5 cm und um B nur 4 cm nimmst?"
-   ],
-   [
-    "Markiere die beiden Schnittpunkte der Bögen.",
-    "Ein Schnittpunkt liegt auf beiden Bögen. Er ist also von A und B gleich weit entfernt.",
-    "Warum treffen sich die Bögen nicht, wenn der Radius zu klein ist?"
-   ],
-   [
-    "Zeichne die Gerade m durch die Schnittpunkte.",
-    "Falte das Blatt so, dass A auf B liegt. Die Faltlinie ist m. Für jeden Punkt auf m liegt dann der Weg nach A genau auf dem Weg nach B.",
-    "Miss an einem Punkt deiner Wahl auf m nach. Welchen Winkel bilden m und AB, und wo schneiden sie sich?"
-   ]
-  ],
-  "altWeg": "Konstruktion der Mittelsenkrechten m von AB mit zwei Kreisbögen, die sich in R und T schneiden",
-  "nach": "Die Schnittpunkte der Bögen heißen hier R und T. R ist das Haus aus der Aufgabe.",
-  "altLoesung": "Stadt von oben mit gelber Grenzlinie zwischen dem roten Liefergebiet von A und dem blauen von B",
-  "zurueck": "<b>Zurück in die Stadt:</b> Die gelbe Linie trennt die beiden Liefergebiete. Haus R steht genau darauf.",
-  "satz": "Auf der Mittelsenkrechten von A und B liegen alle Punkte, die …",
-  "grenz": "Zwei Filialen sind auf dem Stadtplan 8 cm voneinander entfernt. Gibt es einen Ort, der von beiden genau 3 cm entfernt ist? Begründe mit einer Skizze."
- },
- "K2": {
-  "titel": "Wie groß war der Teller?",
-  "text": "Dir ist Omas Lieblingsteller heruntergefallen. Nur eine große Scherbe ist noch heil. Du willst den gleichen Teller nachbestellen, aber im Shop gibt es ihn in mehreren Größen. Du brauchst den Durchmesser. In der Zeichnung steht 1 cm für 2 cm in Wirklichkeit.",
-  "vorlage": "So sieht die Scherbe im Koordinatensystem aus:",
-  "altSzene": "Scherbe eines Tellers mit blauem Muster auf einem Holzboden, am Rand die Punkte A, B und C",
-  "altPlan": "Scherbe mit den Randpunkten A(1|4), B(5|6) und C(8|5)",
-  "auftrag": [
-   "Übertrage die drei Randpunkte A, B und C ins Heft.",
-   "Suche mit dem Zirkel durch Probieren einen Kreis, der durch alle drei Punkte geht.",
-   "Notiere: Wo ungefähr liegt der Mittelpunkt? Wie groß war der Teller ungefähr?"
-  ],
-  "stopp": "Lies erst weiter, wenn deine Schätzung im Heft steht.",
-  "weg": "den Mittelpunkt finden, ohne zu probieren",
-  "vor": "",
-  "schritte": [
-   [
-    "Konstruiere die Mittelsenkrechte von AB.",
-    "Der Mittelpunkt M ist von A und B gleich weit entfernt. Also liegt er auf dieser Linie (K1).",
-    "Warum reicht diese eine Linie noch nicht?"
-   ],
-   [
-    "Konstruiere die Mittelsenkrechte von BC.",
-    "M ist auch von B und C gleich weit entfernt. Also liegt er auch auf dieser Linie.",
-    "Was würde passieren, wenn A, B und C auf einer geraden Linie lägen?"
-   ],
-   [
-    "Markiere den Schnittpunkt M. Zeichne den Kreis um M durch A.",
-    "Der Abstand zu A ist so groß wie der zu B, und der zu B ist so groß wie der zu C.",
-    "Geht auch die Mittelsenkrechte von AC durch M? Begründe, ohne zu zeichnen."
-   ]
-  ],
-  "altWeg": "Umkreis des Dreiecks ABC: Die Mittelsenkrechten von AB und BC schneiden sich im Mittelpunkt M(5|1)",
-  "nach": "Miss den Radius und berechne den Durchmesser des echten Tellers. Vergleiche mit deiner Schätzung.",
-  "altLoesung": "Scherbe mit eingezeichnetem Mittelpunkt M und dem vollständigen Tellerrand als grünem Kreis",
-  "zurueck": "<b>Zurück zum Teller:</b> Der grüne Kreis zeigt, wie groß er war, bevor er zerbrochen ist.",
-  "satz": "Der Mittelpunkt des Umkreises ist der Schnittpunkt der …, weil er von … gleich weit entfernt ist.",
-  "grenz": "Hier liegt M außerhalb des Dreiecks ABC. Wie groß muss die Scherbe sein, damit M genau auf der Strecke AC liegt? Und wann liegt M im Dreieck? Probiere es an einem Kreis mit drei Randpunkten aus."
- },
- "K3": {
-  "titel": "Wo stehst du im Tor richtig?",
-  "text": "Der Ball liegt seitlich vor dem Tor im Punkt S. Ein Schuss kann überall zwischen den beiden blauen Linien aufs Tor gehen. Du stehst im Tor und willst zu beiden Linien einen gleich kurzen Weg haben. Zwei Hütchen zeigen mögliche Plätze.",
-  "vorlage": "So sieht die Szene von oben im Koordinatensystem aus:",
-  "altSzene": "Fußballtor mit Torwart, seitlich davor ein Ball, zwei blaue Schusslinien und zwei Hütchen T1 und T2",
-  "altPlan": "Ball S(0|0), Pfosten (6|0) und (6|8), Tormitte (6|4), Hütchen T₁(3|2) und T₂(4|2)",
-  "auftrag": [
-   "Übertrage die Zeichnung ins Heft. T₁ steht genau zwischen Ball und Tormitte. Rate: Steht T₁ oder T₂ besser?",
-   "Miss für T₁ und T₂ den kürzesten Weg zu beiden blauen Linien. Halte das Geodreieck dabei senkrecht zur Linie.",
-   "Finde eine weitere Stelle, an der beide Wege gleich lang sind. Vermute: Wo liegen alle diese Stellen?"
-  ],
-  "stopp": "Lies erst weiter, wenn deine Vermutung im Heft steht.",
-  "weg": "die Linie der gerechten Plätze",
-  "vor": "S ist der Ball. Die beiden blauen Schusslinien sind die Schenkel des Winkels bei S.",
-  "schritte": [
-   [
-    "Zeichne um S einen Kreisbogen. Er schneidet die Schenkel in D und E.",
-    "D und E sind von S gleich weit entfernt. Kein Schenkel wird bevorzugt.",
-    "Was würde passieren, wenn D näher an S läge als E?"
-   ],
-   [
-    "Zeichne um D und um E je einen Bogen mit demselben Radius. Sie schneiden sich in F.",
-    "F ist von D und E gleich weit entfernt.",
-    "Das kennst du aus K1. Auf welcher Linie von D und E liegt F?"
-   ],
-   [
-    "Zeichne die Halbgerade von S durch F.",
-    "Falte das Blatt an dieser Linie. Dann liegt D auf E, und beide Winkel bei S sind gleich groß.",
-    "Wähle einen Punkt P auf der Linie. Begründe mit dem Falten, warum er zu beiden Schenkeln denselben Abstand hat."
-   ]
-  ],
-  "altWeg": "Konstruktion der Winkelhalbierenden mit den Punkten D, E und F, dazu ein Punkt P mit gleich langen Loten auf beide Schenkel",
-  "nach": "",
-  "altLoesung": "Torwart auf der gelben Winkelhalbierenden, zwei gleich lange grüne Wege führen zu den Schusslinien",
-  "zurueck": "<b>Zurück aufs Spielfeld:</b> Auf der gelben Linie sind die beiden grünen Wege immer gleich lang.",
-  "satz": "Auf der Winkelhalbierenden liegen alle Punkte im Winkel, die von … gleich weit entfernt sind. Den Abstand misst man dabei immer …",
-  "grenz": "Hier zeigt die Winkelhalbierende nicht auf die Tormitte. Wo muss der Ball liegen, damit sie genau auf die Tormitte zeigt?"
- },
- "K4": {
-  "titel": "Möglichst weit weg vom Verkehr",
-  "text": "Lena und Can wollen im Park picknicken. Der Park liegt zwischen drei lauten Straßen. Sie suchen den ruhigsten Platz, also den, der möglichst weit von allen Straßen entfernt ist. Es zählt immer die Straße, die am nächsten liegt. In der Zeichnung steht 1 cm für 10 m.",
-  "vorlage": "So sieht der Park im Koordinatensystem aus:",
-  "altSzene": "Dreieckiger Park zwischen drei befahrenen Straßen, darin eine Picknickdecke bei L",
-  "altPlan": "Park mit A(1|1), B(8|1), C(3,50|7) und der Decke bei L(4|4)",
-  "auftrag": [
-   "Übertrage den Park ins Heft. Zuerst liegt die Decke bei L(4|4). Miss den Abstand zu allen drei Straßen. Welche ist am nächsten?",
-   "Finde einen besseren Platz. Wie weit ist es dort bis zur nächsten Straße?",
-   "Verbessere deinen Platz noch einmal. Was fällt dir an den drei Abständen auf?"
-  ],
-  "stopp": "Lies erst weiter, wenn dein bester Platz im Heft steht.",
-  "weg": "den besten Platz konstruieren",
-  "vor": "",
-  "schritte": [
-   [
-    "Konstruiere die Winkelhalbierende bei A.",
-    "Jeder Punkt darauf ist von den Straßen AB und AC gleich weit entfernt (K3).",
-    "Warum ist trotzdem nicht jeder Punkt auf dieser Linie ein guter Platz?"
-   ],
-   [
-    "Konstruiere die Winkelhalbierende bei B. Der Schnittpunkt heißt W.",
-    "Punkte darauf sind von AB und BC gleich weit entfernt.",
-    "Begründe: Geht auch die Winkelhalbierende bei C durch W?"
-   ],
-   [
-    "Zeichne von W das Lot auf AB. Der Fußpunkt heißt F.",
-    "Das Lot ist der kürzeste Weg zur Straße. Seine Länge ist der Radius r.",
-    "Was würde passieren, wenn du statt WF die Strecke WA als Radius nimmst?"
-   ],
-   [
-    "Zeichne den Kreis um W mit dem Radius r.",
-    "Alle drei Straßen sind gleich weit weg. Deshalb berührt der Kreis jede Seite genau einmal.",
-    "Wie viele Meter sind es von W bis zu den Straßen? Vergleiche mit deinem besten Platz."
-   ]
-  ],
-  "altWeg": "Inkreis des Dreiecks ABC mit Mittelpunkt W(4|3), Lotfußpunkt F und Radius r",
-  "nach": "",
-  "altLoesung": "Park mit der Picknickdecke im Punkt W und einem gelben Kreis, der alle drei Parkränder berührt",
-  "zurueck": "<b>Zurück in den Park:</b> Bei W liegt die Decke am ruhigsten. Der gelbe Kreis berührt alle drei Ränder.",
-  "satz": "Der Mittelpunkt des Inkreises ist der Schnittpunkt der …, weil er von … gleich weit entfernt ist.",
-  "grenz": "Beim Teller (K2) lag der Mittelpunkt außerhalb des Dreiecks. Kann das beim Inkreis auch passieren? Zeichne ein Dreieck mit einem sehr stumpfen Winkel und begründe."
- },
- "K5": {
-  "titel": "Drei Höhen, alle richtig",
-  "text": "Ihr baut eine Rampe zum Skaten. Die dreieckige Seitenwand aus Holz soll über Nacht aufrecht ins Regal. Das Fach ist breit genug, aber nur 62 cm hoch. In der Zeichnung steht 1 cm für 10 cm.",
-  "vorlage": "So sieht die Seitenwand im Koordinatensystem aus:",
-  "altSzene": "Dreieckige Holzwand neben einem Regal, das untere Fach ist 62 cm hoch",
-  "altPlan": "Seitenwand mit A(1|1), B(10|1) und C(4|7)",
-  "auftrag": [
-   "Übertrage das Dreieck ins Heft. Die Wand steht jetzt auf der Seite AB. Wie hoch ist sie? Passt sie ins Fach?",
-   "Die Wand kann auch auf BC oder auf AC stehen. Drehe dein Heft und miss jedes Mal die Höhe.",
-   "Ein Dreieck, drei Höhen: Wie kann das sein? Schreibe eine Erklärung auf."
-  ],
-  "stopp": "Lies erst weiter, wenn deine drei Messwerte im Heft stehen.",
-  "weg": "jede Höhe gehört zu einer Seite",
-  "vor": "",
-  "schritte": [
-   [
-    "Zeichne von C das Lot auf die Seite c = AB. Das ist die Höhe h<sub>c</sub>.",
-    "Wie hoch etwas ist, misst man senkrecht zum Boden. Der Boden ist hier AB.",
-    "Was würde passieren, wenn du von C zur Mitte von AB misst?"
-   ],
-   [
-    "Zeichne von A das Lot auf die Seite a = BC. Das ist h<sub>a</sub>.",
-    "Jetzt ist BC der Boden und A die höchste Ecke.",
-    "Wie erkennst du am Namen, von welcher Ecke eine Höhe ausgeht?"
-   ],
-   [
-    "Zeichne auch h<sub>b</sub>.",
-    "Diesen Schritt begründest du selbst.",
-    "Wo ist der Boden, wo die höchste Ecke?"
-   ],
-   [
-    "Markiere den Punkt H, in dem sich die Höhen treffen.",
-    "Dass sich alle drei in einem Punkt treffen, ist nicht selbstverständlich. Der Beweis steht im Buch auf S. 115.",
-    "Zeichne ein eigenes spitzwinkliges Dreieck und prüfe, ob es wieder klappt."
-   ]
-  ],
-  "altWeg": "Dreieck ABC mit den drei Höhen und dem Höhenschnittpunkt H(4|4)",
-  "nach": "",
-  "altLoesung": "Die Holzwand steht auf der Seite AB im 62 cm hohen Regalfach und ist 60 cm hoch",
-  "zurueck": "<b>Zurück ins Regal:</b> Die Wand passt nur hinein, wenn sie auf der Seite AB steht.",
-  "satz": "Eine Höhe geht von … aus und steht … auf der gegenüberliegenden Seite oder ihrer Verlängerung.",
-  "grenz": "Zeichne das Dreieck A(1|1), B(6|1), C(9|5). Es steht auf AB. Wie hoch ist es, und wo trifft das Lot von C auf den Boden? Wo liegt hier wohl der Punkt H?"
- },
- "K6": {
-  "titel": "Das Dreieck auf dem Bleistift",
-  "text": "Wer kellnert, trägt ein volles Tablett auf einer Hand. Das klappt nur, wenn die Hand an der richtigen Stelle ist. Beim runden Tablett ist das die Mitte. Aber wo ist diese Stelle bei einem Dreieck? Probiere es mit fester Pappe, Schere und Bleistift aus.",
-  "vorlage": "Das ist die Vorlage für dein Dreieck:",
-  "altSzene": "Pappdreieck im Gleichgewicht auf einem senkrecht stehenden Bleistift, daneben eine Schere",
-  "altPlan": "Dreieck mit A(1|2), B(9|1) und C(5|9)",
-  "auftrag": [
-   "Zeichne das Dreieck ins Heft. Lege Pappe darunter, stich die drei Ecken mit dem Zirkel durch, verbinde sie und schneide das Dreieck aus.",
-   "Lege es flach auf die stumpfe Seite eines Bleistifts, bis es im Gleichgewicht ist. Markiere die Stelle.",
-   "Vermute: Durch welche Linien im Dreieck könnte man diese Stelle ohne Probieren finden?"
-  ],
-  "stopp": "Lies erst weiter, wenn deine Stelle markiert ist und deine Vermutung im Heft steht.",
-  "weg": "das Gleichgewicht finden",
-  "vor": "",
-  "schritte": [
-   [
-    "Stell dir das Dreieck aus schmalen Streifen vor, die alle parallel zu AB liegen.",
-    "Jeder Streifen ist in seiner Mitte im Gleichgewicht.",
-    "Wo liegen die Mitten aller Streifen? Zeichne fünf Streifen ein und markiere sie."
-   ],
-   [
-    "Verbinde C mit der Mitte M von AB. Diese Linie heißt Seitenhalbierende.",
-    "Sie geht durch alle Streifenmitten. Auf ihr ist das ganze Dreieck im Gleichgewicht.",
-    "Die Linie teilt das Dreieck in zwei Teile. Sind sie gleich groß? Denke an Grundseite und Höhe (K5)."
-   ],
-   [
-    "Zeichne eine zweite Seitenhalbierende. Der Schnittpunkt heißt S.",
-    "Mit Streifen parallel zu BC gilt dasselbe. Also muss der Punkt auf beiden Linien liegen.",
-    "Was gilt dann für die dritte Seitenhalbierende?"
-   ],
-   [
-    "Miss die Strecken CS und SM.",
-    "Denkhilfe: Stell dir in jeder Ecke ein gleiches Gewicht vor. Die Gewichte von A und B wirken zusammen in M. Dort zieht das Doppelte, also liegt S näher an M.",
-    "Wie oft passt SM in CS? Prüfe es auch an der zweiten Seitenhalbierenden."
-   ]
-  ],
-  "altWeg": "Dreieck mit Streifen parallel zu AB und den drei Seitenhalbierenden, die sich im Schwerpunkt S(5|4) schneiden",
-  "nach": "Vergleiche S mit der Stelle, die du auf der Pappe markiert hast.",
-  "altLoesung": "Pappdreieck von oben mit den drei Seitenhalbierenden und dem Schwerpunkt S",
-  "zurueck": "<b>Zurück zum Pappdreieck:</b> Von oben siehst du, dass der Bleistift genau unter S steht.",
-  "satz": "Der Schwerpunkt ist der Schnittpunkt der … Er teilt jede davon so, dass das Stück an der Ecke …",
-  "grenz": "Bei einem Bumerang liegt der Schwerpunkt außerhalb des Holzes. Kann das bei einem Dreieck auch passieren? Begründe mit dem Verlauf der Seitenhalbierenden."
- },
- "K7": {
-  "titel": "Das Handyvideo vom Konzert",
-  "text": "Ihr seid zu dritt auf einem Konzert. Vor der Bühne ist eine Absperrung in Form eines Halbkreises, und ihr steht direkt daran. Jeder filmt mit dem Handy. Die Bühne soll von A bis B genau ins Bild passen.",
-  "vorlage": "So sieht die Szene von oben im Koordinatensystem aus:",
-  "altSzene": "Konzert vom hinteren Bühnenrand aus gesehen, drei Personen mit Handys stehen an einer halbkreisförmigen Absperrung",
-  "altPlan": "Bühne von A(1|1) bis B(11|1), Plätze P₁(2|4), P₂(6|6) und P₃(9|5)",
-  "auftrag": [
-   "Rate zuerst: Wer braucht den größten Blickwinkel, die Person bei P₁, P₂ oder P₃?",
-   "Übertrage die Zeichnung ins Heft. Verbinde jeden Punkt mit A und B und miss die drei Winkel.",
-   "Wähle einen eigenen Punkt auf dem Halbkreis und miss noch einmal. Was vermutest du?"
-  ],
-  "stopp": "Lies erst weiter, wenn deine Vermutung im Heft steht.",
-  "weg": "Warum ist das so?",
-  "vor": "Messen zeigt nur, dass es bei einigen Punkten stimmt. Jetzt geht es um alle Plätze an der Absperrung. Dafür brauchst du neue Namen:</p><ul><li><b>C</b> ist ein beliebiger Platz an der Absperrung. C kann P₁, P₂, P₃ oder jeder andere Punkt auf dem Halbkreis sein.</li><li><b>M</b> ist die Mitte der Bühne AB und damit der Mittelpunkt des Halbkreises.</li><li><b>α, β und γ</b> sind die Winkel bei A, B und C.</li></ul><p>Wir beginnen mit α = 40°. Übertrage die Zeichnung ins Heft.",
-  "schritte": [
-   [
-    "Verbinde C mit dem Mittelpunkt M.",
-    "MA, MB und MC sind Radien, also gleich lang. Es entstehen zwei gleichschenklige Dreiecke.",
-    "Markiere die drei gleich langen Strecken in einer Farbe."
-   ],
-   [
-    "Trage im linken Dreieck den Winkel bei C ein: 40°.",
-    "Im gleichschenkligen Dreieck sind die Basiswinkel gleich groß.",
-    "Wie groß ist der dritte Winkel in diesem Dreieck, der bei M?"
-   ],
-   [
-    "Berechne im rechten Dreieck den Winkel bei M: 180° − 100° = 80°. Die beiden Basiswinkel sind dann je 50°.",
-    "Die Winkel bei M liegen nebeneinander auf der Geraden AB. Das rechte Dreieck ist auch gleichschenklig.",
-    "Rechne nach: Wie groß ist der ganze Winkel bei C?"
-   ],
-   [
-    "Jetzt für jeden Winkel: Bei C liegen α und β nebeneinander, also γ = α + β. Im ganzen Dreieck gilt α + β + γ = 180°.",
-    "α und β kommen bei C noch einmal vor. Zusammen sind also zwei gleich große Teile 180°.",
-    "Wiederhole die Rechnung mit α = 25°. Was bleibt gleich?"
-   ]
-  ],
-  "altWeg": "Halbkreis mit Dreieck ABC, Hilfslinie MC und Winkel 40 Grad bei A, die übrigen Winkel sind mit Fragezeichen markiert",
-  "nach": "",
-  "altLoesung": "Konzert mit Blicklinien von allen drei Personen zu den Bühnenecken A und B, jeder Winkel beträgt 90 Grad",
-  "zurueck": "<b>Zurück aufs Konzert:</b> Alle drei filmen mit demselben Blickwinkel.",
-  "satz": "Liegt C auf dem Halbkreis über AB, dann …, weil MA, MB und MC …",
-  "grenz": "Du gehst an der Absperrung entlang immer näher an A heran. Bleibt der Winkel gleich? Was passiert, wenn du genau in A stehst?",
-  "wegBild": true
- },
- "K8": {
-  "titel": "Verstecken am Turm",
-  "text": "Ihr spielt Verstecken an einem runden Turm. Du suchst und stehst bei P. Deine Freundin steht hinter dem Turm. Wo dein Blick den Turm gerade noch streift, beginnt der Bereich, den du nicht sehen kannst.",
-  "vorlage": "So sieht die Szene von oben im Koordinatensystem aus. M ist die Mitte des Turms:",
-  "altSzene": "Runder Backsteinturm im Park, rechts steht eine Person bei P, links hinter dem Turm versteckt sich eine zweite",
-  "altPlan": "Turm mit M(3|4) und Radius 2,50 cm, Standpunkt P(9,50|4)",
-  "auftrag": [
-   "Übertrage Turm und Standpunkt ins Heft. Lege das Lineal an P an und drehe es, bis es den Kreis gerade noch berührt. Zeichne die Linie.",
-   "Markiere die Stelle, an der sie den Kreis berührt, und nenne sie B. Wie sicher bist du dir? Könnte B auch 2 mm weiter liegen?",
-   "Zeichne die Strecke MB und miss den Winkel bei B. Was vermutest du?"
-  ],
-  "stopp": "Lies erst weiter, wenn deine Vermutung im Heft steht.",
-  "weg": "den Berührpunkt genau finden",
-  "vor": "",
-  "schritte": [
-   [
-    "Halte fest: Bei B ist ein rechter Winkel.",
-    "Alle anderen Punkte der Linie liegen außerhalb des Turms, also weiter weg von M. MB ist der kürzeste Weg zur Linie, und der ist immer senkrecht.",
-    "Was würde mit der Linie passieren, wenn der Winkel bei B nur 80° wäre?"
-   ],
-   [
-    "Erinnere dich an das Konzert (K7). Innerhalb des Halbkreises ist der Winkel größer als 90°, außerhalb kleiner. Bei (6|4) sind es 118°, bei (6|6) 90° und bei (6|8) 71°.",
-    "Je näher du an der Bühne stehst, desto größer wird der Blickwinkel. Genau 90° gibt es also nur auf dem Kreis. Das ist der Kehrsatz des Thales.",
-    "Eine Bühne ist 8 cm lang. Du stehst 4,20 cm von ihrer Mitte entfernt. Ist dein Blickwinkel größer oder kleiner als 90°?"
-   ],
-   [
-    "Zeichne den Thaleskreis über MP. Sein Mittelpunkt N ist die Mitte von MP.",
-    "B hat einen rechten Winkel über der Strecke MP. Also muss B auf diesem Kreis liegen.",
-    "Auf welchem zweiten Kreis liegt B außerdem?"
-   ],
-   [
-    "Markiere die Schnittpunkte der beiden Kreise. Nenne sie B₁ und B₂ und verbinde sie mit P.",
-    "Diesen Schritt begründest du selbst: Warum sind das genau die gesuchten Punkte?",
-    "Warum gibt es zwei Lösungen?"
-   ]
-  ],
-  "altWeg": "Konstruktion der beiden Tangenten von P an den Kreis um M mit dem Thaleskreis über MP",
-  "nach": "Miss nach, wie weit deine geschätzte Stelle B vom genauen Berührpunkt entfernt war.",
-  "altLoesung": "Turm mit zwei gelben Blicklinien von P, die ihn in B1 und B2 streifen, dahinter der verdeckte Bereich",
-  "zurueck": "<b>Zurück zum Turm:</b> Hinter dem Turm, im dunklen Bereich zwischen den gelben Linien, bleibt deine Freundin unsichtbar.",
-  "satz": "Der Berührpunkt liegt auf dem Thaleskreis über …, weil Tangente und Radius dort …",
-  "grenz": "Du gehst auf den Turm zu. Wie viele Tangenten gibt es, wenn P genau auf dem Kreis liegt? Und wenn P im Kreis läge?"
- }
-};
-
-/* ====================================================================
-   SKIZZEN zu den Minicheck-Aufgaben (SVG, selbst gezeichnet)
-   Grundsatz: Die Skizze zeigt nur, was in der Aufgabe gegeben ist.
-   Gesuchte Größen erscheinen als „?“, die Lösung wird nie eingezeichnet.
-   ==================================================================== */
-const FIG = (() => {
-  const W = 260, H = 170;
-  const f = n => Math.round(n * 10) / 10;
-  const sub = s => String(s).replace(/_([a-zA-Z0-9]+)/g, '<tspan font-size="0.72em" dy="3">$1</tspan><tspan dy="-3"> </tspan>');
-  const P = {
-    line: (a, b, o = {}) => `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${o.c || 'currentColor'}" stroke-width="${o.w || 1.8}"${o.dash ? ' stroke-dasharray="5 4"' : ''}/>`,
-    poly: (pts, o = {}) => `<polygon points="${pts.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}" fill="${o.fill || 'none'}" stroke="currentColor" stroke-width="1.8"/>`,
-    circle: (c, r, o = {}) => `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(r)}" fill="none" stroke="${o.c || 'currentColor'}" stroke-width="${o.w || 1.4}"${o.dash ? ' stroke-dasharray="5 4"' : ''}/>`,
-    semi: (a, b) => { const r = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2; return `<path d="M${f(a[0])} ${f(a[1])} A${f(r)} ${f(r)} 0 0 1 ${f(b[0])} ${f(b[1])}" fill="none" stroke="var(--accent, #2b59c3)" stroke-width="1.4" stroke-dasharray="5 4"/>`; },
-    dot: (p, o = {}) => `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${o.r || 2.8}" fill="${o.c || 'currentColor'}"/>`,
-    text: (p, s, o = {}) => `<text x="${f(p[0])}" y="${f(p[1])}" font-size="${o.size || 13}" text-anchor="${o.anchor || 'middle'}" dominant-baseline="middle" fill="${o.c || 'currentColor'}" font-style="${o.italic ? 'italic' : 'normal'}" font-weight="${o.bold ? 600 : 400}">${sub(s)}</text>`,
-    // Winkelbogen am Scheitel v zwischen den Richtungen zu p und q
-    angle: (v, p, q, label, o = {}) => {
-      const r = o.r || 22, a1 = Math.atan2(p[1] - v[1], p[0] - v[0]), a2 = Math.atan2(q[1] - v[1], q[0] - v[0]);
-      let d = a2 - a1; while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI;
-      const s = [v[0] + r * Math.cos(a1), v[1] + r * Math.sin(a1)], e = [v[0] + r * Math.cos(a1 + d), v[1] + r * Math.sin(a1 + d)];
-      const m = a1 + d / 2, lr = r + (o.lr || 13);
-      return `<path d="M${f(s[0])} ${f(s[1])} A${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${f(e[0])} ${f(e[1])}" fill="none" stroke="${o.c || 'var(--accent, #2b59c3)'}" stroke-width="1.6"/>` +
-        (label ? P.text([v[0] + lr * Math.cos(m), v[1] + lr * Math.sin(m)], label, { size: 12, c: o.c || 'var(--accent, #2b59c3)' }) : '');
-    },
-    // rechter Winkel bei v zwischen den Richtungen zu p und q
-    right: (v, p, q, s = 10) => {
-      const u = (t) => { const l = Math.hypot(t[0] - v[0], t[1] - v[1]); return [(t[0] - v[0]) / l * s, (t[1] - v[1]) / l * s]; };
-      const a = u(p), b = u(q);
-      return `<path d="M${f(v[0] + a[0])} ${f(v[1] + a[1])} L${f(v[0] + a[0] + b[0])} ${f(v[1] + a[1] + b[1])} L${f(v[0] + b[0])} ${f(v[1] + b[1])}" fill="none" stroke="var(--accent, #2b59c3)" stroke-width="1.4"/>` + P.dot([v[0] + (a[0] + b[0]) / 2.4, v[1] + (a[1] + b[1]) / 2.4], { r: 1.4, c: 'var(--accent, #2b59c3)' });
-    },
-    // Maßangabe an einer Strecke (Text seitlich versetzt)
-    measure: (a, b, s, off = 12, o = {}) => {
-      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;
-      return P.text([mx + nx * off, my + ny * off], s, { size: 12, c: o.c || 'var(--accent, #2b59c3)', bold: o.bold });
-    },
-    tick: (a, b, n = 1) => {
-      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, nx = -uy, ny = ux; let s = '';
-      for (let i = 0; i < n; i++) { const k = (i - (n - 1) / 2) * 4; s += P.line([mx + ux * k - nx * 5, my + uy * k - ny * 5], [mx + ux * k + nx * 5, my + uy * k + ny * 5], { w: 1.4 }); }
-      return s;
-    },
-    mid: (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
-    lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
-    foot: (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy); return [a[0] + t * dx, a[1] + t * dy]; }
-  };
-  const svg = (inner, label) => `<figure class="fig"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${label}">${inner}</svg><figcaption>Skizze, nicht maßstäblich</figcaption></figure>`;
-  const lbl = (p, s, dx, dy) => P.text([p[0] + dx, p[1] + dy], s, { bold: true });
-
-  // Strecke AB mit Mittelsenkrechter m und Punkt P darauf
-  function msk({ pa, pb, showM, rightQ, amQ, ab } = {}) {
-    const A = [50, 120], B = [210, 120], M = P.mid(A, B), Pp = [130, 35];
-    let s = P.line([130, 15], [130, 155], { dash: true, c: 'var(--accent, #2b59c3)' }) + P.text([142, 150], 'm', { italic: true, c: 'var(--accent, #2b59c3)' });
-    s += P.line(A, B) + P.dot(A) + P.dot(B) + lbl(A, 'A', -10, 6) + lbl(B, 'B', 10, 6);
-    if (pa || pb) { s += P.line(Pp, A, { w: 1.2 }) + P.line(Pp, B, { w: 1.2 }) + P.dot(Pp) + lbl(Pp, 'P', 12, -8); if (pa) s += P.measure(A, Pp, pa, 14); if (pb) s += P.measure(Pp, B, pb, 14); }
-    if (showM) s += P.dot(M) + lbl(M, 'M', -10, 13);
-    if (rightQ) s += P.angle(M, B, [130, 30], '?', { r: 16, lr: 11 });
-    if (ab) s += P.text([70, 145], ab, { size: 12, c: 'var(--accent, #2b59c3)' });
-    if (amQ) s += P.measure(A, M, '?', -12, { bold: true });
-    return svg(s, 'Strecke AB mit Mittelsenkrechter');
-  }
-  // Winkel bei A mit Winkelhalbierender und Punkt P, Abstände zu den Schenkeln
-  function whAbstand(d1, d2) {
-    const A = [30, 140], B = [240, 140], C = [200, 25], dir = Math.atan2(C[1] - A[1], C[0] - A[0]) / 2;
-    const Pp = [A[0] + 150 * Math.cos(dir), A[1] + 150 * Math.sin(dir)], F1 = P.foot(Pp, A, B), F2 = P.foot(Pp, A, C);
-    let s = P.line(A, B) + P.line(A, C) + P.line(A, [A[0] + 215 * Math.cos(dir), A[1] + 215 * Math.sin(dir)], { dash: true, c: 'var(--accent, #2b59c3)' });
-    s += P.line(Pp, F1, { w: 1.2 }) + P.line(Pp, F2, { w: 1.2 }) + P.right(F1, A, Pp, 8) + P.right(F2, A, Pp, 8);
-    s += P.dot(A) + lbl(A, 'A', -10, 4) + P.text([B[0] - 6, B[1] + 13], 'B', { bold: true }) + P.text([C[0] + 10, C[1]], 'C', { bold: true }) + P.dot(Pp) + lbl(Pp, 'P', 12, -2);
-    s += P.measure(Pp, F1, d1, -24) + P.measure(F2, Pp, d2, 16, { bold: d2 === '?' });
-    return svg(s, 'Winkel mit Winkelhalbierender');
-  }
-  // Dreieck mit Winkelangaben und Winkelhalbierender
-  function dreieckWH({ alpha, beta, from, q }) {
-    const A = [30, 140], B = [235, 140], C = [105, 30];
-    let s = P.poly([A, B, C]) + lbl(A, 'A', -10, 5) + lbl(B, 'B', 10, 5) + lbl(C, 'C', 0, -11);
-    if (alpha && from === 'A') s += P.angle(A, B, C, '', { r: 24 }) + P.text([42, 108], 'α = ' + alpha, { size: 12, c: 'var(--accent, #2b59c3)' });
-    else if (alpha) s += P.angle(A, B, C, alpha, { r: 24 });
-    if (beta) s += P.angle(B, C, A, beta, { r: 24 });
-    if (from === 'C') { const W1 = P.lerp(A, B, Math.hypot(C[0] - A[0], C[1] - A[1]) / (Math.hypot(C[0] - A[0], C[1] - A[1]) + Math.hypot(C[0] - B[0], C[1] - B[1]))); s += P.line(C, W1, { dash: true, c: 'var(--accent, #2b59c3)' }) + P.angle(C, A, W1, q, { r: 20, lr: 11 }) + P.angle(C, W1, B, q, { r: 26, lr: 11 }); }
-    if (from === 'A') { const bc = Math.hypot(C[0] - B[0], C[1] - B[1]), ab = Math.hypot(B[0] - A[0], B[1] - A[1]), ac = Math.hypot(C[0] - A[0], C[1] - A[1]); const W1 = P.lerp(B, C, ab / (ab + ac)); s += P.line(A, W1, { dash: true, c: 'var(--accent, #2b59c3)' }) + P.angle(A, B, W1, q, { r: 44, lr: 12, c: 'var(--red, #c33)' }); }
-    return svg(s, 'Dreieck mit Winkelhalbierender');
-  }
-  // Inkreis mit Radius
-  function inkreis({ r, q, rightQ }) {
-    const A = [25, 145], B = [235, 145], C = [95, 20];
-    const a = Math.hypot(C[0] - B[0], C[1] - B[1]), b = Math.hypot(C[0] - A[0], C[1] - A[1]), c = Math.hypot(B[0] - A[0], B[1] - A[1]), u = a + b + c;
-    const I = [(a * A[0] + b * B[0] + c * C[0]) / u, (a * A[1] + b * B[1] + c * C[1]) / u], Fab = P.foot(I, A, B), Fbc = P.foot(I, B, C), rr = Math.hypot(I[0] - Fab[0], I[1] - Fab[1]);
-    let s = P.poly([A, B, C]) + P.circle(I, rr, { c: 'var(--accent, #2b59c3)' }) + P.dot(I) + lbl(I, 'I', -9, -6) + lbl(A, 'A', -10, 5) + lbl(B, 'B', 10, 5) + lbl(C, 'C', 0, -11);
-    if (r) s += P.line(I, Fbc, { w: 1.3 }) + P.measure(I, Fbc, r, -12);
-    if (q) s += P.line(I, Fab, { w: 1.3, dash: true }) + P.measure(I, Fab, '?', 10, { bold: true });
-    if (rightQ) s += P.line(I, Fab, { w: 1.3 }) + P.dot(Fab, { r: 2 }) + P.angle(Fab, B, I, '?', { r: 14, lr: 10, c: 'var(--red, #c33)' });
-    return svg(s, 'Dreieck mit Inkreis');
-  }
-  // rechtwinkliges Dreieck mit Seitenbezeichnungen
-  function rechtwinklig() {
-    const A = [30, 140], B = [230, 140], C = [80, 40];
-    let s = P.poly([A, B, C]) + P.right(C, A, B, 11) + lbl(A, 'A', -10, 5) + lbl(B, 'B', 10, 5) + lbl(C, 'C', 0, -12);
-    s += P.measure(A, C, 'b', 11) + P.measure(C, B, 'a', 11) + P.measure(B, A, 'c', 11);
-    return svg(s, 'Rechtwinkliges Dreieck');
-  }
-  // Seitenhalbierende mit Schwerpunkt
-  function schwer({ which, total, part, qAS, qTotal }) {
-    const A = [25, 145], B = [235, 145], C = [120, 20];
-    const [E, opp1, opp2, Mn, mn] = which === 'a' ? [A, B, C, 'M_a', 's_a'] : [B, C, A, 'M_b', 's_b'];
-    const Mx = P.mid(opp1, opp2), S = P.lerp(E, Mx, 2 / 3);
-    let s = P.poly([A, B, C]) + lbl(A, 'A', -10, 5) + lbl(B, 'B', 10, 5) + lbl(C, 'C', 0, -11);
-    s += P.line(E, Mx, { c: 'var(--accent, #2b59c3)' }) + P.dot(Mx) + P.text([Mx[0] + (which === 'a' ? 16 : -16), Mx[1] - 6], Mn, { bold: true }) + P.dot(S) + lbl(S, 'S', 4, -11);
-    s += P.tick(opp1, Mx) + P.tick(Mx, opp2);
-    if (total) s += P.text([55, 35], mn + ' = ' + total, { size: 12, c: 'var(--accent, #2b59c3)' });
-    if (qAS) s += P.measure(E, S, '?', which === 'a' ? -12 : 12, { bold: true });
-    if (part) s += P.measure(S, Mx, part, which === 'a' ? -12 : 12);
-    if (qTotal) s += P.text([215, 35], mn + ' = ?', { size: 12, bold: true, c: 'var(--accent, #2b59c3)' });
-    return svg(s, 'Dreieck mit Seitenhalbierender und Schwerpunkt');
-  }
-  // Thaleskreis über AB mit C auf dem Halbkreis
-  function thales({ alpha, beta, gammaQ, alphaQ, betaQ, radius, abQ, iso, pos = 0.32 }) {
-    const A = [30, 145], B = [230, 145], M = P.mid(A, B), r = 100, t = Math.PI * (1 - (iso ? 0.5 : pos)), C = [M[0] + r * Math.cos(t), M[1] - r * Math.sin(t)];
-    let s = P.semi(A, B) + P.poly([A, B, C]) + lbl(A, 'A', -10, 5) + lbl(B, 'B', 10, 5) + lbl(C, 'C', 0, -12);
-    if (alpha) s += P.angle(A, B, C, alpha, { r: 26 });
-    if (beta) s += P.angle(B, C, A, beta, { r: 26 });
-    if (alphaQ) s += P.angle(A, B, C, '?', { r: 26, c: 'var(--red, #c33)' });
-    if (betaQ) s += P.angle(B, C, A, '?', { r: 26, c: 'var(--red, #c33)' });
-    if (gammaQ) s += P.angle(C, A, B, 'γ = ?', { r: 18, lr: 22, c: 'var(--red, #c33)' });
-    if (iso) s += P.tick(A, C, 1) + P.tick(C, B, 1);
-    if (radius) s += P.dot(M) + lbl(M, 'M', 0, 13) + P.line(M, C, { w: 1.2, dash: true }) + P.measure(M, C, 'r = ' + radius, 16);
-    if (abQ) s += P.text([222, 28], 'AB = ?', { size: 12, bold: true, c: 'var(--red, #c33)' });
-    return svg(s, 'Dreieck im Thaleskreis');
-  }
-  // C innerhalb/außerhalb des Thaleskreises
-  function thalesLage(lage) {
-    const A = [30, 145], B = [230, 145], C = lage === 'aussen' ? [95, 22] : [150, 95];
-    const s = P.semi(A, B) + P.poly([A, B, C]) + lbl(A, 'A', -10, 5) + lbl(B, 'B', 10, 5) + lbl(C, 'C', 0, -12) + P.angle(C, A, B, 'γ = ?', { r: 16, lr: 22, c: 'var(--red, #c33)' });
-    return svg(s, 'Thaleskreis und Punkt C');
-  }
-  // Kreis mit Tangente oder Punkt außerhalb
-  function tangente(mode) {
-    const M = [85, 90], r = 52;
-    let s = P.circle(M, r) + P.dot(M) + lbl(M, 'M', -12, 4);
-    if (mode === 'winkel') { const T = [M[0] + r * Math.cos(-0.6), M[1] + r * Math.sin(-0.6)], d = [Math.sin(0.6), Math.cos(0.6)]; s += P.line(M, T) + P.line([T[0] - d[0] * 85, T[1] - d[1] * 85], [T[0] + d[0] * 70, T[1] + d[1] * 70]) + P.dot(T) + lbl(T, 'T', 10, -8) + P.measure(M, T, 'r', -10) + P.angle(T, M, [T[0] + d[0], T[1] + d[1]], '?', { r: 14, lr: 10, c: 'var(--red, #c33)' }) + P.text([T[0] + d[0] * 75, T[1] + d[1] * 75 + 4], 't', { italic: true }); }
-    if (mode === 'punkt') { const Pp = [225, 90]; s += P.dot(Pp) + lbl(Pp, 'P', 10, -8) + P.line(M, [M[0], M[1] - r], { w: 1.2 }) + P.measure(M, [M[0], M[1] - r], 'r', -9); }
-    return svg(s, 'Kreis mit Tangente');
-  }
-
-  return {
-    k1a1: () => msk({}),
-    k1a2: () => msk({ pa: '5,2 cm', pb: '?' }),
-    k1a4: () => msk({ pa: '3 · x', pb: '12 cm' }),
-    k1b3: () => msk({ showM: true, rightQ: true }),
-    k1b4: () => msk({ showM: true, amQ: true, ab: 'AB = 8 cm' }),
-    k2b4: () => rechtwinklig().replace('>c<', '>c = 10 cm<'),
-    k3a4: () => whAbstand('2,5 cm', '?'),
-    k3b2: () => dreieckWH({ alpha: '50°', beta: '70°', from: 'C', q: '?' }),
-    k3b4: () => dreieckWH({ alpha: '80°', from: 'A', q: '?' }),
-    k4a4: () => inkreis({ r: 'r = 1,8 cm', q: true }),
-    k4b3: () => inkreis({ rightQ: true }),
-    k5a4: () => rechtwinklig(),
-    k6b1: () => schwer({ which: 'a', total: '9 cm', qAS: true }),
-    k6b4: () => schwer({ which: 'b', part: '2 cm', qTotal: true }),
-    k7a1: () => thales({ gammaQ: true }),
-    k7b1: () => thales({ alpha: '35°', betaQ: true }),
-    k7b2: () => thales({ radius: '3,5 cm', abQ: true }),
-    k7b3: () => thales({ beta: '62°', alphaQ: true, pos: 0.6 }),
-    k7b4: () => thales({ iso: true, alphaQ: true }),
-    k8a3: () => thalesLage('aussen'),
-    k8a4: () => thalesLage('innen'),
-    k8b1: () => tangente('winkel'),
-    k8b2: () => tangente('punkt')
-  };
-})();
-MC.forEach(m => { if (FIG[m.id]) m.fig = FIG[m.id](); });
-
+const EMBEDDED = [];
 /* ====================================================================
    LERNPLATTFORM – Logik (Demo-Modus, Speicherung im Browser)
    Datenablage über STORE: später durch Supabase + Microsoft-Anmeldung ersetzbar.
    ==================================================================== */
 'use strict';
 const IV = { 1: 1, 2: 2, 3: 4, 4: 8, 5: 16 };        // Leitner-Abstände in Doppelstunden
-const START_MAX = 6, START_MAX_UNIT = 2;            // Karten pro Start, davon höchstens 2 aus dem aktuellen Kapitel
+const START_MAX = 6, START_MAX_UNIT = 2;            // Karten pro Start, davon höchstens 2 aus dem aktiven Kapitel
+const START_MIN_POOL = 1, START_MAX_GAP = 1;         // mindestens 1 Basiskarte; höchstens 1 früher nicht bestandene Kompetenz
 const GREEN = 0.75, YELLOW = 0.5;                   // Schwellen: 3 von 4 = bestanden (Raphael 22.12.)
 const KEY = COURSE.storeKey;
 const TOPIC_NAME = COURSE.topics;
 const POOLCARD = {}; POOL.forEach(c => { POOLCARD[c.id] = c; });
-const MCI = {}; MC.forEach(c => { MCI[c.id] = c; });
-const COMP = {}; COMPS.forEach(k => { COMP[k.id] = k; });
+
+/* ---------- Kapitelpakete ----------
+   Jedes Kapitel ist ein Paket (tools/paket.mjs) mit Status je Kurs:
+   vorbereitet → aktiv (immer nur eines) → abgeschlossen.
+   Demo: Pakete stecken in der Seite. Echtbetrieb: Die Datenbank liefert
+   Schülern nur aktive und abgeschlossene Kapitel aus. */
+let PACKS = [], UNITS = {}, COMP = {}, MCI = {}, MC = [], BOOK = [];
+let PRE = null;                                      // Vorschau der Lehrkraft: { u, st }, speichert nichts
+function setPacks(list) {
+  PACKS = list.slice().sort((a, b) => a.nr - b.nr); UNITS = {}; COMP = {}; MCI = {}; MC = []; BOOK = [];
+  PACKS.forEach(p => { UNITS[p.id] = p; p.comps.forEach(k => { COMP[k.id] = k; }); p.mc.forEach(c => { MCI[c.id] = c; MC.push(c); }); BOOK.push(...p.book); });
+}
+setPacks(EMBEDDED);
+function kapStatus(u) {
+  if (PRE) return u === PRE.u ? 'aktiv' : UNITS[u].nr < UNITS[PRE.u].nr ? 'abgeschlossen' : 'vorbereitet';
+  return (S && S.kapitel && S.kapitel[u]) || 'vorbereitet';
+}
+const curUnit = () => PACKS.find(p => kapStatus(p.id) === 'aktiv') || null;
+const comps = () => { const u = curUnit(); return u ? u.comps : []; };                 // Kompetenzen des aktiven Kapitels
+const closedUnits = () => PACKS.filter(p => kapStatus(p.id) === 'abgeschlossen');
+const visible = K => !!COMP[K] && kapStatus(COMP[K].u) !== 'vorbereitet';
+// Kapitel, die schon vor der Plattform dran waren, haben kein Enddatum: nur Wiederholung, nichts nachzuholen
+const nachholbar = u => kapStatus(u) === 'abgeschlossen' && !!(S.kapEnde && S.kapEnde[u]);
+const lab = K => { const k = COMP[K], c = curUnit(); return !k ? K : c && c.id === k.u ? k.kurz : `Kap. ${UNITS[k.u].nr} ${k.kurz}`; };
 const card = id => POOLCARD[id] || MCI[id];
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -892,9 +199,10 @@ const STORE = {
   save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* privater Modus */ } }
 };
 let S = null;
-const newStudent = (id, name) => ({ id, name, cards: {}, lastStart: 0, startLog: [], tasks: {}, mc: {}, insel: null, wp: {}, ein: {} });
+const newStudent = (id, name) => ({ id, name, cards: {}, lastStart: 0, startLog: [], tasks: {}, mc: {}, insel: [], wp: {}, ein: {} });
 function demoClass() {
-  const s = { v: 1, ds: 5, milestones: {}, students: {}, user: null, created: Date.now() };
+  const s = { v: 2, ds: 5, milestones: {}, students: {}, user: null, created: Date.now(), kapitel: { ...COURSE.start_status }, kapEnde: {} };
+  const C0 = (PACKS.find(p => s.kapitel[p.id] === 'aktiv') || { comps: [] }).comps;
   const r = rng(20261213);
   for (let i = 1; i <= 24; i++) {
     const id = COURSE.klasse.toLowerCase() + '-' + String(i).padStart(2, '0');
@@ -902,8 +210,8 @@ function demoClass() {
     if (i === 1) continue;                                   // Demo 01 startet frisch, zum Ausprobieren
     const speed = r();
     const done = Math.min(4, Math.floor(speed * 4.6));       // 0–4 abgeschlossene Kompetenzen
-    for (let k = 0; k <= done && k < 8; k++) {
-      const K = COMPS[k].id;
+    for (let k = 0; k <= done && k < C0.length; k++) {
+      const K = C0[k].id;
       BOOK.filter(b => b.k === K && (k < done || b.l === 1)).forEach(b => {
         st.tasks[b.id] = (!b.wp && b.l < 3 && speed > 0.75 && r() < 0.5) ? 'skip' : (b.l === 3 && r() < 0.5 ? undefined : 'done');
         if (b.wp && st.tasks[b.id] === 'done') st.wp[b.id] = { up: r() < 0.85, amp: ['g', 'g', 'y', 'r'][Math.floor(r() * 4)], fix: r() < 0.25 };
@@ -917,11 +225,13 @@ function demoClass() {
       }
     }
     shuffled(POOL, r).slice(0, 6 + Math.floor(r() * 10)).forEach((c, j) => { st.cards[c.id] = { b: 1 + Math.floor(r() * 3), due: s.ds + Math.floor(r() * 3) - 1 }; });
-    if (st.mc.K1 && st.mc.K1[0].amp === 'r') st.insel = 'K1';
+    // Kompetenzkarten der schon bestandenen Kompetenzen
+    C0.forEach(k => { if ((st.mc[k.id] || []).some(a => a.amp === 'g')) st.cards[k.id] = { b: 1 + Math.floor(r() * 3), due: s.ds + Math.floor(r() * 3) - 1, seen: [] }; });
+    C0.slice(0, 1).forEach(k => { if (st.mc[k.id] && st.mc[k.id][0].amp === 'r') st.insel = [k.id]; });
   }
   return s;
 }
-function save() { if (S && S.live) return liveSave(); STORE.save(S); }
+function save() { if (PRE) return; if (S && S.live) return liveSave(); STORE.save(S); }
 /* ---------- Doppelstunden aus dem Stundenplan (Kurs laut COURSE) ----------
    Quelle: stundenplan.md, Zeiten aus „Stundenplan live“.
    Ferien Hessen 2026/27 laut kultus.hessen.de. Ausfälle: im Echtbetrieb trägt
@@ -963,33 +273,65 @@ function syncDS(now = new Date()) {
   if (S.dsKorr == null) S.dsKorr = S.ds - n;
   S.ds = n + S.dsKorr;
 }
-function boot() { if (LIVE_ON) return liveBoot().then(() => { if (S.screen === 'error') console.error(LIVE_ERR); }); S = STORE.load(); if (!S || S.v !== 1) { S = demoClass(); save(); } if (!S.ausfall) S.ausfall = []; syncDS(); }
+function boot() { if (LIVE_ON) return liveBoot().then(() => { if (S.screen === 'error') console.error(LIVE_ERR); }); S = STORE.load(); if (!S || S.v !== 2) { S = demoClass(); save(); } if (!S.ausfall) S.ausfall = []; syncDS(); }
 
 /* ---------- Leitner ---------- */
 const ampel = p => p >= GREEN ? 'g' : p >= YELLOW ? 'y' : 'r';
 const AMP = { g: 'grün', y: 'gelb', r: 'rot' };
 const greenIn = (st, K) => (st.mc[K] || []).some(a => a.amp === 'g');
-function unitCardIds(st) { return MC.filter(m => greenIn(st, m.k)).map(m => m.id); }
 const hashStr = s => [...String(s)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 function shuffled(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-// Auswahl pro Schüler und Doppelstunde verschieden (Seed aus Schüler-ID und Doppelstunde), aber innerhalb einer Doppelstunde stabil
+/* Eine Karte steht für eine Kompetenz (Schlüssel = Kompetenz-ID) und zieht bei jeder
+   Wiederholung eine andere Beispielaufgabe. Karten des Basispools stehen für eine Aufgabe.
+   Auswahl pro Schüler und Doppelstunde verschieden, innerhalb einer Doppelstunde stabil.
+   Rückgabe: [{ key: Karten-Schlüssel, id: Aufgaben-ID }] */
+const cardOf = (st, key) => st.cards[key] || { b: 1, due: S.ds, neu: true };
+const isGap = (st, K) => nachholbar(COMP[K].u) && !greenIn(st, K);
+function drawTask(st, K, r) {
+  const all = MC.filter(m => m.k === K).map(m => m.id), c = st.cards[K], last = lastAttempt(st, K);
+  const seen = (c && c.seen && c.seen.length ? c.seen : last ? last.shown || [] : []).filter(id => all.includes(id));
+  const fresh = all.filter(id => !seen.includes(id));
+  return fresh.length ? shuffled(fresh, r)[0] : seen[0];
+}
 function startQueue(st) {
   const ds = S.ds, r = rng(hashStr(st.id + '|' + ds));
-  const due = shuffled(Object.keys(st.cards).filter(id => card(id) && st.cards[id].due <= ds), r)
-    .sort((a, b) => st.cards[a].b - st.cards[b].b || st.cards[a].due - st.cards[b].due);
-  // Kapitel-4-Karten gelangen erst nach grünem Minicheck in den Stapel
-  shuffled(unitCardIds(st), r).forEach(id => { if (!st.cards[id]) due.push(id); });
-  const out = []; let unit = 0;
-  for (const id of due) { if (out.length >= START_MAX) break; const isUnit = !!MCI[id]; if (isUnit && unit >= START_MAX_UNIT) continue; out.push(id); if (isUnit) unit++; }
-  if (out.length < START_MAX) {                               // neue Karten reihum aus den Themen (Reihenfolge je Schüler gemischt), leichte zuerst
+  const dueSort = keys => shuffled(keys, r).filter(k => cardOf(st, k).due <= ds).sort((a, b) => cardOf(st, a).b - cardOf(st, b).b || cardOf(st, a).due - cardOf(st, b).due);
+  // aktives Kapitel: erst nach grünem Minicheck
+  const cur = dueSort(comps().map(k => k.id).filter(K => greenIn(st, K))).slice(0, START_MAX_UNIT);
+  // abgeschlossene Kapitel: alle Kompetenzen, nicht bestandene höchstens einmal pro Start, bis sie sicher sitzen (Fach 3)
+  const old = []; let gap = 0;
+  for (const K of dueSort(closedUnits().flatMap(u => u.comps.map(k => k.id)))) {
+    if (old.length >= START_MAX - START_MIN_POOL - cur.length) break;
+    if (isGap(st, K) && cardOf(st, K).b < 3 && gap++ >= START_MAX_GAP) continue;
+    old.push(K);
+  }
+  const out = [...cur, ...old].map(K => ({ key: K, id: drawTask(st, K, r) }));
+  // Basispool: zuerst fällige, dann neue Karten reihum aus den Themen, leichte zuerst
+  dueSort(Object.keys(st.cards).filter(id => POOLCARD[id])).forEach(id => { if (out.length < START_MAX) out.push({ key: id, id }); });
+  if (out.length < START_MAX) {
     const lists = shuffled(Object.keys(TOPIC_NAME), r).map(t => shuffled(POOL.filter(c => c.t === t && !st.cards[c.id]), r).sort((a, b) => a.l - b.l));
-    for (let k = 0; out.length < START_MAX && lists.some(l => l.length > k); k++) lists.forEach(l => { if (l[k] && out.length < START_MAX && !out.includes(l[k].id)) out.push(l[k].id); });
+    for (let k = 0; out.length < START_MAX && lists.some(l => l.length > k); k++) lists.forEach(l => { if (l[k] && out.length < START_MAX) out.push({ key: l[k].id, id: l[k].id }); });
   }
   return shuffled(out, r);
 }
-function gradeCard(st, id, ok) {
-  const c = st.cards[id] || (st.cards[id] = { b: 0, due: S.ds });
+function gradeCard(st, key, ok, id) {
+  const c = st.cards[key] || (st.cards[key] = { b: 0, due: S.ds });
   if (ok) { c.b = Math.min(5, Math.max(c.b, 1) + 1); c.due = S.ds + IV[c.b]; } else { c.b = 1; c.due = S.ds + 1; }
+  if (COMP[key]) { const n = MC.filter(m => m.k === key).length; c.seen = (c.seen || []).filter(x => x !== id).concat(id).slice(-(n - 1)); }
+}
+// Offene Kompetenzen aus abgeschlossenen Kapiteln: bleiben nachholbar (Raphael 23.12.)
+const offenAlt = st => closedUnits().filter(u => nachholbar(u.id)).map(u => ({ u, ks: u.comps.filter(k => !greenIn(st, k.id)) })).filter(x => x.ks.length);
+
+/* ---------- Kapitelwechsel ---------- */
+function kapStarten(u) {
+  const c = curUnit(); if (c && c.id !== u) { S.kapitel[c.id] = 'abgeschlossen'; S.kapEnde[c.id] = Date.now(); }
+  S.kapitel[u] = 'aktiv'; delete S.kapEnde[u];
+}
+const letztesEnde = () => PACKS.filter(p => S.kapitel[p.id] === 'abgeschlossen' && S.kapEnde[p.id]).sort((a, b) => S.kapEnde[b.id] - S.kapEnde[a.id])[0] || null;
+function kapZurueck() {
+  const l = letztesEnde(), c = curUnit(); if (!l) return;
+  if (c) S.kapitel[c.id] = 'vorbereitet';
+  S.kapitel[l.id] = 'aktiv'; delete S.kapEnde[l.id];
 }
 
 /* ---------- Kompetenzen, Aufgaben, Minicheck ---------- */
@@ -998,7 +340,7 @@ const taskStatus = (st, b) => st.tasks[b.id] || 'open';
 function attempts(st, K) { return st.mc[K] || []; }
 function lastAttempt(st, K) { const a = attempts(st, K); return a[a.length - 1] || null; }
 function compState(st, K) { const a = lastAttempt(st, K); return greenIn(st, K) ? 'g' : a ? a.amp : null; }
-function currentComp(st) { for (const k of COMPS) if (!greenIn(st, k.id)) return k.id; return null; }
+function currentComp(st) { for (const k of comps()) if (!greenIn(st, k.id)) return k.id; return null; }
 function nacharbeit(st, K) { return booksOf(K).filter(b => st.tasks[b.id] === 'redo'); }
 function minicheckReady(st, K) {
   if (greenIn(st, K)) return { ok: false, why: 'bestanden' };
@@ -1006,11 +348,11 @@ function minicheckReady(st, K) {
   const open = need.filter(b => !['done', 'skip'].includes(taskStatus(st, b)));
   if (open.length) return { ok: false, why: `Erst die ★- und ★★-Aufgaben erledigen oder überspringen (noch ${open.length}).` };
   if (nacharbeit(st, K).length) return { ok: false, why: 'Erst die Nacharbeit erledigen.' };
-  if (st.insel === K) return { ok: false, why: 'Erst zur Insel bei der Lehrkraft. Sie gibt den Nachtest danach frei.' };
+  if (st.insel.includes(K)) return { ok: false, why: 'Erst zur Insel bei der Lehrkraft. Sie gibt den Nachtest danach frei.' };
   return { ok: true };
 }
 function skipLocked(st) {
-  const all = []; COMPS.forEach(k => attempts(st, k.id).forEach(a => all.push(a)));
+  const all = []; comps().forEach(k => attempts(st, k.id).forEach(a => all.push(a)));
   all.sort((a, b) => (a.t || a.ds) - (b.t || b.ds));
   const last2 = all.slice(-2);
   return last2.length === 2 && last2.every(a => a.skipped > 0 && a.amp !== 'g');
@@ -1028,9 +370,9 @@ function finishMinicheck(st, K, ids, results, self) {
   const skipped = booksOf(K).filter(b => st.tasks[b.id] === 'skip').length;
   const a = { k: K, ds: S.ds, t: Date.now(), pct, amp, self, weak, skipped, shown: ids, items: results };
   (st.mc[K] = st.mc[K] || []).push(a); delete st.mcOpen;
-  if (S.live) liveLogMinicheck(K, a);
+  if (S.live && !PRE) liveLogMinicheck(K, a);
   if (amp === 'g') {
-    if (st.insel === K) st.insel = null;
+    st.insel = st.insel.filter(x => x !== K);
   } else {
     // Nacharbeit: zuerst übersprungene und offene Aufgaben zur Teilfertigkeit, die gefehlt hat
     let redo = booksOf(K).filter(b => b.l < 3 && weak.includes(b.tf) && ['skip', 'open'].includes(taskStatus(st, b)));
@@ -1038,39 +380,43 @@ function finishMinicheck(st, K, ids, results, self) {
     redo.forEach(b => { st.tasks[b.id] = 'redo'; });
     a.redo = redo.map(b => b.id);
     const nonGreen = attempts(st, K).filter(x => x.amp !== 'g').length;
-    if (amp === 'r' || nonGreen >= 2) st.insel = K;
+    if ((amp === 'r' || nonGreen >= 2) && !st.insel.includes(K)) { st.insel.push(K); if (S.live && !PRE) liveInsel(st.id, K, true); }
   }
   save();
   return a;
 }
 
-/* ---------- Startauftrag: erste zutreffende Regel ---------- */
+/* ---------- Startauftrag: erste zutreffende Regel (nur aktives Kapitel) ---------- */
 function startauftrag(st) {
-  const K = currentComp(st);
-  if (st.insel) return { rule: 1, text: `Insel ${st.insel}: Komm zur Lehrkraft. Danach ${nacharbeit(st, st.insel).length ? 'Nacharbeit und ' : ''}Nachtest ${st.insel}.`, k: st.insel };
-  const ms = COMPS.find(k => S.milestones[k.id] && !greenIn(st, k.id));
+  const C = comps(), K = currentComp(st);
+  if (!C.length) return { rule: 0, text: 'Gerade ist kein Kapitel aktiv.', k: null };
+  const ins = st.insel.find(x => C.some(k => k.id === x));
+  if (ins) return { rule: 1, text: `Insel ${lab(ins)}: Komm zur Lehrkraft. Danach ${nacharbeit(st, ins).length ? 'Nacharbeit und ' : ''}Nachtest ${lab(ins)}.`, k: ins };
+  const ms = C.find(k => S.milestones[k.id] && !greenIn(st, k.id));
   if (ms) {
     const a = lastAttempt(st, ms.id);
-    return { rule: 2, text: `Meilenstein ${ms.id}: ${a ? 'Nachtest' : 'Minicheck'} ${ms.id} hat Vorrang.` + (nacharbeit(st, ms.id).length ? ' Zuerst die Nacharbeit erledigen.' : ''), k: ms.id };
+    return { rule: 2, text: `Meilenstein ${ms.kurz}: ${a ? 'Nachtest' : 'Minicheck'} ${ms.kurz} hat Vorrang.` + (nacharbeit(st, ms.id).length ? ' Zuerst die Nacharbeit erledigen.' : ''), k: ms.id };
   }
   if (K) {
     const a = lastAttempt(st, K);
-    if (a && a.amp !== 'g' && !nacharbeit(st, K).length) return { rule: 3, text: `Nachtest ${K} mit neuen Aufgaben.`, k: K };
+    if (a && a.amp !== 'g' && !nacharbeit(st, K).length) return { rule: 3, text: `Nachtest ${lab(K)} mit neuen Aufgaben.`, k: K };
   }
-  const fix = Object.keys(st.wp).find(id => st.wp[id].fix);
-  if (fix) { const b = BOOK.find(x => x.id === fix); return { rule: 4, text: `Verbesserung im Wochenprodukt: ${b.k} · ${b.label}. Lade sie auf derselben OneNote-Seite hoch.`, k: b.k }; }
+  const fix = BOOK.find(b => st.wp[b.id] && st.wp[b.id].fix && visible(b.k));
+  if (fix) return { rule: 4, text: `Verbesserung im Wochenprodukt: ${lab(fix.k)} · ${fix.label}. Lade sie auf derselben OneNote-Seite hoch.`, k: fix.k };
   if (K) {
     const red = nacharbeit(st, K);
-    if (red.length) return { rule: 5, text: `Nacharbeit ${K}: ` + red.map(b => `${stars(b.l)} ${b.label}`).join(', ') + '. Danach Nachtest.', k: K };
+    if (red.length) return { rule: 5, text: `Nacharbeit ${lab(K)}: ` + red.map(b => `${stars(b.l)} ${b.label}`).join(', ') + '. Danach Nachtest.', k: K };
   }
   // Regel 6: weiter im Pfad oder ★★★
-  const prev = COMPS.filter(k => greenIn(st, k.id)).map(k => k.id).pop();
-  if (prev) { const open3 = booksOf(prev).filter(b => b.l === 3 && taskStatus(st, b) === 'open').sort((x, y) => y.p - x.p)[0]; if (open3 && K && !attempts(st, K).length && !booksOf(K).some(b => st.tasks[b.id])) return { rule: 6, text: `${stars(3)}${open3.p ? ' (Pflicht)' : ''} zu ${prev} (${open3.ref}) oder weiter mit ${K}.`, k: prev }; }
-  if (!K) return { rule: 6, text: 'Alle Kompetenzen bestanden. Vertiefung: ★★★-Aufgaben und Expertenrolle.', k: COMPS[COMPS.length - 1].id };
+  const prev = C.filter(k => greenIn(st, k.id)).map(k => k.id).pop();
+  if (prev) { const open3 = booksOf(prev).filter(b => b.l === 3 && taskStatus(st, b) === 'open').sort((x, y) => y.p - x.p)[0]; if (open3 && K && !attempts(st, K).length && !booksOf(K).some(b => st.tasks[b.id])) return { rule: 6, text: `${stars(3)}${open3.p ? ' (Pflicht)' : ''} zu ${lab(prev)} (${open3.ref}) oder weiter mit ${lab(K)}.`, k: prev }; }
+  if (!K) { const alt = offenAlt(st)[0];
+    if (alt) return { rule: 6, text: `Alle Kompetenzen bestanden. Hole ${lab(alt.ks[0].id)} ${alt.ks[0].name} nach.`, k: alt.ks[0].id };
+    return { rule: 6, text: 'Alle Kompetenzen bestanden. Vertiefung: ★★★-Aufgaben und Expertenrolle.', k: C[C.length - 1].id }; }
   const ready = minicheckReady(st, K);
-  if (ready.ok) return { rule: 6, text: `Minicheck ${K} starten.`, k: K };
+  if (ready.ok) return { rule: 6, text: `Minicheck ${lab(K)} starten.`, k: K };
   const next = booksOf(K).find(b => taskStatus(st, b) === 'open');
-  return { rule: 6, text: `Weiter mit ${K} ${COMP[K].name}` + (next ? `: ${stars(next.l)} ${next.label}.` : '.'), k: K };
+  return { rule: 6, text: `Weiter mit ${lab(K)} ${COMP[K].name}` + (next ? `: ${stars(next.l)} ${next.label}.` : '.'), k: K };
 }
 
 /* ====================================================================
@@ -1092,7 +438,7 @@ let SB = null, SNAP = {}, KSNAP = '', SAVE_T = null, LIVE_ERR = '';
 function loadScript(src) {
   return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('Bibliothek nicht ladbar')); document.head.appendChild(s); });
 }
-const STAND_KEYS = ['cards', 'lastStart', 'startLog', 'tasks', 'mc', 'insel', 'mcOpen', 'ein'];
+const STAND_KEYS = ['cards', 'lastStart', 'startLog', 'tasks', 'mc', 'mcOpen', 'ein'];
 const standOf = st => { const o = {}; STAND_KEYS.forEach(k => { o[k] = st[k]; }); return o; };
 const kursOf = () => JSON.stringify({ ds_korr: S.dsKorr, ausfall: S.ausfall, meilensteine: S.milestones });
 
@@ -1111,7 +457,7 @@ async function graphNames(oids, token) {
 }
 
 async function liveBoot() {
-  S = { v: 1, live: true, ds: 1, dsKorr: 0, ausfall: [], milestones: {}, students: {}, user: null, screen: 'loading' };
+  S = { v: 2, live: true, kapitel: {}, kapEnde: {}, ds: 1, dsKorr: 0, ausfall: [], milestones: {}, students: {}, user: null, screen: 'loading' };
   try { if (!window.supabase) await loadScript(LIVE.lib); } catch (e) { S.screen = 'error'; LIVE_ERR = e.message; return; }
   SB = window.supabase.createClient(LIVE.url, LIVE.key, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true } });
   const { data: { session } } = await SB.auth.getSession();
@@ -1129,7 +475,8 @@ async function liveLoad(rolle) {
   const { data: kurs, error: e1 } = await SB.from('lp_kurs').select('*').eq('id', LIVE.kurs).single();
   if (e1) { S.screen = 'error'; LIVE_ERR = e1.message; return; }
   S.dsKorr = kurs.ds_korr; S.ausfall = kurs.ausfall || []; S.milestones = kurs.meilensteine || {}; S.code = kurs.code;
-  const { data: rows, error: e2 } = await SB.from('lp_stand').select('user_id, stand, wp').eq('kurs_id', LIVE.kurs);
+  try { await liveKapitelLaden(); } catch (e) { S.screen = 'error'; LIVE_ERR = e.message; return; }
+  const { data: rows, error: e2 } = await SB.from('lp_stand').select('user_id, stand, wp, insel').eq('kurs_id', LIVE.kurs);
   if (e2) { S.screen = 'error'; LIVE_ERR = e2.message; return; }
   let names = {};
   if (rolle === 'lehrkraft') {
@@ -1140,11 +487,43 @@ async function liveLoad(rolle) {
   }
   rows.forEach(r => {
     const st = Object.assign(newStudent(r.user_id, names[r.user_id] || 'Ich'), r.stand || {});
-    st.wp = r.wp || {}; S.students[r.user_id] = st; SNAP[r.user_id] = JSON.stringify([standOf(st), st.wp]);
+    st.wp = r.wp || {}; st.insel = r.insel || []; S.students[r.user_id] = st; SNAP[r.user_id] = JSON.stringify([standOf(st), st.wp]);
   });
   syncDS(); KSNAP = kursOf();
-  S.user = rolle === 'lehrkraft' ? 'teacher' : uid; S.screen = null;
+  S.user = rolle === 'lehrkraft' ? 'teacher' : uid; S.screen = null; S.geladen = Date.now();
 }
+
+// Kapitelpakete und Status. Die Zugriffsregeln der Datenbank geben Schülern keine vorbereiteten Kapitel heraus.
+async function liveKapitelLaden() {
+  const { data, error } = await SB.from('lp_kurs_einheit').select('einheit_id, status, ende, lp_einheit(paket)').eq('kurs_id', LIVE.kurs);
+  if (error) throw error;
+  S.kapitel = {}; S.kapEnde = {};
+  (data || []).forEach(x => { S.kapitel[x.einheit_id] = x.status; if (x.ende) S.kapEnde[x.einheit_id] = Date.parse(x.ende); });
+  setPacks((data || []).map(x => x.lp_einheit && x.lp_einheit.paket).filter(Boolean));
+}
+async function liveKapitel(fn, args) {
+  const { error } = await SB.rpc(fn, { p_kurs: LIVE.kurs, ...args }); if (error) throw error;
+  await liveKapitelLaden(); LIVE_ERR = '';
+}
+async function paketLaden(datei) {
+  try {
+    const p = JSON.parse(await datei.text());
+    if (p.format !== 1 || !Array.isArray(p.comps) || !Array.isArray(p.mc)) throw new Error('Datei ist kein Kapitelpaket');
+    PAKMSG = 'Wird geladen …'; render();
+    const { error } = await SB.rpc('lp_einheit_laden', { p }); if (error) throw error;
+    await liveKapitelLaden(); PAKMSG = `Kapitel ${p.nr} „${p.titel}“ ist geladen.`;
+  } catch (e) { PAKMSG = 'Nicht geladen: ' + (e instanceof SyntaxError ? 'Datei ist nicht lesbar' : e.message || e); }
+  go('#t-kapitel');
+}
+// Insel: eigene Spalte, geändert nur über die Datenbankfunktion (Schüler melden, Lehrkraft hebt auf)
+async function liveInsel(user, K, an) {
+  const { error } = await SB.rpc('lp_insel', { p_kurs: LIVE.kurs, p_user: user, p_k: K, p_an: an });
+  if (error) { LIVE_ERR = 'Insel nicht gespeichert: ' + error.message; render(); }
+}
+// Tab war lange offen: neu laden, damit ein Kapitelwechsel ankommt
+document.addEventListener('visibilitychange', async () => {
+  if (!document.hidden && S && S.live && S.user && !SES && !PRE && Date.now() - (S.geladen || 0) > 6e5) { clearTimeout(SAVE_T); await liveFlush(); if (!LIVE_ERR) location.reload(); }
+});
 
 // Speichern: nur geänderte Zeilen, gebündelt
 function liveSave() { clearTimeout(SAVE_T); SAVE_T = setTimeout(liveFlush, 400); }
@@ -1171,7 +550,7 @@ async function liveLogMinicheck(K, a) {
 
 /* ---------- Ansichten des Echtbetriebs (vor der Anmeldung) ---------- */
 function vLive() {
-  const box = inner => `<main class="login"><h1>${esc(COURSE.titel)}</h1><p class="muted">${esc(COURSE.untertitel)}</p><div class="card">${inner}</div></main>`;
+  const box = inner => `<main class="login"><h1>${esc(COURSE.titel)}</h1><div class="card">${inner}</div></main>`;
   if (S.screen === 'loading') return box('<p>Wird geladen …</p>');
   if (S.screen === 'error') return box(`<h2>Fehler</h2><p>${esc(LIVE_ERR)}</p><button class="btn" data-act="liveReload">Neu laden</button>`);
   if (S.screen === 'login') return box(`<h2>Anmelden</h2><p>Melde dich mit deinem Microsoft-Schulkonto an.</p><button class="btn" data-act="liveLogin">Mit Schulkonto anmelden</button>`);
@@ -1187,7 +566,7 @@ const LIVE_ACTS = {
   async liveLogin() { await SB.auth.signInWithOAuth({ provider: 'azure', options: { scopes: LIVE.scopes, redirectTo: location.origin + location.pathname } }); },
   async liveJoin() { const c = ($('#code').value || '').trim(); const { error } = await SB.rpc('lp_beitreten', { p_code: c }); if (error) { LIVE_ERR = error.message; render(); return; } LIVE_ERR = ''; await liveLoad('schueler'); go('#s'); },
   async liveCreate() {
-    const { data, error } = await SB.rpc('lp_kurs_anlegen', { p_id: LIVE.kurs, p_klasse: COURSE.klasse, p_schuljahr: COURSE.schuljahr, p_einheit: UNIT.id });
+    const { data, error } = await SB.rpc('lp_kurs_anlegen', { p_id: LIVE.kurs, p_klasse: COURSE.klasse, p_schuljahr: COURSE.schuljahr, p_einheit: COURSE.einheiten.find(u => COURSE.start_status[u] === 'aktiv') });
     if (error) { LIVE_ERR = error.message; render(); return; } LIVE_ERR = ''; await liveLoad('lehrkraft'); go('#t-steuer');
   },
   liveReload() { location.reload(); }
@@ -1197,8 +576,9 @@ const LIVE_ACTS = {
    OBERFLÄCHE
    ==================================================================== */
 let SES = null;                       // laufender Leitner-Start oder Minicheck
-const me = () => S.students[S.user];
-const isTeacher = () => S.user === 'teacher';
+const me = () => PRE ? PRE.st : S.students[S.user];
+const isTeacher = () => S.user === 'teacher' && !PRE;              // in der Vorschau verhält sich die Seite wie für Schüler
+let TK = null, KAPJA = null, PAKMSG = '';             // gewähltes Kapitel der Lehrersicht, offene Rückfrage zum Kapitelstart
 const viewAs = () => (isTeacher() && S.viewAs) ? S.students[S.viewAs] : me();
 const dot = (a, title) => `<span class="dot ${a || 'none'}" title="${esc(title || (a ? AMP[a] : 'noch kein Minicheck'))}"></span>`;
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
@@ -1211,17 +591,18 @@ function face(v, size = 34) {
 }
 
 function shell(inner, opts = {}) {
-  const who = isTeacher() ? (S.viewAs ? `Lehrkraft · Ansicht ${esc(S.students[S.viewAs].name)}` : 'Lehrkraft') : esc(me().name);
-  return `<header class="top"><div class="brand">${esc(COURSE.brand)}</div><div class="meta"><span class="pill">Doppelstunde ${S.ds}</span><span>${who}</span>` +
+  const who = PRE ? 'Vorschau' : isTeacher() ? (S.viewAs ? `Lehrkraft · Ansicht ${esc(S.students[S.viewAs].name)}` : 'Lehrkraft') : esc(me().name);
+  return `<header class="top"><div class="brand">${esc(COURSE.brand)}${curUnit() ? ' · Kap. ' + curUnit().nr : ''}</div><div class="meta"><span class="pill">Doppelstunde ${S.ds}</span><span>${who}</span>` +
     (isTeacher() && S.viewAs ? `<button class="link" data-act="backTeacher">zur Lehrersicht</button>` : '') +
-    `<button class="link" data-act="logout">Abmelden</button></div></header>` +
-    (S.live ? (LIVE_ERR ? `<div class="demo">${esc(LIVE_ERR)}</div>` : '') : `<div class="demo">Demo-Modus: Daten nur in diesem Browser, simulierte Klasse ${esc(COURSE.klasse)}. Aufgaben aus der Selbstlerneinheit.${UNIT.entwurf ? ' <b>Entwurf:</b> ' + esc(UNIT.entwurf) : ''}</div>`) + `<main>${inner}</main>`;
+    (PRE ? '' : `<button class="link" data-act="logout">Abmelden</button>`) + `</div></header>` +
+    (PRE ? `<div class="demo"><b>Vorschau Kapitel ${UNITS[PRE.u].nr}: ${esc(UNITS[PRE.u].titel)}.</b> So sehen es Schüler nach dem Start. Nichts wird gespeichert. <button class="link" data-act="kapVorschauEnde">Vorschau beenden</button></div>` : '') +
+    (S.live ? (LIVE_ERR ? `<div class="demo">${esc(LIVE_ERR)}</div>` : '') : `<div class="demo">Demo-Modus: Daten nur in diesem Browser, simulierte Klasse ${esc(COURSE.klasse)}. ${curUnit() && curUnit().entwurf ? ' <b>Entwurf:</b> ' + esc(curUnit().entwurf) : ''}</div>`) + `<main>${inner}</main>`;
 }
 
 /* ---------- Anmeldung ---------- */
 function vLogin() {
   const opts = Object.values(S.students).map(s => `<option value="${s.id}">${esc(s.name)} (${s.id})</option>`).join('');
-  return `<main class="login"><h1>${esc(COURSE.titel)}</h1><p class="muted">${esc(COURSE.untertitel)}</p>
+  return `<main class="login"><h1>${esc(COURSE.titel)}</h1><p class="muted">${curUnit() ? `Kapitel ${curUnit().nr}: ${esc(curUnit().titel)}` : ''}</p>
   <div class="card"><h2>Anmelden</h2><p class="muted">Im echten Betrieb: Anmeldung mit dem Microsoft-Schulkonto. Im Demo-Modus wählst du eine Rolle.</p>
   <label class="lbl">Als Schüler<select id="who">${opts}</select></label><button class="btn" data-act="loginStudent">Als Schüler anmelden</button>
   <hr><button class="btn ghost" data-act="loginTeacher">Als Lehrkraft anmelden</button></div>
@@ -1233,17 +614,23 @@ function vStudent() {
   const st = viewAs(), sa = startauftrag(st), started = st.lastStart >= S.ds;
   const lastLog = st.startLog[st.startLog.length - 1];
   const startBox = started
-    ? `<div class="card"><h2>Leitner-Start</h2><p>Heute erledigt: <b>${lastLog ? lastLog.ok : 0} von ${lastLog ? lastLog.n : 0}</b> richtig.</p>${boxBar(st)}</div>`
+    ? `<div class="card"><h2>Leitner-Start</h2><p>Heute erledigt: <b>${lastLog ? lastLog.ok : 0} von ${lastLog ? lastLog.n : 0}</b> richtig.</p>${nachlesen(st, lastLog)}${boxBar(st)}</div>`
     : `<div class="card hi"><h2>Leitner-Start</h2><p>Zuerst: ${startQueue(st).length} Karten zur Wiederholung, ohne Hilfsmittel. Danach siehst du deinen Startauftrag.</p><button class="btn" data-act="startLeitner">Start</button>${boxBar(st)}</div>`;
-  const auftrag = `<div class="card ${started ? 'hi' : 'dim'}"><h2>Dein Startauftrag</h2>${started ? `<p class="big">${fmt(esc(sa.text))}</p><div class="row"><button class="btn ghost" data-go="#k-${sa.k}">Zu ${sa.k}</button>${attempts(st, sa.k).length && compState(st, sa.k) !== 'g' ? `<button class="btn ghost" data-go="#res-${sa.k}">Auswertung Minicheck ${sa.k}</button>` : ''}</div>` : '<p class="muted">Erscheint nach dem Leitner-Start.</p>'}</div>`;
-  const offen = COMPS.filter(k => nacharbeit(st, k.id).length);
-  const redoBox = offen.length ? `<div class="card"><h2>Offene Nacharbeit</h2>${offen.map(k => `<p>${k.id} ${esc(k.name)}: noch ${nacharbeit(st, k.id).length} Aufgabe${nacharbeit(st, k.id).length > 1 ? 'n' : ''}</p><div class="row"><button class="btn ghost" data-go="#res-${k.id}">Auswertung Minicheck ${k.id}</button><button class="btn ghost" data-go="#k-${k.id}">Zu ${k.id}</button></div>`).join('')}</div>` : '';
-  const path = COMPS.map(k => { const s = compState(st, k.id); const ms = S.milestones[k.id] ? '<span class="ms" title="Meilenstein">◆</span>' : '';
-    return `<button class="comp ${s || ''}" data-go="#k-${k.id}">${dot(s)}<b>${k.id}</b><span>${esc(k.name)}</span>${ms}</button>`; }).join('');
-  return shell(`${startBox}${auftrag}${redoBox}<div class="card"><h2>Lernweg</h2><div class="path">${path}</div><p class="small muted">Punkt = letzter Minicheck (grün ab 80 %, gelb ab 50 %, rot darunter). ◆ = Meilenstein.</p></div>`);
+  const auftrag = `<div class="card ${started ? 'hi' : 'dim'}"><h2>Dein Startauftrag</h2>${started ? `<p class="big">${fmt(esc(sa.text))}</p>${sa.k ? `<div class="row"><button class="btn ghost" data-go="#k-${sa.k}">Zu ${lab(sa.k)}</button>${attempts(st, sa.k).length && compState(st, sa.k) !== 'g' ? `<button class="btn ghost" data-go="#res-${sa.k}">Auswertung Minicheck ${lab(sa.k)}</button>` : ''}</div>` : ''}` : '<p class="muted">Erscheint nach dem Leitner-Start.</p>'}</div>`;
+  const offen = comps().filter(k => nacharbeit(st, k.id).length);
+  const redoBox = offen.length ? `<div class="card"><h2>Offene Nacharbeit</h2>${offen.map(k => `<p>${k.kurz} ${esc(k.name)}: noch ${nacharbeit(st, k.id).length} Aufgabe${nacharbeit(st, k.id).length > 1 ? 'n' : ''}</p><div class="row"><button class="btn ghost" data-go="#res-${k.id}">Auswertung Minicheck ${k.kurz}</button><button class="btn ghost" data-go="#k-${k.id}">Zu ${k.kurz}</button></div>`).join('')}</div>` : '';
+  const path = comps().map(k => { const s = compState(st, k.id); const ms = S.milestones[k.id] ? '<span class="ms" title="Meilenstein">◆</span>' : '';
+    return `<button class="comp ${s || ''}" data-go="#k-${k.id}">${dot(s)}<b>${k.kurz}</b><span>${esc(k.name)}</span>${ms}</button>`; }).join('');
+  const alt = offenAlt(st).map(({ u, ks }) => `<div class="card alt"><details><summary><b>Offen aus Kapitel ${u.nr}</b> · ${ks.length} Kompetenz${ks.length > 1 ? 'en' : ''}</summary><p class="small muted">Das kannst du nachholen, wenn du Zeit hast. Das aktuelle Kapitel geht vor.</p><div class="row">${ks.map(k => `<button class="mini ghost" data-go="#k-${k.id}">${dot(compState(st, k.id))}${k.kurz} ${esc(k.name)}</button>`).join('')}</div></details></div>`).join('');
+  return shell(`${startBox}${auftrag}${redoBox}${path ? `<div class="card"><h2>${curUnit().nr}. ${esc(curUnit().titel)}</h2><div class="path">${path}</div><p class="small muted">Punkt = letzter Minicheck (grün ab 3 von 4 richtig, gelb bei 2, rot darunter). ◆ = Meilenstein.</p></div>` : ''}${alt}`);
+}
+// Nach dem Start: Einstiege zu Kompetenzen früherer Kapitel, die falsch waren
+function nachlesen(st, log) {
+  const l = ((log && log.falsch) || []).filter(visible); if (!l.length) return '';
+  return `<p>Zum Nachlesen:</p><div class="row">${l.map(K => `<button class="mini ghost" data-go="#${EIN(K) ? 'e' : 'k'}-${K}">${lab(K)} ${esc(COMP[K].name)}</button>`).join('')}</div>`;
 }
 function boxBar(st) {
-  const n = [0, 0, 0, 0, 0, 0]; Object.keys(st.cards).forEach(id => { if (card(id)) n[st.cards[id].b]++; });
+  const n = [0, 0, 0, 0, 0, 0]; Object.keys(st.cards).forEach(id => { if (POOLCARD[id] || visible(id)) n[st.cards[id].b]++; });
   return `<div class="boxes">${[1, 2, 3, 4, 5].map(b => `<span title="Fach ${b}"><i>${n[b]}</i>Fach ${b}</span>`).join('')}</div>`;
 }
 
@@ -1264,32 +651,33 @@ function fallbackCopy(t) { const ta = document.createElement('textarea'); ta.val
 
 /* ---------- Schüler: Kompetenz ---------- */
 function vComp(K) {
-  const st = viewAs(), k = COMP[K]; if (!k) return vStudent();
+  const st = viewAs(), k = COMP[K]; if (!k || !visible(K)) return vStudent();
   const lock = skipLocked(st), ready = minicheckReady(st, K);
   const rows = booksOf(K).map(b => taskRow(st, b, k, lock)).join('');
   const hist = attempts(st, K).map((a, i) => `<li>${dot(a.amp)} ${i ? 'Nachtest' : 'Minicheck'} in Doppelstunde ${a.ds}: ${Math.round(a.pct * 100)} %` + (a.weak.length ? ` · Lücke: ${a.weak.map(tf => esc(k.tf[tf])).join(', ')}` : '') + ` <button class="link" data-go="#res-${K}-${i}">Auswertung ansehen</button></li>`).join('');
-  const mcBtn = ready.ok ? `<button class="btn" data-act="startMC" data-k="${K}">${attempts(st, K).length ? 'Nachtest' : 'Minicheck'} ${K} starten</button>` : `<p class="muted">${ready.why === 'bestanden' ? `${dot('g')} Minicheck bestanden. Die Aufgaben von ${K} sind jetzt in deinem Leitner-Stapel.` : esc(ready.why)}</p>`;
-  return shell(`<p><button class="link" data-go="#s">← Startseite</button></p>${einstiegKarte(st, K)}<div class="card"><h2>${K} ${esc(k.name)}</h2>
+  const mcBtn = ready.ok ? `<button class="btn" data-act="startMC" data-k="${K}">${attempts(st, K).length ? 'Nachtest' : 'Minicheck'} ${lab(K)} starten</button>` : `<p class="muted">${ready.why === 'bestanden' ? `${dot('g')} Minicheck bestanden. ${k.kurz} ist jetzt in deinem Leitner-Stapel.` : esc(ready.why)}</p>`;
+  return shell(`<p><button class="link" data-go="#s">← Startseite</button></p>${einstiegKarte(st, K)}<div class="card"><h2>${lab(K)} ${esc(k.name)}</h2>
     ${k.link ? `<p class="small"><a href="${k.link}" target="_blank" rel="noopener">${esc(k.linkText || 'Konstruktion Schritt für Schritt ansehen')}</a></p>` : ''}
     ${lock ? '<p class="note">Überspringen ist bei dieser Kompetenz gesperrt: Zweimal hintereinander hast du Aufgaben übersprungen und den Minicheck danach nicht grün bestanden.</p>' : ''}
-    <table class="tasks"><tbody>${rows}</tbody></table>
-    <p class="small muted">„Kann ich schon“: Der Minicheck prüft das. Ist er nicht grün, kommen genau diese Aufgaben zuerst in die Nacharbeit. Wochenprodukt-Aufgaben (WP) kann man nicht überspringen.</p></div>
+    ${rows ? `<table class="tasks"><tbody>${rows}</tbody></table>` : '<p class="muted">Hier stehen noch keine Aufgaben.</p>'}
+    <p class="small muted"${rows ? '' : ' hidden'}>„Kann ich schon“: Der Minicheck prüft das. Ist er nicht grün, kommen genau diese Aufgaben zuerst in die Nacharbeit. Wochenprodukt-Aufgaben (WP) kann man nicht überspringen.</p></div>
     <div class="card"><h2>Minicheck</h2>${mcBtn}${hist ? `<ul class="hist">${hist}</ul>` : ''}</div>`);
 }
 
 /* ---------- Schüler: Einstieg mit 3D-Szene (nur Kurse mit EINSTIEGE) ---------- */
-const EIN = K => typeof EINSTIEGE !== 'undefined' && EINSTIEGE[K];
+const EIN = K => COMP[K] && UNITS[COMP[K].u].ein[K];
+const einDir = K => UNITS[COMP[K].u].dir;
 const einStand = (st, K) => (st.ein && st.ein[K]) || 0;           // 0 = neu, 1 = Vermutung steht, 2… = Schritte, 99 = fertig
 function einstiegKarte(st, K) {
   const e = EIN(K); if (!e) return '';
   const n = einStand(st, K), lab = n >= 99 ? 'Noch einmal ansehen' : n ? 'Weitermachen' : 'Einstieg öffnen';
-  return `<div class="card einst"><img src="${EINSTIEG_DIR}${K.toLowerCase()}.jpg" alt="${esc(e.altSzene)}" loading="lazy"><div><h2>Einstieg: ${esc(e.titel)}</h2><p>${n >= 99 ? 'Du hast den Einstieg bearbeitet.' : 'Beginne hier. Du brauchst Heft, Zirkel, Geodreieck und Bleistift.'}</p><button class="btn${n >= 99 ? ' ghost' : ''}" data-go="#e-${K}">${lab}</button></div></div>`;
+  return `<div class="card einst"><img src="${einDir(K)}${COMP[K].kurz.toLowerCase()}.jpg" alt="${esc(e.altSzene)}" loading="lazy"><div><h2>Einstieg: ${esc(e.titel)}</h2><p>${n >= 99 ? 'Du hast den Einstieg bearbeitet.' : 'Beginne hier. Du brauchst Heft, Zirkel, Geodreieck und Bleistift.'}</p><button class="btn${n >= 99 ? ' ghost' : ''}" data-go="#e-${K}">${lab}</button></div></div>`;
 }
 function vEinstieg(K) {
-  const e = EIN(K), n = einStand(viewAs(), K), f = K.toLowerCase(), D = EINSTIEG_DIR, hid = v => v ? '' : ' hidden', L = e.schritte.length;
+  const e = EIN(K), n = einStand(viewAs(), K), f = COMP[K].kurz.toLowerCase(), D = einDir(K), hid = v => v ? '' : ' hidden', L = e.schritte.length;
   const bild = (s, alt) => `<img class="ebild" src="${D}${s}" alt="${esc(alt)}" loading="lazy">`;
   const steps = e.schritte.map((s, i) => `<section class="estep" data-n="${i + 1}"${hid(n > i)}><h3>Schritt ${i + 1} von ${L}</h3><p>${s[0]}</p><p><b>Warum?</b> ${s[1]}</p><p class="note"><b>Jetzt du:</b> ${s[2]}</p>${n > i + 1 ? '' : `<button class="btn" data-act="einWeiter" data-k="${K}" data-n="${i + 2 > L ? 99 : i + 2}">${i + 2 > L ? 'Beantwortet, zum Vergleich' : 'Beantwortet, nächster Schritt'}</button>`}</section>`).join('');
-  return shell(`<p><button class="link" data-go="#k-${K}">← ${K} ${esc(COMP[K].name)}</button></p><h1>${esc(e.titel)}</h1>
+  return shell(`<p><button class="link" data-go="#k-${K}">← ${lab(K)} ${esc(COMP[K].name)}</button></p><h1>${esc(e.titel)}</h1>
    <div class="card"><h2>Fang an</h2><p>${e.text}</p>
     <div class="e3d" id="e3d"><img src="${D}${f}.jpg" alt="${esc(e.altSzene)}"><button class="btn" data-act="ein3d" data-k="${K}">In 3D erkunden</button></div>
     <p>${e.vorlage}</p>${bild(f + 'a.png', e.altPlan)}
@@ -1297,7 +685,7 @@ function vEinstieg(K) {
     ${n ? '' : `<p><b>${e.stopp}</b></p><button class="btn" data-act="einWeiter" data-k="${K}" data-n="1">Steht im Heft, weiter</button>`}</div>
    <div class="card" id="eweg"${hid(n)}><h2>Schritt für Schritt: ${e.weg}</h2>${e.vor ? `<p>${e.vor}</p>` : ''}${e.wegBild ? bild(f + 'b.png', e.altWeg) : ''}${steps}</div>
    <div class="card" id="eende"${hid(n >= 99)}><h2>Vergleiche</h2>${e.wegBild ? '' : bild(f + 'b.png', e.altWeg)}${e.nach ? `<p>${e.nach}</p>` : ''}${bild(f + 'L.jpg', e.altLoesung)}<p>${e.zurueck}</p>
-    <h2>In einem Satz</h2><p>Vervollständige im Heft:</p><p class="note">${e.satz}</p><h2>Grenzfall</h2><p>${e.grenz}</p><button class="btn" data-go="#k-${K}">Zu den Aufgaben von ${K}</button></div>`);
+    <h2>In einem Satz</h2><p>Vervollständige im Heft:</p><p class="note">${e.satz}</p><h2>Grenzfall</h2><p>${e.grenz}</p><button class="btn" data-go="#k-${K}">Zu den Aufgaben von ${lab(K)}</button></div>`);
 }
 
 /* ---------- Aufgabe darstellen (Leitner und Minicheck) ---------- */
@@ -1314,14 +702,14 @@ function readVals(c) { return kind(c) === 'mc' ? SES.st.sel : $$('.answer input'
 /* ---------- Leitner-Start ---------- */
 function startLeitner() {
   const st = me(); const q = startQueue(st);
-  SES = { type: 'leitner', q, i: 0, ok: 0, st: { vals: [], sel: null, done: false } };
+  SES = { type: 'leitner', q: q.map(x => x.id), keys: q.map(x => x.key), falsch: [], i: 0, ok: 0, st: { vals: [], sel: null, done: false } };
   go('#run');
 }
 function vRun() {
   if (!SES) return vStudent();
   const c = card(SES.q[SES.i]), st = SES.st;
-  const src = MCI[c.id] ? `${c.k} ${COMP[c.k].name}` : TOPIC_NAME[c.t];
-  const title = SES.type === 'leitner' ? `Leitner-Start · Karte ${SES.i + 1} von ${SES.q.length}` : `${SES.i ? 'Aufgabe' : 'Aufgabe'} ${SES.i + 1} von ${SES.q.length} · ${SES.k}`;
+  const src = MCI[c.id] ? `${lab(c.k)} ${COMP[c.k].name}` : TOPIC_NAME[c.t];
+  const title = SES.type === 'leitner' ? `Leitner-Start · Karte ${SES.i + 1} von ${SES.q.length}` : `${SES.i ? 'Aufgabe' : 'Aufgabe'} ${SES.i + 1} von ${SES.q.length} · Minicheck`;
   let fb = '';
   if (st.msg) fb = `<p class="note">${esc(st.msg)}</p>`;
   if (st.done && SES.type === 'leitner') fb = `<div class="fb ${st.ok ? 'ok' : 'no'}"><b>${st.ok ? 'Richtig.' : 'Leider falsch.'}</b> Lösung: ${answerText(c)}<ol>${(c.s || []).map(x => `<li>${fmt(x)}</li>`).join('')}</ol></div>`;
@@ -1334,14 +722,14 @@ function check() {
   const r = judge(c, vals);
   if (r.retry) { st.msg = r.retry; return render(); }
   st.msg = null; st.ok = r.ok; st.done = true;
-  if (SES.type === 'leitner') { gradeCard(me(), c.id, r.ok); if (r.ok) SES.ok++; save(); render(); }
+  if (SES.type === 'leitner') { const key = SES.keys[SES.i]; gradeCard(me(), key, r.ok, c.id); if (r.ok) SES.ok++; else if (COMP[key] && kapStatus(COMP[key].u) === 'abgeschlossen') SES.falsch.push(key); save(); render(); }
   else { SES.res.push({ id: c.id, ok: r.ok, choice: r.choice }); next(); }
 }
 function next() {
   SES.i++; SES.st = { vals: [], sel: null, done: false };
   if (SES.i < SES.q.length) return render();
   if (SES.type === 'leitner') {
-    const st = me(); st.lastStart = S.ds; st.startLog.push({ ds: S.ds, n: SES.q.length, ok: SES.ok }); save(); SES = null; go('#s');
+    const st = me(); st.lastStart = S.ds; st.startLog.push({ ds: S.ds, n: SES.q.length, ok: SES.ok, falsch: SES.falsch }); save(); SES = null; go('#s');
   } else {
     const a = finishMinicheck(me(), SES.k, SES.q, SES.res, SES.self); SES = null; go('#res-' + a.k);
   }
@@ -1349,7 +737,7 @@ function next() {
 
 /* ---------- Minicheck ---------- */
 function vSelf(K) {
-  return shell(`<div class="card"><h2>Minicheck ${K} ${esc(COMP[K].name)}</h2><p>Wie sicher fühlst du dich bei ${K}?</p>
+  return shell(`<div class="card"><h2>Minicheck ${lab(K)} ${esc(COMP[K].name)}</h2><p>Wie sicher fühlst du dich bei ${lab(K)}?</p>
    <div class="selfs"><button class="self" data-act="self" data-v="g" data-k="${K}">${face('g')}<span>sicher</span></button><button class="self" data-act="self" data-v="y" data-k="${K}">${face('y')}<span>teils</span></button><button class="self" data-act="self" data-v="r" data-k="${K}">${face('r')}<span>unsicher</span></button></div>
    <p class="small muted">4 Aufgaben, keine Rückmeldung zwischendurch, ein Versuch pro Aufgabe. Der Minicheck wird nicht benotet.</p></div>`);
 }
@@ -1358,69 +746,92 @@ function vResult(arg) {
   const st = viewAs(); let K, a;
   if (arg) { const [k, i] = arg.split('-'); const list = attempts(st, k); K = k; a = list[i == null ? list.length - 1 : +i]; }
   else if (SES && SES.type === 'result') { K = SES.k; a = SES.a; }
-  if (!a || !COMP[K]) return vStudent();
+  if (!a || !visible(K)) return vStudent();
   const kk = COMP[K];
   const selfTxt = { g: 'sicher', y: 'teils', r: 'unsicher' }[a.self] + ' ' + face(a.self, 18);
   const match = a.self === a.amp;
   const ok = a.amp === 'g';
   const fixOne = ok && a.items.some(x => !x.ok);
   const steps = ok ? (fixOne ? `Bestanden. Verbessere die falsche Aufgabe unten im Heft.<br>Dann weiter mit ★★★ oder der nächsten Kompetenz.` : `Weiter mit ★★★ oder der nächsten Kompetenz.`)
-    : (st.insel === K ? `<b>Insel:</b> Komm zur Lehrkraft.<br>` : '') + `1. Nacharbeit unten abhaken.<br>2. Nachtest auf der Kompetenzseite.`;
+    : (st.insel.includes(K) ? `<b>Insel:</b> Komm zur Lehrkraft.<br>` : '') + `1. Nacharbeit unten abhaken.<br>2. Nachtest auf der Kompetenzseite.`;
   const redoBooks = ok ? [] : (a.redo || []).map(id => BOOK.find(x => x.id === id)).filter(Boolean);
-  const redoCard = redoBooks.length ? `<div class="card hi"><h2>Nacharbeit ${K}</h2><table class="tasks"><tbody>${redoBooks.map(b => taskRow(st, b, kk, true)).join('')}</tbody></table>
+  const redoCard = redoBooks.length ? `<div class="card hi"><h2>Nacharbeit ${lab(K)}</h2><table class="tasks"><tbody>${redoBooks.map(b => taskRow(st, b, kk, true)).join('')}</tbody></table>
    <p class="small muted">Alles abgehakt? Dann Nachtest auf der Kompetenzseite.</p></div>` : '';
   const wrong = a.items.filter(x => !x.ok).map(x => { const c = MCI[x.id]; const err = c.mc && x.choice != null && c.e && c.e[x.choice];
     return `<li><p>${fmt(c.q)}</p>${c.fig || ""}<p class="small">Richtig: ${answerText(c)}${err ? `<br><span class="err">Typischer Fehler: ${esc(err)}</span>` : ''}</p><p class="small muted">${(c.s || []).map(fmt).join(' ')}</p></li>`; }).join('');
   const wrongCard = wrong ? `<div class="card${fixOne ? ' hi' : ''}"><h3>${fixOne ? 'Verbessern im Heft' : 'Das war falsch'}</h3><ul class="wrong">${wrong}</ul></div>` : '';
   const skip = a.skipped ? `<p>Übersprungen: ${a.skipped} · ${ok ? 'bestätigt' : 'jetzt zuerst'}</p>` : '';
-  return shell(`<div class="card"><h2>${dot(a.amp)} Minicheck ${K}: ${Math.round(a.pct * 100)} %</h2>
+  return shell(`<div class="card"><h2>${dot(a.amp)} Minicheck ${lab(K)}: ${Math.round(a.pct * 100)} %</h2>
    <p>Einschätzung: <b>${selfTxt}</b> · ${match ? 'passt' : 'passt nicht'}</p>${skip}
    ${a.weak.length ? `<p>Lücke: <b>${a.weak.map(tf => esc(kk.tf[tf])).join(', ')}</b></p>` : ''}
    <p class="big">${steps}</p></div>${redoCard}${wrongCard}
-   <div class="row"><button class="btn" data-act="doneResult" data-to="#k-${K}">Zur Kompetenz ${K}</button><button class="btn ghost" data-act="doneResult" data-to="#s">Zur Startseite</button></div>`);
+   <div class="row"><button class="btn" data-act="doneResult" data-to="#k-${K}">Zur Kompetenz ${lab(K)}</button><button class="btn ghost" data-act="doneResult" data-to="#s">Zur Startseite</button></div>`);
 }
 
 /* ---------- Lehrkraft ---------- */
 function vTeacher(tab) {
-  tab = tab || 'matrix';
-  const tabs = [['matrix', 'Klassenmatrix'], ['insel', 'Inselliste'], ['fehler', 'Fehlertypen'], ['wp', 'Wochenprodukt'], ['steuer', 'Steuerung']]
+  tab = tab || (PACKS.length ? 'matrix' : 'kapitel');
+  const tabs = [['matrix', 'Klassenmatrix'], ['insel', 'Inselliste'], ['fehler', 'Fehlertypen'], ['wp', 'Wochenprodukt'], ['kapitel', 'Kapitel'], ['steuer', 'Steuerung']]
     .map(([id, n]) => `<button class="tab ${tab === id ? 'on' : ''}" data-go="#t-${id}">${n}</button>`).join('');
-  const body = { matrix: tMatrix, insel: tInsel, fehler: tFehler, wp: tWP, steuer: tSteuer }[tab]();
+  const body = ({ matrix: tMatrix, insel: tInsel, fehler: tFehler, wp: tWP, kapitel: tKapitel, steuer: tSteuer }[tab] || tMatrix)();
   return shell(`<nav class="tabs">${tabs}</nav>${body}`);
 }
+// Kapitelauswahl für Matrix und Fehlertypen (aktives und abgeschlossene Kapitel)
+const tUnit = () => (TK && UNITS[TK] && S.kapitel[TK] !== 'vorbereitet' ? UNITS[TK] : curUnit()) || { comps: [], nr: '', titel: '' };
+function tWahl() {
+  const l = PACKS.filter(p => S.kapitel[p.id] === 'aktiv' || S.kapitel[p.id] === 'abgeschlossen'); if (l.length < 2) return '';
+  return `<div class="row">${l.map(p => `<button class="mini ${p.id === tUnit().id ? '' : 'ghost'}" data-act="tk" data-u="${p.id}">Kap. ${p.nr} ${esc(p.titel)}</button>`).join('')}</div>`;
+}
+const KST = { vorbereitet: 'vorbereitet', aktiv: 'aktiv', abgeschlossen: 'abgeschlossen' };
+function tKapitel() {
+  const c = curUnit(), studs = Object.values(S.students), back = letztesEnde();
+  const rows = PACKS.map(p => { const s = S.kapitel[p.id] || 'vorbereitet', b = [];
+    if (s !== 'aktiv') b.push(`<button class="mini ghost" data-act="kapVorschau" data-u="${p.id}">Vorschau</button>`);
+    if (s === 'vorbereitet') b.push(`<button class="mini" data-act="kapFrage" data-u="${p.id}">Kapitel ${p.nr} starten</button>`, `<button class="mini ghost" data-act="kapAlt" data-u="${p.id}" title="Kapitel war vor der Plattform dran: nur Wiederholung im Leitner-Start">war schon dran</button>`);
+    if (s === 'abgeschlossen' && !S.kapEnde[p.id]) b.push(`<button class="mini ghost" data-act="kapVorb" data-u="${p.id}">zurück auf vorbereitet</button>`);
+    return `<tr><td><b>${p.nr}. ${esc(p.titel)}</b>${p.entwurf ? `<div class="small muted">${esc(p.entwurf)}</div>` : ''}</td><td><span class="tag ${s === 'aktiv' ? 's-done' : ''}">${KST[s]}</span></td><td>${p.comps.length}</td><td class="act">${b.join('')}</td></tr>`; }).join('');
+  const f = KAPJA && UNITS[KAPJA], offen = c ? studs.filter(s => c.comps.some(k => !greenIn(s, k.id))).length : 0;
+  const frage = f ? `<div class="card hi"><h3>Kapitel ${f.nr} für alle starten?</h3><p>Schüler sehen dann nur noch „${esc(f.titel)}“.${c ? ` Kapitel ${c.nr} wird abgeschlossen und kommt in den Leitner-Start. ${offen} von ${studs.length} haben dort noch offene Kompetenzen, sie bleiben nachholbar.` : ''}</p><button class="btn" data-act="kapJa" data-u="${f.id}">Ja, Kapitel ${f.nr} starten</button><button class="btn ghost" data-act="kapNein">Abbrechen</button></div>` : '';
+  return `${frage}<div class="card"><h2>Kapitel</h2><p class="small muted">Schüler sehen nur das aktive Kapitel. Abgeschlossene Kapitel liefern Karten für den Leitner-Start. Vorbereitete Kapitel siehst nur du.</p>
+   <div class="scroll"><table class="list kap"><thead><tr><th>Kapitel</th><th>Status</th><th>Kompetenzen</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+   ${back ? `<p><button class="btn ghost" data-act="kapZurueck">Wechsel zurücknehmen: Kapitel ${back.nr} wieder aktiv</button></p>` : ''}</div>
+   ${S.live ? `<div class="card"><h2>Kapitelpaket laden</h2><p>Wähle eine Paketdatei, zum Beispiel <b>k8k4.json</b>. Neue Kapitel sind zuerst „vorbereitet“. Ein vorhandenes Kapitel wird aktualisiert, Lernstände bleiben erhalten.</p><input type="file" id="paket" accept=".json,application/json" aria-label="Paketdatei wählen">${PAKMSG ? `<p class="note">${esc(PAKMSG)}</p>` : ''}</div>` : ''}`;
+}
 function tMatrix() {
+  const COMPS = tUnit().comps;
   const studs = Object.values(S.students), n = studs.length;
-  const head = COMPS.map(k => { const g = studs.filter(s => greenIn(s, k.id)).length, share = g / n, sug = share >= 2 / 3 && !S.milestones[k.id];
-    return `<th class="${sug ? 'sug' : ''}"><div>${k.id}</div><div class="small">${Math.round(share * 100)} %</div><button class="mini ${S.milestones[k.id] ? '' : 'ghost'}" data-act="ms" data-k="${k.id}" title="${sug ? 'Vorschlag: zwei Drittel haben bestanden' : ''}">${S.milestones[k.id] ? '◆ Meilenstein' : sug ? '◇ setzen?' : '◇'}</button></th>`; }).join('');
+  const head = COMPS.map(k => { const g = studs.filter(s => greenIn(s, k.id)).length, share = n ? g / n : 0, sug = share >= 2 / 3 && !S.milestones[k.id];
+    return `<th class="${sug ? 'sug' : ''}"><div>${k.kurz}</div><div class="small">${Math.round(share * 100)} %</div><button class="mini ${S.milestones[k.id] ? '' : 'ghost'}" data-act="ms" data-k="${k.id}" title="${sug ? 'Vorschlag: zwei Drittel haben bestanden' : ''}">${S.milestones[k.id] ? '◆ Meilenstein' : sug ? '◇ setzen?' : '◇'}</button></th>`; }).join('');
   const rows = studs.map(s => `<tr><th><button class="link" data-act="viewAs" data-id="${s.id}">${esc(s.name)}</button></th>` + COMPS.map(k => {
     const wpTask = booksOf(k.id).find(b => b.wp), w = wpTask && s.wp[wpTask.id];
     const wpCell = !wpTask ? '<span class="bx none" title="kein Wochenprodukt">W</span>' : s.tasks[wpTask.id] === 'done' ? (w && w.up ? `<span class="bx ${w.amp}${w.fix ? ' fix' : ''}" title="Wochenprodukt ${AMP[w.amp]}${w.fix ? ', Verbesserung offen' : ''}">W</span>` : '<span class="bx miss" title="Wochenprodukt: Foto fehlt">W</span>') : '<span class="bx none" title="Wochenprodukt noch nicht fällig">W</span>';
     const mc = compState(s, k.id), mcCell = `<span class="bx ${mc || 'none'}" title="${mc ? 'Minicheck ' + AMP[mc] : 'noch kein Minicheck'}">M</span>`;
-    return `<td class="bxs">${mcCell}${wpCell}</td>`; }).join('') + `<td>${s.insel ? `<span class="tag warn">${s.insel}</span>` : ''}</td><td>${s.lastStart >= S.ds ? '✓' : ''}</td></tr>`).join('');
-  return `<div class="card"><h2>Klassenmatrix ${esc(COURSE.klasse)}</h2><p class="small muted"><span class="bx g">M</span> = Minicheck (bestanden = grün, sonst letzter Versuch). <span class="bx y">W</span> = Wochenprodukt, gestrichelt = Foto fehlt, umrandet = Verbesserung offen, grau = noch nichts da. ◇ setzen? = zwei Drittel haben bestanden: Vorschlag für einen Meilenstein. Klick auf einen Namen zeigt die Schüleransicht.</p>
+    return `<td class="bxs">${mcCell}${wpCell}</td>`; }).join('') + `<td>${s.insel.map(K => `<span class="tag warn">${lab(K)}</span>`).join(' ')}</td><td>${s.lastStart >= S.ds ? '✓' : ''}</td></tr>`).join('');
+  return `${tWahl()}<div class="card"><h2>Klassenmatrix ${esc(COURSE.klasse)}</h2><p class="small muted"><span class="bx g">M</span> = Minicheck (bestanden = grün, sonst letzter Versuch). <span class="bx y">W</span> = Wochenprodukt, gestrichelt = Foto fehlt, umrandet = Verbesserung offen, grau = noch nichts da. ◇ setzen? = zwei Drittel haben bestanden: Vorschlag für einen Meilenstein. Klick auf einen Namen zeigt die Schüleransicht.</p>
    <div class="scroll"><table class="matrix"><thead><tr><th>Schüler</th>${head}<th>Insel</th><th>Start</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 function tInsel() {
-  const studs = Object.values(S.students).filter(s => s.insel);
-  const groups = COMPS.map(k => { const l = studs.filter(s => s.insel === k.id); if (!l.length) return '';
-    return `<div class="card"><h3>Insel ${k.id} ${esc(k.name)} · ${l.length}</h3><ul class="plain">${l.map(s => { const a = lastAttempt(s, k.id);
-      return `<li>${esc(s.name)} <span class="small muted">${a ? `letzter Minicheck ${Math.round(a.pct * 100)} %, Lücke: ${a.weak.map(tf => esc(k.tf[tf])).join(', ') || '–'}` : 'manuell zugewiesen'}</span> <button class="mini ghost" data-act="inselDone" data-id="${s.id}">Insel erledigt</button></li>`; }).join('')}</ul></div>`; }).join('');
-  const opts = Object.values(S.students).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join(''), kopts = COMPS.map(k => `<option>${k.id}</option>`).join('');
+  const studs = Object.values(S.students).filter(s => s.insel.length);
+  const COMPS = [...comps(), ...closedUnits().flatMap(u => u.comps)];
+  const groups = COMPS.map(k => { const l = studs.filter(s => s.insel.includes(k.id)); if (!l.length) return '';
+    return `<div class="card"><h3>Insel ${lab(k.id)} ${esc(k.name)} · ${l.length}</h3><ul class="plain">${l.map(s => { const a = lastAttempt(s, k.id);
+      return `<li>${esc(s.name)} <span class="small muted">${a ? `letzter Minicheck ${Math.round(a.pct * 100)} %, Lücke: ${a.weak.map(tf => esc(k.tf[tf])).join(', ') || '–'}` : 'manuell zugewiesen'}</span> <button class="mini ghost" data-act="inselDone" data-id="${s.id}" data-k="${k.id}">Insel erledigt</button></li>`; }).join('')}</ul></div>`; }).join('');
+  const opts = Object.values(S.students).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join(''), kopts = COMPS.map(k => `<option value="${k.id}">${lab(k.id)}</option>`).join('');
   return `${groups || '<div class="card"><p>Heute niemand auf der Inselliste.</p></div>'}<div class="card"><h3>Insel von Hand zuweisen</h3><div class="row"><select id="inS">${opts}</select><select id="inK">${kopts}</select><button class="mini" data-act="inselAdd">zuweisen</button></div><p class="small muted">Automatisch auf der Liste: Minicheck rot oder zweimal nicht grün in derselben Kompetenz.</p></div>`;
 }
 function tFehler() {
-  return COMPS.map(k => {
+  return tWahl() + (tUnit().comps.map(k => {
     const cnt = {}, tfc = { a: 0, b: 0 }; let att = 0;
-    Object.values(S.students).forEach(s => attempts(s, k.id).forEach(a => { att++; a.items.forEach(x => { if (x.ok) return; const c = MCI[x.id]; tfc[c.tf]++; const e = c.e && c.e[x.choice]; if (e) cnt[e] = (cnt[e] || 0) + 1; }); }));
+    Object.values(S.students).forEach(s => attempts(s, k.id).forEach(a => { att++; a.items.forEach(x => { if (x.ok) return; const c = MCI[x.id]; if (!c) return; tfc[c.tf]++; const e = c.e && c.e[x.choice]; if (e) cnt[e] = (cnt[e] || 0) + 1; }); }));
     if (!att) return '';
     const list = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([e, n]) => `<li><b>${n} ×</b> ${esc(e)}</li>`).join('');
-    return `<div class="card"><h3>${k.id} ${esc(k.name)} · ${att} Minichecks</h3><p class="small">Fehler nach Teilfertigkeit: ${esc(k.tf.a)}: ${tfc.a} · ${esc(k.tf.b)}: ${tfc.b}</p>${list ? `<ul>${list}</ul>` : '<p class="small muted">Keine typischen Fehler erfasst.</p>'}</div>`;
-  }).join('') || '<div class="card"><p>Noch keine Minichecks.</p></div>';
+    return `<div class="card"><h3>${k.kurz} ${esc(k.name)} · ${att} Minichecks</h3><p class="small">Fehler nach Teilfertigkeit: ${esc(k.tf.a)}: ${tfc.a} · ${esc(k.tf.b)}: ${tfc.b}</p>${list ? `<ul>${list}</ul>` : '<p class="small muted">Keine typischen Fehler erfasst.</p>'}</div>`;
+  }).join('') || '<div class="card"><p>Noch keine Minichecks.</p></div>');
 }
 function tWP() {
   const rows = [];
   Object.values(S.students).forEach(s => BOOK.filter(b => b.wp && s.tasks[b.id] === 'done').forEach(b => { const w = s.wp[b.id] || {};
-    rows.push(`<tr><td>${esc(s.name)}</td><td>${b.k}</td><td>${w.up ? `${dot(w.amp)} ${AMP[w.amp]}` : '<span class="tag warn">Foto fehlt</span>'}</td><td>${w.fix ? '<span class="tag warn">offen</span>' : ''}</td>
+    rows.push(`<tr><td>${esc(s.name)}</td><td>${lab(b.k)}</td><td>${w.up ? `${dot(w.amp)} ${AMP[w.amp]}` : '<span class="tag warn">Foto fehlt</span>'}</td><td>${w.fix ? '<span class="tag warn">offen</span>' : ''}</td>
     <td class="act">${w.up ? ['g', 'y', 'r'].map(a => `<button class="mini ${w.amp === a ? '' : 'ghost'}" data-act="wpAmp" data-id="${s.id}" data-b="${b.id}" data-a="${a}">${AMP[a]}</button>`).join('') + (w.fix ? `<button class="mini ghost" data-act="wpFix" data-id="${s.id}" data-b="${b.id}">Verbesserung erledigt</button>` : '') : ''}</td></tr>`); }));
   return `<div class="card"><h2>Wochenprodukt</h2><p class="small muted">Im echten Betrieb schreibt die nächtliche OneNote-Auswertung (Skill „wochenprodukt“) Upload, Ampel und „Verbesserung offen“ hierher. Die Fotos bleiben in OneNote. Hier lässt sich das simulieren.</p>
    ${S.live ? '' : '<button class="btn" data-act="nightly">Nächtlichen OneNote-Lauf simulieren</button>'}
@@ -1441,15 +852,15 @@ function tSteuer() {
 function render() {
   const h = location.hash || '#login';
   let html;
-  if (S.live && S.dsKorr != null && !S.screen) syncDS();
+  if (S.live && !PRE && S.dsKorr != null && !S.screen) syncDS();
   if (S.live && (S.screen || !S.user)) html = vLive();
   else if (!S.user) html = vLogin();
   else if (isTeacher() && !S.viewAs) { const m = h.match(/^#t-(\w+)/); html = vTeacher(m && m[1]); }
   else if (h === '#run') html = vRun();
   else if (h === '#result') html = vResult();
   else if (h.startsWith('#res-')) html = vResult(h.slice(5));
-  else if (h.startsWith('#self-')) html = vSelf(h.slice(6));
-  else if (h.startsWith('#e-') && EIN(h.slice(3))) html = vEinstieg(h.slice(3));
+  else if (h.startsWith('#self-') && visible(h.slice(6))) html = vSelf(h.slice(6));
+  else if (h.startsWith('#e-') && visible(h.slice(3)) && EIN(h.slice(3))) html = vEinstieg(h.slice(3));
   else if (h.startsWith('#k-')) html = vComp(h.slice(3));
   else html = vStudent();
   document.getElementById('app').innerHTML = html;
@@ -1459,6 +870,15 @@ const isTouch = () => typeof matchMedia === 'function' && matchMedia('(pointer: 
 const ACT = {
   copy(el) { const t = el.dataset.t, ok = () => { el.textContent = 'kopiert ✓'; setTimeout(() => { el.textContent = 'Titel kopieren'; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => fallbackCopy(t) && ok()); else if (fallbackCopy(t)) ok(); },
+  tk(el) { TK = el.dataset.u; render(); },
+  kapFrage(el) { KAPJA = el.dataset.u; render(); scrollTo(0, 0); },
+  kapNein() { KAPJA = null; render(); },
+  kapJa(el) { const u = el.dataset.u; KAPJA = null; TK = null; kapAendern('lp_kapitel_starten', { p_einheit: u }, () => kapStarten(u)); },
+  kapZurueck() { TK = null; kapAendern('lp_kapitel_zurueck', {}, kapZurueck); },
+  kapAlt(el) { const u = el.dataset.u; kapAendern('lp_kapitel_vorher', { p_einheit: u, p_dran: true }, () => { S.kapitel[u] = 'abgeschlossen'; delete S.kapEnde[u]; }); },
+  kapVorb(el) { const u = el.dataset.u; kapAendern('lp_kapitel_vorher', { p_einheit: u, p_dran: false }, () => { S.kapitel[u] = 'vorbereitet'; }); },
+  kapVorschau(el) { PRE = { u: el.dataset.u, st: newStudent('vorschau', 'Vorschau') }; SES = null; go('#s'); },
+  kapVorschauEnde() { PRE = null; SES = null; go('#t-kapitel'); },
   loginStudent() { S.user = $('#who').value; S.viewAs = null; save(); go('#s'); },
   loginTeacher() { S.user = 'teacher'; S.viewAs = null; save(); go('#t-matrix'); },
   logout() { if (S.live) { SB.auth.signOut().then(() => { location.hash = ''; location.reload(); }); return; } S.user = null; S.viewAs = null; SES = null; save(); go('#login'); },
@@ -1476,8 +896,8 @@ const ACT = {
     const ziel = n === 99 ? $('#eende') : n === 1 ? $('#eweg') : $(`.estep[data-n="${n}"]`);
     if (n === 1) $('.estep[data-n="1"]').hidden = false;
     el.remove(); ziel.hidden = false; if (ziel.scrollIntoView) ziel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
-  ein3d(el) { const K = el.dataset.k.toLowerCase(), box = $('#e3d'), url = EINSTIEG_DIR + '3d.html', f = document.createElement('iframe'), g = document.createElement('button');
-    f.title = '3D-Szene ' + el.dataset.k; f.setAttribute('sandbox', 'allow-scripts'); f.src = `${url}?einbettung=1#${K}`;
+  ein3d(el) { const K = COMP[el.dataset.k].kurz.toLowerCase(), box = $('#e3d'), url = einDir(el.dataset.k) + '3d.html', f = document.createElement('iframe'), g = document.createElement('button');
+    f.title = '3D-Szene ' + lab(el.dataset.k); f.setAttribute('sandbox', 'allow-scripts'); f.src = `${url}?einbettung=1#${K}`;
     g.className = 'mini'; g.id = 'e3dgross'; g.dataset.act = 'e3dGross'; g.textContent = 'Groß anzeigen'; box.replaceChildren(f, g); box.classList.add('an');
     if (matchMedia('(max-width: 560px)').matches) ACT.e3dGross();
     // Meldet sich die 3D-Seite nicht, wird sie direkt eingesetzt (manche App-Ansichten blockieren eingebettete Dateien)
@@ -1496,8 +916,8 @@ const ACT = {
   next() { next(); },
   doneResult(el) { SES = null; go((el && el.dataset.to) || '#s'); },
   ms(el) { const K = el.dataset.k; if (S.milestones[K]) delete S.milestones[K]; else S.milestones[K] = S.ds; save(); render(); },
-  inselDone(el) { S.students[el.dataset.id].insel = null; save(); render(); },
-  inselAdd() { S.students[$('#inS').value].insel = $('#inK').value; save(); render(); },
+  inselDone(el) { const s = S.students[el.dataset.id], K = el.dataset.k; s.insel = s.insel.filter(x => x !== K); if (S.live) liveInsel(s.id, K, false); save(); render(); },
+  inselAdd() { const s = S.students[$('#inS').value], K = $('#inK').value; if (K && !s.insel.includes(K)) { s.insel.push(K); if (S.live) liveInsel(s.id, K, true); } save(); render(); },
   wpAmp(el) { const w = S.students[el.dataset.id].wp[el.dataset.b]; w.amp = el.dataset.a; w.fix = el.dataset.a !== 'g'; save(); render(); },
   wpFix(el) { S.students[el.dataset.id].wp[el.dataset.b].fix = false; save(); render(); },
   nightly() { const r = rng(Date.now() & 0xffff); Object.values(S.students).forEach(s => Object.keys(s.wp).forEach(id => { const w = s.wp[id]; if (!w.up && r() < 0.8) { w.up = true; w.amp = ['g', 'g', 'y', 'r'][Math.floor(r() * 4)]; w.fix = w.amp !== 'g'; } })); save(); render(); },
@@ -1505,59 +925,88 @@ const ACT = {
   ausfall(el) { const d = el.dataset.d, i = S.ausfall.indexOf(d); if (i >= 0) S.ausfall.splice(i, 1); else S.ausfall.push(d); syncDS(); save(); render(); },
   reset() { const u = S.user; S = demoClass(); S.user = u; S.ausfall = []; syncDS(); save(); render(); }
 };
+// Kapitelstatus ändern: Demo direkt, Echtbetrieb über die Datenbankfunktion
+async function kapAendern(fn, args, lokal) {
+  if (S.live) { try { await liveKapitel(fn, args); } catch (e) { LIVE_ERR = 'Kapitel nicht geändert: ' + (e.message || e); } render(); return; }
+  lokal(); save(); render();
+}
 Object.assign(ACT, LIVE_ACTS);
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
   const a = e.target.closest('[data-act]'); if (a && ACT[a.dataset.act]) { e.preventDefault(); ACT[a.dataset.act](a); }
 });
+document.addEventListener('change', e => { if (e.target.id === 'paket' && e.target.files[0]) paketLaden(e.target.files[0]); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.answer input')) { e.preventDefault(); if (SES && !SES.st.done) check(); } });
 window.addEventListener('hashchange', e => { document.body.style.overflow = ''; render(); if (/#e-/.test(e.oldURL + e.newURL)) scrollTo(0, 0); });
 
 /* ---------- Selbsttest: ?check=1 ---------- */
 function selfTest() {
-  const errs = [];
-  { const a = newStudent('x-01', 'A'), b = newStudent('x-02', 'B'); if (startQueue(a).join() === startQueue(b).join()) errs.push('Leitner-Start bei zwei neuen Schülern identisch');
-    if (startQueue(a).join() !== startQueue(a).join()) errs.push('Leitner-Start innerhalb einer Doppelstunde nicht stabil');
-    const n = dsDates(new Date('2027-01-20T12:00:00')).length; if (COURSE.key === 'k8k4' && n !== 10) errs.push('Doppelstunden-Zählung: ' + n + ' statt 10 (1.12.–20.1.)'); }
+  const errs = [], save0 = S, U1 = PACKS.find(p => COURSE.start_status[p.id] === 'aktiv'), K1 = U1.comps[0].id, K2 = U1.comps[1].id;
+  S = { v: 2, ds: 1, milestones: {}, kapitel: { ...COURSE.start_status }, kapEnde: {}, students: {}, ausfall: S.ausfall };
+  { const a = newStudent('x-01', 'A'), b = newStudent('x-02', 'B'); if (JSON.stringify(startQueue(a)) === JSON.stringify(startQueue(b))) errs.push('Leitner-Start bei zwei neuen Schülern identisch');
+    if (JSON.stringify(startQueue(a)) !== JSON.stringify(startQueue(a))) errs.push('Leitner-Start innerhalb einer Doppelstunde nicht stabil');
+    const n = dsDates(new Date('2027-01-20T12:00:00')).length; if (COURSE.key === 'k8' && n !== 10) errs.push('Doppelstunden-Zählung: ' + n + ' statt 10 (1.12.–20.1.)'); }
   POOL.forEach(c => { const k = kind(c);
     if (k === 'mc' && !(c.c >= 0 && c.c < c.mc.length)) errs.push(c.id + ': richtige Antwort fehlt');
     if (k === 'num') fieldsOf(c).forEach(f => { if (!parseNum(f.a)) errs.push(c.id + ': Antwort nicht lesbar'); });
     if (k === 'set' && !parseSet(c.set)) errs.push(c.id + ': Lösungsmenge nicht lesbar');
     if (/[<>≤≥]/.test(c.q.replace(/<[^>]+>/g, ''))) errs.push(c.id + ': Ungleichung im Pool'); });
-  COMPS.forEach(k => ['a', 'b'].forEach(tf => { const n = MC.filter(m => m.k === k.id && m.tf === tf).length; if (n !== 4) errs.push(`${k.id}/${tf}: ${n} statt 4 Aufgaben`); }));
+  Object.values(COMP).forEach(k => ['a', 'b'].forEach(tf => { const n = MC.filter(m => m.k === k.id && m.tf === tf).length; if (n !== 4) errs.push(`${k.id}/${tf}: ${n} statt 4 Aufgaben`); }));
   MC.forEach(c => { if (c.mc) { if (c.c !== 0 && !(c.c < c.mc.length)) errs.push(c.id + ': c ungültig'); Object.keys(c.e || {}).forEach(i => { if (+i === c.c || +i >= c.mc.length) errs.push(c.id + ': Fehlertyp an falscher Stelle'); }); if (c.mc.length - 1 !== Object.keys(c.e || {}).length) errs.push(c.id + ': nicht jede falsche Antwort hat einen Fehlertyp'); }
     else if (!parseNum(c.a)) errs.push(c.id + ': Antwort nicht lesbar');
     if (!c.s || !c.s.length) errs.push(c.id + ': Lösungsweg fehlt'); });
-  if (typeof EINSTIEGE !== 'undefined') COMPS.forEach(k => { const e = EIN(k.id); if (!e || e.auftrag.length !== 3 || e.schritte.length < 3 || e.schritte.some(s => s.length !== 3 || s.some(x => !x)) || !e.satz || !e.grenz) errs.push(k.id + ': Einstieg unvollständig'); });
+  PACKS.filter(p => Object.keys(p.ein).length).forEach(p => p.comps.forEach(k => { const e = EIN(k.id); if (!e || e.auftrag.length !== 3 || e.schritte.length < 3 || e.schritte.some(s => s.length !== 3 || s.some(x => !x)) || !e.satz || !e.grenz) errs.push(k.id + ': Einstieg unvollständig'); }));
   const ids = [...POOL, ...MC, ...BOOK].map(x => x.id); if (new Set(ids).size !== ids.length) errs.push('doppelte IDs');
   // Ablauf: frischer Schüler bis zu einem gelben und einem grünen Minicheck
-  const save0 = S; S = { v: 1, ds: 1, milestones: {}, students: { x: newStudent('x', 'Test') }, user: 'x' };
+  S = { v: 2, ds: 1, milestones: {}, kapitel: { ...COURSE.start_status }, kapEnde: {}, students: { x: newStudent('x', 'Test') }, user: 'x' };
   const st = S.students.x;
   if (startauftrag(st).rule !== 6) errs.push('Regel 6 erwartet für frischen Schüler');
   if (startQueue(st).length !== START_MAX) errs.push('Leitner-Start hat nicht 6 Karten');
-  booksOf('K1').forEach(b => { st.tasks[b.id] = b.wp ? 'done' : 'skip'; });
-  if (!minicheckReady(st, 'K1').ok) errs.push('Minicheck K1 sollte bereit sein');
-  let q = drawMinicheck(st, 'K1', 7);
+  booksOf(K1).forEach(b => { st.tasks[b.id] = b.wp ? 'done' : 'skip'; });
+  if (!minicheckReady(st, K1).ok) errs.push('Minicheck K1 sollte bereit sein');
+  let q = drawMinicheck(st, K1, 7);
   if (q.length !== 4 || q.filter(id => MCI[id].tf === 'a').length !== 2) errs.push('Minicheck zieht nicht 2 + 2 Aufgaben');
-  let a = finishMinicheck(st, 'K1', q, q.map((id, i) => ({ id, ok: i !== 0 && MCI[id].tf === 'b' || MCI[id].tf === 'b' })), 'g');
+  let a = finishMinicheck(st, K1, q, q.map((id, i) => ({ id, ok: i !== 0 && MCI[id].tf === 'b' || MCI[id].tf === 'b' })), 'g');
   if (a.amp !== 'r' && a.amp !== 'y') errs.push('Ergebnis sollte nicht grün sein');
-  if (!nacharbeit(st, 'K1').length) errs.push('Nacharbeit fehlt nach nicht grünem Minicheck');
-  if (!nacharbeit(st, 'K1').every(b => b.tf === 'a')) errs.push('Nacharbeit nicht zur schwachen Teilfertigkeit');
-  if (startauftrag(st).rule !== (st.insel ? 1 : 5)) errs.push('Startauftrag nach Minicheck falsch: Regel ' + startauftrag(st).rule);
-  st.insel = null; nacharbeit(st, 'K1').forEach(b => { st.tasks[b.id] = 'done'; });
+  if (!nacharbeit(st, K1).length) errs.push('Nacharbeit fehlt nach nicht grünem Minicheck');
+  if (!nacharbeit(st, K1).every(b => b.tf === 'a')) errs.push('Nacharbeit nicht zur schwachen Teilfertigkeit');
+  if (startauftrag(st).rule !== (st.insel.length ? 1 : 5)) errs.push('Startauftrag nach Minicheck falsch: Regel ' + startauftrag(st).rule);
+  st.insel = []; nacharbeit(st, K1).forEach(b => { st.tasks[b.id] = 'done'; });
   if (startauftrag(st).rule !== 3) errs.push('Regel 3 (Nachtest) erwartet');
-  const q2 = drawMinicheck(st, 'K1', 8); if (q2.filter(id => q.includes(id)).length > 2) errs.push('Nachtest wiederholt zu viele Aufgaben');
-  a = finishMinicheck(st, 'K1', q2, q2.map(id => ({ id, ok: true })), 'y');
-  if (a.amp !== 'g' || !greenIn(st, 'K1')) errs.push('Grün nicht erkannt');
+  const q2 = drawMinicheck(st, K1, 8); if (q2.filter(id => q.includes(id)).length > 2) errs.push('Nachtest wiederholt zu viele Aufgaben');
+  a = finishMinicheck(st, K1, q2, q2.map(id => ({ id, ok: true })), 'y');
+  if (a.amp !== 'g' || !greenIn(st, K1)) errs.push('Grün nicht erkannt');
   if (ampel(3 / 4) !== 'g' || ampel(2 / 4) !== 'y' || ampel(1 / 4) !== 'r') errs.push('Schwelle 3 von 4 falsch');
-  if (!unitCardIds(st).length) errs.push('K1-Karten nicht im Leitner-Stapel');
-  const sq = startQueue(st); if (sq.filter(id => MCI[id]).length > START_MAX_UNIT) errs.push('Mehr als 2 Kapitelkarten im Start');
-  const wpId = booksOf('K1')[0].id; st.wp[wpId] = { up: true, amp: 'y', fix: true }; if (startauftrag(st).rule !== 4) errs.push('Regel 4 (Verbesserung) erwartet');
-  st.wp[wpId].fix = false; S.milestones.K2 = 1; if (startauftrag(st).rule !== 2) errs.push('Regel 2 (Meilenstein) erwartet');
+  const sq = startQueue(st); if (sq.filter(x => x.key === K1).length !== 1) errs.push('K1 nicht als eine Karte im Leitner-Start');
+  const wpId = booksOf(K1)[0].id; st.wp[wpId] = { up: true, amp: 'y', fix: true }; if (startauftrag(st).rule !== 4) errs.push('Regel 4 (Verbesserung) erwartet');
+  st.wp[wpId].fix = false; S.milestones[K2] = 1; if (startauftrag(st).rule !== 2) errs.push('Regel 2 (Meilenstein) erwartet');
+  kapitelTest(errs, K1);
   S = save0;
-  const out = errs.length ? 'FEHLER:\n' + errs.join('\n') : `Selbsttest bestanden: ${POOL.length} Leitner-Karten, ${MC.length} Minicheck-Aufgaben, ${BOOK.length} Aufgaben aus der Selbstlerneinheit, Regeln 1–6 geprüft.`;
+  const out = errs.length ? 'FEHLER:\n' + errs.join('\n') : `Selbsttest bestanden: ${PACKS.length} Kapitel, ${POOL.length} Basiskarten, ${MC.length} Minicheck-Aufgaben, ${BOOK.length} Aufgaben, Regeln 1–6 und Kapitelwechsel geprüft.`;
   console.log(out);
   return { ok: !errs.length, out };
+}
+
+// Kapitelwechsel und Leitner über mehrere Kapitel
+function kapitelTest(errs, K1) {
+  const neu = PACKS.find(p => kapStatus(p.id) === 'vorbereitet'), alt = curUnit(); if (!neu) return;
+  const no = m => errs.push('Kapitelwechsel: ' + m);
+  S.milestones = {}; const st = S.students.x = newStudent('x', 'Test');
+  st.mc[K1] = [{ ds: 1, pct: 1, amp: 'g', weak: [], shown: [], items: [] }];
+  if (visible(neu.comps[0].id)) no('vorbereitetes Kapitel sichtbar');
+  if (!vComp(neu.comps[0].id).includes(alt.comps[0].name)) no('Direktlink auf vorbereitetes Kapitel öffnet sich');
+  kapStarten(neu.id); S.ds = 2;
+  if (curUnit().id !== neu.id || PACKS.filter(p => kapStatus(p.id) === 'aktiv').length !== 1) no('nicht genau ein aktives Kapitel');
+  if (offenAlt(st)[0].ks.length !== alt.comps.length - 1) no('offene Kompetenzen falsch gezählt');
+  const seen = {}; let gaps = 0, count = {};
+  for (; S.ds < 60; S.ds++) { const q = startQueue(st);
+    if (q.length !== START_MAX || new Set(q.map(x => x.key)).size !== q.length) no('Start hat nicht 6 verschiedene Karten (DS ' + S.ds + ')');
+    if (!q.some(x => POOLCARD[x.key])) no('keine Basiskarte');
+    gaps = Math.max(gaps, q.filter(x => COMP[x.key] && isGap(st, x.key) && cardOf(st, x.key).b < 3).length);
+    q.forEach(x => { if (COMP[x.key]) { if (COMP[x.key].u === neu.id) no('nicht bestandene Karte des aktiven Kapitels im Start'); const l = seen[x.key] = seen[x.key] || []; if (l.slice(-7).includes(x.id)) no('Beispielaufgabe wiederholt sich zu früh: ' + x.id); l.push(x.id); count[x.key] = 1; } gradeCard(st, x.key, S.ds % 4 !== 0, x.id); }); }
+  if (gaps > START_MAX_GAP) no('mehr als eine nicht bestandene Kompetenz pro Start');
+  if (Object.keys(count).length !== alt.comps.length) no('nicht alle früheren Kompetenzen wiederholt');
+  kapZurueck(); if (curUnit().id !== alt.id || kapStatus(neu.id) !== 'vorbereitet' || !greenIn(st, K1)) no('Zurücknehmen stellt den alten Stand nicht her');
 }
 
 function start() {
