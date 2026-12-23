@@ -83,6 +83,15 @@ a { color: var(--ink); }
 .fig text { fill: var(--text); font-family: var(--body); font-size: 12.5px; stroke: none; } .fig text.name { font-weight: 700; font-size: 13.5px; } .fig text.tick { font-size: 10px; fill: var(--muted); }
 .fig text.pdl { font-size: 19px; font-weight: 800; } .fig text.pdv { font-size: 12px; } .fig text.onfa { fill: #1C2333; } .fig text.dimtxt { fill: var(--muted); }
 pre { white-space: pre-wrap; }
+[hidden] { display: none !important; }
+.einst { display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 18px; align-items: center; } .einst img { width: 100%; border-radius: 10px; display: block; } .einst p { margin: 0; }
+@media (max-width: 560px) { .einst { grid-template-columns: 1fr; } }
+.e3d { position: relative; border-radius: 12px; overflow: hidden; } .e3d img { display: block; width: 100%; } .e3d .btn { position: absolute; left: 14px; bottom: 14px; margin: 0; background: #2447D6; border-color: #2447D6; color: #fff; }
+.e3d.an { height: min(78vh, 680px); border: 1px solid var(--line); } .e3d iframe { display: block; width: 100%; height: 100%; border: 0; }
+.e3d #e3dgross { position: absolute; left: 10px; top: 10px; min-height: 44px; padding: 0 14px; margin: 0; background: rgba(255,255,255,.93); color: #1C2333; border: 1px solid rgba(0,0,0,.15); }
+.e3d.gross { position: fixed; inset: 0; z-index: 50; height: auto; border: 0; border-radius: 0; background: var(--sheet); }
+@media (max-width: 560px) { .tasks, .tasks tbody { display: block; } .tasks tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; border-top: 1px solid var(--line); } .tasks td { border: 0; } .tasks .act { grid-column: 1 / -1; padding-top: 0; } }
+.ebild { display: block; max-width: 100%; height: auto; margin: 10px 0; border-radius: 10px; } .ebild[src$='.png'] { max-width: min(100%, 560px); } .estep { border-top: 1px solid var(--line); padding: 14px 0; } .estep p { margin: 0 0 10px; }
 .bmt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0}.bmtx{user-select:all;-webkit-user-select:all;background:#f1f4fb;border-radius:6px;padding:1px 6px}
 </style>
 </head>
@@ -297,6 +306,346 @@ const BOOK = [];
 const isDGS = ref => /DGS/.test(ref) || /DGS/.test((BOOK_DESC[ref] || '').slice(0, 30));
 COMPS.forEach(k => BOOK_SRC[k.id].forEach(([l, tf, ref, f = ''], i) => isDGS(ref) ? null :
   BOOK.push({ id: k.id.toLowerCase() + 't' + (i + 1), k: k.id, l, tf, ref, wp: f.includes('w'), p: f.includes('p'), bm: ref.startsWith('bettermarks'), bmCode: (ref.match(/^bettermarks (\w+)/) || [])[1] || '', bmTitle: (ref.split(' – ')[1] || ''), label: ref.split(' – ')[0], d: BOOK_DESC[ref] || '' })));
+
+/* ====================================================================
+   EINSTIEGE K1–K8 (Kapitel 4): Problem, Schritte, Kernsatz, Grenzfall.
+   Selbst erstellt, nicht aus dem Buch. Bilder und 3D-Seite liegen im
+   Ordner EINSTIEG_DIR neben der Plattform-Datei und werden erst geladen,
+   wenn ein Einstieg geöffnet wird.
+   ==================================================================== */
+const EINSTIEG_DIR = 'einstieg-kl8-kap4/';
+const EINSTIEGE = {
+ "K1": {
+  "titel": "Welche Pizzeria liefert?",
+  "text": "In deiner Stadt gibt es zwei Filialen derselben Pizzeria: A und B. Die Liefer-App schickt jede Bestellung an die Filiale, die näher am Haus liegt. Sie misst die Luftlinie. Gerade bestellen drei Häuser: P, Q und R.",
+  "vorlage": "So sieht der Stadtplan im Koordinatensystem aus:",
+  "altSzene": "Stadt von oben mit den zwei Pizzerien A und B und den Häusern P, Q und R",
+  "altPlan": "Zwei Filialen A(1|2) und B(7|4), Häuser P(2|5), Q(6|1) und R(3|6)",
+  "auftrag": [
+   "Übertrage die Punkte ins Heft. Entscheide für P, Q und R: Welche Filiale liefert?",
+   "Bei einem Haus kann sich die App nicht entscheiden. Bei welchem, und warum?",
+   "Finde eine weitere Stelle mit demselben Problem. Vermute: Wo liegen alle diese Stellen?"
+  ],
+  "stopp": "Lies erst weiter, wenn deine Vermutung im Heft steht.",
+  "weg": "die Grenze zwischen den Liefergebieten",
+  "vor": "",
+  "schritte": [
+   [
+    "Zeichne um A und um B je einen Kreisbogen mit demselben Radius. Er muss größer sein als die halbe Strecke AB.",
+    "Jeder Punkt auf dem Bogen um A ist gleich weit von A entfernt. Für B gilt das genauso.",
+    "Was würde passieren, wenn du um A 5 cm und um B nur 4 cm nimmst?"
+   ],
+   [
+    "Markiere die beiden Schnittpunkte der Bögen.",
+    "Ein Schnittpunkt liegt auf beiden Bögen. Er ist also von A und B gleich weit entfernt.",
+    "Warum treffen sich die Bögen nicht, wenn der Radius zu klein ist?"
+   ],
+   [
+    "Zeichne die Gerade m durch die Schnittpunkte.",
+    "Falte das Blatt so, dass A auf B liegt. Die Faltlinie ist m. Für jeden Punkt auf m liegt dann der Weg nach A genau auf dem Weg nach B.",
+    "Miss an einem Punkt deiner Wahl auf m nach. Welchen Winkel bilden m und AB, und wo schneiden sie sich?"
+   ]
+  ],
+  "altWeg": "Konstruktion der Mittelsenkrechten m von AB mit zwei Kreisbögen, die sich in R und T schneiden",
+  "nach": "Die Schnittpunkte der Bögen heißen hier R und T. R ist das Haus aus der Aufgabe.",
+  "altLoesung": "Stadt von oben mit gelber Grenzlinie zwischen dem roten Liefergebiet von A und dem blauen von B",
+  "zurueck": "<b>Zurück in die Stadt:</b> Die gelbe Linie trennt die beiden Liefergebiete. Haus R steht genau darauf.",
+  "satz": "Auf der Mittelsenkrechten von A und B liegen alle Punkte, die …",
+  "grenz": "Zwei Filialen sind auf dem Stadtplan 8 cm voneinander entfernt. Gibt es einen Ort, der von beiden genau 3 cm entfernt ist? Begründe mit einer Skizze."
+ },
+ "K2": {
+  "titel": "Wie groß war der Teller?",
+  "text": "Dir ist Omas Lieblingsteller heruntergefallen. Nur eine große Scherbe ist noch heil. Du willst den gleichen Teller nachbestellen, aber im Shop gibt es ihn in mehreren Größen. Du brauchst den Durchmesser. In der Zeichnung steht 1 cm für 2 cm in Wirklichkeit.",
+  "vorlage": "So sieht die Scherbe im Koordinatensystem aus:",
+  "altSzene": "Scherbe eines Tellers mit blauem Muster auf einem Holzboden, am Rand die Punkte A, B und C",
+  "altPlan": "Scherbe mit den Randpunkten A(1|4), B(5|6) und C(8|5)",
+  "auftrag": [
+   "Übertrage die drei Randpunkte A, B und C ins Heft.",
+   "Suche mit dem Zirkel durch Probieren einen Kreis, der durch alle drei Punkte geht.",
+   "Notiere: Wo ungefähr liegt der Mittelpunkt? Wie groß war der Teller ungefähr?"
+  ],
+  "stopp": "Lies erst weiter, wenn deine Schätzung im Heft steht.",
+  "weg": "den Mittelpunkt finden, ohne zu probieren",
+  "vor": "",
+  "schritte": [
+   [
+    "Konstruiere die Mittelsenkrechte von AB.",
+    "Der Mittelpunkt M ist von A und B gleich weit entfernt. Also liegt er auf dieser Linie (K1).",
+    "Warum reicht diese eine Linie noch nicht?"
+   ],
+   [
+    "Konstruiere die Mittelsenkrechte von BC.",
+    "M ist auch von B und C gleich weit entfernt. Also liegt er auch auf dieser Linie.",
+    "Was würde passieren, wenn A, B und C auf einer geraden Linie lägen?"
+   ],
+   [
+    "Markiere den Schnittpunkt M. Zeichne den Kreis um M durch A.",
+    "Der Abstand zu A ist so groß wie der zu B, und der zu B ist so groß wie der zu C.",
+    "Geht auch die Mittelsenkrechte von AC durch M? Begründe, ohne zu zeichnen."
+   ]
+  ],
+  "altWeg": "Umkreis des Dreiecks ABC: Die Mittelsenkrechten von AB und BC schneiden sich im Mittelpunkt M(5|1)",
+  "nach": "Miss den Radius und berechne den Durchmesser des echten Tellers. Vergleiche mit deiner Schätzung.",
+  "altLoesung": "Scherbe mit eingezeichnetem Mittelpunkt M und dem vollständigen Tellerrand als grünem Kreis",
+  "zurueck": "<b>Zurück zum Teller:</b> Der grüne Kreis zeigt, wie groß er war, bevor er zerbrochen ist.",
+  "satz": "Der Mittelpunkt des Umkreises ist der Schnittpunkt der …, weil er von … gleich weit entfernt ist.",
+  "grenz": "Hier liegt M außerhalb des Dreiecks ABC. Wie groß muss die Scherbe sein, damit M genau auf der Strecke AC liegt? Und wann liegt M im Dreieck? Probiere es an einem Kreis mit drei Randpunkten aus."
+ },
+ "K3": {
+  "titel": "Wo stehst du im Tor richtig?",
+  "text": "Der Ball liegt seitlich vor dem Tor im Punkt S. Ein Schuss kann überall zwischen den beiden blauen Linien aufs Tor gehen. Du stehst im Tor und willst zu beiden Linien einen gleich kurzen Weg haben. Zwei Hütchen zeigen mögliche Plätze.",
+  "vorlage": "So sieht die Szene von oben im Koordinatensystem aus:",
+  "altSzene": "Fußballtor mit Torwart, seitlich davor ein Ball, zwei blaue Schusslinien und zwei Hütchen T1 und T2",
+  "altPlan": "Ball S(0|0), Pfosten (6|0) und (6|8), Tormitte (6|4), Hütchen T₁(3|2) und T₂(4|2)",
+  "auftrag": [
+   "Übertrage die Zeichnung ins Heft. T₁ steht genau zwischen Ball und Tormitte. Rate: Steht T₁ oder T₂ besser?",
+   "Miss für T₁ und T₂ den kürzesten Weg zu beiden blauen Linien. Halte das Geodreieck dabei senkrecht zur Linie.",
+   "Finde eine weitere Stelle, an der beide Wege gleich lang sind. Vermute: Wo liegen alle diese Stellen?"
+  ],
+  "stopp": "Lies erst weiter, wenn deine Vermutung im Heft steht.",
+  "weg": "die Linie der gerechten Plätze",
+  "vor": "S ist der Ball. Die beiden blauen Schusslinien sind die Schenkel des Winkels bei S.",
+  "schritte": [
+   [
+    "Zeichne um S einen Kreisbogen. Er schneidet die Schenkel in D und E.",
+    "D und E sind von S gleich weit entfernt. Kein Schenkel wird bevorzugt.",
+    "Was würde passieren, wenn D näher an S läge als E?"
+   ],
+   [
+    "Zeichne um D und um E je einen Bogen mit demselben Radius. Sie schneiden sich in F.",
+    "F ist von D und E gleich weit entfernt.",
+    "Das kennst du aus K1. Auf welcher Linie von D und E liegt F?"
+   ],
+   [
+    "Zeichne die Halbgerade von S durch F.",
+    "Falte das Blatt an dieser Linie. Dann liegt D auf E, und beide Winkel bei S sind gleich groß.",
+    "Wähle einen Punkt P auf der Linie. Begründe mit dem Falten, warum er zu beiden Schenkeln denselben Abstand hat."
+   ]
+  ],
+  "altWeg": "Konstruktion der Winkelhalbierenden mit den Punkten D, E und F, dazu ein Punkt P mit gleich langen Loten auf beide Schenkel",
+  "nach": "",
+  "altLoesung": "Torwart auf der gelben Winkelhalbierenden, zwei gleich lange grüne Wege führen zu den Schusslinien",
+  "zurueck": "<b>Zurück aufs Spielfeld:</b> Auf der gelben Linie sind die beiden grünen Wege immer gleich lang.",
+  "satz": "Auf der Winkelhalbierenden liegen alle Punkte im Winkel, die von … gleich weit entfernt sind. Den Abstand misst man dabei immer …",
+  "grenz": "Hier zeigt die Winkelhalbierende nicht auf die Tormitte. Wo muss der Ball liegen, damit sie genau auf die Tormitte zeigt?"
+ },
+ "K4": {
+  "titel": "Möglichst weit weg vom Verkehr",
+  "text": "Lena und Can wollen im Park picknicken. Der Park liegt zwischen drei lauten Straßen. Sie suchen den ruhigsten Platz, also den, der möglichst weit von allen Straßen entfernt ist. Es zählt immer die Straße, die am nächsten liegt. In der Zeichnung steht 1 cm für 10 m.",
+  "vorlage": "So sieht der Park im Koordinatensystem aus:",
+  "altSzene": "Dreieckiger Park zwischen drei befahrenen Straßen, darin eine Picknickdecke bei L",
+  "altPlan": "Park mit A(1|1), B(8|1), C(3,50|7) und der Decke bei L(4|4)",
+  "auftrag": [
+   "Übertrage den Park ins Heft. Zuerst liegt die Decke bei L(4|4). Miss den Abstand zu allen drei Straßen. Welche ist am nächsten?",
+   "Finde einen besseren Platz. Wie weit ist es dort bis zur nächsten Straße?",
+   "Verbessere deinen Platz noch einmal. Was fällt dir an den drei Abständen auf?"
+  ],
+  "stopp": "Lies erst weiter, wenn dein bester Platz im Heft steht.",
+  "weg": "den besten Platz konstruieren",
+  "vor": "",
+  "schritte": [
+   [
+    "Konstruiere die Winkelhalbierende bei A.",
+    "Jeder Punkt darauf ist von den Straßen AB und AC gleich weit entfernt (K3).",
+    "Warum ist trotzdem nicht jeder Punkt auf dieser Linie ein guter Platz?"
+   ],
+   [
+    "Konstruiere die Winkelhalbierende bei B. Der Schnittpunkt heißt W.",
+    "Punkte darauf sind von AB und BC gleich weit entfernt.",
+    "Begründe: Geht auch die Winkelhalbierende bei C durch W?"
+   ],
+   [
+    "Zeichne von W das Lot auf AB. Der Fußpunkt heißt F.",
+    "Das Lot ist der kürzeste Weg zur Straße. Seine Länge ist der Radius r.",
+    "Was würde passieren, wenn du statt WF die Strecke WA als Radius nimmst?"
+   ],
+   [
+    "Zeichne den Kreis um W mit dem Radius r.",
+    "Alle drei Straßen sind gleich weit weg. Deshalb berührt der Kreis jede Seite genau einmal.",
+    "Wie viele Meter sind es von W bis zu den Straßen? Vergleiche mit deinem besten Platz."
+   ]
+  ],
+  "altWeg": "Inkreis des Dreiecks ABC mit Mittelpunkt W(4|3), Lotfußpunkt F und Radius r",
+  "nach": "",
+  "altLoesung": "Park mit der Picknickdecke im Punkt W und einem gelben Kreis, der alle drei Parkränder berührt",
+  "zurueck": "<b>Zurück in den Park:</b> Bei W liegt die Decke am ruhigsten. Der gelbe Kreis berührt alle drei Ränder.",
+  "satz": "Der Mittelpunkt des Inkreises ist der Schnittpunkt der …, weil er von … gleich weit entfernt ist.",
+  "grenz": "Beim Teller (K2) lag der Mittelpunkt außerhalb des Dreiecks. Kann das beim Inkreis auch passieren? Zeichne ein Dreieck mit einem sehr stumpfen Winkel und begründe."
+ },
+ "K5": {
+  "titel": "Drei Höhen, alle richtig",
+  "text": "Ihr baut eine Rampe zum Skaten. Die dreieckige Seitenwand aus Holz soll über Nacht aufrecht ins Regal. Das Fach ist breit genug, aber nur 62 cm hoch. In der Zeichnung steht 1 cm für 10 cm.",
+  "vorlage": "So sieht die Seitenwand im Koordinatensystem aus:",
+  "altSzene": "Dreieckige Holzwand neben einem Regal, das untere Fach ist 62 cm hoch",
+  "altPlan": "Seitenwand mit A(1|1), B(10|1) und C(4|7)",
+  "auftrag": [
+   "Übertrage das Dreieck ins Heft. Die Wand steht jetzt auf der Seite AB. Wie hoch ist sie? Passt sie ins Fach?",
+   "Die Wand kann auch auf BC oder auf AC stehen. Drehe dein Heft und miss jedes Mal die Höhe.",
+   "Ein Dreieck, drei Höhen: Wie kann das sein? Schreibe eine Erklärung auf."
+  ],
+  "stopp": "Lies erst weiter, wenn deine drei Messwerte im Heft stehen.",
+  "weg": "jede Höhe gehört zu einer Seite",
+  "vor": "",
+  "schritte": [
+   [
+    "Zeichne von C das Lot auf die Seite c = AB. Das ist die Höhe h<sub>c</sub>.",
+    "Wie hoch etwas ist, misst man senkrecht zum Boden. Der Boden ist hier AB.",
+    "Was würde passieren, wenn du von C zur Mitte von AB misst?"
+   ],
+   [
+    "Zeichne von A das Lot auf die Seite a = BC. Das ist h<sub>a</sub>.",
+    "Jetzt ist BC der Boden und A die höchste Ecke.",
+    "Wie erkennst du am Namen, von welcher Ecke eine Höhe ausgeht?"
+   ],
+   [
+    "Zeichne auch h<sub>b</sub>.",
+    "Diesen Schritt begründest du selbst.",
+    "Wo ist der Boden, wo die höchste Ecke?"
+   ],
+   [
+    "Markiere den Punkt H, in dem sich die Höhen treffen.",
+    "Dass sich alle drei in einem Punkt treffen, ist nicht selbstverständlich. Der Beweis steht im Buch auf S. 115.",
+    "Zeichne ein eigenes spitzwinkliges Dreieck und prüfe, ob es wieder klappt."
+   ]
+  ],
+  "altWeg": "Dreieck ABC mit den drei Höhen und dem Höhenschnittpunkt H(4|4)",
+  "nach": "",
+  "altLoesung": "Die Holzwand steht auf der Seite AB im 62 cm hohen Regalfach und ist 60 cm hoch",
+  "zurueck": "<b>Zurück ins Regal:</b> Die Wand passt nur hinein, wenn sie auf der Seite AB steht.",
+  "satz": "Eine Höhe geht von … aus und steht … auf der gegenüberliegenden Seite oder ihrer Verlängerung.",
+  "grenz": "Zeichne das Dreieck A(1|1), B(6|1), C(9|5). Es steht auf AB. Wie hoch ist es, und wo trifft das Lot von C auf den Boden? Wo liegt hier wohl der Punkt H?"
+ },
+ "K6": {
+  "titel": "Das Dreieck auf dem Bleistift",
+  "text": "Wer kellnert, trägt ein volles Tablett auf einer Hand. Das klappt nur, wenn die Hand an der richtigen Stelle ist. Beim runden Tablett ist das die Mitte. Aber wo ist diese Stelle bei einem Dreieck? Probiere es mit fester Pappe, Schere und Bleistift aus.",
+  "vorlage": "Das ist die Vorlage für dein Dreieck:",
+  "altSzene": "Pappdreieck im Gleichgewicht auf einem senkrecht stehenden Bleistift, daneben eine Schere",
+  "altPlan": "Dreieck mit A(1|2), B(9|1) und C(5|9)",
+  "auftrag": [
+   "Zeichne das Dreieck ins Heft. Lege Pappe darunter, stich die drei Ecken mit dem Zirkel durch, verbinde sie und schneide das Dreieck aus.",
+   "Lege es flach auf die stumpfe Seite eines Bleistifts, bis es im Gleichgewicht ist. Markiere die Stelle.",
+   "Vermute: Durch welche Linien im Dreieck könnte man diese Stelle ohne Probieren finden?"
+  ],
+  "stopp": "Lies erst weiter, wenn deine Stelle markiert ist und deine Vermutung im Heft steht.",
+  "weg": "das Gleichgewicht finden",
+  "vor": "",
+  "schritte": [
+   [
+    "Stell dir das Dreieck aus schmalen Streifen vor, die alle parallel zu AB liegen.",
+    "Jeder Streifen ist in seiner Mitte im Gleichgewicht.",
+    "Wo liegen die Mitten aller Streifen? Zeichne fünf Streifen ein und markiere sie."
+   ],
+   [
+    "Verbinde C mit der Mitte M von AB. Diese Linie heißt Seitenhalbierende.",
+    "Sie geht durch alle Streifenmitten. Auf ihr ist das ganze Dreieck im Gleichgewicht.",
+    "Die Linie teilt das Dreieck in zwei Teile. Sind sie gleich groß? Denke an Grundseite und Höhe (K5)."
+   ],
+   [
+    "Zeichne eine zweite Seitenhalbierende. Der Schnittpunkt heißt S.",
+    "Mit Streifen parallel zu BC gilt dasselbe. Also muss der Punkt auf beiden Linien liegen.",
+    "Was gilt dann für die dritte Seitenhalbierende?"
+   ],
+   [
+    "Miss die Strecken CS und SM.",
+    "Denkhilfe: Stell dir in jeder Ecke ein gleiches Gewicht vor. Die Gewichte von A und B wirken zusammen in M. Dort zieht das Doppelte, also liegt S näher an M.",
+    "Wie oft passt SM in CS? Prüfe es auch an der zweiten Seitenhalbierenden."
+   ]
+  ],
+  "altWeg": "Dreieck mit Streifen parallel zu AB und den drei Seitenhalbierenden, die sich im Schwerpunkt S(5|4) schneiden",
+  "nach": "Vergleiche S mit der Stelle, die du auf der Pappe markiert hast.",
+  "altLoesung": "Pappdreieck von oben mit den drei Seitenhalbierenden und dem Schwerpunkt S",
+  "zurueck": "<b>Zurück zum Pappdreieck:</b> Von oben siehst du, dass der Bleistift genau unter S steht.",
+  "satz": "Der Schwerpunkt ist der Schnittpunkt der … Er teilt jede davon so, dass das Stück an der Ecke …",
+  "grenz": "Bei einem Bumerang liegt der Schwerpunkt außerhalb des Holzes. Kann das bei einem Dreieck auch passieren? Begründe mit dem Verlauf der Seitenhalbierenden."
+ },
+ "K7": {
+  "titel": "Das Handyvideo vom Konzert",
+  "text": "Ihr seid zu dritt auf einem Konzert. Vor der Bühne ist eine Absperrung in Form eines Halbkreises, und ihr steht direkt daran. Jeder filmt mit dem Handy. Die Bühne soll von A bis B genau ins Bild passen.",
+  "vorlage": "So sieht die Szene von oben im Koordinatensystem aus:",
+  "altSzene": "Konzert vom hinteren Bühnenrand aus gesehen, drei Personen mit Handys stehen an einer halbkreisförmigen Absperrung",
+  "altPlan": "Bühne von A(1|1) bis B(11|1), Plätze P₁(2|4), P₂(6|6) und P₃(9|5)",
+  "auftrag": [
+   "Rate zuerst: Wer braucht den größten Blickwinkel, die Person bei P₁, P₂ oder P₃?",
+   "Übertrage die Zeichnung ins Heft. Verbinde jeden Punkt mit A und B und miss die drei Winkel.",
+   "Wähle einen eigenen Punkt auf dem Halbkreis und miss noch einmal. Was vermutest du?"
+  ],
+  "stopp": "Lies erst weiter, wenn deine Vermutung im Heft steht.",
+  "weg": "Warum ist das so?",
+  "vor": "Messen zeigt nur, dass es bei einigen Punkten stimmt. Jetzt geht es um alle Plätze an der Absperrung. Dafür brauchst du neue Namen:</p><ul><li><b>C</b> ist ein beliebiger Platz an der Absperrung. C kann P₁, P₂, P₃ oder jeder andere Punkt auf dem Halbkreis sein.</li><li><b>M</b> ist die Mitte der Bühne AB und damit der Mittelpunkt des Halbkreises.</li><li><b>α, β und γ</b> sind die Winkel bei A, B und C.</li></ul><p>Wir beginnen mit α = 40°. Übertrage die Zeichnung ins Heft.",
+  "schritte": [
+   [
+    "Verbinde C mit dem Mittelpunkt M.",
+    "MA, MB und MC sind Radien, also gleich lang. Es entstehen zwei gleichschenklige Dreiecke.",
+    "Markiere die drei gleich langen Strecken in einer Farbe."
+   ],
+   [
+    "Trage im linken Dreieck den Winkel bei C ein: 40°.",
+    "Im gleichschenkligen Dreieck sind die Basiswinkel gleich groß.",
+    "Wie groß ist der dritte Winkel in diesem Dreieck, der bei M?"
+   ],
+   [
+    "Berechne im rechten Dreieck den Winkel bei M: 180° − 100° = 80°. Die beiden Basiswinkel sind dann je 50°.",
+    "Die Winkel bei M liegen nebeneinander auf der Geraden AB. Das rechte Dreieck ist auch gleichschenklig.",
+    "Rechne nach: Wie groß ist der ganze Winkel bei C?"
+   ],
+   [
+    "Jetzt für jeden Winkel: Bei C liegen α und β nebeneinander, also γ = α + β. Im ganzen Dreieck gilt α + β + γ = 180°.",
+    "α und β kommen bei C noch einmal vor. Zusammen sind also zwei gleich große Teile 180°.",
+    "Wiederhole die Rechnung mit α = 25°. Was bleibt gleich?"
+   ]
+  ],
+  "altWeg": "Halbkreis mit Dreieck ABC, Hilfslinie MC und Winkel 40 Grad bei A, die übrigen Winkel sind mit Fragezeichen markiert",
+  "nach": "",
+  "altLoesung": "Konzert mit Blicklinien von allen drei Personen zu den Bühnenecken A und B, jeder Winkel beträgt 90 Grad",
+  "zurueck": "<b>Zurück aufs Konzert:</b> Alle drei filmen mit demselben Blickwinkel.",
+  "satz": "Liegt C auf dem Halbkreis über AB, dann …, weil MA, MB und MC …",
+  "grenz": "Du gehst an der Absperrung entlang immer näher an A heran. Bleibt der Winkel gleich? Was passiert, wenn du genau in A stehst?",
+  "wegBild": true
+ },
+ "K8": {
+  "titel": "Verstecken am Turm",
+  "text": "Ihr spielt Verstecken an einem runden Turm. Du suchst und stehst bei P. Deine Freundin steht hinter dem Turm. Wo dein Blick den Turm gerade noch streift, beginnt der Bereich, den du nicht sehen kannst.",
+  "vorlage": "So sieht die Szene von oben im Koordinatensystem aus. M ist die Mitte des Turms:",
+  "altSzene": "Runder Backsteinturm im Park, rechts steht eine Person bei P, links hinter dem Turm versteckt sich eine zweite",
+  "altPlan": "Turm mit M(3|4) und Radius 2,50 cm, Standpunkt P(9,50|4)",
+  "auftrag": [
+   "Übertrage Turm und Standpunkt ins Heft. Lege das Lineal an P an und drehe es, bis es den Kreis gerade noch berührt. Zeichne die Linie.",
+   "Markiere die Stelle, an der sie den Kreis berührt, und nenne sie B. Wie sicher bist du dir? Könnte B auch 2 mm weiter liegen?",
+   "Zeichne die Strecke MB und miss den Winkel bei B. Was vermutest du?"
+  ],
+  "stopp": "Lies erst weiter, wenn deine Vermutung im Heft steht.",
+  "weg": "den Berührpunkt genau finden",
+  "vor": "",
+  "schritte": [
+   [
+    "Halte fest: Bei B ist ein rechter Winkel.",
+    "Alle anderen Punkte der Linie liegen außerhalb des Turms, also weiter weg von M. MB ist der kürzeste Weg zur Linie, und der ist immer senkrecht.",
+    "Was würde mit der Linie passieren, wenn der Winkel bei B nur 80° wäre?"
+   ],
+   [
+    "Erinnere dich an das Konzert (K7). Innerhalb des Halbkreises ist der Winkel größer als 90°, außerhalb kleiner. Bei (6|4) sind es 118°, bei (6|6) 90° und bei (6|8) 71°.",
+    "Je näher du an der Bühne stehst, desto größer wird der Blickwinkel. Genau 90° gibt es also nur auf dem Kreis. Das ist der Kehrsatz des Thales.",
+    "Eine Bühne ist 8 cm lang. Du stehst 4,20 cm von ihrer Mitte entfernt. Ist dein Blickwinkel größer oder kleiner als 90°?"
+   ],
+   [
+    "Zeichne den Thaleskreis über MP. Sein Mittelpunkt N ist die Mitte von MP.",
+    "B hat einen rechten Winkel über der Strecke MP. Also muss B auf diesem Kreis liegen.",
+    "Auf welchem zweiten Kreis liegt B außerdem?"
+   ],
+   [
+    "Markiere die Schnittpunkte der beiden Kreise. Nenne sie B₁ und B₂ und verbinde sie mit P.",
+    "Diesen Schritt begründest du selbst: Warum sind das genau die gesuchten Punkte?",
+    "Warum gibt es zwei Lösungen?"
+   ]
+  ],
+  "altWeg": "Konstruktion der beiden Tangenten von P an den Kreis um M mit dem Thaleskreis über MP",
+  "nach": "Miss nach, wie weit deine geschätzte Stelle B vom genauen Berührpunkt entfernt war.",
+  "altLoesung": "Turm mit zwei gelben Blicklinien von P, die ihn in B1 und B2 streifen, dahinter der verdeckte Bereich",
+  "zurueck": "<b>Zurück zum Turm:</b> Hinter dem Turm, im dunklen Bereich zwischen den gelben Linien, bleibt deine Freundin unsichtbar.",
+  "satz": "Der Berührpunkt liegt auf dem Thaleskreis über …, weil Tangente und Radius dort …",
+  "grenz": "Du gehst auf den Turm zu. Wie viele Tangenten gibt es, wenn P genau auf dem Kreis liegt? Und wenn P im Kreis läge?"
+ }
+};
 
 /* ====================================================================
    SKIZZEN zu den Minicheck-Aufgaben (SVG, selbst gezeichnet)
@@ -543,7 +892,7 @@ const STORE = {
   save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* privater Modus */ } }
 };
 let S = null;
-const newStudent = (id, name) => ({ id, name, cards: {}, lastStart: 0, startLog: [], tasks: {}, mc: {}, insel: null, wp: {} });
+const newStudent = (id, name) => ({ id, name, cards: {}, lastStart: 0, startLog: [], tasks: {}, mc: {}, insel: null, wp: {}, ein: {} });
 function demoClass() {
   const s = { v: 1, ds: 5, milestones: {}, students: {}, user: null, created: Date.now() };
   const r = rng(20261213);
@@ -743,7 +1092,7 @@ let SB = null, SNAP = {}, KSNAP = '', SAVE_T = null, LIVE_ERR = '';
 function loadScript(src) {
   return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('Bibliothek nicht ladbar')); document.head.appendChild(s); });
 }
-const STAND_KEYS = ['cards', 'lastStart', 'startLog', 'tasks', 'mc', 'insel', 'mcOpen'];
+const STAND_KEYS = ['cards', 'lastStart', 'startLog', 'tasks', 'mc', 'insel', 'mcOpen', 'ein'];
 const standOf = st => { const o = {}; STAND_KEYS.forEach(k => { o[k] = st[k]; }); return o; };
 const kursOf = () => JSON.stringify({ ds_korr: S.dsKorr, ausfall: S.ausfall, meilensteine: S.milestones });
 
@@ -920,12 +1269,35 @@ function vComp(K) {
   const rows = booksOf(K).map(b => taskRow(st, b, k, lock)).join('');
   const hist = attempts(st, K).map((a, i) => `<li>${dot(a.amp)} ${i ? 'Nachtest' : 'Minicheck'} in Doppelstunde ${a.ds}: ${Math.round(a.pct * 100)} %` + (a.weak.length ? ` · Lücke: ${a.weak.map(tf => esc(k.tf[tf])).join(', ')}` : '') + ` <button class="link" data-go="#res-${K}-${i}">Auswertung ansehen</button></li>`).join('');
   const mcBtn = ready.ok ? `<button class="btn" data-act="startMC" data-k="${K}">${attempts(st, K).length ? 'Nachtest' : 'Minicheck'} ${K} starten</button>` : `<p class="muted">${ready.why === 'bestanden' ? `${dot('g')} Minicheck bestanden. Die Aufgaben von ${K} sind jetzt in deinem Leitner-Stapel.` : esc(ready.why)}</p>`;
-  return shell(`<p><button class="link" data-go="#s">← Startseite</button></p><div class="card"><h2>${K} ${esc(k.name)}</h2>
+  return shell(`<p><button class="link" data-go="#s">← Startseite</button></p>${einstiegKarte(st, K)}<div class="card"><h2>${K} ${esc(k.name)}</h2>
     ${k.link ? `<p class="small"><a href="${k.link}" target="_blank" rel="noopener">${esc(k.linkText || 'Konstruktion Schritt für Schritt ansehen')}</a></p>` : ''}
     ${lock ? '<p class="note">Überspringen ist bei dieser Kompetenz gesperrt: Zweimal hintereinander hast du Aufgaben übersprungen und den Minicheck danach nicht grün bestanden.</p>' : ''}
     <table class="tasks"><tbody>${rows}</tbody></table>
     <p class="small muted">„Kann ich schon“: Der Minicheck prüft das. Ist er nicht grün, kommen genau diese Aufgaben zuerst in die Nacharbeit. Wochenprodukt-Aufgaben (WP) kann man nicht überspringen.</p></div>
     <div class="card"><h2>Minicheck</h2>${mcBtn}${hist ? `<ul class="hist">${hist}</ul>` : ''}</div>`);
+}
+
+/* ---------- Schüler: Einstieg mit 3D-Szene (nur Kurse mit EINSTIEGE) ---------- */
+const EIN = K => typeof EINSTIEGE !== 'undefined' && EINSTIEGE[K];
+const einStand = (st, K) => (st.ein && st.ein[K]) || 0;           // 0 = neu, 1 = Vermutung steht, 2… = Schritte, 99 = fertig
+function einstiegKarte(st, K) {
+  const e = EIN(K); if (!e) return '';
+  const n = einStand(st, K), lab = n >= 99 ? 'Noch einmal ansehen' : n ? 'Weitermachen' : 'Einstieg öffnen';
+  return `<div class="card einst"><img src="${EINSTIEG_DIR}${K.toLowerCase()}.jpg" alt="${esc(e.altSzene)}" loading="lazy"><div><h2>Einstieg: ${esc(e.titel)}</h2><p>${n >= 99 ? 'Du hast den Einstieg bearbeitet.' : 'Beginne hier. Du brauchst Heft, Zirkel, Geodreieck und Bleistift.'}</p><button class="btn${n >= 99 ? ' ghost' : ''}" data-go="#e-${K}">${lab}</button></div></div>`;
+}
+function vEinstieg(K) {
+  const e = EIN(K), n = einStand(viewAs(), K), f = K.toLowerCase(), D = EINSTIEG_DIR, hid = v => v ? '' : ' hidden', L = e.schritte.length;
+  const bild = (s, alt) => `<img class="ebild" src="${D}${s}" alt="${esc(alt)}" loading="lazy">`;
+  const steps = e.schritte.map((s, i) => `<section class="estep" data-n="${i + 1}"${hid(n > i)}><h3>Schritt ${i + 1} von ${L}</h3><p>${s[0]}</p><p><b>Warum?</b> ${s[1]}</p><p class="note"><b>Jetzt du:</b> ${s[2]}</p>${n > i + 1 ? '' : `<button class="btn" data-act="einWeiter" data-k="${K}" data-n="${i + 2 > L ? 99 : i + 2}">${i + 2 > L ? 'Beantwortet, zum Vergleich' : 'Beantwortet, nächster Schritt'}</button>`}</section>`).join('');
+  return shell(`<p><button class="link" data-go="#k-${K}">← ${K} ${esc(COMP[K].name)}</button></p><h1>${esc(e.titel)}</h1>
+   <div class="card"><h2>Fang an</h2><p>${e.text}</p>
+    <div class="e3d" id="e3d"><img src="${D}${f}.jpg" alt="${esc(e.altSzene)}"><button class="btn" data-act="ein3d" data-k="${K}">In 3D erkunden</button></div>
+    <p>${e.vorlage}</p>${bild(f + 'a.png', e.altPlan)}
+    <ol>${e.auftrag.map(a => `<li>${a}</li>`).join('')}</ol>
+    ${n ? '' : `<p><b>${e.stopp}</b></p><button class="btn" data-act="einWeiter" data-k="${K}" data-n="1">Steht im Heft, weiter</button>`}</div>
+   <div class="card" id="eweg"${hid(n)}><h2>Schritt für Schritt: ${e.weg}</h2>${e.vor ? `<p>${e.vor}</p>` : ''}${e.wegBild ? bild(f + 'b.png', e.altWeg) : ''}${steps}</div>
+   <div class="card" id="eende"${hid(n >= 99)}><h2>Vergleiche</h2>${e.wegBild ? '' : bild(f + 'b.png', e.altWeg)}${e.nach ? `<p>${e.nach}</p>` : ''}${bild(f + 'L.jpg', e.altLoesung)}<p>${e.zurueck}</p>
+    <h2>In einem Satz</h2><p>Vervollständige im Heft:</p><p class="note">${e.satz}</p><h2>Grenzfall</h2><p>${e.grenz}</p><button class="btn" data-go="#k-${K}">Zu den Aufgaben von ${K}</button></div>`);
 }
 
 /* ---------- Aufgabe darstellen (Leitner und Minicheck) ---------- */
@@ -1077,6 +1449,7 @@ function render() {
   else if (h === '#result') html = vResult();
   else if (h.startsWith('#res-')) html = vResult(h.slice(5));
   else if (h.startsWith('#self-')) html = vSelf(h.slice(6));
+  else if (h.startsWith('#e-') && EIN(h.slice(3))) html = vEinstieg(h.slice(3));
   else if (h.startsWith('#k-')) html = vComp(h.slice(3));
   else html = vStudent();
   document.getElementById('app').innerHTML = html;
@@ -1097,6 +1470,22 @@ const ACT = {
     if (to === 'open') delete st.tasks[b.id]; else st.tasks[b.id] = to;
     if (!S.live && b.wp && to === 'done' && !st.wp[b.id]) st.wp[b.id] = { up: false };
     save(); render(); },
+  // Einblenden ohne Neuzeichnen, damit eine geöffnete 3D-Szene stehen bleibt
+  einWeiter(el) { const K = el.dataset.k, n = +el.dataset.n, st = viewAs();
+    if (!isTeacher()) { st.ein = st.ein || {}; st.ein[K] = Math.max(n, st.ein[K] || 0); save(); }
+    const ziel = n === 99 ? $('#eende') : n === 1 ? $('#eweg') : $(`.estep[data-n="${n}"]`);
+    if (n === 1) $('.estep[data-n="1"]').hidden = false;
+    el.remove(); ziel.hidden = false; if (ziel.scrollIntoView) ziel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
+  ein3d(el) { const K = el.dataset.k.toLowerCase(), box = $('#e3d'), url = EINSTIEG_DIR + '3d.html', f = document.createElement('iframe'), g = document.createElement('button');
+    f.title = '3D-Szene ' + el.dataset.k; f.setAttribute('sandbox', 'allow-scripts'); f.src = `${url}?einbettung=1#${K}`;
+    g.className = 'mini'; g.id = 'e3dgross'; g.dataset.act = 'e3dGross'; g.textContent = 'Groß anzeigen'; box.replaceChildren(f, g); box.classList.add('an');
+    if (matchMedia('(max-width: 560px)').matches) ACT.e3dGross();
+    // Meldet sich die 3D-Seite nicht, wird sie direkt eingesetzt (manche App-Ansichten blockieren eingebettete Dateien)
+    let da = false; const hoer = e => { if (e.source === f.contentWindow && e.data && e.data.einstieg3d) da = true; }; addEventListener('message', hoer);
+    setTimeout(async () => { if (da || !f.isConnected) return removeEventListener('message', hoer);
+      try { const r = await fetch(url); if (!r.ok) throw 0; f.removeAttribute('src'); f.srcdoc = (await r.text()).replace('<meta charset', () => `<script>STARTSZENE='${K}'<\/script><meta charset`); }
+      catch (e) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Die 3D-Szene startet hier nicht. Arbeite mit dem Bild und der Zeichnung weiter.'; ACT.e3dGross(null, false); box.replaceWith(p); } }, 7000); },
+  e3dGross(el, an) { const box = $('#e3d'), on = box.classList.toggle('gross', an); document.body.style.overflow = on ? 'hidden' : ''; const g = $('#e3dgross'); if (g) g.textContent = on ? 'Schließen' : 'Groß anzeigen'; },
   startMC(el) { if (isTeacher()) return; go('#self-' + el.dataset.k); },
   self(el) { const K = el.dataset.k, st = me();
     // gezogene Aufgaben vor der Anzeige speichern: Neu laden würfelt nicht neu
@@ -1122,7 +1511,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (a && ACT[a.dataset.act]) { e.preventDefault(); ACT[a.dataset.act](a); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.answer input')) { e.preventDefault(); if (SES && !SES.st.done) check(); } });
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', e => { document.body.style.overflow = ''; render(); if (/#e-/.test(e.oldURL + e.newURL)) scrollTo(0, 0); });
 
 /* ---------- Selbsttest: ?check=1 ---------- */
 function selfTest() {
@@ -1139,6 +1528,7 @@ function selfTest() {
   MC.forEach(c => { if (c.mc) { if (c.c !== 0 && !(c.c < c.mc.length)) errs.push(c.id + ': c ungültig'); Object.keys(c.e || {}).forEach(i => { if (+i === c.c || +i >= c.mc.length) errs.push(c.id + ': Fehlertyp an falscher Stelle'); }); if (c.mc.length - 1 !== Object.keys(c.e || {}).length) errs.push(c.id + ': nicht jede falsche Antwort hat einen Fehlertyp'); }
     else if (!parseNum(c.a)) errs.push(c.id + ': Antwort nicht lesbar');
     if (!c.s || !c.s.length) errs.push(c.id + ': Lösungsweg fehlt'); });
+  if (typeof EINSTIEGE !== 'undefined') COMPS.forEach(k => { const e = EIN(k.id); if (!e || e.auftrag.length !== 3 || e.schritte.length < 3 || e.schritte.some(s => s.length !== 3 || s.some(x => !x)) || !e.satz || !e.grenz) errs.push(k.id + ': Einstieg unvollständig'); });
   const ids = [...POOL, ...MC, ...BOOK].map(x => x.id); if (new Set(ids).size !== ids.length) errs.push('doppelte IDs');
   // Ablauf: frischer Schüler bis zu einem gelben und einem grünen Minicheck
   const save0 = S; S = { v: 1, ds: 1, milestones: {}, students: { x: newStudent('x', 'Test') }, user: 'x' };
