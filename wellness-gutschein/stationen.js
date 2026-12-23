@@ -20,7 +20,7 @@ const STATIONS=[
 {id:'fuss',k:'bad',n:'Fußbad',t:'38 °C',x:-23,z:-1,ry:PI,d:'Ein Rundweg im warmen Wasser um die Zeremonie-Sauna. Wärmt dich langsam auf, bevor es in die Hitze geht.',src:BA,pics:['fuss.jpg']},
 {id:'tauch',k:'bad',n:'Tauchbecken',t:'37 und 11 °C',x:3.5,z:12,ry:PI,d:'Zwei Becken nebeneinander, heiß und kalt, nach dem Prinzip von Yin und Yang. Zum Wechseln nach der Sauna.',src:BA,pics:['tauch.jpg']},
 {id:'eis',k:'bad',n:'Eisbad',t:'8 °C',x:21,z:-3,ry:PI,d:'Für Mutige: kurz untertauchen, direkt nach der Avalon-Sauna.',src:BA,pics:['eis.jpg','av046.jpg']},
-{id:'dom',k:'ruhe',n:'Avalon Dôme',t:'',x:25,z:4,ry:-PI*.8,d:'Eine Kuppel zum Stillwerden mit einem Wasserfall aus Kristallen. Hier findet auch die kostenlose Meditation statt.',src:AV,pics:['dome1.jpg','dome7.jpg']},
+{id:'dom',k:'ruhe',n:'Avalon Dôme',t:'',x:25,z:4,ry:-PI*.8,d:'Eine Kuppel zum Stillwerden mit einem Wasserfall aus Kristallen. Hier findet auch die Meditation statt.',src:AV,pics:['dome1.jpg','dome7.jpg']},
 {id:'relax',k:'ruhe',n:'Ruheräume',t:'',x:-14,z:23,ry:PI,d:'Alle Relax- und Meditationsräume gehören zum Tageseintritt. Hinlegen, zudecken, nichts tun.',src:WB,pics:['relax.jpg']}];
 const PROGRAMM=[
 {id:'p-auf',n:'Aufgüsse und Livemusik',w:'täglich in den Saunen'},
