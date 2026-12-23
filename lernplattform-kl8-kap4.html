@@ -56,6 +56,7 @@ a { color: var(--ink); }
 .boxes { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; } .boxes span { font-size: .78rem; color: var(--muted); text-align: center; background: var(--ink-soft); border-radius: 8px; padding: 4px 8px; }
 .boxes i { display: block; font-style: normal; font-weight: 700; font-size: 1rem; color: var(--text); }
 .tasks { width: 100%; border-collapse: collapse; } .tasks td { padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.kurz { display: inline-block; vertical-align: top; max-width: 100%; } .kurz summary { padding: 4px 0; min-height: 28px; } .kurz[open] { display: block; }
 .tasks .st { color: var(--ink); white-space: nowrap; } .tasks .act { text-align: right; white-space: nowrap; }
 .tag { display: inline-block; font-size: .78rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--ink-soft); }
 .tag.wp { background: var(--ink); color: var(--on-ink); } .tag.warn { background: var(--yellow-soft); } .tag.s-done { background: var(--green-soft); } .tag.s-redo { background: var(--red-soft); } .tag.s-skip { background: var(--yellow-soft); }
@@ -621,9 +622,31 @@ function vLogin() {
   <p class="small muted">Tipp: „Demo 01“ startet ohne Vorgeschichte. Die anderen Demo-Schüler haben schon gearbeitet.</p></main>`;
 }
 
+/* ---------- Unterricht oder zu Hause ----------
+   Nach der Anmeldung wählt der Schüler: Im Unterricht kommt zuerst der Leitner-Start, danach Startauftrag und Aufgaben (gilt UNTERRICHT_MIN Minuten).
+   „Zu Hause üben“ zeigt die Aufgabenübersicht ohne Start, Minichecks gehen auch dort. Die Wahl gilt am selben Tag bis zur nächsten Doppelstunde. */
+const UNTERRICHT_MIN = 120;
+let HEIM = null;
+const heimKey = () => [S.kurs || COURSE.key, S.user, S.ds, isoDay(new Date())].join('|');
+const heimSetzen = v => { HEIM = v; try { sessionStorage.setItem('lp.heim', v || ''); } catch (e) {} };
+const heimLesen = () => { if (HEIM) return HEIM; try { return sessionStorage.getItem('lp.heim'); } catch (e) { return null; } };
+function ort(st) {   // 'frei' (Lehrkraft, Vorschau), 'unterricht', 'heim' oder null (noch nicht gewählt)
+  if (PRE || isTeacher()) return 'frei';
+  const l = st.startLog[st.startLog.length - 1];
+  if (st.lastStart >= S.ds && l && l.t && Date.now() - l.t < UNTERRICHT_MIN * 6e4) return 'unterricht';
+  return heimLesen() === heimKey() ? 'heim' : null;
+}
+function vWahl() {
+  const st = me(), n = startQueue(st).length, fertig = st.lastStart >= S.ds;
+  const unt = fertig ? '<p>Der Leitner-Start dieser Doppelstunde ist erledigt. Der nächste öffnet sich mit Beginn der nächsten Doppelstunde.</p>'
+    : `<p>${n ? `Zuerst der Leitner-Start: ${n} Karte${n > 1 ? 'n' : ''} zur Wiederholung, ohne Hilfsmittel.` : 'Heute ist nichts zu wiederholen.'} Danach siehst du deinen Startauftrag und die Aufgaben.</p><button class="btn" data-act="startLeitner">${n ? 'Leitner-Start beginnen' : 'Weiter'}</button>`;
+  return shell(`<h1>Wo arbeitest du gerade?</h1><div class="card ${fertig ? '' : 'hi'}"><h2>Im Unterricht</h2>${unt}</div>
+   <div class="card"><h2>Zu Hause üben</h2><p>Du siehst sofort die Aufgabenübersicht.</p><button class="btn ghost" data-act="heim">Zu Hause üben</button></div>`);
+}
+
 /* ---------- Schüler: Startseite ---------- */
 function vStudent() {
-  const st = viewAs(), sa = startauftrag(st), started = st.lastStart >= S.ds;
+  const st = viewAs(), heim = ort(st) === 'heim', sa = startauftrag(st), started = st.lastStart >= S.ds;
   const lastLog = st.startLog[st.startLog.length - 1];
   const startBox = started
     ? `<div class="card"><h2>Leitner-Start</h2><p>${lastLog && !lastLog.n ? 'Heute ist nichts zu wiederholen.' : `Heute erledigt: <b>${lastLog ? lastLog.ok : 0} von ${lastLog ? lastLog.n : 0}</b> richtig.`}</p>${nachlesen(st, lastLog)}${boxBar(st)}</div>`
@@ -634,7 +657,8 @@ function vStudent() {
   const path = comps().map(k => { const s = compState(st, k.id); const ms = S.milestones[k.id] ? '<span class="ms" title="Meilenstein">◆</span>' : '';
     return `<button class="comp ${s || ''}" data-go="#k-${k.id}">${dot(s)}<b>${k.kurz}</b><span>${esc(k.name)}</span>${ms}</button>`; }).join('');
   const alt = offenAlt(st).map(({ u, ks }) => `<div class="card alt"><details><summary><b>Offen aus Kapitel ${u.nr}</b> · ${ks.length} Kompetenz${ks.length > 1 ? 'en' : ''}</summary><p class="small muted">Das kannst du nachholen, wenn du Zeit hast. Das aktuelle Kapitel geht vor.</p><div class="row">${ks.map(k => `<button class="mini ghost" data-go="#k-${k.id}">${dot(compState(st, k.id))}${k.kurz} ${esc(k.name)}</button>`).join('')}</div></details></div>`).join('');
-  return shell(`${startBox}${auftrag}${redoBox}${path ? `<div class="card"><h2>${curUnit().nr}. ${esc(curUnit().titel)}</h2><div class="path">${path}</div><p class="small muted">Punkt = letzter Minicheck (grün ab 3 von 4 richtig, gelb bei 2, rot darunter). ◆ = Meilenstein.</p></div>` : ''}${alt}`);
+  const heimBox = `<div class="card"><h2>Zu Hause üben</h2><p>${sa.rule === 4 ? fmt(esc(sa.text)) : 'Wähle unten eine Kompetenz.'}</p>${started ? '' : '<button class="btn ghost" data-act="startLeitner">Ich bin im Unterricht: Leitner-Start</button>'}</div>`;
+  return shell(`${heim ? heimBox : startBox + auftrag}${redoBox}${path ? `<div class="card"><h2>${curUnit().nr}. ${esc(curUnit().titel)}</h2><div class="path">${path}</div><p class="small muted">Punkt = letzter Minicheck (grün ab 3 von 4 richtig, gelb bei 2, rot darunter). ◆ = Meilenstein.</p></div>` : ''}${alt}`);
 }
 // Nach dem Start: Einstiege zu Kompetenzen früherer Kapitel, die falsch waren
 function nachlesen(st, log) {
@@ -647,6 +671,8 @@ function boxBar(st) {
 }
 
 /* ---------- Aufgabenzeile (Kompetenzseite und Nacharbeit gleich aufgebaut) ---------- */
+// In der Liste nur Seite und Aufgabennummer; Titel und Kurzbeschreibung erst beim Antippen, damit die Aufgabe im Buch gelesen wird
+const nurNr = ref => ref.replace(/ \([^()]*\)$/, '');
 function taskRow(st, b, k, lock) {
     const s = taskStatus(st, b), wp = st.wp[b.id];
     const lab = { open: 'offen', done: 'erledigt', skip: 'übersprungen', redo: 'nachzuarbeiten' }[s];
@@ -655,7 +681,7 @@ function taskRow(st, b, k, lock) {
     const btns = s === 'done' || s === 'skip'
       ? `<button class="mini ghost" data-act="task" data-id="${b.id}" data-to="open">zurücksetzen</button>`
       : `<button class="mini" data-act="task" data-id="${b.id}" data-to="done">erledigt</button>` + (canSkip ? `<button class="mini ghost" data-act="task" data-id="${b.id}" data-to="skip">kann ich schon</button>` : '');
-    return `<tr class="${s}"><td class="st">${stars(b.l)}</td><td>${b.bm ? `<b>${esc(b.label)}</b>${b.bmTitle ? `<div class="bmt"><span class="bmtx">${esc(b.bmTitle)}</span><button class="mini ghost" data-act="copy" data-t="${esc(b.bmTitle)}">Titel kopieren</button></div>` : ''}` : esc(b.ref)} ${wpInfo}${b.d ? `<div class="small">${esc(b.d)}</div>` : ''}<div class="small muted">${esc(k.tf[b.tf])}</div></td><td><span class="tag s-${s}">${lab}</span></td><td class="act">${btns}</td></tr>`;
+    return `<tr class="${s}"><td class="st">${stars(b.l)}</td><td>${b.bm ? `<b>${esc(b.label)}</b>${b.bmTitle ? `<div class="bmt"><span class="bmtx">${esc(b.bmTitle)}</span><button class="mini ghost" data-act="copy" data-t="${esc(b.bmTitle)}">Titel kopieren</button></div>` : ''}` : `<details class="kurz"><summary>${esc(nurNr(b.ref))}</summary>${nurNr(b.ref) === b.ref ? '' : `<div class="small"><b>${esc(b.ref.slice(nurNr(b.ref).length).replace(/^ \(|\)$/g, ''))}</b></div>`}${b.d ? `<div class="small">${esc(b.d)}</div>` : ''}<div class="small muted">${esc(k.tf[b.tf])}</div></details>`} ${wpInfo}</td><td><span class="tag s-${s}">${lab}</span></td><td class="act">${btns}</td></tr>`;
 }
 
 function fallbackCopy(t) { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
@@ -717,8 +743,8 @@ function readVals(c) { return kind(c) === 'mc' ? SES.st.sel : $$('.answer input'
 
 /* ---------- Leitner-Start ---------- */
 function startLeitner() {
-  const st = me(); const q = startQueue(st);
-  if (!q.length) { st.lastStart = S.ds; st.startLog.push({ ds: S.ds, n: 0, ok: 0, falsch: [] }); save(); return go('#s'); }
+  heimSetzen(null); const st = me(); const q = startQueue(st);
+  if (!q.length) { st.lastStart = S.ds; st.startLog.push({ ds: S.ds, t: Date.now(), n: 0, ok: 0, falsch: [] }); save(); return go('#s'); }
   SES = { type: 'leitner', q: q.map(x => x.id), keys: q.map(x => x.key), falsch: [], i: 0, ok: 0, st: { vals: [], sel: null, done: false } };
   go('#run');
 }
@@ -746,7 +772,7 @@ function next() {
   SES.i++; SES.st = { vals: [], sel: null, done: false };
   if (SES.i < SES.q.length) return render();
   if (SES.type === 'leitner') {
-    const st = me(); st.lastStart = S.ds; st.startLog.push({ ds: S.ds, n: SES.q.length, ok: SES.ok, falsch: SES.falsch }); save(); SES = null; go('#s');
+    const st = me(); st.lastStart = S.ds; st.startLog.push({ ds: S.ds, t: Date.now(), n: SES.q.length, ok: SES.ok, falsch: SES.falsch }); save(); SES = null; go('#s');
   } else {
     const a = finishMinicheck(me(), SES.k, SES.q, SES.res, SES.self); SES = null; go('#res-' + a.k);
   }
@@ -889,7 +915,9 @@ function render() {
   if (S.live && (S.screen || !S.user)) html = vLive();
   else if (!S.user) html = vLogin();
   else if (isTeacher() && !S.viewAs) { const m = h.match(/^#t-(\w+)/); html = vTeacher(m && m[1]); }
-  else if (h === '#run') html = vRun();
+  else if (h === '#run' && SES) html = vRun();
+  else if (h === '#result' && SES && SES.type === 'result') html = vResult();
+  else if (!ort(viewAs())) html = vWahl();
   else if (h === '#result') html = vResult();
   else if (h.startsWith('#res-')) html = vResult(h.slice(5));
   else if (h.startsWith('#self-') && visible(h.slice(6))) html = vSelf(h.slice(6));
@@ -941,6 +969,7 @@ const ACT = {
       try { const r = await fetch(url); if (!r.ok) throw 0; f.removeAttribute('src'); f.srcdoc = (await r.text()).replace('<meta charset', () => `<script>STARTSZENE='${K}'<\/script><meta charset`); }
       catch (e) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Die 3D-Szene startet hier nicht. Arbeite mit dem Bild und der Zeichnung weiter.'; ACT.e3dGross(null, false); box.replaceWith(p); } }, 7000); },
   e3dGross(el, an) { const box = $('#e3d'), on = box.classList.toggle('gross', an); document.body.style.overflow = on ? 'hidden' : ''; const g = $('#e3dgross'); if (g) g.textContent = on ? 'Schließen' : 'Groß anzeigen'; },
+  heim() { heimSetzen(heimKey()); go('#s'); },
   startMC(el) { if (isTeacher()) return; go('#self-' + el.dataset.k); },
   self(el) { const K = el.dataset.k, st = me();
     // gezogene Aufgaben vor der Anzeige speichern: Neu laden würfelt nicht neu
@@ -973,6 +1002,9 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { if (e.target.id === 'paket' && e.target.files[0]) paketLaden(e.target.files[0]); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.answer input')) { e.preventDefault(); if (SES && !SES.st.done) check(); } });
 window.addEventListener('hashchange', e => { document.body.style.overflow = ''; render(); if (/#e-/.test(e.oldURL + e.newURL)) scrollTo(0, 0); });
+
+// Echtbetrieb: Beginnt die Doppelstunde, während die Auswahl offen ist, erscheint der Leitner-Start von selbst
+if (LIVE_ON) setInterval(() => { if (!S || !S.live || S.screen || !S.user || SES || PRE || isTeacher() || document.hidden || S.dsKorr == null) return; const d = S.ds; syncDS(); if (S.ds !== d && !ort(me())) render(); }, 3e4);
 
 /* ---------- Selbsttest: ?check=1 ---------- */
 function selfTest() {
