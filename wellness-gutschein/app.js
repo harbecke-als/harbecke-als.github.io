@@ -25,7 +25,7 @@ function day(){cur=null;const a=[...STATIONS,...PROGRAMM].filter(s=>fav.has(s.id
 <div><dt>Einpacken</dt><dd>Bademantel, Handtücher, rutschfeste Badeschuhe und einen Ausweis. Bademantel und Tücher kann man auch vor Ort leihen.</dd></div>
 <div><dt>Handy</dt><dd>Bleibt im Schließfach. Fotos sind in der Anlage nicht erlaubt.</dd></div>
 <div><dt>Adresse</dt><dd>Nationaal Parklaan 7, 3650 Dilsen-Stokkem, Belgien</dd></div></dl>
-<p class="small">Die 3D-Anlage ist frei gestaltet und kein Lageplan. Angaben nach <a href="https://www.elaisawellness.com/" target="_blank" rel="noopener">elaisawellness.com</a>, Stand Dezember 2026. Fotos: Elaisa Energetic Wellness.</p>`,1)}
+<p class="small">Die 3D-Anlage ist frei gestaltet und kein Lageplan. Angaben nach <a href="https://www.elaisawellness.com/de/" target="_blank" rel="noopener">elaisawellness.com</a>, Stand Dezember 2026. Fotos: Elaisa Energetic Wellness.</p>`,1)}
 let ac;function bowl(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const t=ac.currentTime;[[196,.22,7],[197.1,.16,7],[533,.1,5],[1010,.05,3],[1630,.02,1.6]].forEach(([f,v,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)})}catch(e){}}
 sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.f){fav.has(d.f)?fav.delete(d.f):fav.add(d.f);keep();if(d.re)day();else{b.textContent=fav.has(d.f)?'Vorgemerkt':'Vormerken';b.setAttribute('aria-pressed',fav.has(d.f))}}
