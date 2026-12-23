@@ -701,10 +701,14 @@ function vEinstieg(K) {
 }
 
 /* ---------- Aufgabe darstellen (Leitner und Minicheck) ---------- */
+// Antworten bei jedem Seitenaufruf neu gemischt; data-i bleibt die Nummer aus den Daten (dort steht die richtige Antwort oft vorn)
+const MISCH = Math.floor(Math.random() * 2 ** 31);
+const mischFolge = (n, key) => { let h = MISCH; for (const z of String(key)) h = Math.imul(h ^ z.charCodeAt(0), 16777619) >>> 0; const r = rng(h); for (let i = 0; i < 5; i++) r(); return shuffled(Array.from({ length: n }, (_, i) => i), r); };
+const antwortFolge = c => mischFolge(c.mc.length, c.id);
 function qHTML(c, st) {
   const k = kind(c);
   let ans = '';
-  if (k === 'mc') ans = `<div class="choices">${c.mc.map((m, i) => `<button class="choice ${st.sel === i ? 'sel' : ''} ${st.done ? (i === c.c ? 'right' : st.sel === i ? 'wrong' : '') : ''}" data-act="choose" data-i="${i}" ${st.done ? 'disabled' : ''}>${fmt(m)}</button>`).join('')}</div>`;
+  if (k === 'mc') ans = `<div class="choices">${antwortFolge(c).map(i => [c.mc[i], i]).map(([m, i]) => `<button class="choice ${st.sel === i ? 'sel' : ''} ${st.done ? (i === c.c ? 'right' : st.sel === i ? 'wrong' : '') : ''}" data-act="choose" data-i="${i}" ${st.done ? 'disabled' : ''}>${fmt(m)}</button>`).join('')}</div>`;
   else if (k === 'set') ans = `<div class="answer"><label>L = { <input inputmode="text" autocomplete="off" value="${esc(st.vals[0] || '')}" ${st.done ? 'disabled' : ''}> }</label></div>`;
   else ans = `<div class="answer">${fieldsOf(c).map((f, i) => `<label>${f.l ? fmt(f.l) : ''} <input inputmode="decimal" autocomplete="off" value="${esc(st.vals[i] || '')}" ${st.done ? 'disabled' : ''}> ${f.u ? fmt(f.u) : ''}</label>`).join('')}</div>`;
   return `<p class="q">${fmt(c.q)}</p>${c.fig || ''}${ans}`;
