@@ -82,6 +82,10 @@ a { color: var(--ink); }
 .fig .tint { fill: var(--ink-soft); } .fig .blank { fill: var(--sheet); } .fig .fa { fill: var(--mark); } .fig .arc { stroke: var(--ink); } .fig .pointer { fill: var(--red); stroke: none; }
 .fig text { fill: var(--text); font-family: var(--body); font-size: 12.5px; stroke: none; } .fig text.name { font-weight: 700; font-size: 13.5px; } .fig text.tick { font-size: 10px; fill: var(--muted); }
 .fig text.pdl { font-size: 19px; font-weight: 800; } .fig text.pdv { font-size: 12px; } .fig text.onfa { fill: #1C2333; } .fig text.dimtxt { fill: var(--muted); }
+.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; flex: none; }
+.seg button { font: inherit; font-size: .85rem; font-weight: 600; min-height: 40px; padding: 0 11px; border: 0; background: transparent; color: var(--muted); cursor: pointer; } .seg button + button { border-left: 1.5px solid var(--line); }
+.seg .on { background: var(--ink-soft); color: var(--text); } .seg .on.dauer { background: var(--ink); color: var(--on-ink); }
+.lrow { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); } .lrow.alle { border-top: 0; margin-top: 8px; font-weight: 600; }
 details summary { cursor: pointer; } .kap td { white-space: normal; } .kap .act { min-width: 190px; } .mini .dot { margin-right: 5px; }
 pre { white-space: pre-wrap; }
 [hidden] { display: none !important; }
@@ -285,6 +289,13 @@ function shuffled(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i 
    Wiederholung eine andere Beispielaufgabe. Karten des Basispools stehen für eine Aufgabe.
    Auswahl pro Schüler und Doppelstunde verschieden, innerhalb einer Doppelstunde stabil.
    Rückgabe: [{ key: Karten-Schlüssel, id: Aufgaben-ID }] */
+/* Wiederholung je Kompetenz, von der Lehrkraft festgelegt (Raphael 23.12.):
+   dauer = Schwerpunkt, kommt zuerst und bleibt für immer · sitzt = fällt ab Fach 5 weg · aus = keine Karte
+   Basisthemen haben den Schlüssel 't:<thema>'. Voreinstellung: Kompetenzen 'sitzt', Basisthemen 'dauer'. */
+const LM = { dauer: 'dauerhaft', sitzt: 'bis es sitzt', aus: 'nicht' };
+const keyOf = id => POOLCARD[id] ? 't:' + POOLCARD[id].t : id;
+const modus = id => { const k = keyOf(id); return (S.leitner && S.leitner[k]) || (k.startsWith('t:') ? 'dauer' : 'sitzt'); };
+const imStapel = (st, id) => { const m = modus(id); return m === 'dauer' || (m === 'sitzt' && !(st.cards[id] && st.cards[id].b >= 5)); };
 const cardOf = (st, key) => st.cards[key] || { b: 1, due: S.ds, neu: true };
 const isGap = (st, K) => nachholbar(COMP[K].u) && !greenIn(st, K);
 function drawTask(st, K, r) {
@@ -295,13 +306,14 @@ function drawTask(st, K, r) {
 }
 function startQueue(st) {
   const ds = S.ds, r = rng(hashStr(st.id + '|' + ds));
-  const dueSort = keys => shuffled(keys, r).filter(k => cardOf(st, k).due <= ds).sort((a, b) => cardOf(st, a).b - cardOf(st, b).b || cardOf(st, a).due - cardOf(st, b).due);
+  const dueSort = keys => shuffled(keys, r).filter(k => imStapel(st, k) && cardOf(st, k).due <= ds).sort((a, b) => (modus(b) === 'dauer') - (modus(a) === 'dauer') || cardOf(st, a).b - cardOf(st, b).b || cardOf(st, a).due - cardOf(st, b).due);
   // aktives Kapitel: erst nach grünem Minicheck
   const cur = dueSort(comps().map(k => k.id).filter(K => greenIn(st, K))).slice(0, START_MAX_UNIT);
   // abgeschlossene Kapitel: alle Kompetenzen, nicht bestandene höchstens einmal pro Start, bis sie sicher sitzen (Fach 3)
+  const pool = POOL.filter(c => imStapel(st, c.id)), platz = START_MAX - (pool.some(c => cardOf(st, c.id).due <= ds) ? START_MIN_POOL : 0);
   const old = []; let gap = 0;
   for (const K of dueSort(closedUnits().flatMap(u => u.comps.map(k => k.id)))) {
-    if (old.length >= START_MAX - START_MIN_POOL - cur.length) break;
+    if (old.length >= platz - cur.length) break;
     if (isGap(st, K) && cardOf(st, K).b < 3 && gap++ >= START_MAX_GAP) continue;
     old.push(K);
   }
@@ -309,7 +321,7 @@ function startQueue(st) {
   // Basispool: zuerst fällige, dann neue Karten reihum aus den Themen, leichte zuerst
   dueSort(Object.keys(st.cards).filter(id => POOLCARD[id])).forEach(id => { if (out.length < START_MAX) out.push({ key: id, id }); });
   if (out.length < START_MAX) {
-    const lists = shuffled(Object.keys(TOPIC_NAME), r).map(t => shuffled(POOL.filter(c => c.t === t && !st.cards[c.id]), r).sort((a, b) => a.l - b.l));
+    const lists = shuffled(Object.keys(TOPIC_NAME), r).map(t => shuffled(pool.filter(c => c.t === t && !st.cards[c.id]), r).sort((a, b) => a.l - b.l));
     for (let k = 0; out.length < START_MAX && lists.some(l => l.length > k); k++) lists.forEach(l => { if (l[k] && out.length < START_MAX) out.push({ key: l[k].id, id: l[k].id }); });
   }
   return shuffled(out, r);
@@ -440,7 +452,7 @@ function loadScript(src) {
 }
 const STAND_KEYS = ['cards', 'lastStart', 'startLog', 'tasks', 'mc', 'mcOpen', 'ein'];
 const standOf = st => { const o = {}; STAND_KEYS.forEach(k => { o[k] = st[k]; }); return o; };
-const kursOf = () => JSON.stringify({ ds_korr: S.dsKorr, ausfall: S.ausfall, meilensteine: S.milestones });
+const kursOf = () => JSON.stringify({ ds_korr: S.dsKorr, ausfall: S.ausfall, meilensteine: S.milestones, leitner: S.leitner });
 
 // Klarnamen nur für die Lehrkraft, nur im Browser (Microsoft Graph, Sitzungsspeicher)
 async function graphNames(oids, token) {
@@ -474,7 +486,7 @@ async function liveLoad(rolle) {
   const uid = S.session.uid;
   const { data: kurs, error: e1 } = await SB.from('lp_kurs').select('*').eq('id', LIVE.kurs).single();
   if (e1) { S.screen = 'error'; LIVE_ERR = e1.message; return; }
-  S.dsKorr = kurs.ds_korr; S.ausfall = kurs.ausfall || []; S.milestones = kurs.meilensteine || {}; S.code = kurs.code;
+  S.dsKorr = kurs.ds_korr; S.ausfall = kurs.ausfall || []; S.milestones = kurs.meilensteine || {}; S.leitner = kurs.leitner || {}; S.code = kurs.code;
   try { await liveKapitelLaden(); } catch (e) { S.screen = 'error'; LIVE_ERR = e.message; return; }
   const { data: rows, error: e2 } = await SB.from('lp_stand').select('user_id, stand, wp, insel').eq('kurs_id', LIVE.kurs);
   if (e2) { S.screen = 'error'; LIVE_ERR = e2.message; return; }
@@ -537,7 +549,7 @@ async function liveFlush() {
   }
   if (isTeacher() && kursOf() !== KSNAP) {
     const k = kursOf();
-    jobs.push(SB.from('lp_kurs').update({ ds_korr: S.dsKorr, ausfall: S.ausfall, meilensteine: S.milestones }).eq('id', LIVE.kurs).then(({ error }) => { if (error) throw error; KSNAP = k; }));
+    jobs.push(SB.from('lp_kurs').update({ ds_korr: S.dsKorr, ausfall: S.ausfall, meilensteine: S.milestones, leitner: S.leitner }).eq('id', LIVE.kurs).then(({ error }) => { if (error) throw error; KSNAP = k; }));
   }
   try { await Promise.all(jobs); if (LIVE_ERR) { LIVE_ERR = ''; render(); } }
   catch (e) { LIVE_ERR = 'Nicht gespeichert: ' + (e.message || e) + ' · neuer Versuch in 10 s'; render(); setTimeout(liveFlush, 10000); }
@@ -614,7 +626,7 @@ function vStudent() {
   const st = viewAs(), sa = startauftrag(st), started = st.lastStart >= S.ds;
   const lastLog = st.startLog[st.startLog.length - 1];
   const startBox = started
-    ? `<div class="card"><h2>Leitner-Start</h2><p>Heute erledigt: <b>${lastLog ? lastLog.ok : 0} von ${lastLog ? lastLog.n : 0}</b> richtig.</p>${nachlesen(st, lastLog)}${boxBar(st)}</div>`
+    ? `<div class="card"><h2>Leitner-Start</h2><p>${lastLog && !lastLog.n ? 'Heute ist nichts zu wiederholen.' : `Heute erledigt: <b>${lastLog ? lastLog.ok : 0} von ${lastLog ? lastLog.n : 0}</b> richtig.`}</p>${nachlesen(st, lastLog)}${boxBar(st)}</div>`
     : `<div class="card hi"><h2>Leitner-Start</h2><p>Zuerst: ${startQueue(st).length} Karten zur Wiederholung, ohne Hilfsmittel. Danach siehst du deinen Startauftrag.</p><button class="btn" data-act="startLeitner">Start</button>${boxBar(st)}</div>`;
   const auftrag = `<div class="card ${started ? 'hi' : 'dim'}"><h2>Dein Startauftrag</h2>${started ? `<p class="big">${fmt(esc(sa.text))}</p>${sa.k ? `<div class="row"><button class="btn ghost" data-go="#k-${sa.k}">Zu ${lab(sa.k)}</button>${attempts(st, sa.k).length && compState(st, sa.k) !== 'g' ? `<button class="btn ghost" data-go="#res-${sa.k}">Auswertung Minicheck ${lab(sa.k)}</button>` : ''}</div>` : ''}` : '<p class="muted">Erscheint nach dem Leitner-Start.</p>'}</div>`;
   const offen = comps().filter(k => nacharbeit(st, k.id).length);
@@ -630,7 +642,7 @@ function nachlesen(st, log) {
   return `<p>Zum Nachlesen:</p><div class="row">${l.map(K => `<button class="mini ghost" data-go="#${EIN(K) ? 'e' : 'k'}-${K}">${lab(K)} ${esc(COMP[K].name)}</button>`).join('')}</div>`;
 }
 function boxBar(st) {
-  const n = [0, 0, 0, 0, 0, 0]; Object.keys(st.cards).forEach(id => { if (POOLCARD[id] || visible(id)) n[st.cards[id].b]++; });
+  const n = [0, 0, 0, 0, 0, 0]; Object.keys(st.cards).forEach(id => { if (modus(id) !== 'aus' && (POOLCARD[id] || visible(id))) n[st.cards[id].b]++; });
   return `<div class="boxes">${[1, 2, 3, 4, 5].map(b => `<span title="Fach ${b}"><i>${n[b]}</i>Fach ${b}</span>`).join('')}</div>`;
 }
 
@@ -655,7 +667,7 @@ function vComp(K) {
   const lock = skipLocked(st), ready = minicheckReady(st, K);
   const rows = booksOf(K).map(b => taskRow(st, b, k, lock)).join('');
   const hist = attempts(st, K).map((a, i) => `<li>${dot(a.amp)} ${i ? 'Nachtest' : 'Minicheck'} in Doppelstunde ${a.ds}: ${Math.round(a.pct * 100)} %` + (a.weak.length ? ` · Lücke: ${a.weak.map(tf => esc(k.tf[tf])).join(', ')}` : '') + ` <button class="link" data-go="#res-${K}-${i}">Auswertung ansehen</button></li>`).join('');
-  const mcBtn = ready.ok ? `<button class="btn" data-act="startMC" data-k="${K}">${attempts(st, K).length ? 'Nachtest' : 'Minicheck'} ${lab(K)} starten</button>` : `<p class="muted">${ready.why === 'bestanden' ? `${dot('g')} Minicheck bestanden. ${k.kurz} ist jetzt in deinem Leitner-Stapel.` : esc(ready.why)}</p>`;
+  const mcBtn = ready.ok ? `<button class="btn" data-act="startMC" data-k="${K}">${attempts(st, K).length ? 'Nachtest' : 'Minicheck'} ${lab(K)} starten</button>` : `<p class="muted">${ready.why === 'bestanden' ? `${dot('g')} Minicheck bestanden. ${modus(K) === 'aus' ? '' : `${k.kurz} ist jetzt in deinem Leitner-Stapel.`}` : esc(ready.why)}</p>`;
   return shell(`<p><button class="link" data-go="#s">← Startseite</button></p>${einstiegKarte(st, K)}<div class="card"><h2>${lab(K)} ${esc(k.name)}</h2>
     ${k.link ? `<p class="small"><a href="${k.link}" target="_blank" rel="noopener">${esc(k.linkText || 'Konstruktion Schritt für Schritt ansehen')}</a></p>` : ''}
     ${lock ? '<p class="note">Überspringen ist bei dieser Kompetenz gesperrt: Zweimal hintereinander hast du Aufgaben übersprungen und den Minicheck danach nicht grün bestanden.</p>' : ''}
@@ -702,6 +714,7 @@ function readVals(c) { return kind(c) === 'mc' ? SES.st.sel : $$('.answer input'
 /* ---------- Leitner-Start ---------- */
 function startLeitner() {
   const st = me(); const q = startQueue(st);
+  if (!q.length) { st.lastStart = S.ds; st.startLog.push({ ds: S.ds, n: 0, ok: 0, falsch: [] }); save(); return go('#s'); }
   SES = { type: 'leitner', q: q.map(x => x.id), keys: q.map(x => x.key), falsch: [], i: 0, ok: 0, st: { vals: [], sel: null, done: false } };
   go('#run');
 }
@@ -771,9 +784,9 @@ function vResult(arg) {
 /* ---------- Lehrkraft ---------- */
 function vTeacher(tab) {
   tab = tab || (PACKS.length ? 'matrix' : 'kapitel');
-  const tabs = [['matrix', 'Klassenmatrix'], ['insel', 'Inselliste'], ['fehler', 'Fehlertypen'], ['wp', 'Wochenprodukt'], ['kapitel', 'Kapitel'], ['steuer', 'Steuerung']]
+  const tabs = [['matrix', 'Klassenmatrix'], ['insel', 'Inselliste'], ['fehler', 'Fehlertypen'], ['wp', 'Wochenprodukt'], ['kapitel', 'Kapitel'], ['leitner', 'Leitner'], ['steuer', 'Steuerung']]
     .map(([id, n]) => `<button class="tab ${tab === id ? 'on' : ''}" data-go="#t-${id}">${n}</button>`).join('');
-  const body = ({ matrix: tMatrix, insel: tInsel, fehler: tFehler, wp: tWP, kapitel: tKapitel, steuer: tSteuer }[tab] || tMatrix)();
+  const body = ({ matrix: tMatrix, insel: tInsel, fehler: tFehler, wp: tWP, kapitel: tKapitel, leitner: tLeitner, steuer: tSteuer }[tab] || tMatrix)();
   return shell(`<nav class="tabs">${tabs}</nav>${body}`);
 }
 // Kapitelauswahl für Matrix und Fehlertypen (aktives und abgeschlossene Kapitel)
@@ -797,6 +810,22 @@ function tKapitel() {
    ${back ? `<p><button class="btn ghost" data-act="kapZurueck">Wechsel zurücknehmen: Kapitel ${back.nr} wieder aktiv</button></p>` : ''}</div>
    ${S.live ? `<div class="card"><h2>Kapitelpaket laden</h2><p>Wähle eine Paketdatei, zum Beispiel <b>k8k4.json</b>. Neue Kapitel sind zuerst „vorbereitet“. Ein vorhandenes Kapitel wird aktualisiert, Lernstände bleiben erhalten.</p><input type="file" id="paket" accept=".json,application/json" aria-label="Paketdatei wählen">${PAKMSG ? `<p class="note">${esc(PAKMSG)}</p>` : ''}</div>` : ''}`;
 }
+/* Schwerpunkte der Wiederholung. Bedarf: Eine dauerhafte Karte kommt bei rund 80 % richtigen
+   Antworten im Schnitt etwa alle 8 Doppelstunden (Kette über die Fächer 1–5 mit 1, 2, 4, 8, 16). */
+function tLeitner() {
+  const studs = Object.values(S.students), alle = PACKS.flatMap(p => p.comps), nd = alle.filter(k => modus(k.id) === 'dauer').length, bedarf = nd / 8;
+  const wahl = (key, m) => `<span class="seg">${Object.entries(LM).map(([v, n]) => `<button class="${m === v ? 'on ' + v : ''}" data-act="lm" data-key="${key}" data-v="${v}" aria-pressed="${m === v}">${n}</button>`).join('')}</span>`;
+  const kap = PACKS.map(p => { const ms = p.comps.map(k => modus(k.id)), eins = ms.every(m => m === ms[0]) ? ms[0] : '';
+    return `<details class="card lk"${S.kapitel[p.id] === 'aktiv' || LKAUF.has(p.id) ? ' open' : ''} data-lk="${p.id}"><summary><b>${p.nr}. ${esc(p.titel)}</b> <span class="small muted">${ms.filter(m => m === 'dauer').length} dauerhaft · ${ms.filter(m => m === 'sitzt').length} bis es sitzt · ${ms.filter(m => m === 'aus').length} nicht</span></summary>
+     <div class="lrow alle"><span>Ganzes Kapitel</span>${wahl('u:' + p.id, eins)}</div>${p.comps.map(k => { const mit = studs.filter(s => s.cards[k.id]), gut = mit.filter(s => s.cards[k.id].b >= 4).length;
+      return `<div class="lrow"><span><b>${k.kurz}</b> ${esc(k.name)}${mit.length ? `<span class="small muted"> · sicher: ${gut} von ${mit.length}</span>` : ''}</span>${wahl(k.id, modus(k.id))}</div>`; }).join('')}</details>`; }).join('');
+  const basis = Object.entries(TOPIC_NAME).map(([t, n]) => `<div class="lrow"><span>${esc(n)} <span class="small muted">· ${POOL.filter(c => c.t === t).length} Aufgaben</span></span>${wahl('t:' + t, modus(POOL.find(c => c.t === t).id))}</div>`).join('');
+  return `<div class="card"><h2>Was wird wiederholt?</h2><p class="small"><b>dauerhaft</b>: Schwerpunkt, kommt zuerst dran und bleibt das ganze Jahr. <b>bis es sitzt</b>: fällt weg, sobald die Karte in Fach 5 liegt. <b>nicht</b>: kommt nie in den Leitner-Start.</p>
+   <p class="${bedarf > 4 ? 'note' : ''}">Dauerhaft: <b>${nd} Kompetenz${nd === 1 ? '' : 'en'}</b>. Das belegt im Schnitt rund ${String(Math.round(bedarf * 10) / 10).replace('.', ',')} von 6 Karten pro Start.${bedarf > 4 ? ' Das ist zu viel: Für neue Inhalte bleibt kaum Platz.' : ''}</p></div>
+   ${kap}<div class="card lk"><h3>Basisthemen</h3>${basis}</div>`;
+}
+const LKAUF = new Set();                 // aufgeklappte Kapitel im Reiter Leitner
+document.addEventListener('toggle', e => { const u = e.target.dataset && e.target.dataset.lk; if (u) LKAUF[e.target.open ? 'add' : 'delete'](u); }, true);
 function tMatrix() {
   const COMPS = tUnit().comps;
   const studs = Object.values(S.students), n = studs.length;
@@ -870,6 +899,8 @@ const isTouch = () => typeof matchMedia === 'function' && matchMedia('(pointer: 
 const ACT = {
   copy(el) { const t = el.dataset.t, ok = () => { el.textContent = 'kopiert ✓'; setTimeout(() => { el.textContent = 'Titel kopieren'; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => fallbackCopy(t) && ok()); else if (fallbackCopy(t)) ok(); },
+  lm(el) { const k = el.dataset.key, v = el.dataset.v; S.leitner = S.leitner || {};
+    (k.startsWith('u:') ? UNITS[k.slice(2)].comps.map(c => c.id) : [k]).forEach(x => { S.leitner[x] = v; }); save(); render(); },
   tk(el) { TK = el.dataset.u; render(); },
   kapFrage(el) { KAPJA = el.dataset.u; render(); scrollTo(0, 0); },
   kapNein() { KAPJA = null; render(); },
@@ -1006,6 +1037,14 @@ function kapitelTest(errs, K1) {
     q.forEach(x => { if (COMP[x.key]) { if (COMP[x.key].u === neu.id) no('nicht bestandene Karte des aktiven Kapitels im Start'); const l = seen[x.key] = seen[x.key] || []; if (l.slice(-7).includes(x.id)) no('Beispielaufgabe wiederholt sich zu früh: ' + x.id); l.push(x.id); count[x.key] = 1; } gradeCard(st, x.key, S.ds % 4 !== 0, x.id); }); }
   if (gaps > START_MAX_GAP) no('mehr als eine nicht bestandene Kompetenz pro Start');
   if (Object.keys(count).length !== alt.comps.length) no('nicht alle früheren Kompetenzen wiederholt');
+  // Schwerpunkte: 'nicht' erscheint nie, 'bis es sitzt' fällt ab Fach 5 weg, 'dauerhaft' bleibt
+  const [A, B, C] = alt.comps.map(k => k.id), t2 = S.students.x = newStudent('x', 'Test'), nach5 = { [B]: 0, [C]: 0 };
+  S.leitner = { [A]: 'aus', [B]: 'dauer', [C]: 'sitzt' };
+  for (S.ds = 2; S.ds < 90; S.ds++) startQueue(t2).forEach(x => { if (x.key === A) no('abgewählte Kompetenz im Start'); if (x.key in nach5 && cardOf(t2, x.key).b >= 5) nach5[x.key]++; gradeCard(t2, x.key, true, x.id); });
+  if (!nach5[B] || nach5[C]) no('dauerhaft / bis es sitzt falsch: ' + JSON.stringify(nach5));
+  Object.keys(TOPIC_NAME).forEach(t => { S.leitner['t:' + t] = 'aus'; }); if (startQueue(t2).some(x => POOLCARD[x.key])) no('abgewähltes Basisthema im Start');
+  Object.keys(COMP).forEach(k => { S.leitner[k] = 'aus'; }); if (startQueue(t2).length) no('Start nicht leer, obwohl alles abgewählt ist');
+  S.leitner = {};
   kapZurueck(); if (curUnit().id !== alt.id || kapStatus(neu.id) !== 'vorbereitet' || !greenIn(st, K1)) no('Zurücknehmen stellt den alten Stand nicht her');
 }
 
