@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Wellness-Gutschein Elaïsa</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0e383e;--deep2:#17505a;--pale:#fff4e6;--soft:#bfd9d6;--coral:#ff7a59;--line:#ffffff2e;--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#e9a987;color:var(--pale);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button,a.btn{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;min-height:44px;border:1px solid var(--line);background:none;border-radius:22px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.main{background:var(--coral);color:#2b0f08;border-color:transparent}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+#pins{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#pins button{position:absolute;left:0;top:0;pointer-events:auto;min-height:44px;padding:0 8px;border:0;background:none;font-size:14px;white-space:nowrap;gap:6px;will-change:transform}
+#pins i{width:18px;height:18px;border-radius:50%;background:var(--pale);border:5px solid var(--deep);box-sizing:content-box;flex:none}
+#pins span{background:var(--deep);padding:4px 10px;border-radius:12px}
+#pins .dot span{display:none}
+#pins .on i{background:var(--coral)}
+#bar{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--t)) 16px 0;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#bar button{pointer-events:auto;background:var(--deep);border:0}
+#dock{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(14px + var(--b));display:grid;gap:10px;justify-items:center;pointer-events:none}
+#dock p{background:var(--deep);border-radius:14px;padding:6px 14px;font-size:14px;text-align:center}
+#tabs{pointer-events:auto;display:flex;background:var(--deep);border-radius:26px;padding:4px;max-width:100%}
+#tabs button{border:0;padding:10px 15px}
+#tabs [aria-pressed=true]{background:var(--pale);color:var(--deep)}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:62%;overflow:auto;background:var(--deep);border-radius:24px 24px 0 0;padding:20px 20px calc(18px + var(--b));display:grid;gap:14px;align-content:start;grid-auto-rows:max-content;overscroll-behavior:contain}
+#sheet.tall{max-height:86%}
+#sheet header{display:flex;justify-content:space-between;gap:12px;align-items:start}
+#sheet h2{font-size:32px}
+#sheet header button{flex:none;width:44px;padding:0;font-size:22px}
+.nav{flex:none;flex-wrap:nowrap}
+.temp{font:400 34px/1 Marcellus,serif;color:var(--coral)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.pics{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding-inline:20px;scroll-padding:20px}
+.pics button{flex:0 0 min(62%,240px);scroll-snap-align:start;padding:0;border:0;border-radius:14px;overflow:hidden;aspect-ratio:3/2}
+.pics img{width:100%;height:100%;object-fit:cover;display:block}
+#sheet ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#sheet li{border-bottom:1px solid var(--line);padding:12px 0;display:flex;gap:12px;justify-content:space-between;align-items:center}
+#sheet li b,#sheet dt{display:block;font-weight:600}
+#sheet li small,.small{font-size:14px;color:var(--soft)}
+#sheet li button{flex:none}
+.link{border:0;padding:0;text-align:left;justify-content:start;display:block}
+dl{margin:0;display:grid;gap:12px}dd{margin:0;color:var(--soft)}
+.small a{color:inherit}
+#zoom{position:fixed;inset:0;background:#06191cf2;display:grid;place-items:center;overflow:auto}
+#zoom img{max-width:100%;max-height:100%;display:block}
+#zoom button{position:fixed;right:16px;top:calc(12px + var(--t));background:var(--deep)}
+#cover{position:fixed;inset:0;display:grid;place-items:center;padding:20px;overflow:auto;background:#0e383e66;transition:opacity .6s}
+#cover.off{opacity:0;pointer-events:none}
+#card{width:min(100%,420px);background:var(--pale);color:#123a40;border-radius:6px;padding:34px 28px 26px;display:grid;gap:18px;position:relative;box-shadow:0 24px 60px #06252a88;transition:transform .7s cubic-bezier(.5,0,.8,.4)}
+.off #card{transform:translateY(-110vh) rotate(-6deg)}
+#card h1{font-size:clamp(38px,11vw,50px)}
+#card img{width:calc(100% + 56px);max-width:none;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;margin:-34px -28px 0;border-radius:6px 6px 0 0}
+#card .small{color:#4a6b6e}
+#card .main{min-height:52px;font-size:18px}
+@media(min-width:800px){
+#sheet,#sheet.tall{left:20px;right:auto;bottom:20px;top:76px;width:380px;max-height:none;border-radius:20px}
+#sheet:not(.tall){top:auto;max-height:calc(100% - 96px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="gl" aria-label="3D-Ansicht der Anlage, zum Drehen ziehen"></canvas>
+<div id="pins"></div>
+<div id="bar"><button id="toCard">Gutschein</button><button id="toDay">Mein Tag</button></div>
+<div id="dock"><p id="hint">Ziehen zum Drehen, antippen zum Entdecken</p>
+<nav id="tabs" aria-label="Bereiche"><button data-k="sauna">Saunen</button><button data-k="bad">Bäder</button><button data-k="ruhe">Ruhe</button><button data-k="prog">Programm</button></nav></div>
+<section id="sheet" hidden aria-live="polite"></section>
+<div id="zoom" hidden><img alt=""><button>Schließen</button></div>
+<div id="cover"><div id="card">
+<img src="img/start-hell.jpg" width="1400" height="788" alt="Elaisa Energetic Wellness am See im Herbst">
+<h1>Ein Tag Wellness für dich</h1>
+<p>Saunen am See, warmes Wasser, Livemusik und viel Ruhe: Ich lade dich zu einem ganzen Tag bei Elaisa ein. Schau dich schon mal um.</p>
+<p>Raphael</p>
+<button class="main" id="open">Gutschein öffnen</button>
+<p class="small">Persönliches Geschenk, kein offizieller Gutschein von Elaisa. Eingelöst wird bei mir.</p>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="stationen.js"></script>
+<script src="szene.js"></script>
+<script src="app.js"></script>
+</body></html>
