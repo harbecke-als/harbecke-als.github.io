@@ -79,3 +79,7 @@ dialog .zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(min-width:900px){body{padding:64px 0 0}nav{inset:0 0 auto;justify-content:center;padding:8px}nav button{flex:none;display:flex;font-size:16px;padding:8px 18px}
 .cols.z{grid-template-columns:3fr 2fr;gap:28px 56px}.fakten{grid-template-columns:repeat(4,1fr)}.infos{columns:2;column-gap:56px}.info{break-inside:avoid}.hero .t{padding-top:40px}#toast{bottom:24px}}
 @media(prefers-reduced-motion:no-preference){.rauch{animation:r 7s ease-in-out infinite alternate}@keyframes r{to{transform:translateX(5px)}}}
+.mahl{flex-wrap:wrap}.mahl .unten{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.mahl .unten button{padding-left:0}
+.abtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:8px 14px;font-weight:650;text-decoration:none}
+@media(max-width:380px){.seg button{font-size:14px;padding:6px 2px}}
+.ak .abtn{flex:1 0 auto}
