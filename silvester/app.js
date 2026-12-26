@@ -6,7 +6,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const uid = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${{
   start: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6', listen: 'M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2',
-  plan: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', geld: 'M3 7h18v12H3zM3 7l12-4v4M16 13h2', infos: 'M12 3a9 9 0 100 18 9 9 0 000-18M12 11v6M12 7.5v.1',
+geld: 'M3 7h18v12H3zM3 7l12-4v4M16 13h2', infos: 'M12 3a9 9 0 100 18 9 9 0 000-18M12 11v6M12 7.5v.1',
   hak: 'M5 12l5 5 9-10' }[n]}"/></svg>`;
 
 /* ---------- Speicher und Abgleich ---------- */
@@ -111,13 +111,6 @@ const tag = (s, o = { weekday: 'long', day: 'numeric', month: 'long' }) => okDat
 const kurz = s => tag(s, { weekday: 'short', day: 'numeric', month: 'numeric' });
 const rechne = () => salden(leute().map(p => p.id), alle('expense'), alle('payment'));
 const nachTitel = (a, b) => (a.data.title || '').localeCompare(b.data.title || '', 'de');
-function tage() {
-  const c = conf(), out = [];
-  if (!okDat(c.from)) return out;
-  const ende = okDat(c.to) && c.to >= c.from ? c.to : iso(new Date(dat(c.from).getTime() + 2 * 864e5));
-  for (let d = dat(c.from); iso(d) <= ende && out.length < 21; d.setDate(d.getDate() + 1)) out.push(iso(d));
-  return out;
-}
 let tt;
 function toast(text, undo, ms = 6000) {
   clearTimeout(tt);
@@ -172,23 +165,16 @@ const V = {
     const offen = ['shop', 'bring'].flatMap(alle).filter(i => i.data.mode !== 'each' && !i.data.done);
     const pack = alle('bring').filter(i => i.data.mode === 'each' && !i.data['p:' + ich]);
     const mein = offen.filter(i => i.data.who === ich), frei = offen.filter(i => !i.data.who);
-    const naechst = alle('plan').filter(i => (i.data.day || '') >= heute).sort(planSort).slice(0, 4);
     return `<header class="hero">${BILD}<div class="t"><h1>${esc(c.title || 'Silvester')}</h1><p>${esc(satz)}</p></div></header><div class="wrap cols z">
 <div class="cols"><div class="saldo"><div><p>${s > 0 ? 'Du bekommst' : s < 0 ? 'Du schuldest' : 'Dein Stand'}</p><b>${euro(Math.abs(s))}</b></div><button class="btn" data-a="ausgabe">Ausgabe eintragen</button></div>
 <section><h2>Deine offenen Punkte</h2>${mein.length || pack.length ? `<ul>${mein.map(i => `<li class="li">${hak(i.id, 0, i.data.title + ' erledigt')}${mitte(i, { shop: 'Einkaufen', bring: 'Mitbringen' }[i.kind])}</li>`).join('')}${pack.map(i => `<li class="li">${hak(i.id, 0, i.data.title + ' eingepackt', 'p:' + ich)}${mitte(i, 'Einpacken')}</li>`).join('')}</ul>` : leer('Gerade nichts offen. Übernimm etwas aus den Listen.')}</section>
 ${frei.length ? `<section><h2>Noch ohne Zuständige</h2><ul>${frei.slice(0, 8).map(i => `<li class="li">${mitte(i, { shop: 'Einkaufen', bring: 'Mitbringen' }[i.kind])}<button class="btn2" data-a="nehmich" data-id="${esc(i.id)}">Mach ich</button></li>`).join('')}</ul>${frei.length > 8 ? `<p class="mut klein">und ${frei.length - 8} weitere in den Listen</p>` : ''}</section>` : ''}</div>
 <div class="cols"><section><h2>Kurz und wichtig</h2><div class="fakten" style="grid-template-columns:1fr 1fr"><div>Anreise<b>${esc(okDat(c.from) ? kurz(c.from) : 'offen')}</b><small class="mut">${esc(c.checkin)}</small></div><div>Abreise<b>${esc(okDat(c.to) ? kurz(c.to) : 'offen')}</b><small class="mut">${esc(c.checkout)}</small></div></div><p style="margin-top:12px"><button class="btn2" data-a="settings">Reisedaten bearbeiten</button></p></section>
-<section><h2>Als Nächstes</h2>${naechst.length ? `<ul>${naechst.map(planZeile).join('')}</ul>` : leer('Noch nichts geplant.')}</section>
 <section><h2>Wer ist dabei</h2><ul>${leute().map(p => `<li class="li"><button class="m" data-a="person" data-id="${esc(p.id)}"><b>${esc(name(p.id))}${p.id === ich ? ' (du)' : ''}</b>${p.data.name ? '' : '<span>Name fehlt noch</span>'}</button></li>`).join('')}</ul><div class="ak"><button class="btn2" data-a="teilen">Links verschicken</button><button class="btn2" data-a="person">Person hinzufügen</button><button class="btn2" data-a="wechsel">Ich bin jemand anderes</button></div></section></div></div>`;
   },
   listen() {
     const L = { shop: einkauf, bring: mitbringen, game: spiele }[liste];
     return `<div class="wrap"><div class="kopf"><h1>Listen</h1></div><div class="seg">${Object.entries(NAMEN).map(([k, n]) => `<button data-a="liste" data-k="${k}" aria-pressed="${k === liste}">${n}</button>`).join('')}</div>${L()}</div>`;
-  },
-  plan() {
-    const p = alle('plan'), T = tage(), rest = p.filter(i => !T.includes(i.data.day));
-    return `<div class="wrap"><div class="kopf"><h1>Plan</h1><button class="btn" data-a="plan">Eintragen</button></div>
-${okDat(conf().to) ? '' : `<p class="leer0" style="margin-bottom:16px">Der Abreisetag fehlt noch. <button class="btn2" data-a="settings">Eintragen</button></p>`}<div><div>${T.map(d => `<div class="grp"><div class="kopf" style="margin:0"><h2>${esc(tag(d))}</h2><button class="rot" data-a="plan" data-d="${d}">Dazu</button></div>${p.some(i => i.data.day === d) ? `<ul>${p.filter(i => i.data.day === d).sort(planSort).map(planZeile).join('')}</ul>` : '<p class="mut">Noch frei</p>'}</div>`).join('')}${rest.length ? `<div class="grp"><h2>Andere Tage</h2><ul>${rest.sort(planSort).map(planZeile).join('')}</ul></div>` : ''}</div></div></div>`;
   },
   geld() {
     const s = rechne(), z = ausgleich(s), e = alle('expense'), ges = e.filter(i => istGueltig(i.data)).reduce((a, i) => a + i.data.amount, 0);
@@ -207,8 +193,6 @@ ${okDat(conf().to) ? '' : `<p class="leer0" style="margin-bottom:16px">Der Abrei
 };
 const absatz = t => { let out = '', ul = false; for (const z of String(t || '').split('\n')) { const l = z.startsWith('- '); if (l !== ul) { out += l ? '<ul>' : '</ul>'; ul = l; } out += l ? `<li>${esc(z.slice(2))}</li>` : z.trim() ? `<p>${esc(z)}</p>` : ''; } return out + (ul ? '</ul>' : ''); };
 const links = d => { const l = []; if (/^https:\/\//.test(d.url || '')) l.push(`<a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.urlText || 'Zur Quelle')}</a>`); if (/^https:\/\//.test(d.map || '')) l.push(`<a href="${esc(d.map)}" target="_blank" rel="noopener noreferrer">Route öffnen</a>`); if (/^\+?[\d ]{3,20}$/.test(d.tel || '')) l.push(`<a href="tel:${esc(d.tel.replace(/ /g, ''))}">${esc(d.tel)} anrufen</a>`); return l.length ? `<div class="links">${l.join('')}</div>` : ''; };
-const planSort = (a, b) => (a.data.day || '').localeCompare(b.data.day || '') || (a.data.time || '99').localeCompare(b.data.time || '99') || nachTitel(a, b);
-const planZeile = i => `<li class="li">${mitte(i, esc([tab === 'start' || !tage().includes(i.data.day) ? kurz(i.data.day) : '', i.data.time ? i.data.time + ' Uhr' : '', i.data.type === 'essen' ? 'Essen' : '', (i.data.team || []).map(name).join(', '), i.data.note].filter(Boolean).join(' · ')))}</li>`;
 function buchZeile(i) {
   const d = i.data;
   if (i.kind === 'payment') return `<li class="li"><button class="m" data-a="edit" data-id="${esc(i.id)}"><b>${esc(name(d.from))} an ${esc(name(d.to))}</b><span>${esc(kurz(d.date))} · Rückzahlung</span></button><div class="bet">${euro(d.amount || 0)}</div></li>`;
@@ -246,7 +230,7 @@ function zeichne() {
   if (!ich || !hol(ich) || hol(ich).deleted) { $('#nav').hidden = true; return werBistDu(); }
   document.title = conf().title || 'Silvester';
   $('#nav').hidden = false;
-  $('#nav').innerHTML = [['start', 'Start'], ['listen', 'Listen'], ['plan', 'Plan'], ['geld', 'Geld'], ['infos', 'Infos']].map(([k, n]) => `<button data-a="tab" data-k="${k}"${k === tab ? ' aria-current="page"' : ''}>${ic(k)}${n}</button>`).join('');
+  $('#nav').innerHTML = [['start', 'Start'], ['listen', 'Listen'], ['geld', 'Geld'], ['infos', 'Infos']].map(([k, n]) => `<button data-a="tab" data-k="${k}"${k === tab ? ' aria-current="page"' : ''}>${ic(k)}${n}</button>`).join('');
   male(V[tab]());
 }
 // Neuzeichnen, ohne halb getippte Eingaben oder den Fokus zu verlieren
@@ -300,15 +284,6 @@ const E = {
       if (k === 'bring') p.mode = val('e-mode');
       speichere(k, i.id, p);
     }, i.id);
-  },
-  plan(i, tagV) {
-    const d = i?.data || { day: tagV || tage().find(t => t >= iso(new Date())) || conf().from, type: 'aktiv' };
-    dialog(i ? 'Plan bearbeiten' : 'In den Plan', inp('Was', 'e-title', d.title, 'maxlength="120" placeholder="Zum Beispiel Raclette am Abend"') + `<div class="zwei">${inp('Tag', 'e-day', d.day, 'type="date"')}${inp('Uhrzeit', 'e-time', d.time, 'type="time"')}</div>` + sel('Art', 'e-type', [['aktiv', 'Unternehmung'], ['essen', 'Essen']], d.type) +
-      `<fieldset class="feld" style="border:0;padding:0;margin:0"><legend>Wer kümmert sich</legend>${leute().map(p => `<div class="auf"><label><input type="checkbox" name="team" value="${esc(p.id)}"${(d.team || []).includes(p.id) ? ' checked' : ''}>${esc(name(p.id))}</label></div>`).join('')}</fieldset>` + inp('Notiz', 'e-note', d.note, 'maxlength="300"'), () => {
-      if (!val('e-title')) return 'Bitte eintragen, was geplant ist.';
-      if (!okDat(val('e-day'))) return 'Bitte einen Tag wählen.';
-      speichere('plan', i?.id, { title: val('e-title'), day: val('e-day'), time: val('e-time') || null, type: val('e-type'), note: val('e-note') || null, team: [...document.querySelectorAll('#dlg [name=team]:checked')].map(x => x.value) });
-    }, i?.id);
   },
   info(i) {
     const d = i?.data || {};
@@ -411,7 +386,6 @@ const A = {
   vor(b) { const k = b.dataset.k, x = VOR[k][b.dataset.n]; speichere(k, null, { title: x[0], ...(k === 'shop' ? { qty: x[1] || null, cat: KAT[x[2]] } : k === 'bring' ? { mode: x[1] } : k === 'game' ? { note: x[1] } : {}) }); },
   edit(b) { const i = hol(b.dataset.id); if (i) (E[i.kind] || E.einfach)(i); },
   ausgabe() { E.expense(); }, zahlung() { E.payment(); }, info() { E.info(); }, settings() { E.settings(); },
-  plan(b) { E.plan(null, b.dataset.d); },
   person(b) { E.person(hol(b.dataset.id)); },
   kasse() { const x = alle('shop').filter(i => i.data.done && !i.data.exp && (!nurIch || i.data.who === ich)); E.expense(null, { title: 'Einkauf', note: x.map(i => i.data.title).join(', ').slice(0, 300), kasse: x.map(i => i.id) }); },
   bezahlt(b) { const id = uid(); speichere('payment', id, { from: b.dataset.from, to: b.dataset.to, amount: +b.dataset.c, date: iso(new Date()), at: Date.now() }); toast('Rückzahlung eingetragen.', () => speichere('payment', id, {}, { deleted: true })); },
