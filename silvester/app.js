@@ -136,8 +136,7 @@ const KAT = ['Obst & Gemüse', 'Kühlregal', 'Vorrat', 'Brot', 'Getränke', 'Sna
 const VOR = {
   shop: [['Raclettekäse', '1,2 kg', 1], ['Kartoffeln', '2 kg', 0], ['Gemüse fürs Raclette', '', 0], ['Baguette', '3', 3], ['Eier', '12', 1], ['Aufschnitt und Käse', '', 1], ['Butter', '1', 1], ['Milch', '2 l', 1], ['Kaffee', '', 2], ['Nudeln', '1 kg', 2], ['Sekt', '3 Flaschen', 4], ['Alkoholfreier Sekt', '1 Flasche', 4], ['Wasser', '', 4], ['Saft', '', 4], ['Chips und Nüsse', '', 5], ['Spülmaschinentabs', '', 6], ['Müllbeutel', '', 6], ['Toilettenpapier', '', 6]],
   bring: [['Handtücher', 'each'], ['Badesachen', 'each'], ['Hausschuhe', 'each'], ['Regenjacke und feste Schuhe', 'each'], ['Personalausweis und Krankenkassenkarte', 'each'], ['Geschirrtücher', 'one'], ['Raclettegerät', 'one'], ['Bluetooth-Box', 'one'], ['Mehrfachsteckdose', 'one'], ['Gewürze und Öl', 'one'], ['Reiseapotheke', 'one'], ['Ladekabel fürs E-Auto', 'one'], ['Lichterkette', 'one']],
-  game: [['6 nimmt!', '2 bis 10 Personen, ca. 45 Min.'], ['Codenames', 'Zwei Teams, ca. 20 Min.'], ['Just One', '3 bis 7 Personen, ca. 20 Min.'], ['Skyjo', '2 bis 8 Personen, ca. 30 Min.'], ['Wizard', '3 bis 6 Personen, ca. 45 Min.'], ['Activity', 'Teams, ca. 60 Min.'], ['Tabu', 'Zwei Teams, ca. 45 Min.'], ['Stadt, Land, Fluss', 'Nur Zettel und Stifte']],
-  task: [['Frühstückstisch decken'], ['Spülmaschine ein- und ausräumen'], ['Müll wegbringen'], ['Brötchen holen']]
+  game: [['6 nimmt!', '2 bis 10 Personen, ca. 45 Min.'], ['Codenames', 'Zwei Teams, ca. 20 Min.'], ['Just One', '3 bis 7 Personen, ca. 20 Min.'], ['Skyjo', '2 bis 8 Personen, ca. 30 Min.'], ['Wizard', '3 bis 6 Personen, ca. 45 Min.'], ['Activity', 'Teams, ca. 60 Min.'], ['Tabu', 'Zwei Teams, ca. 45 Min.'], ['Stadt, Land, Fluss', 'Nur Zettel und Stifte']]
 };
 const NAMEN = { shop: 'Einkauf', bring: 'Mitbringen', game: 'Spiele' };
 
@@ -170,14 +169,14 @@ const V = {
     const c = conf(), s = rechne()[ich]?.saldo || 0, heute = iso(new Date());
     const n = okDat(c.from) ? Math.round((dat(c.from) - dat(heute)) / 864e5) : null;
     const satz = n === null ? 'Tragt die Reisedaten ein.' : n > 1 ? `Noch ${n} Tage bis zur Anreise` : n === 1 ? 'Morgen geht es los' : n === 0 ? 'Heute ist Anreise' : okDat(c.to) && heute > c.to ? 'Schön war’s. Jetzt nur noch abrechnen.' : `Tag ${1 - n} in der Hütte`;
-    const offen = ['shop', 'bring', 'task'].flatMap(alle).filter(i => i.data.mode !== 'each' && !i.data.done);
+    const offen = ['shop', 'bring'].flatMap(alle).filter(i => i.data.mode !== 'each' && !i.data.done);
     const pack = alle('bring').filter(i => i.data.mode === 'each' && !i.data['p:' + ich]);
     const mein = offen.filter(i => i.data.who === ich), frei = offen.filter(i => !i.data.who);
     const naechst = alle('plan').filter(i => (i.data.day || '') >= heute).sort(planSort).slice(0, 4);
     return `<header class="hero">${BILD}<div class="t"><h1>${esc(c.title || 'Silvester')}</h1><p>${esc(satz)}</p></div></header><div class="wrap cols z">
 <div class="cols"><div class="saldo"><div><p>${s > 0 ? 'Du bekommst' : s < 0 ? 'Du schuldest' : 'Dein Stand'}</p><b>${euro(Math.abs(s))}</b></div><button class="btn" data-a="ausgabe">Ausgabe eintragen</button></div>
-<section><h2>Deine offenen Punkte</h2>${mein.length || pack.length ? `<ul>${mein.map(i => `<li class="li">${hak(i.id, 0, i.data.title + ' erledigt')}${mitte(i, { shop: 'Einkaufen', bring: 'Mitbringen', task: 'Aufgabe' }[i.kind])}</li>`).join('')}${pack.map(i => `<li class="li">${hak(i.id, 0, i.data.title + ' eingepackt', 'p:' + ich)}${mitte(i, 'Einpacken')}</li>`).join('')}</ul>` : leer('Gerade nichts offen. Übernimm etwas aus den Listen.')}</section>
-${frei.length ? `<section><h2>Noch ohne Zuständige</h2><ul>${frei.slice(0, 8).map(i => `<li class="li">${mitte(i, { shop: 'Einkaufen', bring: 'Mitbringen', task: 'Aufgabe' }[i.kind])}<button class="btn2" data-a="nehmich" data-id="${esc(i.id)}">Mach ich</button></li>`).join('')}</ul>${frei.length > 8 ? `<p class="mut klein">und ${frei.length - 8} weitere in den Listen</p>` : ''}</section>` : ''}</div>
+<section><h2>Deine offenen Punkte</h2>${mein.length || pack.length ? `<ul>${mein.map(i => `<li class="li">${hak(i.id, 0, i.data.title + ' erledigt')}${mitte(i, { shop: 'Einkaufen', bring: 'Mitbringen' }[i.kind])}</li>`).join('')}${pack.map(i => `<li class="li">${hak(i.id, 0, i.data.title + ' eingepackt', 'p:' + ich)}${mitte(i, 'Einpacken')}</li>`).join('')}</ul>` : leer('Gerade nichts offen. Übernimm etwas aus den Listen.')}</section>
+${frei.length ? `<section><h2>Noch ohne Zuständige</h2><ul>${frei.slice(0, 8).map(i => `<li class="li">${mitte(i, { shop: 'Einkaufen', bring: 'Mitbringen' }[i.kind])}<button class="btn2" data-a="nehmich" data-id="${esc(i.id)}">Mach ich</button></li>`).join('')}</ul>${frei.length > 8 ? `<p class="mut klein">und ${frei.length - 8} weitere in den Listen</p>` : ''}</section>` : ''}</div>
 <div class="cols"><section><h2>Kurz und wichtig</h2><div class="fakten" style="grid-template-columns:1fr 1fr"><div>Anreise<b>${esc(okDat(c.from) ? kurz(c.from) : 'offen')}</b><small class="mut">${esc(c.checkin)}</small></div><div>Abreise<b>${esc(okDat(c.to) ? kurz(c.to) : 'offen')}</b><small class="mut">${esc(c.checkout)}</small></div></div><p style="margin-top:12px"><button class="btn2" data-a="settings">Reisedaten bearbeiten</button></p></section>
 <section><h2>Als Nächstes</h2>${naechst.length ? `<ul>${naechst.map(planZeile).join('')}</ul>` : leer('Noch nichts geplant.')}</section>
 <section><h2>Wer ist dabei</h2><ul>${leute().map(p => `<li class="li"><button class="m" data-a="person" data-id="${esc(p.id)}"><b>${esc(name(p.id))}${p.id === ich ? ' (du)' : ''}</b>${p.data.name ? '' : '<span>Name fehlt noch</span>'}</button></li>`).join('')}</ul><div class="ak"><button class="btn2" data-a="teilen">Links verschicken</button><button class="btn2" data-a="person">Person hinzufügen</button><button class="btn2" data-a="wechsel">Ich bin jemand anderes</button></div></section></div></div>`;
@@ -187,10 +186,9 @@ ${frei.length ? `<section><h2>Noch ohne Zuständige</h2><ul>${frei.slice(0, 8).m
     return `<div class="wrap"><div class="kopf"><h1>Listen</h1></div><div class="seg">${Object.entries(NAMEN).map(([k, n]) => `<button data-a="liste" data-k="${k}" aria-pressed="${k === liste}">${n}</button>`).join('')}</div>${L()}</div>`;
   },
   plan() {
-    const p = alle('plan'), T = tage(), rest = p.filter(i => !T.includes(i.data.day)), tasks = alle('task').sort((a, b) => !!a.data.done - !!b.data.done || nachTitel(a, b));
+    const p = alle('plan'), T = tage(), rest = p.filter(i => !T.includes(i.data.day));
     return `<div class="wrap"><div class="kopf"><h1>Plan</h1><button class="btn" data-a="plan">Eintragen</button></div>
-${okDat(conf().to) ? '' : `<p class="leer0" style="margin-bottom:16px">Der Abreisetag fehlt noch. <button class="btn2" data-a="settings">Eintragen</button></p>`}<div class="cols z"><div>${T.map(d => `<div class="grp"><div class="kopf" style="margin:0"><h2>${esc(tag(d))}</h2><button class="rot" data-a="plan" data-d="${d}">Dazu</button></div>${p.some(i => i.data.day === d) ? `<ul>${p.filter(i => i.data.day === d).sort(planSort).map(planZeile).join('')}</ul>` : '<p class="mut">Noch frei</p>'}</div>`).join('')}${rest.length ? `<div class="grp"><h2>Andere Tage</h2><ul>${rest.sort(planSort).map(planZeile).join('')}</ul></div>` : ''}</div>
-<section><h2>Aufgaben im Haus</h2>${neuZeile('task', 'Neue Aufgabe')}<ul>${tasks.map(i => `<li class="li${i.data.done ? ' fertig' : ''}">${hak(i.id, i.data.done, i.data.title + ' erledigt')}${mitte(i, esc(i.data.note))}${werBtn(i)}</li>`).join('')}</ul>${vorschlag('task')}</section></div></div>`;
+${okDat(conf().to) ? '' : `<p class="leer0" style="margin-bottom:16px">Der Abreisetag fehlt noch. <button class="btn2" data-a="settings">Eintragen</button></p>`}<div><div>${T.map(d => `<div class="grp"><div class="kopf" style="margin:0"><h2>${esc(tag(d))}</h2><button class="rot" data-a="plan" data-d="${d}">Dazu</button></div>${p.some(i => i.data.day === d) ? `<ul>${p.filter(i => i.data.day === d).sort(planSort).map(planZeile).join('')}</ul>` : '<p class="mut">Noch frei</p>'}</div>`).join('')}${rest.length ? `<div class="grp"><h2>Andere Tage</h2><ul>${rest.sort(planSort).map(planZeile).join('')}</ul></div>` : ''}</div></div></div>`;
   },
   geld() {
     const s = rechne(), z = ausgleich(s), e = alle('expense'), ges = e.filter(i => istGueltig(i.data)).reduce((a, i) => a + i.data.amount, 0);
@@ -290,7 +288,7 @@ function dialog(titel, felder, save, id) {
   d.showModal();
 }
 const darfWeg = id => ![...alle('expense'), ...alle('payment')].some(({ data: d }) => d.payer === id || d.from === id || d.to === id || d.split?.[id]);
-const NEUTITEL = { shop: 'Einkauf', bring: 'Mitbringen', game: 'Spiel', task: 'Aufgabe' };
+const NEUTITEL = { shop: 'Einkauf', bring: 'Mitbringen', game: 'Spiel' };
 const E = {
   einfach(i) {
     const d = i.data, k = i.kind;
