@@ -1,5 +1,5 @@
-import { API, KEY } from './config.js';
-import { cent, euro, anteile, salden, ausgleich, istGueltig } from './abrechnung.js';
+import { API, KEY } from './config.js?v=229b274d';
+import { cent, euro, anteile, salden, ausgleich, istGueltig } from './abrechnung.js?v=229b274d';
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -501,4 +501,19 @@ document.addEventListener('submit', e => {
     speichere('person', id, { name: t, ...(frei ? {} : { pos: leute().length + 1 }) }, { base: frei ? frei.version : null });
   } else if ('code' in n) { e.preventDefault(); const { c, p } = ausLink(val('code')); if (c) { linkPerson = p; oeffne(c); setzeLink(); $('#view').innerHTML = '<p class="laden">Wird geladen …</p>'; abgleich(); } }
 });
+/* ---------- Neue Fassung automatisch laden ---------- */
+// Der Browser hält Dateien bis zu zehn Minuten fest. Darum fragt die Seite selbst nach der aktuellen Version.
+const VERSION = document.documentElement.dataset.v;
+async function neueFassung() {
+  if (document.hidden || $('#dlg').open || box.length || [...document.querySelectorAll('#view input')].some(x => x.value)) return;
+  try {
+    const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
+    if (!/^[0-9a-f]{8}$/.test(v) || v === VERSION || sessionStorage.getItem('v') === v || $('#dlg').open || box.length) return;
+    sessionStorage.setItem('v', v);
+    location.replace(location.pathname + '?v=' + v + location.hash);
+  } catch { /* offline, später wieder */ }
+}
+setInterval(neueFassung, 60000);
+document.addEventListener('visibilitychange', neueFassung);
+neueFassung();
 if (code) { oeffne(code); zeichne(); abgleich(); } else codeFrage(false);
