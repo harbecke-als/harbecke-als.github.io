@@ -83,3 +83,4 @@ dialog .zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .abtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:8px 14px;font-weight:650;text-decoration:none}
 @media(max-width:380px){.seg button{font-size:14px;padding:6px 2px}}
 .ak .abtn{flex:1 0 auto}
+@media(max-width:600px){.vier{display:grid;grid-template-columns:1fr 1fr}}

@@ -154,7 +154,7 @@ function summe(a, b) {
   const einheit = { dose: 'Dosen', glas: 'Gläser', packung: 'Packungen', flasche: 'Flaschen' }[e(x[2])] || x[2].trim();
   return `${n.toLocaleString('de-DE', { useGrouping: false })} ${einheit}`.trim();
 }
-const NAMEN = { shop: 'Einkauf', meal: 'Essen', bring: 'Mitbringen', game: 'Spiele' };
+const NAMEN = { shop: 'Einkauf', meal: 'Essensvorschläge', bring: 'Mitbringen', game: 'Spiele' };
 
 /* ---------- Ansichten ---------- */
 const leer = t => `<p class="leer0">${t}</p>`;
@@ -197,7 +197,7 @@ ${frei.length ? `<section><h2>Noch ohne Zuständige</h2><ul>${frei.slice(0, 8).m
   },
   listen() {
     const L = { shop: einkauf, meal: essen, bring: mitbringen, game: spiele }[liste];
-    return `<div class="wrap"><div class="kopf"><h1>Listen</h1></div><div class="seg">${Object.entries(NAMEN).map(([k, n]) => `<button data-a="liste" data-k="${k}" aria-pressed="${k === liste}">${n}</button>`).join('')}</div>${L()}</div>`;
+    return `<div class="wrap"><div class="kopf"><h1>Listen</h1></div><div class="seg vier">${Object.entries(NAMEN).map(([k, n]) => `<button data-a="liste" data-k="${k}" aria-pressed="${k === liste}">${n}</button>`).join('')}</div>${L()}</div>`;
   },
   geld() {
     const s = rechne(), z = ausgleich(s), e = alle('expense'), ges = e.filter(i => istGueltig(i.data)).reduce((a, i) => a + i.data.amount, 0);
