@@ -245,7 +245,7 @@ const nachStimmen = (a, b) => stimmen(b).length - stimmen(a).length || nachTitel
 const stimmText = i => { const v = stimmen(i); return v.length ? 'Lust haben: ' + v.map(p => name(p.id)).join(', ') : ''; };
 const stimmBtn = i => { const an = !!i.data['v:' + ich]; return `<button class="${an ? 'btn' : 'btn2'}" data-a="hak" data-id="${esc(i.id)}" data-f="v:${esc(ich)}" aria-pressed="${an}">${an ? 'Dabei' : 'Lust?'} ${stimmen(i).length}</button>`; };
 function spiele() {
-  return `${neuZeile('game', 'Welches Spiel?')}${alle('game').length ? `<ul>${alle('game').sort(nachStimmen).map(i => `<li class="li">${mitte(i, esc([i.data.note, stimmText(i)].filter(Boolean).join(' · ')))}${stimmBtn(i)}${werBtn(i)}</li>`).join('')}</ul><p class="mut klein" style="margin-top:8px">Das Feld „Wer?“ sagt, wer das Spiel mitbringt.</p>` : leer('Noch keine Spiele. Schlagt welche vor und stimmt ab.')}${vorschlag('game')}`;
+  return `${neuZeile('game', 'Welches Spiel?')}${alle('game').length ? `<ul>${alle('game').sort(nachTitel).map(i => `<li class="li">${mitte(i, esc(i.data.note))}${werBtn(i)}</li>`).join('')}</ul><p class="mut klein" style="margin-top:8px">Das Feld „Wer?“ sagt, wer das Spiel mitbringt.</p>` : leer('Noch keine Spiele. Tragt ein, was ihr mitbringt.')}${vorschlag('game')}`;
 }
 const zutaten = i => String(i.data.ing || '').split('\n').map(z => z.trim()).filter(Boolean);
 function essen() {
