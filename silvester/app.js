@@ -211,7 +211,7 @@ ${frei.length ? `<section><h2>Noch ohne Zuständige</h2><ul>${frei.slice(0, 8).m
   },
   infos() {
     const I = alle('info').sort((a, b) => (a.data.pos || 99) - (b.data.pos || 99));
-    return `<div class="wrap"><div class="kopf"><h1>Infos zum Haus</h1><button class="btn" data-a="info">Info hinzufügen</button></div><div class="infos">${I.map(i => `<article class="info"><div class="k"><h2>${esc(i.data.title)}</h2><button class="rot" data-a="edit" data-id="${esc(i.id)}">Bearbeiten</button></div>${i.data.check ? '<span class="tag">Bitte noch prüfen</span>' : ''}${absatz(i.data.text)}${links(i.data)}</article>`).join('') || leer('Noch keine Infos.')}</div></div>`;
+    return `<div class="wrap"><div class="kopf"><h1>Infos zum Haus</h1><button class="btn" data-a="info">Info hinzufügen</button></div><div class="infos">${I.map(i => `<article class="info"><div class="k"><h2>${esc(i.data.title)}</h2><button class="rot" data-a="edit" data-id="${esc(i.id)}">Bearbeiten</button></div>${absatz(i.data.text)}${links(i.data)}</article>`).join('') || leer('Noch keine Infos.')}</div></div>`;
   }
 };
 const absatz = t => { let out = '', ul = false; for (const z of String(t || '').split('\n')) { const l = z.startsWith('- '); if (l !== ul) { out += l ? '<ul>' : '</ul>'; ul = l; } out += l ? `<li>${esc(z.slice(2))}</li>` : z.trim() ? `<p>${esc(z)}</p>` : ''; } return out + (ul ? '</ul>' : ''); };
@@ -331,11 +331,10 @@ const E = {
   },
   info(i) {
     const d = i?.data || {};
-    dialog(i ? 'Info bearbeiten' : 'Neue Info', inp('Überschrift', 'e-title', d.title, 'maxlength="80"') + f('Text (Zeilen mit „- “ werden zur Liste)', 'e-text', `<textarea id="e-text" maxlength="3000">${esc(d.text)}</textarea>`) + inp('Link', 'e-url', d.url, 'type="url" placeholder="https://"') + inp('Telefon', 'e-tel', d.tel, 'type="tel"') +
-      `<div class="auf"><label><input type="checkbox" id="e-check"${d.check ? ' checked' : ''}>Muss noch geprüft werden</label></div>`, () => {
+    dialog(i ? 'Info bearbeiten' : 'Neue Info', inp('Überschrift', 'e-title', d.title, 'maxlength="80"') + f('Text (Zeilen mit „- “ werden zur Liste)', 'e-text', `<textarea id="e-text" maxlength="3000">${esc(d.text)}</textarea>`) + inp('Link', 'e-url', d.url, 'type="url" placeholder="https://"') + inp('Telefon', 'e-tel', d.tel, 'type="tel"'), () => {
       if (!val('e-title')) return 'Bitte eine Überschrift eintragen.';
       if (val('e-url') && !/^https:\/\//.test(val('e-url'))) return 'Der Link muss mit https:// beginnen.';
-      speichere('info', i?.id, { title: val('e-title'), text: val('e-text'), url: val('e-url') || null, tel: val('e-tel') || null, check: $('#e-check').checked || null, ...(i ? {} : { pos: 50 }) }, { base: i ? i.version : null });
+      speichere('info', i?.id, { title: val('e-title'), text: val('e-text'), url: val('e-url') || null, tel: val('e-tel') || null, ...(i ? {} : { pos: 50 }) }, { base: i ? i.version : null });
     }, i?.id);
   },
   settings() {
