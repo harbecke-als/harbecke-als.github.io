@@ -1,0 +1,31 @@
+# Keeps the free Supabase database awake (it pauses after about a week without activity).
+# If a run fails, GitHub mails the owner of the repository.
+name: Oche Datenbank wach halten
+on:
+  schedule:
+    - cron: "23 5,17 * * *"
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Datenbank ansprechen
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsS -m 30 -X POST "$URL/rest/v1/rpc/oche_keepalive" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'; then echo " ok"; exit 0; fi
+            sleep $((i * 30))
+          done
+          echo "::error::Datenbank antwortet nicht. Ist das Supabase-Projekt pausiert? Im Dashboard auf Resume klicken."
+          exit 1
+        env:
+          URL: "https://esacqmwhjkkbsolkalen.supabase.co"
+          KEY: "sb_publishable_FJ6O4n8eAtd2IySqOHpIPA_SOOHUvNI"
+      - name: Zeitplan aktiv halten
+        # GitHub switches schedules off after 60 days without commits in public repositories
+        if: always()
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/oche-keepalive.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
