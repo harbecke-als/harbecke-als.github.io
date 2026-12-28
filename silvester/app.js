@@ -1,5 +1,5 @@
-import { API, KEY } from './config.js?v=824c908d';
-import { cent, euro, anteile, salden, ausgleich, istGueltig } from './abrechnung.js?v=824c908d';
+import { API, KEY } from './config.js?v=eec368dc';
+import { cent, euro, anteile, salden, ausgleich, istGueltig } from './abrechnung.js?v=eec368dc';
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -155,7 +155,7 @@ function summe(a, b) {
   const einheit = { dose: 'Dosen', glas: 'Gläser', packung: 'Packungen', flasche: 'Flaschen' }[e(x[2])] || x[2].trim();
   return `${n.toLocaleString('de-DE', { useGrouping: false })} ${einheit}`.trim();
 }
-const NAMEN = { shop: 'Einkauf', meal: 'Essensvorschläge', bring: 'Mitbringen', game: 'Spiele', drink: 'Longdrink-Tasting' };
+const NAMEN = { shop: 'Einkauf', meal: 'Essensvorschläge', bring: 'Mitbringen', game: 'Spiele', drink: 'Longdrink-Tasting', pack: 'Meine Packliste' };
 
 /* ---------- Ansichten ---------- */
 const leer = t => `<p class="leer0">${t}</p>`;
@@ -197,7 +197,7 @@ ${frei.length ? `<section><h2>Noch ohne Zuständige</h2><ul>${frei.slice(0, 8).m
 <section><h2>Wer ist dabei</h2><ul>${leute().map(p => `<li class="li"><button class="m" data-a="person" data-id="${esc(p.id)}"><b>${esc(name(p.id))}${p.id === ich ? ' (du)' : ''}</b>${p.data.name ? '' : '<span>Name fehlt noch</span>'}</button></li>`).join('')}</ul><div class="ak"><button class="btn2" data-a="meine">Meine Angaben</button><button class="btn2" data-a="teilen">Links verschicken</button><button class="btn2" data-a="person">Person hinzufügen</button><button class="btn2" data-a="wechsel">Ich bin jemand anderes</button></div></section></div></div>`;
   },
   listen() {
-    const L = { shop: einkauf, meal: essen, bring: mitbringen, game: spiele, drink: longdrinks }[liste];
+    const L = { shop: einkauf, meal: essen, bring: mitbringen, game: spiele, drink: longdrinks, pack: packliste }[liste];
     return `<div class="wrap"><div class="kopf"><h1>Listen</h1></div><div class="seg vier">${Object.entries(NAMEN).map(([k, n]) => `<button data-a="liste" data-k="${k}" aria-pressed="${k === liste}">${n}</button>`).join('')}</div>${L()}</div>`;
   },
   geld() {
@@ -231,6 +231,14 @@ function kategorien(e, ges) {
 }
 // Was niemand zum Tasting mitbringt, muss gekauft werden und steht deshalb auch auf der Einkaufsliste.
 const ungebracht = () => alle('drink').filter(i => !i.data.who);
+// Alles, was ich zugesagt habe, plus das, was jeder für sich einpackt
+function packliste() {
+  const meins = k => alle(k).filter(i => i.data.mode !== 'each' && i.data.who === ich).sort(nachTitel);
+  const G = [['Für alle', meins('bring')], ['Spiele', meins('game')], ['Longdrink-Tasting', meins('drink')], ['Für mich selbst', alle('bring').filter(i => i.data.mode === 'each').sort(nachTitel)]];
+  const feld = i => i.data.mode === 'each' ? 'p:' + ich : 'done', a = G.flatMap(g => g[1]), n = a.filter(i => i.data[feld(i)]).length;
+  if (!a.length) return leer('Noch nichts zu packen. Sobald du bei Mitbringen, Spiele oder Longdrink-Tasting etwas übernimmst, steht es hier.');
+  return `<h2>${n === a.length ? 'Alles eingepackt' : `${n} von ${a.length} eingepackt`}</h2>${G.map(([t, x]) => x.length ? `<div class="grp"><h3>${t}</h3><ul>${x.map(i => `<li class="li${i.data[feld(i)] ? ' fertig' : ''}">${hak(i.id, i.data[feld(i)], i.data.title + ' eingepackt', feld(i))}${mitte(i, i.kind === 'game' ? '' : esc(i.data.note))}</li>`).join('')}</ul></div>` : '').join('')}`;
+}
 function longdrinks() {
   const a = alle('drink').sort(nachTitel), kauf = a.filter(i => !i.data.who), mit = a.filter(i => i.data.who);
   const z = i => `<li class="li${i.data.done ? ' fertig' : ''}">${hak(i.id, i.data.done, i.data.title + (i.data.who ? ' eingepackt' : ' gekauft'))}${mitte(i, esc([i.data.done ? (i.data.who ? 'Eingepackt' : 'Gekauft') : '', i.data.note].filter(Boolean).join(' · ')))}${werBtn(i)}</li>`;
@@ -334,7 +342,8 @@ const E = {
       const p = { title: val('e-title'), who: val('e-who') || null, note: val('e-note') || null };
       if (k === 'shop') Object.assign(p, { qty: val('e-qty') || null, cat: val('e-cat') });
       if (k === 'bring') p.mode = val('e-mode');
-      if (k === 'drink') Object.assign(p, { qty: val('e-qty') || null }, neuerWer(i, p.who));
+      if (k === 'drink') p.qty = val('e-qty') || null;
+      Object.assign(p, neuerWer(i, p.who));
       speichere(k, i.id, p);
     }, i.id);
   },
@@ -437,8 +446,8 @@ async function teile(url, ok) {
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: conf().title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   kopiere(url, ok);
 }
-// Beim Tasting heißt der Haken je nach Person „eingepackt“ oder „gekauft“, darum fällt er beim Wechsel weg.
-const neuerWer = (i, w) => i.kind === 'drink' && (i.data.who || '') !== (w || '') ? { done: null, exp: null } : {};
+// Der Haken heißt „eingepackt“ (beim Tasting ohne Person „gekauft“), darum fällt er beim Wechsel der Person weg.
+const neuerWer = (i, w) => i.kind !== 'shop' && (i.data.who || '') !== (w || '') ? { done: null, exp: null } : {};
 const werFeld = k => [k === 'shop' ? 'Wer übernimmt das' : 'Wer bringt es mit', 'e-who', pOpt(k === 'drink' ? 'Niemand, also einkaufen' : 'Noch offen')];
 const A = {
   tab(b) { tab = b.dataset.k; zeichne(); scrollTo(0, 0); },
