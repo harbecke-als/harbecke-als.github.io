@@ -1,5 +1,5 @@
-import { API, KEY } from './config.js?v=229b274d';
-import { cent, euro, anteile, salden, ausgleich, istGueltig } from './abrechnung.js?v=229b274d';
+import { API, KEY } from './config.js?v=824c908d';
+import { cent, euro, anteile, salden, ausgleich, istGueltig } from './abrechnung.js?v=824c908d';
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -130,6 +130,7 @@ const VOR = {
   shop: [['Raclettekäse', '1,2 kg', 1], ['Kartoffeln', '2 kg', 0], ['Gemüse fürs Raclette', '', 0], ['Baguette', '3', 3], ['Eier', '12', 1], ['Aufschnitt und Käse', '', 1], ['Butter', '1', 1], ['Milch', '2 l', 1], ['Kaffee', '', 2], ['Nudeln', '1 kg', 2], ['Sekt', '3 Flaschen', 4], ['Alkoholfreier Sekt', '1 Flasche', 4], ['Wasser', '', 4], ['Saft', '', 4], ['Chips und Nüsse', '', 5], ['Spülmaschinentabs', '', 6], ['Müllbeutel', '', 6], ['Toilettenpapier', '', 6]],
   bring: [['Handtücher', 'each'], ['Badesachen', 'each'], ['Hausschuhe', 'each'], ['Regenjacke und feste Schuhe', 'each'], ['Personalausweis und Krankenkassenkarte', 'each'], ['Geschirrtücher', 'one'], ['Raclettegerät', 'one'], ['Bluetooth-Box', 'one'], ['Mehrfachsteckdose', 'one'], ['Gewürze und Öl', 'one'], ['Reiseapotheke', 'one'], ['Ladekabel fürs E-Auto', 'one'], ['Lichterkette', 'one']],
   game: [['6 nimmt!', '2 bis 10 Personen, ca. 45 Min.'], ['Codenames', 'Zwei Teams, ca. 20 Min.'], ['Just One', '3 bis 7 Personen, ca. 20 Min.'], ['Skyjo', '2 bis 8 Personen, ca. 30 Min.'], ['Wizard', '3 bis 6 Personen, ca. 45 Min.'], ['Activity', 'Teams, ca. 60 Min.'], ['Tabu', 'Zwei Teams, ca. 45 Min.'], ['Stadt, Land, Fluss', 'Nur Zettel und Stifte']],
+  drink: [['Shaker', ''], ['Messbecher', ''], ['Barlöffel', ''], ['Barsieb', ''], ['Becher', ''], ['Strohhalme', ''], ['Eiswürfel', ''], ['Gin', ''], ['Wodka', ''], ['Rum', ''], ['Tonic Water', ''], ['Ginger Beer', ''], ['Cola', ''], ['Orangensaft', ''], ['Limetten', ''], ['Zitronen', ''], ['Minze', ''], ['Gurke', ''], ['Zuckersirup', ''], ['Alkoholfreier Gin', ''], ['Zettel und Stifte zum Bewerten', '']],
   // Gericht, Beschreibung, Zutaten für sechs: Name, Menge, Abteilung
   meal: [
     ['Raclette', 'Klassiker für den Silvesterabend', [['Raclettekäse', '1,2 kg', 1], ['Kartoffeln', '1,5 kg', 0], ['Paprika', '3', 0], ['Champignons', '400 g', 0], ['Mais', '1 Dose', 2], ['Gewürzgurken', '1 Glas', 2], ['Baguette', '2', 3]]],
@@ -154,12 +155,12 @@ function summe(a, b) {
   const einheit = { dose: 'Dosen', glas: 'Gläser', packung: 'Packungen', flasche: 'Flaschen' }[e(x[2])] || x[2].trim();
   return `${n.toLocaleString('de-DE', { useGrouping: false })} ${einheit}`.trim();
 }
-const NAMEN = { shop: 'Einkauf', meal: 'Essensvorschläge', bring: 'Mitbringen', game: 'Spiele' };
+const NAMEN = { shop: 'Einkauf', meal: 'Essensvorschläge', bring: 'Mitbringen', game: 'Spiele', drink: 'Longdrink-Tasting' };
 
 /* ---------- Ansichten ---------- */
 const leer = t => `<p class="leer0">${t}</p>`;
 const hak = (id, an, text, feld = 'done') => `<button class="hak" data-a="hak" data-id="${esc(id)}" data-f="${esc(feld)}" aria-pressed="${!!an}" aria-label="${esc(text)}"><i>${ic('hak')}</i></button>`;
-const werBtn = i => `<button class="wer${i.data.who ? '' : ' leer'}" data-a="nimm" data-id="${esc(i.id)}">${i.data.who ? esc(i.data.who === ich ? 'Du' : name(i.data.who)) : 'Wer?'}</button>`;
+const werBtn = i => `<button class="wer${i.data.who ? '' : ' leer'}" data-a="nimm" data-id="${esc(i.id)}">${i.data.who ? esc(i.data.who === ich ? 'Du' : name(i.data.who)) : i.kind === 'drink' ? 'Bringe ich mit' : 'Wer?'}</button>`;
 const mitte = (i, sub) => `<button class="m" data-a="edit" data-id="${esc(i.id)}"><b>${esc(i.data.title)}${i.data.qty ? ', ' + esc(i.data.qty) : ''}</b>${sub ? `<span>${sub}</span>` : ''}</button>`;
 const vorschlag = k => {
   const da = new Set(alle(k).map(i => (i.data.title || '').toLowerCase()));
@@ -185,18 +186,18 @@ const V = {
     const c = conf(), s = rechne()[ich]?.saldo || 0, heute = iso(new Date());
     const n = okDat(c.from) ? Math.round((dat(c.from) - dat(heute)) / 864e5) : null;
     const satz = n === null ? 'Tragt die Reisedaten ein.' : n > 1 ? `Noch ${n} Tage bis zur Anreise` : n === 1 ? 'Morgen geht es los' : n === 0 ? 'Heute ist Anreise' : okDat(c.to) && heute > c.to ? 'Schön war’s. Jetzt nur noch abrechnen.' : `Tag ${1 - n} in der Hütte`;
-    const offen = ['shop', 'bring'].flatMap(alle).filter(i => i.data.mode !== 'each' && !i.data.done);
+    const offen = ['shop', 'bring', 'drink'].flatMap(alle).filter(i => i.data.mode !== 'each' && !i.data.done);
     const pack = alle('bring').filter(i => i.data.mode === 'each' && !i.data['p:' + ich]);
     const mein = offen.filter(i => i.data.who === ich), frei = offen.filter(i => !i.data.who);
     return `<header class="hero">${BILD}<div class="t"><h1>${esc(c.title || 'Silvester')}</h1><p>${esc(satz)}</p></div></header><div class="wrap cols z">
 <div class="cols"><div class="saldo"><div><p>${s > 0 ? 'Du bekommst' : s < 0 ? 'Du schuldest' : 'Dein Stand'}</p><b>${euro(Math.abs(s))}</b></div><button class="btn" data-a="ausgabe">Ausgabe eintragen</button></div>
-<section><h2>Deine offenen Punkte</h2>${mein.length || pack.length ? `<ul>${mein.map(i => `<li class="li">${hak(i.id, 0, i.data.title + ' erledigt')}${mitte(i, { shop: 'Einkaufen', bring: 'Mitbringen' }[i.kind])}</li>`).join('')}${pack.map(i => `<li class="li">${hak(i.id, 0, i.data.title + ' eingepackt', 'p:' + ich)}${mitte(i, 'Einpacken')}</li>`).join('')}</ul>` : leer('Gerade nichts offen. Übernimm etwas aus den Listen.')}</section>
-${frei.length ? `<section><h2>Noch ohne Zuständige</h2><ul>${frei.slice(0, 8).map(i => `<li class="li">${mitte(i, { shop: 'Einkaufen', bring: 'Mitbringen' }[i.kind])}<button class="btn2" data-a="nehmich" data-id="${esc(i.id)}">Mach ich</button></li>`).join('')}</ul>${frei.length > 8 ? `<p class="mut klein">und ${frei.length - 8} weitere in den Listen</p>` : ''}</section>` : ''}</div>
+<section><h2>Deine offenen Punkte</h2>${mein.length || pack.length ? `<ul>${mein.map(i => `<li class="li">${hak(i.id, 0, i.data.title + ' erledigt')}${mitte(i, { shop: 'Einkaufen', bring: 'Mitbringen', drink: 'Mitbringen fürs Longdrink-Tasting' }[i.kind])}</li>`).join('')}${pack.map(i => `<li class="li">${hak(i.id, 0, i.data.title + ' eingepackt', 'p:' + ich)}${mitte(i, 'Einpacken')}</li>`).join('')}</ul>` : leer('Gerade nichts offen. Übernimm etwas aus den Listen.')}</section>
+${frei.length ? `<section><h2>Noch ohne Zuständige</h2><ul>${frei.slice(0, 8).map(i => `<li class="li">${mitte(i, { shop: 'Einkaufen', bring: 'Mitbringen', drink: 'Longdrink-Tasting, muss sonst gekauft werden' }[i.kind])}<button class="btn2" data-a="nehmich" data-id="${esc(i.id)}">${i.kind === 'drink' ? 'Bringe ich mit' : 'Mach ich'}</button></li>`).join('')}</ul>${frei.length > 8 ? `<p class="mut klein">und ${frei.length - 8} weitere in den Listen</p>` : ''}</section>` : ''}</div>
 <div class="cols"><section><h2>Kurz und wichtig</h2><div class="fakten" style="grid-template-columns:1fr 1fr"><div>Anreise<b>${esc(okDat(c.from) ? kurz(c.from) : 'offen')}</b><small class="mut">${esc(c.checkin)}</small></div><div>Abreise<b>${esc(okDat(c.to) ? kurz(c.to) : 'offen')}</b><small class="mut">${esc(c.checkout)}</small></div></div><p style="margin-top:12px"><button class="btn2" data-a="settings">Reisedaten bearbeiten</button></p></section>
 <section><h2>Wer ist dabei</h2><ul>${leute().map(p => `<li class="li"><button class="m" data-a="person" data-id="${esc(p.id)}"><b>${esc(name(p.id))}${p.id === ich ? ' (du)' : ''}</b>${p.data.name ? '' : '<span>Name fehlt noch</span>'}</button></li>`).join('')}</ul><div class="ak"><button class="btn2" data-a="meine">Meine Angaben</button><button class="btn2" data-a="teilen">Links verschicken</button><button class="btn2" data-a="person">Person hinzufügen</button><button class="btn2" data-a="wechsel">Ich bin jemand anderes</button></div></section></div></div>`;
   },
   listen() {
-    const L = { shop: einkauf, meal: essen, bring: mitbringen, game: spiele }[liste];
+    const L = { shop: einkauf, meal: essen, bring: mitbringen, game: spiele, drink: longdrinks }[liste];
     return `<div class="wrap"><div class="kopf"><h1>Listen</h1></div><div class="seg vier">${Object.entries(NAMEN).map(([k, n]) => `<button data-a="liste" data-k="${k}" aria-pressed="${k === liste}">${n}</button>`).join('')}</div>${L()}</div>`;
   },
   geld() {
@@ -228,11 +229,18 @@ function kategorien(e, ges) {
   const k = {}; for (const { data: d } of e) if (istGueltig(d)) k[d.cat || 'Sonstiges'] = (k[d.cat || 'Sonstiges'] || 0) + d.amount;
   return `<div class="grp"><h3>Wofür</h3>${Object.entries(k).sort((a, b) => b[1] - a[1]).map(([n, c]) => `<div style="margin:8px 0"><div class="kopf" style="margin:0"><span>${esc(n)}</span><b>${euro(c)}</b></div><div class="balken" style="width:${100 * c / ges}%"></div></div>`).join('')}</div>`;
 }
+// Was niemand zum Tasting mitbringt, muss gekauft werden und steht deshalb auch auf der Einkaufsliste.
+const ungebracht = () => alle('drink').filter(i => !i.data.who);
+function longdrinks() {
+  const a = alle('drink').sort(nachTitel), kauf = a.filter(i => !i.data.who), mit = a.filter(i => i.data.who);
+  const z = i => `<li class="li${i.data.done ? ' fertig' : ''}">${hak(i.id, i.data.done, i.data.title + (i.data.who ? ' eingepackt' : ' gekauft'))}${mitte(i, esc([i.data.done ? (i.data.who ? 'Eingepackt' : 'Gekauft') : '', i.data.note].filter(Boolean).join(' · ')))}${werBtn(i)}</li>`;
+  return `${neuZeile('drink', 'Was braucht ihr dafür?')}${a.length ? `<div class="cols z"><section><h2>Muss eingekauft werden</h2>${kauf.length ? `<p class="mut klein">Bringt niemand mit und steht deshalb automatisch auf der Einkaufsliste.</p><ul>${kauf.map(z).join('')}</ul>` : leer('Nichts, alles wird mitgebracht.')}</section><section><h2>Wird mitgebracht</h2>${mit.length ? `<ul>${mit.map(z).join('')}</ul>` : leer('Noch nichts. Tippe bei einer Sache auf „Bringe ich mit“.')}</section></div>` : leer('Noch nichts eingetragen. Was niemand mitbringt, kommt automatisch auf die Einkaufsliste.')}${vorschlag('drink')}`;
+}
 function einkauf() {
-  const a = alle('shop').filter(i => !nurIch || i.data.who === ich), o = a.filter(i => !i.data.done), f = a.filter(i => i.data.done && !i.data.exp);
+  const a = [...alle('shop'), ...ungebracht()].filter(i => !nurIch || i.data.who === ich), o = a.filter(i => !i.data.done), f = a.filter(i => i.data.done && !i.data.exp);
   const z = i => `<li class="li${i.data.done ? ' fertig' : ''}">${hak(i.id, i.data.done, i.data.title + ' gekauft')}${mitte(i, esc(i.data.note))}${werBtn(i)}</li>`;
   return `${neuZeile('shop', 'Zum Beispiel: Kartoffeln, 2 kg')}<div class="chips"><button data-a="nurich" aria-pressed="${nurIch}">Nur meine</button></div>
-${o.length ? KAT.map(k => { const x = o.filter(i => (KAT.includes(i.data.cat) ? i.data.cat : 'Sonstiges') === k).sort(nachTitel); return x.length ? `<div class="grp"><h3>${esc(k)}</h3><ul>${x.map(z).join('')}</ul></div>` : ''; }).join('') : leer('Auf der Einkaufsliste steht gerade nichts Offenes.')}
+${o.length ? [...KAT, NAMEN.drink].map(k => { const x = o.filter(i => (i.kind === 'drink' ? NAMEN.drink : KAT.includes(i.data.cat) ? i.data.cat : 'Sonstiges') === k).sort(nachTitel); return x.length ? `<div class="grp"><h3>${esc(k)}</h3><ul>${x.map(z).join('')}</ul></div>` : ''; }).join('') : leer('Auf der Einkaufsliste steht gerade nichts Offenes.')}
 ${f.length ? `<div class="grp"><div class="kopf" style="margin:0"><h3>Im Wagen (${f.length})</h3><button class="btn" data-a="kasse">Einkauf abrechnen</button></div><ul>${f.sort(nachTitel).map(z).join('')}</ul></div>` : ''}${vorschlag('shop')}`;
 }
 function mitbringen() {
@@ -316,16 +324,17 @@ function dialog(titel, felder, save, id, ok = 'Speichern') {
   d.showModal();
 }
 const darfWeg = id => ![...alle('expense'), ...alle('payment')].some(({ data: d }) => d.payer === id || d.from === id || d.to === id || d.split?.[id]);
-const NEUTITEL = { shop: 'Einkauf', bring: 'Mitbringen', game: 'Spiel' };
+const NEUTITEL = { shop: 'Einkauf', bring: 'Mitbringen', game: 'Spiel', drink: 'Longdrink-Tasting' };
 const E = {
   einfach(i) {
     const d = i.data, k = i.kind;
     dialog(NEUTITEL[k] + ' bearbeiten', inp('Was', 'e-title', d.title, 'maxlength="120"') + (k === 'shop' ? `<div class="zwei">${inp('Menge', 'e-qty', d.qty, 'maxlength="40"')}${sel('Abteilung', 'e-cat', KAT.map(x => [x, x]), d.cat || 'Sonstiges')}</div>` : '') +
-      (k === 'bring' ? sel('Für wen', 'e-mode', [['one', 'Einer für alle'], ['each', 'Jeder für sich']], d.mode || 'one') : '') + sel(k === 'game' || k === 'bring' ? 'Wer bringt es mit' : 'Wer übernimmt das', 'e-who', pOpt(), d.who) + inp('Notiz', 'e-note', d.note, 'maxlength="300"'), () => {
+      (k === 'drink' ? inp('Menge', 'e-qty', d.qty, 'maxlength="40"') : '') + (k === 'bring' ? sel('Für wen', 'e-mode', [['one', 'Einer für alle'], ['each', 'Jeder für sich']], d.mode || 'one') : '') + sel(...werFeld(k), d.who) + inp('Notiz', 'e-note', d.note, 'maxlength="300"'), () => {
       if (!val('e-title')) return 'Bitte einen Namen eintragen.';
       const p = { title: val('e-title'), who: val('e-who') || null, note: val('e-note') || null };
       if (k === 'shop') Object.assign(p, { qty: val('e-qty') || null, cat: val('e-cat') });
       if (k === 'bring') p.mode = val('e-mode');
+      if (k === 'drink') Object.assign(p, { qty: val('e-qty') || null }, neuerWer(i, p.who));
       speichere(k, i.id, p);
     }, i.id);
   },
@@ -389,7 +398,7 @@ const E = {
       if (mode === 'exact' && sum !== c) return `Die Beträge ergeben ${euro(sum)}, die Ausgabe ist ${euro(c)}.`;
       if (mode === 'percent' && Math.abs(sum - 100) > .001) return `Die Prozente ergeben ${sum.toLocaleString('de-DE')} statt 100.`;
       speichere('expense', neuId, { title: val('e-title'), amount: c, payer: val('e-payer'), date: okDat(val('e-date')) ? val('e-date') : iso(new Date()), cat: val('e-cat'), note: val('e-note') || null, mode, split: s, at: d.at || Date.now() }, { base: i ? i.version : null });
-      for (const x of v.kasse || []) speichere('shop', x, { exp: neuId });
+      for (const x of v.kasse || []) speichere(hol(x).kind, x, { exp: neuId });
       if (!i) toast(`${euro(c)} eingetragen.`);
     }, i?.id);
     const dlg = $('#dlg');
@@ -428,16 +437,19 @@ async function teile(url, ok) {
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: conf().title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   kopiere(url, ok);
 }
+// Beim Tasting heißt der Haken je nach Person „eingepackt“ oder „gekauft“, darum fällt er beim Wechsel weg.
+const neuerWer = (i, w) => i.kind === 'drink' && (i.data.who || '') !== (w || '') ? { done: null, exp: null } : {};
+const werFeld = k => [k === 'shop' ? 'Wer übernimmt das' : 'Wer bringt es mit', 'e-who', pOpt(k === 'drink' ? 'Niemand, also einkaufen' : 'Noch offen')];
 const A = {
   tab(b) { tab = b.dataset.k; zeichne(); scrollTo(0, 0); },
   liste(b) { liste = b.dataset.k; zeichne(); },
   nurich() { nurIch = !nurIch; zeichne(); },
   ich(b) { ich = b.dataset.id; ls.set(sk + 'ich', ich); setzeLink(); zeichne(); scrollTo(0, 0); },
   wechsel() { ich = null; ls.del(sk + 'ich'); setzeLink(); zeichne(); scrollTo(0, 0); },
-  hak(b) { const i = hol(b.dataset.id), k = b.dataset.f; if (i) speichere(i.kind, i.id, { [k]: i.data[k] ? null : true, ...(k === 'done' && i.kind === 'shop' ? { exp: null } : {}) }); },
-  nehmich(b) { const i = hol(b.dataset.id); if (i) speichere(i.kind, i.id, { who: ich }); },
-  nimm(b) { const i = hol(b.dataset.id); if (!i) return; if (!i.data.who) A.nehmich(b); else dialog(i.data.title, sel('Wer übernimmt das', 'e-who', pOpt(), i.data.who), () => { speichere(i.kind, i.id, { who: val('e-who') || null }); }); },
-  vor(b) { const k = b.dataset.k, x = VOR[k][b.dataset.n]; speichere(k, null, { title: x[0], ...(k === 'shop' ? { qty: x[1] || null, cat: KAT[x[2]] } : k === 'bring' ? { mode: x[1] } : k === 'game' ? { note: x[1] } : { note: x[1] || null, ing: x[2].map(z => z[0] + (z[1] ? ', ' + z[1] : '')).join('\n'), ['v:' + ich]: true }) }); },
+  hak(b) { const i = hol(b.dataset.id), k = b.dataset.f; if (i) speichere(i.kind, i.id, { [k]: i.data[k] ? null : true, ...(k === 'done' && ['shop', 'drink'].includes(i.kind) ? { exp: null } : {}) }); },
+  nehmich(b) { const i = hol(b.dataset.id); if (i) speichere(i.kind, i.id, { who: ich, ...neuerWer(i, ich) }); },
+  nimm(b) { const i = hol(b.dataset.id); if (!i) return; if (!i.data.who) A.nehmich(b); else dialog(i.data.title, sel(...werFeld(i.kind), i.data.who), () => { speichere(i.kind, i.id, { who: val('e-who') || null, ...neuerWer(i, val('e-who')) }); }); },
+  vor(b) { const k = b.dataset.k, x = VOR[k][b.dataset.n]; speichere(k, null, { title: x[0], ...(k === 'shop' ? { qty: x[1] || null, cat: KAT[x[2]] } : k === 'bring' ? { mode: x[1] } : k === 'game' ? { note: x[1] } : k === 'drink' ? { qty: x[1] || null } : { note: x[1] || null, ing: x[2].map(z => z[0] + (z[1] ? ', ' + z[1] : '')).join('\n'), ['v:' + ich]: true }) }); },
   meine() { E.person(hol(ich)); },
   zutaten(b) {
     const i = hol(b.dataset.id); if (!i) return;
@@ -464,7 +476,7 @@ const A = {
   edit(b) { const i = hol(b.dataset.id); if (i) (E[i.kind] || E.einfach)(i); },
   ausgabe() { E.expense(); }, zahlung() { E.payment(); }, info() { E.info(); }, settings() { E.settings(); },
   person(b) { E.person(hol(b.dataset.id)); },
-  kasse() { const x = alle('shop').filter(i => i.data.done && !i.data.exp && (!nurIch || i.data.who === ich)); E.expense(null, { title: 'Einkauf', note: x.map(i => i.data.title).join(', ').slice(0, 300), kasse: x.map(i => i.id) }); },
+  kasse() { const x = [...alle('shop'), ...ungebracht()].filter(i => i.data.done && !i.data.exp && (!nurIch || i.data.who === ich)); E.expense(null, { title: 'Einkauf', note: x.map(i => i.data.title).join(', ').slice(0, 300), kasse: x.map(i => i.id) }); },
   bezahlt(b) { const id = uid(); speichere('payment', id, { from: b.dataset.from, to: b.dataset.to, amount: +b.dataset.c, date: iso(new Date()), at: Date.now() }); toast('Rückzahlung eingetragen.', () => speichere('payment', id, {}, { deleted: true })); },
   text() { const s = rechne(), z = ausgleich(s); kopiere(`Abrechnung ${conf().title || ''}\n\n` + z.map(x => `${name(x.from)} überweist ${euro(x.amount)} an ${name(x.to)}`).join('\n') + '\n\nSalden:\n' + Object.entries(s).map(([p, x]) => `${name(p)}: ${x.saldo > 0 ? '+' : ''}${euro(x.saldo)}`).join('\n'), 'Abrechnung kopiert.'); },
   teilen() {
@@ -489,6 +501,7 @@ document.addEventListener('submit', e => {
     e.preventDefault(); const F = e.target.querySelector('input'), t = F.value.trim(); if (!t) return;
     F.value = ''; const p = { title: t };
     if (n.neu === 'shop') { Object.assign(p, zerlege(t)); p.cat = abteilung(p.title); }
+    if (n.neu === 'drink') Object.assign(p, zerlege(t));
     if (n.neu === 'meal') p['v:' + ich] = true;
     if (n.neu === 'bring') p.mode = 'one';
     speichere(n.neu, null, p);
