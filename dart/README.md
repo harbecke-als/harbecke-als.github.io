@@ -3,6 +3,7 @@
 Seite: https://harbecke-als.github.io/dart/
 
 - `index.html`: die ganze App in einer Datei, ohne externe Bibliotheken.
+- `sw.js`, `manifest.webmanifest`, `icon-*.png`: Start ohne Internet und Symbol auf dem Startbildschirm.
 - `oche.sql`: Tabellen und Funktionen für den Abgleich (Supabase-Projekt „Silvesterurlaub“, alles mit `oche_` am Anfang).
 - `.github/workflows/oche-keepalive.yml`: spricht die Datenbank zweimal täglich an, damit Supabase sie nicht pausiert.
 
