@@ -18,6 +18,7 @@ Single-File-HTML-Tools, gehostet über GitHub Pages. Kein Build-Schritt – jede
 - [analysis-q4.html](analysis-q4.html) – Kompetenzcheck und Training der Analysis-Grundlagen für Q4 (Funktionenscharen, Math.SII GK) mit Ampel-Auswertung, Leitner-System und Countdown zum Mathe-Abitur, Fortschritt lokal im Browser ([Doku](analysis-q4-README.md)).
 - [formulare.html](formulare.html) – Formulare für das Kollegium der ALS: Fragebogen ausfüllen, Schreiben als PDF speichern oder drucken, identisches Layout auf allen Geräten. Formulare: Mitteilung zum Leistungsstand (Mahnung Sek I), Förderpläne Deutsch, Mathematik, Latein und übrige Fächer, Protokoll der Klassenkonferenz. Keine Speicherung, keine Übertragung ([Doku](formulare-README.md)).
 - [analysis-q4-live.html](analysis-q4-live.html) – Live-Umfrage zum Kompetenzcheck Analysis Q4: Schüler übertragen ihre Ampel per QR-Code (anonym), die Tafelansicht zeigt Anfang und Ende je Kompetenz nebeneinander. Daten anonym in Supabase (Projekt „Kursauswertung“, Frankfurt).
+- [mathe-grand-prix.html](mathe-grand-prix.html) – Mathe-Rennspiel in 3D für Jg. 5–9: Kart fährt durch Antworttore, acht Themen in drei Stufen, eigene Aufgaben ohne Programmieren, Klassenrennen mit Raumcode, Live-Rangliste und Podest. Klassenrennen laufen über Supabase Realtime (Projekt „Kursauswertung“, Frankfurt): nur Durchleitung mit Zufallskennung und Tiernamen, keine Speicherung.
 
 ## Escape Rooms
 
