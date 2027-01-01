@@ -1508,6 +1508,18 @@ async function openGuard(f){ if (A && A.ev.length && !G){ const v = await questi
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; ACT[b.dataset.a]?.(b.dataset.v ?? "", b); });
 document.addEventListener("change", e => { if (e.target.id === "imp" && e.target.files[0]){ importFile(e.target.files[0]); e.target.value = ""; } });
 sheet.addEventListener("cancel", e => { if (G?.done && !cam.cal) e.preventDefault(); });
+/* Back button: one step at a time (dialog, game, tab), and only a second press on the start page leaves.
+   An extra history entry catches the press. Browsers ignore entries made without a touch, so it is (re)placed on every tap. */
+const back = {on: window.top === window && !!history.pushState, arm(){ if (this.on && !history.state?.oche) try { history.pushState({oche: 1}, ""); } catch { this.on = false; } }};
+function goBack(){
+  if (ask.open){ const f = ask.oncancel; f?.(); if (ask.open) ask.close(); return true; }
+  if (sheet.open){ if (cam.cal) sheet.oncancel?.(); else if (G?.done) ACT.endgame(); else sheet.close(); return true; }
+  if (G){ if (G.done) ACT.endgame(); else ACT.exit(); return true; }
+  if (tab !== "play"){ ACT.tab("play"); return true; }
+  return false;
+}
+if (back.on){ document.addEventListener("click", () => back.arm(), true);
+  addEventListener("popstate", e => { if (e.state?.oche || /^#k=/.test(location.hash)) return; if (goBack()) back.arm(); else toast("Noch einmal Zurück beendet die App."); }); }
 /* board input: the marker follows the finger, the dart counts on release */
 let bp = null; const bpos = e => { const s = $("#bw svg"), m = s.getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return [Math.round(p.x), Math.round(-p.y)]; };
 function bshow(p){ const s = $("#bw svg"), o = $("#bw output"); let c = $("#bdot"); if (!c){ c = document.createElementNS("http://www.w3.org/2000/svg", "g"); c.id = "bdot"; c.innerHTML = `<circle r="9" fill="none" stroke="#fff" stroke-width="3.5"/><circle r="2.5" fill="#fff"/>`; s.append(c); } c.setAttribute("transform", `translate(${p[0]} ${-p[1]})`); o.hidden = false; o.textContent = hitAt(...p) === "0" ? "Daneben" : dartLabel(hitAt(...p)); }
